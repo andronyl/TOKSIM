@@ -1,0 +1,24 @@
+[package]
+name = "toksim"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "TOKSIM tokamak plant operator workstation and command-line tools"
+
+[[bin]]
+name = "toksim"
+path = "src/main.rs"
+
+[dependencies]
+toksim-core = { path = "../toksim-core" }
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+clap = { version = "4", features = ["derive"] }
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+egui_extras = { version = "0.38", default-features = false }
+cpal = "0.18"
+ctrlc = { version = "3", features = ["termination"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Console"] }

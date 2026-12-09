@@ -1,0 +1,71 @@
+//! Pulse archive (JSON summary + CSV trend) and data directories.
+use std::io::Write;
+use std::path::{Path, PathBuf};
+
+use super::snapshot::CHANNELS;
+use super::trend::Trend;
+
+/// Where the plant state, archives, settings and voices live:
+/// `TOKSIM_DATA` if set; on Windows `%APPDATA%\toksim`; otherwise
+/// `$XDG_DATA_HOME/toksim` or `~/.local/share/toksim`.
+pub fn data_dir() -> PathBuf {
+    if let Ok(x) = std::env::var("TOKSIM_DATA")
+        && !x.is_empty()
+    {
+        return PathBuf::from(x);
+    }
+    if cfg!(windows)
+        && let Ok(a) = std::env::var("APPDATA")
+        && !a.is_empty()
+    {
+        return PathBuf::from(a).join("toksim");
+    }
+    if let Ok(x) = std::env::var("XDG_DATA_HOME")
+        && !x.is_empty()
+    {
+        return PathBuf::from(x).join("toksim");
+    }
+    let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).unwrap_or_else(|_| ".".into());
+    PathBuf::from(home).join(".local").join("share").join("toksim")
+}
+
+pub fn export_csv(trend: &Trend, path: &Path, t_from: Option<f64>) -> std::io::Result<()> {
+    let f = std::fs::File::create(path)?;
+    let mut w = std::io::BufWriter::new(f);
+    let names: Vec<&str> = CHANNELS.iter().map(|c| c.0).collect();
+    writeln!(w, "time_s,{}", names.join(","))?;
+    let i0 = t_from.map(|t| trend.t.partition_point(|&x| x < t)).unwrap_or(0);
+    for i in i0..trend.t.len() {
+        write!(w, "{:.3}", trend.t[i])?;
+        for v in trend.row(i).iter() {
+            write!(w, ",{}", fmt_g(*v as f64))?;
+        }
+        writeln!(w)?;
+    }
+    w.flush()
+}
+
+/// printf-style %.6g
+pub fn fmt_g(v: f64) -> String {
+    if v == 0.0 {
+        return "0".into();
+    }
+    if !v.is_finite() {
+        return "nan".into();
+    }
+    let e = v.abs().log10().floor() as i32;
+    if !(-5..6).contains(&e) {
+        let s = format!("{v:.5e}");
+        // trim trailing zeros in mantissa
+        if let Some((m, ex)) = s.split_once('e') {
+            let m = if m.contains('.') { m.trim_end_matches('0').trim_end_matches('.') } else { m };
+            let exn: i32 = ex.parse().unwrap_or(0);
+            return format!("{m}e{}{:02}", if exn < 0 { '-' } else { '+' }, exn.abs());
+        }
+        s
+    } else {
+        let dec = (5 - e).max(0) as usize;
+        let s = format!("{v:.dec$}");
+        if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').to_string() } else { s }
+    }
+}

@@ -1,0 +1,86 @@
+# Compact HTS pilot power plant with FLiBe liquid immersion blanket
+# (ARC-class design point: R=3.3 m, a=1.13 m, B=9.2 T, Ip=7.8 MA).
+
+[machine]
+name = "PPH-1  HTS Pilot Power Plant"
+description = "~500 MW(th) compact pilot plant, FLiBe blanket, 1 h pulses"
+R0 = 3.3
+a = 1.13
+kappa = 1.84
+delta = 0.45
+kappa_max = 1.98
+b0 = 9.2
+ip_max = 8.5
+h98 = 1.4
+beta_n_limit = 3.2
+lowz_species = "Be"
+lowz_conc = 0.0
+t_cq_min_ms = 12.0
+
+[magnets]
+tf_type = "HTS"
+tf_op_temp = 20.0
+tf_tcs = 30.0
+tf_ramp_time = 40.0
+tf_dump_tau = 6.0
+tf_stored_energy = 30.0
+tf_heat_capacity = 4000.0
+cs_flux = 120.0
+cs_vmax = 25.0
+cs_recharge_rate = 1.0
+cryo_capacity = 60.0
+cryo_static = 15.0
+nuclear_heating = 0.04
+cryo_cop = 30.0
+
+[heating]
+nbi_max = 0.0
+ecrh_max = 20.0
+ecrh_freq = 270.0
+ecrh_units = 20
+icrh_max = 40.0
+
+[fuelling]
+gas_max = 200.0
+pellet_size = 8.0
+pellet_max_hz = 20.0
+pellet_speed = 600.0
+seed_max = 5.0
+
+[blanket]
+multiplication = 1.15
+tbr = 1.08
+coolant = "FLiBe"
+t_in = 550.0
+t_out_design = 650.0
+p_th_design = 600.0
+heat_capacity = 400.0
+conversion = true
+eta_design = 0.40
+pump_frac = 0.01
+divertor_spread = 80.0
+divertor_q_limit = 12.0
+
+[site]
+base_load = 30.0
+tritium_plant = 8.0
+t_storage = 800.0
+t_invessel_limit = 300.0
+
+[pulse]
+ip_flattop = 7.8
+ip_breakdown = 0.4
+ip_ramp_rate = 0.5
+ip_rampdown_rate = 0.5
+flattop = 3600.0
+density_fg = 0.65
+tritium_frac = 0.5
+nbi = 0.0
+ecrh = 15.0
+icrh = 35.0
+ecrh_rho = 0.3
+heating_at = 0.5
+fuel_mode = "pellet"
+seeding = true
+seed_species = "Ne"
+q_div_target = 9.0

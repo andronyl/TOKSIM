@@ -1,0 +1,89 @@
+# DEMO-class pulsed electricity-producing tokamak: 2 h flat-top, breeding
+# blanket, helium-cooled, steam cycle (R=9.0 m, a=2.9 m, B=5.86 T, Ip=18 MA).
+
+[machine]
+name = "DPP-1  Demonstration Power Plant"
+description = "2 GW(th) pulsed power plant, 2 h burn, He-cooled breeding blanket, ~500 MW(e) net"
+R0 = 9.0
+a = 2.9
+kappa = 1.65
+delta = 0.33
+kappa_max = 1.80
+b0 = 5.86
+ip_max = 19.0
+h98 = 1.05
+beta_n_limit = 3.4
+lowz_species = "Be"
+lowz_conc = 0.0
+t_cq_min_ms = 80.0
+
+[magnets]
+tf_type = "LTS"
+tf_op_temp = 4.5
+tf_tcs = 6.5
+tf_ramp_time = 60.0
+tf_dump_tau = 27.0
+tf_stored_energy = 140.0
+tf_heat_capacity = 2500.0
+cs_flux = 420.0
+cs_vmax = 25.0
+cs_recharge_rate = 1.5
+cryo_capacity = 130.0
+cryo_static = 50.0
+nuclear_heating = 0.012
+cryo_cop = 250.0
+
+[heating]
+nbi_max = 50.0
+nbi_energy = 800.0
+nbi_units = 2
+nbi_eff = 0.33
+ecrh_max = 50.0
+ecrh_freq = 204.0
+ecrh_units = 50
+icrh_max = 0.0
+
+[fuelling]
+gas_max = 600.0
+pellet_size = 60.0
+pellet_max_hz = 16.0
+pellet_speed = 500.0
+seed_max = 4.0
+
+[blanket]
+multiplication = 1.27
+tbr = 1.10
+coolant = "He"
+t_in = 300.0
+t_out_design = 500.0
+p_th_design = 2000.0
+heat_capacity = 3000.0
+conversion = true
+eta_design = 0.36
+pump_frac = 0.06
+divertor_spread = 110.0
+divertor_q_limit = 10.0
+
+[site]
+base_load = 70.0
+tritium_plant = 20.0
+t_storage = 5000.0
+t_invessel_limit = 1000.0
+
+[pulse]
+ip_flattop = 18.0
+ip_breakdown = 0.6
+ip_ramp_rate = 0.2
+ip_rampdown_rate = 0.15
+flattop = 7200.0
+density_fg = 0.85
+tritium_frac = 0.5
+nbi = 50.0
+ecrh = 50.0
+icrh = 0.0
+ecrh_rho = 0.4
+heating_at = 0.6
+fuel_mode = "pellet"
+seeding = true
+seed_species = "Ar"
+q_div_target = 7.0

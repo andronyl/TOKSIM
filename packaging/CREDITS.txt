@@ -1,0 +1,25 @@
+Third-party components shipped in this bundle
+=============================================
+
+Piper speech synthesis, release 2023.11.14-2 (directory piper/)
+  https://github.com/rhasspy/piper
+  MIT licence - licenses/piper-MIT.txt
+  Includes:
+    piper-phonemize - MIT licence - licenses/piper-phonemize-MIT.txt
+    ONNX Runtime 1.14.1 - MIT licence - licenses/onnxruntime-MIT.txt
+    eSpeak NG (libespeak-ng / espeak-ng.dll and espeak-ng-data) -
+      GNU General Public License v3 - licenses/espeak-ng-GPL-3.0.txt
+      Corresponding source: https://github.com/rhasspy/espeak-ng
+      (the fork built by Piper 2023.11.14-2). eSpeak NG runs as part of
+      the separate piper program; TOKSIM starts it as an external process.
+
+Voice en_GB-northern_english_male-medium (directory voices/)
+  https://huggingface.co/rhasspy/piper-voices
+  Trained on the "Northern English male" recordings of OpenSLR 83,
+  CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/);
+  fine-tuned from the Piper en_US lessac voice. Model card:
+  licenses/voice-MODEL_CARD.txt. If you redistribute the voice, keep this
+  attribution and share it under the same licence.
+
+TOKSIM itself is built with Rust and the egui / eframe, cpal, serde, clap
+and chrono crates (MIT / Apache-2.0).

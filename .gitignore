@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+result
+result-*
+.pytest_cache/
+*.tsim
+toksim_trend.csv
+target/
+*.toksim
+*.hist
+*.wav

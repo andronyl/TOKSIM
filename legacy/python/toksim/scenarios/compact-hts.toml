@@ -1,0 +1,82 @@
+# Compact high-field tokamak with HTS magnets (SPARC-class design point:
+# R=1.85 m, a=0.57 m, B=12.2 T, Ip=8.7 MA).  Short pulses, ICRF heating only.
+
+[machine]
+name = "CHF-1  Compact High-Field HTS"
+description = "Q>2 compact burning plasma experiment, 10 s flat-top, ICRF only"
+R0 = 1.85
+a = 0.57
+kappa = 1.75
+delta = 0.54
+kappa_max = 1.95
+b0 = 12.2
+ip_max = 8.7
+h98 = 1.0
+beta_n_limit = 3.0
+lowz_species = "Be"
+lowz_conc = 0.005
+t_cq_min_ms = 3.0
+
+[magnets]
+tf_type = "HTS"
+tf_op_temp = 20.0
+tf_tcs = 30.0
+tf_ramp_time = 30.0
+tf_dump_tau = 4.0
+tf_stored_energy = 4.0
+tf_heat_capacity = 2500.0
+cs_flux = 55.0            # usable CS + PF flux swing
+cs_vmax = 30.0
+cs_recharge_rate = 1.0
+cryo_capacity = 25.0
+cryo_static = 10.0
+nuclear_heating = 0.020
+cryo_cop = 30.0
+
+[heating]
+nbi_max = 0.0
+ecrh_max = 0.0
+icrh_max = 25.0
+icrh_eff = 0.6
+
+[fuelling]
+gas_max = 150.0
+pellet_size = 3.0
+pellet_max_hz = 20.0
+pellet_speed = 600.0
+seed_max = 2.0
+
+[blanket]
+multiplication = 1.0
+coolant = "H2O"
+t_in = 25.0
+t_out_design = 60.0
+p_th_design = 200.0
+heat_capacity = 60.0
+conversion = false
+pump_frac = 0.02
+divertor_spread = 60.0
+divertor_q_limit = 15.0
+
+[site]
+base_load = 25.0
+tritium_plant = 4.0
+t_storage = 50.0
+t_invessel_limit = 50.0
+
+[pulse]
+ip_flattop = 8.7
+ip_breakdown = 0.3
+ip_ramp_rate = 1.0
+ip_rampdown_rate = 1.2
+flattop = 10.0
+density_fg = 0.37
+tritium_frac = 0.5
+nbi = 0.0
+ecrh = 0.0
+icrh = 25.0
+heating_at = 0.5
+fuel_mode = "pellet"
+seeding = true
+seed_species = "Ne"
+q_div_target = 10.0

@@ -1,0 +1,413 @@
+//! Headless command-line interface: list, show, run.
+use std::time::Instant;
+
+use clap::{Parser, Subcommand};
+use toksim_core::config::{builtin_scenarios, dump_toml, from_toml_str, resolve};
+use toksim_core::engine::{Command, Engine, Phase};
+use toksim_core::plant::magnets::TfState;
+
+#[derive(Parser)]
+#[command(name = "toksim", version = toksim_core::VERSION, about = "TOKSIM research site simulator: tokamak, hadron collider and small PWR")]
+pub struct Cli {
+    #[command(subcommand)]
+    pub cmd: Option<Cmd>,
+}
+
+#[derive(Subcommand)]
+pub enum Cmd {
+    /// Start the operator workstation (default)
+    Gui {
+        /// Built-in scenario name or path to a .toml file
+        scenario: Option<String>,
+        /// Start with a fresh plant instead of the saved plant state
+        #[arg(long)]
+        fresh: bool,
+        /// Disable all audio output
+        #[arg(long)]
+        mute: bool,
+        /// Initial simulation speed (instructor setting; 0 = maximum)
+        #[arg(long, default_value_t = 1.0)]
+        speed: f64,
+        /// Also serve the site to other workstations on the network
+        #[arg(long)]
+        host: bool,
+        /// TCP port when hosting
+        #[arg(long, default_value_t = crate::net::DEFAULT_PORT)]
+        port: u16,
+        /// Session password for joining stations (empty = none)
+        #[arg(long, default_value = "")]
+        password: String,
+        /// Operator name shown to other stations
+        #[arg(long, default_value = "op1")]
+        name: String,
+        /// Desk: supervisor, tokamak, collider, experiments, smr, utilities, instructor
+        #[arg(long, default_value = "supervisor")]
+        desk: String,
+        /// Role: operator, supervisor, engineer, instructor
+        #[arg(long, default_value = "operator")]
+        role: String,
+        /// Team / crew name shown in multiplayer
+        #[arg(long, default_value = "")]
+        team: String,
+    },
+    /// Join a site hosted by another workstation or a dedicated server
+    Join {
+        /// host[:port]
+        server: String,
+        #[arg(long, default_value = "op")]
+        name: String,
+        /// Desk: supervisor, tokamak, collider, experiments, smr, utilities, instructor
+        #[arg(long, default_value = "supervisor")]
+        desk: String,
+        /// Role: operator, supervisor, engineer, instructor
+        #[arg(long, default_value = "operator")]
+        role: String,
+        /// Team / crew name
+        #[arg(long, default_value = "")]
+        team: String,
+        #[arg(long, default_value = "")]
+        password: String,
+        #[arg(long)]
+        mute: bool,
+    },
+    /// Run the site headless and serve it to workstations (dedicated server)
+    Server {
+        /// Tokamak scenario (the collider and the SMR are always part of the site)
+        scenario: Option<String>,
+        #[arg(long, default_value_t = crate::net::DEFAULT_PORT)]
+        port: u16,
+        /// Address to listen on
+        #[arg(long, default_value = "0.0.0.0")]
+        bind: String,
+        #[arg(long, default_value = "")]
+        password: String,
+        #[arg(long)]
+        fresh: bool,
+        #[arg(long, default_value_t = 1.0)]
+        speed: f64,
+    },
+    /// List built-in scenarios
+    List,
+    /// Print the fully resolved scenario configuration as TOML
+    Show { scenario: String },
+    /// Run pulses headless
+    Run {
+        scenario: String,
+        #[arg(long, default_value_t = 1)]
+        pulses: u32,
+        /// Override flat-top duration [s]
+        #[arg(long)]
+        flattop: Option<f64>,
+        /// Override tritium fraction
+        #[arg(long)]
+        tritium: Option<f64>,
+        /// Simulated time limit [s]
+        #[arg(long = "max-time", default_value_t = 1.0e5)]
+        max_time: f64,
+        /// Status print interval [s]
+        #[arg(long, default_value_t = 10.0)]
+        interval: f64,
+        /// Write trend data to CSV
+        #[arg(long)]
+        csv: Option<String>,
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+        #[arg(long)]
+        quiet: bool,
+        /// Do not write the pulse archive
+        #[arg(long = "no-archive")]
+        no_archive: bool,
+        /// Instructor malfunction to insert at flat-top (key, see `toksim malfunctions`)
+        #[arg(long)]
+        malfunction: Vec<String>,
+        /// Save the final plant state (loadable as an initial condition)
+        #[arg(long = "save-state")]
+        save_state: Option<String>,
+    },
+    /// List instructor malfunctions
+    Malfunctions,
+    /// Audio system check: render alarm signals, ambience and a PA test call
+    AudioCheck {
+        /// Write the rendered sequence to a WAV file
+        #[arg(long)]
+        out: Option<String>,
+        /// Text of the PA test announcement
+        #[arg(long, default_value = "This is a test of the public address system. This is a test.")]
+        say: String,
+    },
+}
+
+pub fn list() -> i32 {
+    for (name, text) in builtin_scenarios() {
+        match from_toml_str(text, name) {
+            Ok(c) => {
+                let m = &c.machine;
+                println!("{:20} {:36} R0={:4.2} a={:4.2} B0={:5.2} T  Ip={:5.2} MA", name, m.name, m.r0, m.a, m.b0, c.pulse.ip_flattop);
+            }
+            Err(e) => eprintln!("toksim: {e}"),
+        }
+    }
+    0
+}
+
+pub fn show(scenario: &str) -> i32 {
+    match resolve(scenario) {
+        Ok(c) => {
+            print!("{}", dump_toml(&c));
+            0
+        }
+        Err(e) => {
+            eprintln!("toksim: {e}");
+            2
+        }
+    }
+}
+
+fn status(e: &Engine) -> String {
+    let v = &e.v;
+    format!(
+        "t={:9.2}s  {:<20} Ip={:6.2}MA  ne={:5.2}  Te0={:5.1}keV  W={:6.0}MJ  Pfus={:7.1}MW  Q={:5.2}  {}  bN={:4.2}  qdiv={:5.1}  Pnet={:7.1}MW",
+        e.t,
+        e.phase.label(),
+        v.ip,
+        v.nbar,
+        v.te0,
+        v.w_th,
+        v.p_fus,
+        v.q_plasma,
+        v.mode,
+        v.beta_n,
+        v.q_div,
+        v.p_net
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn run(
+    scenario: &str,
+    pulses: u32,
+    flattop: Option<f64>,
+    tritium: Option<f64>,
+    max_time: f64,
+    interval: f64,
+    csv: Option<String>,
+    seed: u64,
+    quiet: bool,
+    no_archive: bool,
+    malfunctions: &[String],
+    save_state: Option<String>,
+) -> i32 {
+    let mut cfg = match resolve(scenario) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("toksim: {e}");
+            return 2;
+        }
+    };
+    if let Some(f) = flattop {
+        cfg.pulse.flattop = f;
+    }
+    if let Some(t) = tritium {
+        cfg.pulse.tritium_frac = t;
+    }
+    if let Err(e) = cfg.validate() {
+        eprintln!("toksim: {e}");
+        return 2;
+    }
+    let mut mfs = Vec::new();
+    for k in malfunctions {
+        match toksim_core::engine::Malfunction::from_key(k) {
+            Some(m) => mfs.push(m),
+            None => {
+                eprintln!("toksim: unknown malfunction '{k}' (see `toksim malfunctions`)");
+                return 2;
+            }
+        }
+    }
+    let mut e = Engine::new(cfg, seed, !no_archive);
+    e.auto_cycle = pulses > 1;
+    let _ = e.command(Command::TfEnergise);
+    let wall = Instant::now();
+    let mut last_print = -1e9;
+    let mut n_log = e.log.serial;
+    let mut started = false;
+    let mut injected = false;
+    while e.t < max_time {
+        e.step();
+        if e.mag.tf_state == TfState::AtField && e.phase == Phase::Idle && !started {
+            if let Err(m) = e.start_pulse() {
+                eprintln!("toksim: {m}");
+            }
+            started = true;
+        }
+        if !injected && e.phase == Phase::FlatTop && e.phase_t > 5.0 && !mfs.is_empty() {
+            e.info.role = toksim_core::engine::Role::Instructor;
+            for m in &mfs {
+                let _ = e.command(Command::InjectMalfunction(*m));
+            }
+            injected = true;
+        }
+        if !quiet {
+            for le in e.log.since(n_log) {
+                println!("{:10.2}  {:5}  {:11} {}", le.t, le.severity.label(), le.source, le.text);
+            }
+            n_log = e.log.serial;
+            if e.t - last_print >= interval {
+                last_print = e.t;
+                println!("   {}", status(&e));
+            }
+        }
+        if e.pulses.len() as u32 >= pulses && matches!(e.phase, Phase::Idle | Phase::Dwell | Phase::PostDisruption) {
+            if mfs.is_empty() {
+                break;
+            }
+            if e.t > e.pulses.last().map(|p| p.t_end).unwrap_or(0.0) + 120.0 {
+                break;
+            }
+        }
+    }
+    let wall = wall.elapsed().as_secs_f64();
+    if let Some(path) = save_state {
+        match e.save_json(std::path::Path::new(&path)) {
+            Ok(()) => println!("plant state written to {path}"),
+            Err(err) => eprintln!("toksim: state save failed: {err}"),
+        }
+        // historian next to the state (restored with it by the workstation)
+        let hist = std::path::Path::new(&path).with_extension("hist");
+        if let Err(err) = e.trend.save_bin(&hist, 40_000) {
+            eprintln!("toksim: historian save failed: {err}");
+        }
+    }
+    if let Some(path) = csv {
+        match e.export_csv(std::path::Path::new(&path), None) {
+            Ok(()) => println!("trend data written to {path}"),
+            Err(err) => eprintln!("toksim: CSV export failed: {err}"),
+        }
+    }
+    println!();
+    println!(
+        "{:>5} {:>8} {:>8} {:>7} {:>9} {:>6} {:>7} {:>9} {:>6}  termination",
+        "pulse", "dur[s]", "flat[s]", "Ip[MA]", "Pfus[MW]", "Q", "W[MJ]", "Efus[GJ]", "ELMs"
+    );
+    for p in &e.pulses {
+        println!(
+            "{:5} {:8.1} {:8.1} {:7.2} {:9.1} {:6.2} {:7.0} {:9.2} {:6}  {}",
+            p.pulse, p.duration, p.t_flattop, p.max_ip, p.max_pfus, p.max_q, p.max_w, p.e_fus, p.elms, p.reason
+        );
+    }
+    for r in &e.info.reports {
+        println!("\n{} {}  {}", r.id, r.title, r.initiating);
+        for c in r.causes.iter().skip(1) {
+            println!("    cause: {c}");
+        }
+        for c in &r.consequences {
+            println!("    consequence: {c}");
+        }
+        for a in &r.actions {
+            println!("    action: {a}");
+        }
+    }
+    println!("\nsimulated {:.1} s in {:.1} s wall-clock ({:.1}x real time)", e.t, wall, e.t / wall.max(1e-9));
+    0
+}
+
+pub fn malfunctions() -> i32 {
+    for m in toksim_core::engine::Malfunction::ALL {
+        println!("{:14} {:12} {}", m.key(), m.category(), m.description());
+    }
+    println!();
+    println!("collider (HCR-18):");
+    for m in toksim_core::collider::ColMalfunction::ALL {
+        println!("{:14} {:12} {}", m.key(), m.category(), m.description());
+    }
+    println!();
+    println!("SMR-1:");
+    for m in toksim_core::smr::SmrMalfunction::ALL {
+        println!("{:14} {:12} {}", m.key(), m.category(), m.description());
+    }
+    0
+}
+
+pub fn parse_role(s: &str) -> Result<toksim_core::engine::Role, String> {
+    use toksim_core::engine::Role;
+    match s.to_ascii_lowercase().as_str() {
+        "operator" | "op" => Ok(Role::Operator),
+        "supervisor" | "ss" => Ok(Role::Supervisor),
+        "engineer" | "eng" => Ok(Role::Engineer),
+        "instructor" | "inst" => Ok(Role::Instructor),
+        other => Err(format!("unknown role {other} (operator, supervisor, engineer, instructor)")),
+    }
+}
+
+pub fn parse_operator(name: &str, desk: &str, role: &str, team: &str) -> Result<toksim_core::site::Operator, String> {
+    let desk = toksim_core::site::Desk::parse(desk)
+        .ok_or_else(|| format!("unknown desk {desk} (supervisor, tokamak, collider, experiments, smr, utilities, instructor)"))?;
+    Ok(toksim_core::site::Operator { name: name.to_string(), role: parse_role(role)?, desk, team: team.trim().chars().take(16).collect() })
+}
+
+/// Dedicated server: the site runs here, workstations join it.
+pub fn server(scenario: Option<String>, bind: &str, port: u16, password: &str, fresh: bool, speed: f64) -> i32 {
+    let name = scenario.unwrap_or_else(|| "large-sc-tokamak".into());
+    let cfg = match resolve(&name) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("toksim: {e}");
+            return 2;
+        }
+    };
+    let (site, msg) = crate::persist::load_site(cfg, fresh);
+    println!("{msg}");
+    let sim = crate::app::sim::Sim::start(site);
+    sim.ctrl().speed = speed;
+    let addr = format!("{bind}:{port}");
+    let server = match crate::net::Server::start(sim.site.clone(), sim.ctrl.clone(), &addr, password, None) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("toksim: {e}");
+            return 1;
+        }
+    };
+    println!("TOKSIM site server {} on {}{}", toksim_core::VERSION, server.addr, if password.is_empty() { " (no password)" } else { " (password set)" });
+    println!("workstations: toksim join <this-machine>:{port} --desk <desk> --name <name>");
+    let site = sim.site.clone();
+    let _ = ctrlc::set_handler(move || {
+        let s = site.lock().unwrap_or_else(|p| p.into_inner());
+        match crate::persist::save_site(&s) {
+            Ok(p) => eprintln!("toksim: site saved ({})", p.display()),
+            Err(e) => eprintln!("toksim: {e}"),
+        }
+        std::process::exit(0);
+    });
+    let mut last_save = Instant::now();
+    let mut last_status = Instant::now() - std::time::Duration::from_secs(60);
+    loop {
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        for m in server.drain_log() {
+            println!("{m}");
+        }
+        if last_status.elapsed().as_secs() >= 60 {
+            last_status = Instant::now();
+            let s = sim.lock();
+            let (class, _) = s.emergency();
+            let c = sim.ctrl().clone();
+            println!(
+                "{}  {:.1}x  stations {}  TOK {}  HCR {}  SMR {:.0} % {}  {}",
+                s.clock(),
+                c.rtf,
+                server.roster().len(),
+                s.tok.phase.label(),
+                s.col.mode.label(),
+                s.smr.v.n * 100.0,
+                if s.smr.tripped { "TRIPPED" } else { "" },
+                class
+            );
+        }
+        if last_save.elapsed().as_secs() >= 120 {
+            last_save = Instant::now();
+            let s = sim.lock();
+            if let Err(e) = crate::persist::save_site(&s) {
+                eprintln!("toksim: {e}");
+            }
+        }
+    }
+}

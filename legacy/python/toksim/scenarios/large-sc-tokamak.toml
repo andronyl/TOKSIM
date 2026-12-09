@@ -1,0 +1,90 @@
+# Large superconducting tokamak, Q=10 inductive baseline.
+# Machine parameters are representative of the ITER-class design point
+# (R=6.2 m, a=2.0 m, B=5.3 T, Ip=15 MA).  Experimental device: no power conversion.
+
+[machine]
+name = "LSC-1  Large SC Tokamak"
+description = "Q=10 inductive baseline, 400 s flat-top, 50 MW H&CD, Ne-seeded partially detached divertor"
+R0 = 6.2
+a = 2.0
+kappa = 1.70
+delta = 0.33
+kappa_max = 1.86
+b0 = 5.3
+ip_max = 17.0
+h98 = 0.9
+beta_n_limit = 3.5
+lowz_species = "Be"
+lowz_conc = 0.02
+t_cq_min_ms = 50.0
+
+[magnets]
+tf_type = "LTS"
+tf_op_temp = 4.5
+tf_tcs = 6.5
+tf_ramp_time = 45.0
+tf_dump_tau = 11.0
+tf_stored_energy = 41.0
+cs_flux = 300.0
+cs_vmax = 20.0
+cs_recharge_rate = 3.0
+cryo_capacity = 75.0
+cryo_static = 30.0
+nuclear_heating = 0.030
+cryo_cop = 250.0
+
+[heating]
+nbi_max = 33.0
+nbi_energy = 1000.0
+nbi_units = 2
+nbi_eff = 0.35
+ecrh_max = 20.0
+ecrh_freq = 170.0
+ecrh_units = 24
+icrh_max = 20.0
+
+[fuelling]
+gas_max = 400.0
+pellet_size = 30.0
+pellet_max_hz = 16.0
+pellet_speed = 300.0
+
+[blanket]
+multiplication = 1.0
+tbr = 0.0
+coolant = "H2O"
+t_in = 100.0
+t_out_design = 150.0
+p_th_design = 1000.0
+heat_capacity = 1200.0
+conversion = false
+pump_frac = 0.02
+divertor_spread = 100.0
+divertor_q_limit = 10.0
+
+[site]
+base_load = 110.0
+tritium_plant = 15.0
+t_storage = 3000.0
+t_invessel_limit = 700.0
+
+[pulse]
+ip_flattop = 15.0
+ip_breakdown = 0.5
+ip_ramp_rate = 0.25
+ip_rampdown_rate = 0.20
+flattop = 400.0
+density_fg = 0.85
+tritium_frac = 0.5
+nbi = 33.0
+ecrh = 17.0
+icrh = 20.0
+ecrh_rho = 0.35
+heating_at = 0.6
+fuel_mode = "mixed"
+seeding = true
+seed_species = "Ne"
+q_div_target = 7.0
+rmp = false
+pfus_control = true
+pfus_target = 500.0

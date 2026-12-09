@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=TOKSIM
+GenericName=Research Site Simulator
+Comment=Research site control room: tokamak, hadron collider and small PWR
+Exec=toksim gui
+Icon=toksim
+Terminal=false
+Categories=Science;Physics;Education;
+Keywords=fusion;tokamak;plasma;collider;reactor;PWR;simulator;

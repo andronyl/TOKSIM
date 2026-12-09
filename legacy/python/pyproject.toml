@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "toksim"
+version = "1.0.0"
+description = "Integrated tokamak fusion power plant simulator with operator console"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+gui = ["PySide6>=6.5"]
+test = ["pytest>=7"]
+
+[project.scripts]
+toksim = "toksim.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["toksim*"]
+
+[tool.setuptools.package-data]
+toksim = ["scenarios/*.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

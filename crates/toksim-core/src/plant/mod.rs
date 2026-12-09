@@ -1,0 +1,16 @@
+//! Plant systems.
+pub mod confinement;
+pub mod cooling;
+pub mod cryostat;
+pub mod divertor;
+pub mod electrical;
+pub mod fire;
+pub mod fuelling;
+pub mod health;
+pub mod heating;
+pub mod magnets;
+pub mod maintenance;
+pub mod pht;
+pub mod reliability;
+pub mod tritium;
+pub mod vessel;
