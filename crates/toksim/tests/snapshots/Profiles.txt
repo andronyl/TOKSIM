@@ -1,0 +1,3 @@
+# PROFILES
+    0     1  LSC-1 TOKAMAK  /  PROFILES
+    0    30  No plasma: profile diagnostics idle.

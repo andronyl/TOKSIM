@@ -1,0 +1,68 @@
+# OPERATIONS
+    0     1  SITE  /  OPERATIONS
+    0    34  MAINTENANCE PLAN (ALL FACILITIES)
+    6    63  Flywheel MG bearing inspection
+  342    63  PLAN JOB
+    0    86  KY (DANGER PREDICTION) BEFORE RELEASE
+    0   104  No open jobs. Plan a job, then hold its KY here before releasing it.
+    0   125  EXPERIMENT SCHEDULE
+    0   146  01-14 14:00 LSC physics campaign day 1
+  334   146  0.0/6 pulses PLANNED
+    0   167  01-14 06:00 HCR-18 physics fills day 1
+  334   167  0.0/400 pb-1 RUNNING
+    0   188  01-15 14:00 LSC physics campaign day 2
+  334   188  0.0/6 pulses PLANNED
+    0   209  01-15 06:00 HCR-18 physics fills day 2
+  334   209  0.0/400 pb-1 PLANNED
+    0   230  01-16 14:00 LSC physics campaign day 3
+  334   230  0.0/6 pulses PLANNED
+    0   251  01-16 06:00 HCR-18 physics fills day 3
+  334   251  0.0/400 pb-1 PLANNED
+    0   272  01-17 14:00 LSC physics campaign day 4
+  334   272  0.0/6 pulses PLANNED
+    0   293  01-17 06:00 HCR-18 physics fills day 4
+  334   293  0.0/400 pb-1 PLANNED
+    0   314  01-18 14:00 LSC physics campaign day 5
+  334   314  0.0/6 pulses PLANNED
+    0   335  01-18 06:00 HCR-18 physics fills day 5
+  334   335  0.0/400 pb-1 PLANNED
+    0   356  01-19 06:00 HCR-18 physics fills day 6
+  334   356  0.0/400 pb-1 PLANNED
+  334   377  0.0/400 pb-1 PLANNED
+  334   398  0.0/7000 MWh RUNNING
+  330   419  0.0/40000 GBq RUNNING
+  343   440  0.0/110 MWh RUNNING
+    0   366  closed blocks delivered: 100 %
+  703    34  SITE BUDGET
+  703    54  Electricity (net of export)
+  886    54  158
+  896    54  EUR
+  703    74  Helium
+  886    74  0
+  896    74  EUR
+  703    94  Waste disposal
+  886    94  0
+  896    94  EUR
+  703   114  Staff
+  886   114  141
+  896   114  EUR
+  703   134  Maintenance
+  886   134  0
+  896   134  EUR
+  703   154  Isotope revenue
+  886   154  -0
+  896   154  EUR
+  703   174  Total spent
+  886   174  299
+  896   174  EUR
+  703   194  Budget to date
+  886   194  533
+  896   194  EUR
+  793   215  56 % of budget to date
+  703   236  SHIFT HANDOVER MEETING (引継ぎ)
+  703   254  last handover 0.0 h ago (shift length 8 h)
+  709   273  OPEN HANDOVER MEETING
+  703   292  point-and-call: 0 confirmed, 0 skipped  |  KY: 0 held, 0 hazards missed  |  near misses 0, injuries 0
+  703   311  SHIFT HANDOVER
+  709   331  notes for the next shift
+  709   367  FILE HANDOVER REPORT

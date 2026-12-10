@@ -1,0 +1,92 @@
+# COOLING
+    0     1  LSC-1 TOKAMAK  /  COOLING
+ 1373     2  ALL
+ 1338     2  1 h
+ 1283     2  30 min
+ 1227     2  10 min
+ 1178     2  5 min
+ 1129     2  2 min
+ 1081     2  1 min
+ 1069     4  TREND WINDOW
+   33    54  FIRST WALL / BLANKET
+   34    73  component   100 C
+   34    89  heat load    0.0 MW
+   34   106  in-vsl leak   0.0 kg/s
+  330    84  FW-IV-1
+  598    99  FW-P-A
+  598   183  FW-P-B
+  845    54  FW LOOP / PRIMARY HX
+  846    73  flow       100 %
+  846    89  pressure  4.00 MPa
+  846   106  T in/out  100/ 100 C
+  846   123  inventory   100 %
+  846   140  coolant  H2O
+  846   157  ex-vsl leak   0.0 kg/s
+  846   173  pressuriser NORMAL
+   33   348  DIVERTOR CASSETTES
+   34   367  component   100 C
+   34   383  heat load    0.0 MW
+   34   400  in-vsl leak   0.0 kg/s
+  327   378  DIV-IV-1
+  595   393  DIV-P-A
+  595   477  DIV-P-B
+  845   348  DIVERTOR LOOP HX
+  846   367  flow       100 %
+  846   383  pressure  4.00 MPa
+  846   400  T in/out  100/ 100 C
+  846   417  inventory   100 %
+  846   434  coolant  H2O
+  846   451  ex-vsl leak   0.0 kg/s
+  846   467  pressuriser NORMAL
+ 1223    54  TURBINE
+ 1224    73  NOT INSTALLED
+ 1224    89  0 MWe
+ 1224   106  sink 100 %
+  623   303  decay heat 0.00 MW
+   38   721  0
+   32   676  50
+   26   630  100
+   42   729  -0
+  149   729  20
+  256   729  40
+  362   729  60
+  469   729  80
+  573   729  100
+  623   659  PPS-01 trip
+    4   605  Coolant flow  [%]
+  125   605  FW 100.0
+  202   605  DIV 100.0
+  741   721  0
+  735   671  50
+  729   621  100
+  745   729  -0
+  852   729  20
+  959   729  40
+ 1065   729  60
+ 1172   729  80
+ 1276   729  100
+  707   605  Component temperature  [C]
+  891   605  FW 100.0
+  968   605  DIV 100.0
+   38   854  0
+   38   809  2
+   38   763  4
+   42   862  -0
+  149   862  20
+  256   862  40
+  362   862  60
+  469   862  80
+  573   862  100
+    4   748  First wall loop pressure  [MPa]
+  178   748  4.000
+  711   854  -0.001
+  741   809  0
+  717   763  0.001
+  745   862  -0
+  852   862  20
+  959   862  40
+ 1065   862  60
+ 1172   862  80
+ 1276   862  100
+  707   748  Decay heat  [MW]
+  814   748  0

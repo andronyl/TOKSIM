@@ -1,0 +1,90 @@
+# RPV / RECIRC / FEED
+    0     1  SBR-1 REACTOR  /  RPV / RECIRC / FEED
+ 1373     2  ALL
+ 1338     2  1 h
+ 1283     2  30 min
+ 1227     2  10 min
+ 1178     2  5 min
+ 1129     2  2 min
+ 1081     2  1 min
+ 1069     4  TREND WINDOW
+    0    34  REACTOR PRESSURE VESSEL
+    0    54  dome pressure
+  270    54  7.000
+  280    54  MPa
+    0    74  water temperature / saturation
+  270    74  287.0 / 287.0
+  280    74  C
+    0    94  heat-up / cooldown rate
+  270    94  +0.1
+  280    94  C/h
+    0   114  narrow range level
+  270   114  +4.62
+  280   114  m
+    0   134  fuel zone level
+  270   134  +4.62
+  280   134  m
+    0   154  core flow
+  270   154  100.0
+  280   154  %
+    0   174  steam flow
+  270   174  97.6
+  280   174  kg/s
+    0   194  feedwater flow / temperature
+  270   194  95.1 /  215
+  280   194  kg/s / C
+    0   214  CRD flow
+  270   214  2.0
+  280   214  kg/s
+    0   233  level set points: L8 5.1  L7 4.9  L4 4.40  L3 4.15  L2 3.5  L1.5 2.9  L1 1.5 m above the top of the fuel
+    6   249  head vent closed
+  118   249  RWCU IN SERVICE
+  229   249  reject
+  273   249  0.0
+  291   249  kg/s
+    6   270  CRD pump
+   83   270  CRD flow maximised
+  703    34  RECIRCULATION (jet pumps)
+  721    54  RIP-A
+  753    54  speed 100.0 %  demand 100.0 %
+  957    54  stop
+ 1000    54  100.0
+ 1031    54  %
+  721    76  RIP-B
+  753    76  speed 100.0 %  demand 100.0 %
+  957    75  stop
+ 1000    75  100.0
+ 1031    75  %
+  709    96  MASTER FLOW AUTO (load following)
+  930    96  demand  100 %
+  703   119  FEEDWATER
+  721   140  FWP-A
+  766   139  stop
+  721   160  FWP-B
+  765   160  stop
+  709   181  AUTO
+  760   181  3-ELEMENT
+  836   181  level set
+  894   181  4.60
+  918   181  m
+   38   436  0
+   32   403  25
+   32   371  50
+   32   339  75
+   26   307  100
+   42   445  -0
+  154   445  10
+  266   445  20
+  378   445  30
+  490   445  40
+  602   445  50
+  714   445  60
+  826   445  70
+  938   445  80
+ 1050   445  90
+ 1159   445  100
+ 1271   445  110
+   34   291  level m 4.622
+  142   291  pressure MPa 7.000
+  281   291  feed kg/s 95.10
+  402   291  steam kg/s 97.62

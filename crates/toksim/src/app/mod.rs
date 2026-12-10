@@ -31,6 +31,8 @@ mod offsite;
 mod practice;
 mod rr;
 pub mod sim;
+#[cfg(test)]
+mod snapshots;
 pub mod style;
 pub mod widgets;
 

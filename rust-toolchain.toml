@@ -2,6 +2,6 @@
 # clippy's lint set and the release binaries reproducible; bump it on purpose.
 [toolchain]
 channel = "1.97.0"
-components = ["clippy", "rustfmt"]
+components = ["clippy", "rustfmt", "llvm-tools-preview"]
 targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-gnu"]
 profile = "minimal"

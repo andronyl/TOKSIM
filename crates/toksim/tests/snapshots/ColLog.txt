@@ -1,0 +1,8 @@
+# LOGBOOK
+    0     1  HCR-18 COLLIDER  /  LOGBOOK
+    6    32  ALL
+   45    32  WARN+
+  106    32  ALARM
+  171    32  shift log entry
+  667    32  ADD ENTRY
+    0    51  2031-01-14 06:00:00  INFO   HCR            HCR-18: magnets at injection current, no beam

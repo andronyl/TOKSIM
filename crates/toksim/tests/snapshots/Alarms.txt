@@ -1,0 +1,26 @@
+# ALARMS
+    0     1  LSC-1 TOKAMAK  /  ALARMS
+    0    32  alarms raised in the last 10 min: 0   (EEMUA 191 target: < 10 per 10 min)
+  517    32  ACKNOWLEDGE ALL
+    0    55  ALARM SUMMARY
+    0    76  Prio
+   48    76  Time
+   96    76  Tag
+  144    76  Description
+  206    76  State
+    0    94  No alarms.
+  703    55  ALARM DETAIL (rationalisation)
+  703    77  ALARM DATABASE
+  709    98  HIGH  PL-Q95-LO      q95 below 2.5 - kink stability margin low
+  709   118  MED   PL-FGW-HI      Greenwald fraction above 0.95
+  709   140  HIGH  PL-FGW-HIHI    Greenwald fraction above 1.05 - density limit
+  709   160  HIGH  PL-BETAN-HI    beta_N above 90% of stability limit
+  709   182  MED   PL-NTM         neoclassical tearing mode active
+  709   202  HIGH  PL-LOCKED      locked mode detected
+  709   224  HIGH  PL-VS          vertical stability margin exhausted
+  709   244  HIGH  PL-DISR-RISK   disruption predictor above alarm threshold
+  709   266  MED   PL-PRAD-HI     core radiated fraction above 70%
+  709   286  LOW   PL-ZEFF-HI     Z_eff above 2.2
+  709   308  MED   PL-W-ACC       tungsten concentration above 3e-5 (accumulation)
+  709   328  LOW   PL-HE-HI       helium ash fraction above 6%
+  709   350  LOW   PL-HL-RISK     P_sep within 10% of L-H threshold in H-mode

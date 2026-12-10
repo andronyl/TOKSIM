@@ -1,0 +1,150 @@
+# H&CD
+    0     1  LSC-1 TOKAMAK  /  H&CD
+ 1373     2  ALL
+ 1338     2  1 h
+ 1283     2  30 min
+ 1227     2  10 min
+ 1178     2  5 min
+ 1129     2  2 min
+ 1081     2  1 min
+ 1069     4  TREND WINDOW
+    0    34  NEUTRAL BEAM INJECTION
+   92    54  STANDBY
+  242    54  faceplate
+    0    75  Installed power
+  169    75  33.0
+  179    76  MW
+    0    95  Units in service
+  169    95  2/2
+    0   115  Available
+  169   115  33.0
+  179   116  MW
+    0   135  Requested
+  169   135  0.0
+  179   136  MW
+    0   155  Delivered
+  169   155  0.00
+  179   156  MW
+    0   175  Wall-plug
+  169   175  5.7
+  179   176  MWe
+    0   195  Energy this pulse
+  169   195  0
+  179   196  MJ
+    0   215  Trips
+  169   215  0
+    0   235  Supply
+  169   235  AVAILABLE
+    0   255  Beam energy
+  169   255  1000
+  179   256  keV
+    0   275  Shine-through
+  169   275  0.00
+  179   276  %
+    0   295  Deposition rho
+  169   295  0.00
+  179   296  -
+    0   315  NB driven current
+  169   315  0.00
+  179   316  MA
+  469    34  ELECTRON CYCLOTRON
+  560    54  STANDBY
+  711    54  faceplate
+  469    75  Installed power
+  635    75  20.0
+  645    76  MW
+  469    95  Units in service
+  635    95  24/24
+  469   115  Available
+  635   115  20.0
+  645   116  MW
+  469   135  Requested
+  635   135  0.0
+  645   136  MW
+  469   155  Delivered
+  635   155  0.00
+  645   156  MW
+  469   175  Wall-plug
+  635   175  3.0
+  645   176  MWe
+  469   195  Energy this pulse
+  635   195  0
+  645   196  MJ
+  469   215  Trips
+  635   215  0
+  469   235  Supply
+  635   235  AVAILABLE
+  469   255  Frequency
+  635   255  170
+  645   256  GHz
+  469   275  Deposition rho
+  635   275  0.350
+  645   276  -
+  469   295  Steering
+  635   295  programme
+  469   315  Absorption
+  635   315  0.0
+  645   316  %
+  469   335  EC driven current
+  635   335  0.000
+  645   336  MA
+  937    34  ION CYCLOTRON
+ 1029    54  STANDBY
+ 1179    54  faceplate
+  937    75  Installed power
+ 1106    75  20.0
+ 1116    76  MW
+  937    95  Units in service
+ 1106    95  2/2
+  937   115  Available
+ 1106   115  20.0
+ 1116   116  MW
+  937   135  Requested
+ 1106   135  0.0
+ 1116   136  MW
+  937   155  Delivered
+ 1106   155  0.00
+ 1116   156  MW
+  937   175  Wall-plug
+ 1106   175  2.2
+ 1116   176  MWe
+  937   195  Energy this pulse
+ 1106   195  0
+ 1116   196  MJ
+  937   215  Trips
+ 1106   215  0
+  937   235  Supply
+ 1106   235  AVAILABLE
+  937   255  Antenna coupling
+ 1106   255  0.0
+ 1116   256  %
+  937   275  VSWR
+ 1106   275  1.00
+    2   492  -0.0010
+    2   462  -0.0005
+   38   433  0
+    8   403  0.0005
+    8   373  0.0010
+   42   500  -0
+  149   500  20
+  256   500  40
+  362   500  60
+  469   500  80
+  573   500  100
+    4   356  Injected power  [MW]
+  148   356  NBI 0
+  206   356  ECRH 0
+  269   356  ICRH 0
+  741   492  0
+  723   462  0.25
+  723   433  0.50
+  723   403  0.75
+  723   373  1.00
+  745   500  -0
+  852   500  20
+  959   500  40
+ 1065   500  60
+ 1172   500  80
+ 1276   500  100
+  707   356  ECRH deposition  [rho]
+  841   356  0.350

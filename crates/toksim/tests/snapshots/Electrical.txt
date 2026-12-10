@@ -1,0 +1,62 @@
+# ELECTRICAL
+    0     1  LSC-1 TOKAMAK  /  ELECTRICAL
+ 1373     2  ALL
+ 1338     2  1 h
+ 1283     2  30 min
+ 1227     2  10 min
+ 1178     2  5 min
+ 1129     2  2 min
+ 1081     2  1 min
+ 1069     4  TREND WINDOW
+  161    53  154 kV GRID  CONNECTED
+  195   142  MT-1
+  336   142  MT-2
+ 1181   185  CLASS IV ENERGISED
+  451   271  H&CD
+  443   288  11 MWe
+  591   271  CRYO
+  588   288  6 MWe
+  714   271  MAGNET PS
+  728   288  2 MWe
+  869   271  PUMPS
+  865   288  20 MWe
+ 1014   271  SITE
+ 1003   288  125 MWe
+  571   374  CLASS III A
+  309   470  EDG-A
+  312   482  STOP
+  300   513  STANDBY
+  364   405  FW-P-A  DS-A  VAC  I&C
+ 1134   374  CLASS III B
+  873   470  EDG-B
+  876   482  STOP
+  863   513  STANDBY
+  924   405  DIV-P-A  DS-B  VAC  I&C
+  165   538  CLASS II / UPS
+  166   556  battery   100 %
+  166   572  class II AVAILABLE
+  166   589  SBO time      0 s
+   20   838  -100
+   38   807  0
+   26   776  100
+   42   873  -0
+  149   873  20
+  256   873  40
+  362   873  60
+  469   873  80
+  573   873  100
+    4   739  Electrical power  [MWe]
+  160   739  gross 0
+  230   739  recirc 165.6
+  332   739  net -165.6
+  741   865  0
+  735   810  50
+  729   756  100
+  745   873  -0
+  852   873  20
+  959   873  40
+ 1065   873  60
+ 1172   873  80
+ 1276   873  100
+  707   739  Station battery  [%]
+  824   739  100.0

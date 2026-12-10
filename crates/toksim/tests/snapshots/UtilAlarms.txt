@@ -1,0 +1,23 @@
+# ALARMS
+    0     1  SITE UTILITIES  /  ALARMS
+    0    32  alarms raised in the last 10 min: 0
+  254    32  ACKNOWLEDGE ALL
+    0    55  ALARM SUMMARY
+    0    82  No alarms.
+  703    55  ALARM DETAIL (rationalisation)
+  703    77  ALARM DATABASE
+  709    98  HIGH  SITE-GRID        154 kV supply lost
+  709   118  EMERG SITE-DEAD        SITE 33 kV BUS DEAD
+  709   140  HIGH  SITE-ISLAND      site operating as an island on SBR-1
+  709   160  HIGH  SITE-FREQ-LO     site frequency low
+  709   182  MED   SITE-FREQ-HI     site frequency high
+  709   202  HIGH  SITE-UFLS        under-frequency load shedding operated
+  709   224  LOW   SITE-FEEDER      feeder breaker open (tripped or shed)
+  709   244  MED   SITE-FW-OOS      flywheel MG unavailable: pulses unbuffered
+  709   266  MED   SITE-SMR-SWING   SBR-1 turbine load swings above 3 MW
+  709   286  LOW   SITE-ISL-MARGIN  island scheme: retained load exceeds SBR-1 capability
+  709   308  HIGH  CRYO-DEFICIT     refrigeration below combined demand
+  709   328  HIGH  CRYO-COMP-TRIP   cryo compressor tripped
+  709   350  MED   CRYO-CONTAM      cold box impurity high
+  709   370  MED   CRYO-PURIFIER    purifier bed saturated or blocked
+  709   392  HIGH  CRYO-HE-LOW      helium circuit inventory low

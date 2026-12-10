@@ -5,6 +5,10 @@ edition.workspace = true
 rust-version.workspace = true
 description = "TOKSIM tokamak plant operator workstation and command-line tools"
 
+[lib]
+name = "toksim_app"
+path = "src/lib.rs"
+
 [[bin]]
 name = "toksim"
 path = "src/main.rs"
@@ -25,3 +29,6 @@ ctrlc = { version = "3", features = ["termination"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
+
+[dev-dependencies]
+proptest = "1"

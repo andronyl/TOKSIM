@@ -1,0 +1,118 @@
+# TRAINING / SCENARIOS
+    0     1  SITE  /  TRAINING / SCENARIOS
+    0    34  TRAINING EXERCISES AND SCENARIOS
+   19    54  TRAINING
+  100    54  LSC-1: first pulse
+  406    55  *  30 min  TOKAMAK DESK
+  637    55  -
+  693    54  START
+   19    76  TRAINING
+  100    76  HCR-18: a physics fill
+  406    77  **  240 min  COLLIDER CONTROL
+  637    77  -
+  693    76  START
+   19    98  TRAINING
+  100    98  SBR-1: turbine trip and scram response
+  406    99  **  30 min  SBR-1 CONTROL
+  637    99  -
+  693    98  START
+   19   120  TRAINING
+  100   120  SBR-1: startup from hot standby to 50 %
+  406   121  ***  180 min  SBR-1 CONTROL
+  637   121  -
+  693   120  START
+   15   142  CHALLENGE
+  100   142  SBR-1: stuck-open safety relief valve
+  406   143  ***  120 min  SBR-1 CONTROL
+  637   143  -
+  693   142  START
+   15   164  CHALLENGE
+  100   164  SBR-1: station blackout
+  406   165  *****  240 min  SBR-1 CONTROL
+  637   165  -
+  693   164  START
+   15   186  CHALLENGE
+  100   186  SBR-1: recirculation pump trip into the instability region
+  406   187  ****  30 min  SBR-1 CONTROL
+  637   187  -
+  693   186  START
+   15   208  CHALLENGE
+  100   208  SBR-1: MSIV closure with failure to scram
+  406   209  *****  60 min  SBR-1 CONTROL
+  637   209  -
+  693   208  START
+   15   230  CHALLENGE
+  100   230  SBR-1: loss of feedwater, RCIC trips
+  406   231  ****  120 min  SBR-1 CONTROL
+  637   231  -
+  693   230  START
+   15   252  CHALLENGE
+  100   252  SBR-1: recover from a melt in progress
+  406   253  *****  180 min  SBR-1 CONTROL
+  637   253  -
+  693   252  START
+   15   274  CHALLENGE
+  100   274  Off-site response: snow, a melt and the island's people
+  406   275  ****  180 min  SHIFT SUPERVISOR
+  637   275  -
+  693   274  START
+   19   296  TRAINING
+  100   296  SRR-1: a $2.00 pulse
+  406   297  **  30 min  SRR-1 RESEARCH REACTOR
+  637   297  -
+  693   296  START
+   15   318  CHALLENGE
+  100   318  SRR-1: pool level falling
+  406   319  ***  60 min  SRR-1 RESEARCH REACTOR
+  637   319  -
+  693   318  START
+   15   340  CHALLENGE
+  100   340  HCR-18: quench recovery
+  406   341  ***  360 min  COLLIDER CONTROL
+  637   341  -
+  693   340  START
+   15   362  CHALLENGE
+  100   362  HCR-18: access violation
+  406   363  **  30 min  COLLIDER CONTROL
+  637   363  -
+  693   362  START
+   15   384  CHALLENGE
+  100   384  LSC-1: loss of flow at flat-top
+  406   385  ****  10 min  TOKAMAK DESK
+  637   385  -
+  693   384  START
+   15   406  CHALLENGE
+  100   406  Site: loss of off-site power
+  406   407  *****  60 min  SHIFT SUPERVISOR
+  637   407  -
+  693   406  START
+   15   428  CHALLENGE
+  100   428  Site: LSC pulse with the flywheel failed
+  406   429  ***  30 min  SHIFT SUPERVISOR
+  637   429  -
+  693   428  START
+   15   450  CHALLENGE
+  100   450  Site: cryoplant trip with both machines cold
+  406   451  ****  60 min  SITE UTILITIES
+  637   451  -
+  693   450  START
+   15   472  CHALLENGE
+  100   472  Site: tritium release with changing wind
+  406   473  ****  60 min  SHIFT SUPERVISOR
+  637   473  -
+  693   472  START
+   15   494  CHALLENGE
+  100   494  Site: earthquake
+  406   495  *****  60 min  SHIFT SUPERVISOR
+  637   495  -
+  693   494  START
+   15   516  CHALLENGE
+  100   516  Site: heatwave summer peak
+  406   517  ***  120 min  SITE UTILITIES
+  637   517  -
+  693   516  START
+   15   538  CHALLENGE
+  100   538  Site: island-mode recovery after grid loss
+  406   539  ****  60 min  SITE UTILITIES
+  637   539  -
+  693   538  START

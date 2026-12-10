@@ -1,0 +1,59 @@
+# VACUUM
+    0     1  LSC-1 TOKAMAK  /  VACUUM
+ 1373     2  ALL
+ 1338     2  1 h
+ 1283     2  30 min
+ 1227     2  10 min
+ 1178     2  5 min
+ 1129     2  2 min
+ 1081     2  1 min
+ 1069     4  TREND WINDOW
+  620    63  VACUUM VESSEL
+  621    74  total       1.000e-6 Pa
+  621    86  gas         1.000e-6 Pa
+  621    97  steam        0.000e0 Pa
+  621   108  hydrogen     0.000e0 Pa
+  621   119  H2 / O2    0.00 % /  0.00 %
+  621   130  water in vessel        0 kg
+  621   142  wall temp    100 C
+  621   153  integrity    100 %
+  756    72  RUPTURE DISK
+  773    97  CLOSED
+  815    63  VVPSS SUPPRESSION TANK
+  816    74  operable  YES
+  816    86  condensed        0 kg
+  816    97  relief         0.0 kg/s
+  470    88  TORUS CRYOPUMPS
+  471    99  available   100 %
+  471   111  pump speed     83 m3/s
+  471   122  vented    no
+  596   170  air ingress / coolant ingress / breach
+  539    45  air leak 0.00 Pa m3/s   water ingress 0.00 kg/s   breached no
+    6   335  VENT VESSEL (maintenance)
+  181   335  START PUMP-DOWN
+   38   492  0
+  -10   462  0.0000002
+  -10   433  0.0000005
+  -10   403  0.0000008
+  -10   373  0.0000010
+   42   500  -0
+  149   500  20
+  256   500  40
+  362   500  60
+  469   500  80
+  573   500  100
+    4   356  Vacuum vessel pressure  [Pa]
+  171   356  1.00e-6
+  705   492  -0.0010
+  705   462  -0.0005
+  741   433  0
+  711   403  0.0005
+  711   373  0.0010
+  745   500  -0
+  852   500  20
+  959   500  40
+ 1065   500  60
+ 1172   500  80
+ 1276   500  100
+  707   356  Hydrogen fraction  [%]
+  841   356  0

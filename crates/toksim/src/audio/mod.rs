@@ -85,7 +85,7 @@ where
                 Err(p) => p.into_inner(),
             };
             for frame in data.chunks_mut(ch) {
-                let (l, r) = s.next();
+                let (l, r) = s.next_sample();
                 for (k, smp) in frame.iter_mut().enumerate() {
                     *smp = T::from_sample(if k % 2 == 0 { l } else { r });
                 }

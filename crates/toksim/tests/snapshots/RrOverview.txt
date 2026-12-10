@@ -1,0 +1,115 @@
+# REACTOR / POOL
+    0     1  SRR-1 RESEARCH REACTOR  /  REACTOR / POOL
+ 1373     2  ALL
+ 1338     2  1 h
+ 1283     2  30 min
+ 1227     2  10 min
+ 1178     2  5 min
+ 1129     2  2 min
+ 1081     2  1 min
+ 1069     4  TREND WINDOW
+    0    33  MODE
+   42    32  SHUTDOWN
+  124    32  STEADY STATE
+  216    32  PULSE
+  280    32  SCRAM
+  336    32  SCRAM RESET
+  456    32  OPERABLE
+    0    59  NUCLEAR INSTRUMENTATION
+   -3   111  1 mW
+  116   111  1 W
+  230   111  1 kW
+  346   111  1 MW
+  462   111  1 GW
+  459    81  0.007 W
+    0   128  linear power
+   76   128  0.0 kW
+  144   128  period
+  246   128  9582.6 s
+    0   149  reactivity
+   76   148  -2.200 $
+  144   149  fuel temperature
+  246   148  25 C
+    0   172  CONTROL RODS
+    0   190  SAFETY
+   16   208  0%
+    0   358  worth $2.8
+    6   374  ▲
+   30   374  ▼
+   69   190  SHIM
+   86   208  0%
+   69   358  worth $3.6
+   75   374  ▲
+   99   374  ▼
+  138   190  REG
+  155   208  0%
+  138   358  worth $1.0
+  144   374  ▲
+  169   374  ▼
+  208   190  TRANSIENT
+  224   208  0%
+  208   358  worth $3.2
+  208   372  pneumatic
+  277   190  AUTOMATIC CONTROL
+  295   207  regulating rod on auto
+  277   226  power demand [kW]
+  283   245  2000
+  283   266  SET DEMAND
+  277   285  demand now 1000 kW
+    0   397  PULSE
+    0   417  preset
+  154   417  2.00
+  178   417  $
+  206   418  FIRE
+    0   437  no pulse fired this session
+   -4   520  0.000006
+   -4   468  0.000007
+   42   560  -0
+  149   560  20
+  256   560  40
+  362   560  60
+  469   560  80
+  573   560  100
+    4   456  power  [kW]
+   82   456  6.96e-6
+    8   650  24.998
+    8   621  24.999
+    8   593  25.000
+   42   673  -0
+  149   673  20
+  256   673  40
+  362   673  60
+  469   673  80
+  573   673  100
+    4   579  temperatures  [C]
+  127   579  fuel 25.00
+  216   579  pool 25.00
+  703    59  POOL AND COOLING
+  731    94  POOL  level 7.00 m above core  25.0 C
+  799   350  CORE
+  789    92  S
+  800    92  S
+  811    92  R
+  822    92  T
+  940   198  PRIMARY PUMP
+  975   157  HX 0 kW
+ 1046   157  site CW 18.7 C
+  851   303  N-16 diffuser
+  753    87  makeup
+  731   382  bridge 0 uSv/h   pool water 5 Bq/L   stack Ar-41 1.4e-3 Bq/s
+  703   550  PRIMARY PUMP
+  790   552  START
+  703   550  N-16 DIFFUSER
+  931   552  START
+  703   550  POOL MAKEUP
+ 1074   552  START
+  699   628  6.999990
+  699   586  7.000000
+  745   647  -0
+  852   647  20
+  959   647  40
+ 1065   647  60
+ 1172   647  80
+ 1276   647  100
+  707   573  pool level  [m]
+  796   573  7.000

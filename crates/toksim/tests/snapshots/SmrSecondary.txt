@@ -1,0 +1,74 @@
+# STEAM / TURBINE
+    0     1  SBR-1 REACTOR  /  STEAM / TURBINE
+ 1373     2  ALL
+ 1338     2  1 h
+ 1283     2  30 min
+ 1227     2  10 min
+ 1178     2  5 min
+ 1129     2  2 min
+ 1081     2  1 min
+ 1069     4  TREND WINDOW
+    0    34  MAIN STEAM ISOLATION VALVES
+   18    54  MSIV line A  100 %
+  120    54  CLOSE
+   18    76  MSIV line B  100 %
+  120    76  CLOSE
+    0    98  SAFETY RELIEF VALVES (to the suppression pool)
+   18   118  SRV-1 ADS   set 7.60 MPa  lifts 0
+  184   118  AUTO
+  235   118  OPEN
+  286   118  CLOSED
+   18   140  SRV-2 ADS   set 7.65 MPa  lifts 0
+  184   139  AUTO
+  235   139  OPEN
+  286   139  CLOSED
+   18   160  SRV-3 ADS   set 7.70 MPa  lifts 0
+  184   160  AUTO
+  235   160  OPEN
+  286   160  CLOSED
+   18   182  SRV-4   set 7.75 MPa  lifts 0
+  161   181  AUTO
+  212   181  OPEN
+  263   181  CLOSED
+   18   202  SRV-5   set 7.80 MPa  lifts 0
+  161   202  AUTO
+  212   202  OPEN
+  263   202  CLOSED
+   18   224  SRV-6   set 7.85 MPa  lifts 0
+  161   223  AUTO
+  212   223  OPEN
+  263   223  CLOSED
+    6   244  ADS inhibit
+   79   244  ADS ready
+  703    34  PRESSURE CONTROL (EHC)
+  703    54  pressure set point
+  815    54  7.00
+  840    54  MPa
+  885    54  cooldown 50 C/h
+  703    73  turbine valves  96 %   bypass   0 %   condenser available
+  703    93  TURBINE-GENERATOR
+  703   111  ON LINE    1500 rpm    56.7 MWe
+  710   132  TRIP
+  745   131  load set point
+  833   131  56.0
+  858   131  MWe
+   38   404  0
+   32   361  20
+   32   319  40
+   32   277  60
+   42   419  -0
+  154   419  10
+  266   419  20
+  378   419  30
+  490   419  40
+  602   419  50
+  714   419  60
+  826   419  70
+  938   419  80
+ 1050   419  90
+ 1159   419  100
+ 1271   419  110
+   34   265  MWe 56.71
+  117   265  pressure MPa 7.000
+  256   265  SRV kg/s 0
+  345   265  pool C 32.00

@@ -1,0 +1,43 @@
+# EMERGENCY CONTROL
+    0     1  SITE  /  EMERGENCY CONTROL
+    0    32  DECLARED
+  157    32  NORMAL
+  293    32  CONDITIONS
+  462    32  NORMAL
+    6    53  STAND DOWN
+  104    53  DECLARE ALERT
+  213    53  DECLARE SITE AREA EMERGENCY
+  418    53  DECLARE GENERAL EMERGENCY
+    0    76  NOTIFICATION CHECKLIST
+    0    94  No emergency declared.
+    0   124  WHY: CONDITIONS MET
+    0   142  plants: NORMAL
+    0   158  fence-line gamma 0.09 uSv/h, max dose 0.0000 mSv
+    0   174  tritium facility 0.0 DAC, site fires 0, cryo hall O2 20.9 %
+  703    76  SITE MUSTER
+  703    96  Status
+  945    96  not ordered
+  703   116  Assembly point
+  945   116  AP-A north gate
+  703   136  On site
+  945   136  62
+  955   136  persons
+  703   156  Accounted
+  945   156  0
+  955   156  persons
+  703   176  Missing
+  945   176  0
+  955   176  persons
+  703   196  Injured
+  945   196  0
+  955   196  persons
+  703   216  Dose at assembly point
+  945   216  0.00000
+  955   216  mSv
+  709   237  MUSTER AT AP-A north gate
+  877   238  0.000 uSv/h now
+  709   258  MUSTER AT AP-B east car park
+  888   258  0.000 uSv/h now
+  709   279  MUSTER AT AP-C south-west field
+  907   280  0.000 uSv/h now
+  703   302  SITE EVENT LOG

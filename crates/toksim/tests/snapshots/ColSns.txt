@@ -1,0 +1,65 @@
+# HSN-1 NEUTRONS
+    0     1  HCR-18 COLLIDER  /  HSN-1 NEUTRONS
+   39    32  BEAM ON TARGET
+  176    32  0.80 MW  (set 0.80)   0 MWh delivered
+  212    87  HCR-18 INJECTOR (linac + booster)
+  817    66  to HCR-18 (fills)
+  641   224  TARGET (W, water)
+  642   240  71 C
+  642   255  flow 100 %
+  642   270  life  36 %
+  642   284  water    30 GBq
+  440   351  COLD MODERATOR (H2)
+  441   367  20.0 K
+  441   382  cryo  5.2/ 5.2 kW
+  896   181  BL-1 cold
+  897   197  SANS small-angle
+  897   212  shutter OPEN
+  897   227  expts 0  0%
+ 1066   181  BL-2 cold
+ 1067   197  reflectometer
+ 1067   212  shutter OPEN
+ 1067   227  expts 0  0%
+  896   277  BL-3 thermal
+  897   293  powder diffractometer
+  897   308  shutter OPEN
+  897   323  expts 0  0%
+ 1066   277  BL-4 cold
+ 1067   293  backscattering spectrometer
+ 1067   308  shutter OPEN
+ 1067   323  expts 0  0%
+  896   372  BL-5 thermal
+  897   388  imaging station
+  897   403  shutter OPEN
+  897   418  expts 0  0%
+ 1066   372  BL-6 cold
+ 1067   388  irradiation /
+ 1067   403  shutter OPEN
+ 1067   418  expts 0  0%
+  212   447  hall locked  dose 0.52 uSv/h
+    0   482  BEAM
+    6   502  BEAM OFF
+   77   502  power
+  231   502  0.80
+  255   502  MW
+    6   524  OPEN HALL FOR ACCESS
+  161   524  EXCHANGE TARGET
+  703   482  INSTRUMENT SHUTTERS
+  703   503  BL-1 SANS small-angle scattering
+  893   504  0 experiments
+  987   502  CLOSE
+  703   524  BL-2 reflectometer
+  893   524  0 experiments
+  987   524  CLOSE
+  703   545  BL-3 powder diffractometer
+  893   546  0 experiments
+  987   544  CLOSE
+  703   566  BL-4 backscattering spectrometer
+  893   566  0 experiments
+  987   566  CLOSE
+  703   587  BL-5 imaging station
+  893   588  0 experiments
+  987   586  CLOSE
+  703   608  BL-6 irradiation / fundamental physics
+  893   608  0 experiments
+  987   608  CLOSE

@@ -1,0 +1,5 @@
+# AFTER-ACTION REVIEW
+    0     1  SITE  /  AFTER-ACTION REVIEW
+    6    32  START RECORDING
+  130    32  LIST SAVED RECORDINGS
+    0    71  Every scenario run is recorded automatically. Free play can be recorded with START RECORDING. Stop a recording to review it here.

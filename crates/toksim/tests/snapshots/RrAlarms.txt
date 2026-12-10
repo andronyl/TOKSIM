@@ -1,0 +1,20 @@
+# ALARMS
+    0     1  SRR-1 RESEARCH REACTOR  /  ALARMS
+    0    32  alarms raised in the last 10 min: 0
+  254    32  ACKNOWLEDGE ALL
+    0    55  ALARM SUMMARY
+    0    82  No alarms.
+  703    55  ALARM DETAIL (rationalisation)
+  703    77  ALARM DATABASE
+  709    98  HIGH  RR-SCRAM         reactor scram
+  709   118  HIGH  RR-POWER-HI      power above 105 %
+  709   140  MED   RR-PERIOD        reactor period short
+  709   160  HIGH  RR-FUEL-T        fuel temperature high
+  709   182  MED   RR-POOL-T        pool temperature high
+  709   202  HIGH  RR-POOL-LO       pool level low
+  709   224  MED   RR-PUMP          primary pump stopped
+  709   244  MED   RR-N16           N-16 diffuser off at power
+  709   266  HIGH  RR-POOL-RAD      pool surface radiation high
+  709   286  HIGH  RR-POOL-ACT      pool water activity high: fuel failure
+  709   308  EMERG RR-BEAM          beam shutter open with the area not clear
+  709   328  HIGH  RR-POWER         research reactor supply lost

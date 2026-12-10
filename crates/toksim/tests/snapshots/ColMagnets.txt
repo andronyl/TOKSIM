@@ -1,0 +1,164 @@
+# MAGNETS & CRYO
+    0     1  HCR-18 COLLIDER  /  MAGNETS & CRYO
+ 1373     2  ALL
+ 1338     2  1 h
+ 1283     2  30 min
+ 1227     2  10 min
+ 1178     2  5 min
+ 1129     2  2 min
+ 1081     2  1 min
+ 1069     4  TREND WINDOW
+    6    32  ALL CIRCUITS ON
+  120    32  ALL CIRCUITS OFF
+  230    32  PRECYCLE
+  340    32  PRECYCLED
+    0    53  Sector
+   50    53  Circuit
+  140    53  Current
+  198    53  Stored
+  264    53  Temp
+  329    53  Cryo
+  409    53  QPS
+  469    53  Splice
+  545    53  Vacuum
+  600    53  O2
+    0    75  S12
+   83    76  ON
+  140    76  9.6 %
+  198    76  8 MJ
+  264    76  1.90 K
+  341    76  RUNNING
+  428    76  OK
+  469    76  0.3 nOhm
+  545    75  OK
+  600    76  20.9 %
+  656    75  ON
+  693    75  OFF
+  733    75  CRYO RESTART
+    0    97  S23
+   83    98  ON
+  140    98  9.6 %
+  198    98  8 MJ
+  264    98  1.90 K
+  341    98  RUNNING
+  428    98  OK
+  469    98  0.4 nOhm
+  545    97  OK
+  600    98  20.9 %
+  656    97  ON
+  693    97  OFF
+  733    97  CRYO RESTART
+    0   119  S34
+   83   120  ON
+  140   120  9.6 %
+  198   120  8 MJ
+  264   120  1.90 K
+  341   120  RUNNING
+  428   120  OK
+  469   120  0.5 nOhm
+  545   119  OK
+  600   120  20.9 %
+  656   119  ON
+  693   119  OFF
+  733   119  CRYO RESTART
+    0   141  S45
+   83   142  ON
+  140   142  9.6 %
+  198   142  8 MJ
+  264   142  1.90 K
+  341   142  RUNNING
+  428   142  OK
+  469   142  0.6 nOhm
+  545   141  OK
+  600   142  20.9 %
+  656   141  ON
+  693   141  OFF
+  733   141  CRYO RESTART
+    0   163  S56
+   83   164  ON
+  140   164  9.6 %
+  198   164  8 MJ
+  264   164  1.90 K
+  341   164  RUNNING
+  428   164  OK
+  469   164  0.3 nOhm
+  545   163  OK
+  600   164  20.9 %
+  656   163  ON
+  693   163  OFF
+  733   163  CRYO RESTART
+    0   185  S67
+   83   186  ON
+  140   186  9.6 %
+  198   186  8 MJ
+  264   186  1.90 K
+  341   186  RUNNING
+  428   186  OK
+  469   186  0.4 nOhm
+  545   185  OK
+  600   186  20.9 %
+  656   185  ON
+  693   185  OFF
+  733   185  CRYO RESTART
+    0   207  S78
+   83   208  ON
+  140   208  9.6 %
+  198   208  8 MJ
+  264   208  1.90 K
+  341   208  RUNNING
+  428   208  OK
+  469   208  0.5 nOhm
+  545   207  OK
+  600   208  20.9 %
+  656   207  ON
+  693   207  OFF
+  733   207  CRYO RESTART
+    0   229  S81
+   83   230  ON
+  140   230  9.6 %
+  198   230  8 MJ
+  264   230  1.90 K
+  341   230  RUNNING
+  428   230  OK
+  469   230  0.6 nOhm
+  545   229  OK
+  600   230  20.9 %
+  656   229  ON
+  693   229  OFF
+  733   229  CRYO RESTART
+    0   248  Interconnect splice resistances were last measured at installation. Splices above about 50 nOhm can burn through at high current.
+   38   373  0
+   38   331  1
+   38   289  2
+   42   381  -0
+  154   381  10
+  266   381  20
+  378   381  30
+  490   381  40
+  602   381  50
+  714   381  60
+  826   381  70
+  938   381  80
+ 1050   381  90
+ 1159   381  100
+ 1271   381  110
+ 1366   275  cryo
+    4   267  Magnet temperature  [K]
+  150   267  1.900
+   32   476  20
+   32   435  22
+   42   514  -0
+  154   514  10
+  266   514  20
+  378   514  30
+  490   514  40
+  602   514  50
+  714   514  60
+  826   514  70
+  938   514  80
+ 1050   514  90
+ 1159   514  100
+ 1271   514  110
+ 1372   480  ODH
+    4   400  Tunnel oxygen (lowest sector)  [%]
+  201   400  20.90

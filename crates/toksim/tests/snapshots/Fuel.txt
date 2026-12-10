@@ -1,0 +1,146 @@
+# FUEL & EXHAUST
+    0     1  LSC-1 TOKAMAK  /  FUEL & EXHAUST
+ 1373     2  ALL
+ 1338     2  1 h
+ 1283     2  30 min
+ 1227     2  10 min
+ 1178     2  5 min
+ 1129     2  2 min
+ 1081     2  1 min
+ 1069     4  TREND WINDOW
+    0    34  FUELLING AND PUMPING
+    6    54  GV-D2 faceplate
+  114    54  pellet injector faceplate
+    0    75  GV-D2 flow
+  185    75  0.00
+  195    76  Pa m3/s
+    0    95  GV-T2 flow
+  185    95  0.00
+  195    96  Pa m3/s
+    0   115  Pellet injector
+  185   115  READY
+    0   135  Pellet frequency
+  185   135  0.0
+  195   136  Hz
+    0   155  Pellet size
+  185   155  30.0
+  195   156  1e20
+    0   175  Seed species / rate
+  185   175  Ne / 0.000
+  195   176  1e20/s
+    0   195  Pumping (relative)
+  185   195  1.00
+  195   196  -
+    0   215  Torus cryopumps
+  185   215  100
+  195   216  %
+    0   235  Particle outflux
+  185   235  0.0
+  195   236  1e20/s
+    0   255  Tritium fraction
+  185   255  0.000
+  195   256  -
+    0   275  Greenwald fraction
+  185   275  0.000
+  195   276  -
+    0   298  DIVERTOR
+    0   318  Power across separatrix
+  194   318  0.0
+  204   318  MW
+    0   338  Heat flux width
+  194   338  22.26
+  204   338  mm
+    0   358  Wetted area
+  194   358  78.33
+  204   358  m2
+    0   378  Radiated fraction
+  194   378  0.150
+  204   378  -
+    0   398  Peak heat flux
+  194   398  0.00
+  204   398  MW/m2
+    0   418  Target Te
+  194   418  2.0
+  204   418  eV
+    0   438  Detachment
+  194   438  DETACHED
+    0   458  Surface temperature
+  194   458  120
+  204   458  C
+    0   478  Last ELM heat impact
+  194   478  0.0
+  204   478  MJ/m2s^.5
+    0   498  Erosion
+  194   498  0.00
+  204   498  um
+    0   518  Thermal fatigue index
+  194   518  0
+    0   538  Melt events
+  194   538  0
+  711   128  -0.001
+  741    87  0
+  717    47  0.001
+  745   136  -0
+  852   136  20
+  959   136  40
+ 1065   136  60
+ 1172   136  80
+ 1276   136  100
+  707    32  Gas injection  [Pa m3/s]
+  844    32  0
+  711   251  -0.001
+  741   210  0
+  717   170  0.001
+  745   259  -0
+  852   259  20
+  959   259  40
+ 1065   259  60
+ 1172   259  80
+ 1276   259  100
+  707   155  Pellet frequency  [Hz]
+  835   155  0
+  711   374  -0.001
+  741   333  0
+  717   293  0.001
+  745   382  -0
+  852   382  20
+  959   382  40
+ 1065   382  60
+ 1172   382  80
+ 1276   382  100
+  707   278  Impurity seeding  [1e20/s]
+  859   278  0
+  711   507  -0.001
+  741   462  0
+  717   416  0.001
+  745   515  -0
+  852   515  20
+  959   515  40
+ 1065   515  60
+ 1172   515  80
+ 1276   515  100
+  707   401  Divertor peak heat flux  [MW/m2]
+  915   401  qdiv 0
+  979   401  ref 7.000
+  741   640  0
+  735   602  50
+  729   565  100
+  745   648  -0
+  852   648  20
+  959   648  40
+ 1065   648  60
+ 1172   648  80
+ 1276   648  100
+  707   534  Target surface temperature  [C]
+  889   534  120.0
+  711   763  -0.001
+  741   722  0
+  717   682  0.001
+  745   771  -0
+  852   771  20
+  959   771  40
+ 1065   771  60
+ 1172   771  80
+ 1276   771  100
+  707   667  Tungsten concentration  [1e-5]
+  885   667  0

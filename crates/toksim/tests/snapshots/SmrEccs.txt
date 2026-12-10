@@ -1,0 +1,88 @@
+# ECCS / CONTAINMENT
+    0     1  SBR-1 REACTOR  /  ECCS / CONTAINMENT
+ 1373     2  ALL
+ 1338     2  1 h
+ 1283     2  30 min
+ 1227     2  10 min
+ 1178     2  5 min
+ 1129     2  2 min
+ 1081     2  1 min
+ 1069     4  TREND WINDOW
+    0    34  EMERGENCY CORE COOLING
+   18    54  RCIC  0.0 kg/s
+   96    54  start
+  152    54  auto
+   18    76  HPCF  0.0 kg/s
+   99    75  start
+  155    75  auto
+   18    96  core spray  0.0 kg/s
+  123    96  start
+   18   118  RHR-A div I   0.0 kg/s  HX  0.0 MW
+  190   117  start
+  234   117  STANDBY (LPCI)
+   18   138  RHR-B div II   0.0 kg/s  HX  0.0 MW
+  193   138  start
+  237   138  STANDBY (LPCI)
+   18   160  RHR-C div II   0.0 kg/s  HX  0.0 MW
+  193   159  start
+  237   159  STANDBY (LPCI)
+    6   180  fire protection cross-tie to RHR
+  190   181  alternative injection  0.0 kg/s   CST  90 %
+  703    34  PRIMARY CONTAINMENT (N2 inerted)
+  703    54  drywell pressure
+  947    54  0.106
+  957    54  MPa
+  703    74  drywell temperature
+  947    74  60
+  957    74  C
+  703    94  wetwell pressure
+  947    94  0.109
+  957    94  MPa
+  703   114  suppression pool temperature
+  947   114  32.0
+  957   114  C
+  703   134  pool level
+  947   134  +0.00
+  957   134  m
+  703   154  drywell floor water
+  947   154  0.00
+  957   154  m
+  703   174  H2 / O2 drywell
+  947   174  0.0 /  2.0
+  957   174  %
+  703   194  H2 / O2 wetwell
+  947   194  0.0 /  1.9
+  957   194  %
+  703   214  reactor building H2
+  947   214  0.00
+  957   214  %
+  703   234  containment radiation
+  947   234  0.000
+  957   234  Sv/h
+  709   255  drywell coolers
+  812   256  OPEN FILTERED VENT
+  942   256  VENT BY HAND (30 min)
+  709   276  vent path: wetwell (scrubbed)
+  893   276  drywell
+  946   277  vent flow  0.0 kg/s
+ 1078   276  reactor building top vent
+   38   426  0
+   32   391  10
+   32   356  20
+   32   321  30
+   42   441  -0
+  154   441  10
+  266   441  20
+  378   441  30
+  490   441  40
+  602   441  50
+  714   441  60
+  826   441  70
+  938   441  80
+ 1050   441  90
+ 1159   441  100
+ 1271   441  110
+   34   297  drywell MPa 0.106
+  167   297  pool C 32.00
+  269   297  RCIC kg/s 0
+  364   297  LPCI kg/s 0

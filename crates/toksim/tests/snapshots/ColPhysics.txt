@@ -1,0 +1,36 @@
+# PHYSICS
+    0     1  HCR-18 COLLIDER  /  PHYSICS
+    6    32  GPD-A
+   60    32  GPD-B
+    0    53  recorded 0.00 fb-1   sqrt(s) = 9.4 TeV
+  281    53  Z -> l l: 0
+  388    53  W -> l nu: 0
+  502    53  t tbar: 0
+  595    53  Higgs: 0
+    0    72  diphoton excess at 125 GeV: 0.0 sigma
+    6    94  Diphoton invariant mass   entries 0
+   26   574  -0.0
+   32   473  0.2
+   32   371  0.5
+   32   270  0.8
+   32   169  1.0
+   45   585  100
+  150   585  110
+  256   585  120
+  361   585  130
+  467   585  140
+  572   585  150
+  678   585  160
+  310   593  m(gamma gamma) [GeV]
+  709    94  Dimuon invariant mass   entries 0
+  729   574  -0.0
+  735   473  0.2
+  735   371  0.5
+  735   270  0.8
+  735   169  1.0
+  751   585  70
+  909   585  80
+ 1067   585  90
+ 1223   585  100
+ 1381   585  110
+ 1034   593  m(mu mu) [GeV]

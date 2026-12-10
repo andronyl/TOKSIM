@@ -1,0 +1,102 @@
+# STABILITY
+    0     1  LSC-1 TOKAMAK  /  STABILITY
+ 1373     2  ALL
+ 1338     2  1 h
+ 1283     2  30 min
+ 1227     2  10 min
+ 1178     2  5 min
+ 1129     2  2 min
+ 1081     2  1 min
+ 1069     4  TREND WINDOW
+   38   296  0
+   26   257  0.2
+   26   218  0.4
+   26   179  0.6
+   26   140  0.8
+   26   101  1.0
+   26    62  1.2
+   45   304  0
+  146   304  0.1
+  253   304  0.2
+  359   304  0.3
+  466   304  0.4
+  573   304  0.5
+  353   316  1/q95
+  646    93  n = nGW
+  539   278  q95 = 2
+    4    32  Density limit space  [n/nGW]
+   38   599  0
+   26   571  0.5
+   26   543  1.0
+   26   514  1.5
+   26   486  2.0
+   26   458  2.5
+   26   430  3.0
+   26   401  3.5
+   26   373  4.0
+   26   345  4.5
+   39   607  0.5
+  110   607  0.6
+  181   607  0.7
+  253   607  0.8
+  324   607  0.9
+  395   607  1.0
+  466   607  1.1
+  538   607  1.2
+  609   607  1.3
+  362   619  li
+  617   275  betaN = 4 li
+  623   393  betaN = 3.5
+    4   335  Pressure limit space  [betaN]
+  703    34  PROXIMITY TO OPERATIONAL LIMITS
+  705    56  Greenwald fraction
+ 1310    56  ---
+  705    82  betaN / limit
+ 1310    82  ---
+  705   106  q95
+ 1310   106  ---
+  705   132  VS margin
+ 1310   132  ---
+  705   156  Prad / Pheat
+ 1310   156  ---
+  705   182  Disruption predictor
+ 1310   182  ---
+  703   206  MHD STATUS
+  703   226  Confinement mode
+  897   226  -
+  703   246  ELM frequency
+  897   246  0.00
+  907   246  Hz
+  703   266  Last ELM energy
+  897   266  0.00
+  907   266  MJ
+  703   286  ELM heat impact
+  897   286  0.0
+  907   286  MJ/m2s^.5
+  703   306  Pedestal alpha / crit
+  897   306  0.00 / 0.00
+  703   326  Sawtooth period
+  897   326  0.00
+  907   326  s
+  703   346  Tearing mode
+  897   346  -
+  703   366  Island width
+  897   366  0.00
+  907   366  cm
+  703   386  Mode locked
+  897   386  no
+  703   409  DISRUPTION MITIGATION SYSTEM
+  738   430  ARMED - AUTO
+  866   430  FIRE DMS
+  741   547  0
+  729   506  0.5
+  729   466  1.0
+  745   555  -0
+  852   555  20
+  959   555  40
+ 1065   555  60
+ 1172   555  80
+ 1276   555  100
+ 1315   471  DMS threshold
+  707   451  Disruption predictor  [-]
+  846   451  0

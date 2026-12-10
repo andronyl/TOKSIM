@@ -48,7 +48,7 @@ pub fn render(sr: u32, pa: Option<Vec<f32>>) -> Rendered {
         let n = (secs * sr as f32) as usize;
         let (mut peak, mut sq, mut bad) = (0f32, 0f64, 0usize);
         for _ in 0..n {
-            let (l, r) = s.next();
+            let (l, r) = s.next_sample();
             if !l.is_finite() || !r.is_finite() {
                 bad += 1;
             }

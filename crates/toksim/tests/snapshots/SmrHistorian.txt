@@ -1,0 +1,71 @@
+# HISTORIAN
+    0     1  SBR-1 REACTOR  /  HISTORIAN
+    0    32  window
+   56    32  10 min
+  112    32  1 h
+  147    32  8 h
+  182    32  session
+  234    32  1200 samples, resolution 0.1 s
+   26   141  100
+   26   106  102
+   26    71  104
+   42   167  -0
+  146   167  100
+  253   167  200
+  359   167  300
+  466   167  400
+  573   167  500
+    4    53  aprm  [%]
+   69    53  99.96
+   26   283  600
+   26   249  602
+   26   215  604
+   42   300  -0
+  146   300  100
+  253   300  200
+  359   300  300
+  466   300  400
+  573   300  500
+    4   186  t_fuel  [C]
+   69   186  600.8
+   14   413  301.6
+   14   370  301.8
+   42   433  -0
+  146   433  100
+  253   433  200
+  359   433  300
+  466   433  400
+  573   433  500
+    4   319  t_clad  [C]
+   70   319  301.6
+  703    55  TREND GROUP (select up to 8 tags)
+  721    76  aprm               [%]
+  721    96  p_core             [MWt]
+  721   118  rho                [pcm]
+  721   138  flow               [%]
+  721   160  void               [%]
+  721   180  p                  [MPa]
+  721   202  level              [m]
+  721   222  level_fz           [m]
+  721   244  steam              [kg/s]
+  721   264  fw_flow            [kg/s]
+  721   286  t_fw               [C]
+  721   306  p_e                [MWe]
+  721   328  t_w                [C]
+  721   348  t_fuel             [C]
+  721   370  t_clad             [C]
+  721   390  t_cet              [C]
+  721   412  mcpr               [-]
+  721   432  mflcpr             [-]
+  721   454  lhgr               [kW/m]
+  721   474  srm                [cps]
+  721   496  irm_a              [/125]
+  721   516  lprm_osc           [%]
+  721   538  oprm_count         [-]
+  721   558  boron              [ppm]
+  721   580  xenon              [rel]
+  721   600  rcic               [kg/s]
+  721   622  hpcf               [kg/s]
+  721   642  lpci               [kg/s]
+  721   664  alt_inj            [kg/s]
+  721   684  steam_srv          [kg/s]

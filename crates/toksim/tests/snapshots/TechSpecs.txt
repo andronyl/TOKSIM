@@ -1,0 +1,59 @@
+# TECH SPECS
+    0     1  LSC-1 TOKAMAK  /  TECH SPECS
+    0    30  Current operating mode: MODE 3 COLD STANDBY
+    0    50  LCO
+   50    50  Title
+  304    50  Modes
+  389    50  Status
+  499    50  Time remaining
+  585    50  Required action
+    0    72  3.1
+   50    72  Vacuum vessel pressure suppression system
+  304    73  [1, 2]
+  393    72  not applicable
+  585    72  Restore VVPSS within 72 h or place the plant in MODE 3.
+    0    94  3.2
+   50    94  Detritiation system
+  304    95  [1, 2, 3]
+  430    94  met
+  585    94  One train inoperable: restore within 168 h. Both: suspend plasma operation within 1 h.
+    0   116  3.3
+   50   116  Emergency diesel generators
+  304   117  [1, 2, 3, 4]
+  430   116  met
+  585   116  Restore within 72 h or suspend plasma operation.
+    0   138  3.4
+   50   138  In-vessel tritium inventory
+  304   139  [1]
+  393   138  not applicable
+  585   138  Suspend D-T operation within 24 h; perform wall detritiation.
+    0   160  3.5
+   50   160  Decay heat removal
+  304   161  [1, 2, 3]
+  430   160  met
+  585   160  Restore within 1 h; suspend plasma operation.
+    0   182  3.6
+   50   182  Cryostat vacuum
+  304   183  [1, 2]
+  393   182  not applicable
+  585   182  Restore within 8 h or de-energise the magnets.
+    0   204  3.7
+   50   204  Station batteries
+  304   205  [1, 2, 3, 4]
+  430   204  met
+  585   204  Restore within 24 h.
+    0   226  3.8
+   50   226  Tokamak vault confinement
+  304   227  [1, 2, 3]
+  430   226  met
+  585   226  Restore within 4 h; suspend plasma operation.
+    0   248  3.9
+   50   248  Plasma protection functions
+  304   249  [1]
+  393   248  not applicable
+  585   248  Remove the bypass within 1 h or terminate plasma operation.
+    0   270  3.10
+   50   270  TF quench detection
+  304   271  [1, 2]
+  393   270  not applicable
+  585   270  De-energise the TF coils within 24 h.

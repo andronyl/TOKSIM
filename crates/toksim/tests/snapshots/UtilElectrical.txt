@@ -1,0 +1,161 @@
+# SITE ELECTRICAL
+    0     1  SITE UTILITIES  /  SITE ELECTRICAL
+   39    32  GRID CONNECTED
+  196    32  50.000 Hz
+  299    32  RoCoF +0.00 Hz/s
+  428    32  load 126.2 MW   SBR-1 56.7 MWe   import +69.5 MW   price 67 EUR/MWh
+  241    65  154 kV GRID
+  325   101  SGT-1 400/33 kV
+  324   135  CB-400
+ 1086   135  GCB SBR-1
+ 1017    90  SBR-1 G  56.7 MWe
+ 1025   107  gov DROOP  MANUAL
+  773   135  MG-1
+  700    90  FLYWHEEL MG  +0 MW
+  733   107  96 % speed
+  220   143  33 kV SITE BUS
+  228   269  F-01
+  218   286  12.8 MW
+  213   303  LSC pulsed
+  233   175  ISL
+  233   222  UF1
+  330   269  F-02
+  320   286  28.0 MW
+  301   303  LSC auxiliaries
+  335   175  ISL
+  335   222  UF1
+  432   269  F-03
+  422   286  21.2 MW
+  403   303  HCR-18 powering
+  437   175  ISL
+  437   222  UF1
+  534   269  F-04
+  527   286  8.0 MW
+  499   303  HCR-18 experiment
+  539   175  ISL
+  539   222  UF1
+  636   269  F-05
+  626   286  35.5 MW
+  609   303  Central helium
+  641   222  UF2
+  738   269  F-06
+  731   286  4.5 MW
+  706   303  Tritium facility
+  840   269  F-07
+  833   286  6.2 MW
+  811   303  Cooling towers,
+  942   269  F-08
+  935   286  0.6 MW
+  924   303  Isotope hot
+  947   175  ISL
+  947   222  UF2
+ 1044   269  F-09
+ 1037   286  3.0 MW
+ 1017   303  Offices, labs,
+ 1049   175  ISL
+ 1049   222  UF2
+ 1146   269  F-10
+ 1139   286  6.4 MW
+ 1114   303  HSN-1 spallation
+ 1151   175  ISL
+ 1151   222  UF1
+  225   371  POWER BALANCE
+  226   387  site load          126.2 MW
+  226   401  SBR-1               56.7 MWe
+  226   416  LSC generation       0.0 MWe
+  226   430  grid import        +69.5 MW
+  226   445  pulse load          12.8 MW (unbuffered 12.8)
+  226   460  SBR-1 load swing     0.3 MW
+  226   474  island margin       +3.9 MW
+  726   371  PROTECTION / ENERGY
+  727   387  island scheme    ARMED
+  727   401  UFLS operated    stage 0
+  727   416  RoCoF relay      0.50 Hz/s
+  727   430  gen trips 0  islandings 0  collapses 0
+  727   445  import 2 MWh   export 0 MWh
+  727   460  net electricity cost  EUR 158
+    0   552  LOAD-SHEDDING PANEL
+    0   573  Feeder
+  218   573  MW
+  264   573  Breaker
+  315   573  Island
+  365   573  UFLS
+    0   593  F-01
+   46   593  LSC pulsed power (via flywheel MG)
+  218   593  12.8
+  270   592  OPEN
+  333   592  shed
+  371   592  1
+    0   613  F-02
+   46   613  LSC auxiliaries and cooling pumps
+  218   613  28.0
+  270   612  OPEN
+  333   612  shed
+  371   612  1
+    0   633  F-03
+   46   633  HCR-18 powering and RF
+  218   633  21.2
+  270   632  OPEN
+  333   632  shed
+  371   632  1
+    0   653  F-04
+   46   653  HCR-18 experiment halls
+  218   653  8.0
+  270   652  OPEN
+  333   652  shed
+  371   652  1
+    0   673  F-05
+   46   673  Central helium cryoplant
+  218   673  35.5
+  270   672  OPEN
+  333   672  shed
+  371   672  2
+    0   693  F-06
+   46   693  Tritium facility and detritiation
+  218   693  4.5
+  270   692  OPEN
+  333   692  shed
+  371   692  -
+    0   713  F-07
+   46   713  Cooling towers, water, fire pumps
+  218   713  6.2
+  270   712  OPEN
+  333   712  shed
+  371   712  -
+    0   733  F-08
+   46   733  Isotope hot cells
+  218   733  0.6
+  270   732  OPEN
+  333   732  shed
+  371   732  2
+    0   753  F-09
+   46   753  Offices, labs, workshops
+  218   753  3.0
+  270   752  OPEN
+  333   752  shed
+  371   752  2
+    0   773  F-10
+   46   773  HSN-1 spallation source
+  218   773  6.4
+  270   772  OPEN
+  333   772  shed
+  371   772  1
+  703   552  GRID / GENERATION
+  709   572  OPEN CB-400 (island)
+  858   572  island scheme armed
+  703   591  SBR-1 dispatch
+  797   593  MANUAL
+  866   593  LOAD-FOLLOW
+  703   591  import set point
+ 1065   593  60
+ 1079   593  MW
+  703   612  governor
+  766   614  DROOP 4 %
+  850   614  LOAD LIMIT
+  703   612  RoCoF relay
+ 1006   614  0.50
+ 1030   614  Hz/s
+  703   633  flywheel MG
+  785   635  TAKE OUT OF SERVICE
+  780   660  flywheel 2944 / 3200 MJ
+  802   681  site load 126 MW

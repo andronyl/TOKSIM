@@ -375,7 +375,7 @@ impl Synth {
     }
 
     /// One stereo frame.
-    pub fn next(&mut self) -> (f32, f32) {
+    pub fn next_sample(&mut self) -> (f32, f32) {
         let dt = 1.0 / self.sr;
         self.t += f64::from(dt);
         // parameter smoothing (~50 ms; faster on loss of power)

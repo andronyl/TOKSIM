@@ -1,0 +1,41 @@
+# RING OVERVIEW
+    0     1  HCR-18 COLLIDER  /  RING OVERVIEW
+    6    32  PRECYCLE
+   77    32  INJECT
+  131    32  START RAMP
+  216    32  SQUEEZE
+  282    32  COLLIDE
+  344    32  DECLARE STABLE BEAMS
+  492    32  DUMP BEAMS
+  595    32  auto fill
+   77    54  NO BEAM
+  228    54  BEAM PERMIT TRUE
+  362    53  fill 7100   0.45 TeV   beta* 11.00 m
+  624   136  S12 / 1.90 K
+  821   333  S23 / 1.90 K
+  821   611  S34 / 1.90 K
+  624   808  S45 / 1.90 K
+  346   808  S56 / 1.90 K
+  149   611  S67 / 1.90 K
+  149   333  S78 / 1.90 K
+  346   136  S81 / 1.90 K
+  476   194  IP1 GPD-A / 0.00e34
+  678   276  IP2 HIX / 0.00e34
+  476   750  IP5 GPD-B / 0.00e34
+  286   276  IP8 FWD / 0.00e34
+  461   462  NO BEAM / 0.45 TeV / 0 MJ stored
+  980    84  BEAMS
+  980   102  B1  0.000e14 p     0 bunches
+  980   120  B2  0.000e14 p     0 bunches
+  980   138  emittance 2.20 um
+  980   156  losses 0.000 x threshold
+  980   174  orbit RMS    12 um  fb ON
+  980   192  pile-up     0.0
+  980   218  PROTECTION
+  980   236  permit TRUE  masked 0
+  980   254  LBDS ARMED  dumps 0  async 0
+  980   272  BLM thresholds x1.00
+  980   290  access BEAM MODE  patrol OK
+  980   308  tunnel O2 min 20.9 %
+  980   334  SUPPLY
+  980   352  55 MW

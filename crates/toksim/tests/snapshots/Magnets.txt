@@ -1,0 +1,125 @@
+# MAGNETS & CRYO
+    0     1  LSC-1 TOKAMAK  /  MAGNETS & CRYO
+ 1373     2  ALL
+ 1338     2  1 h
+ 1283     2  30 min
+ 1227     2  10 min
+ 1178     2  5 min
+ 1129     2  2 min
+ 1081     2  1 min
+ 1069     4  TREND WINDOW
+   65    32  TF DE-ENERGISED
+  242    32  TF faceplate
+    0    54  TOROIDAL FIELD
+    0    73  Conductor
+  228    73  LTS
+    0    93  Field on axis
+  228    93  0.000
+  238    94  T
+    0   113  Stored energy
+  228   113  0.00
+  238   114  GJ
+    0   133  Winding temperature
+  228   133  4.50
+  238   134  K
+    0   153  Current-sharing temperature
+  228   153  6.50
+  238   154  K
+    0   173  Temperature margin
+  228   173  2.00
+  238   174  K
+    0   193  Quench detection
+  228   193  OPERABLE
+    0   213  Coil condition
+  228   213  NORMAL
+    0   233  Quenches
+  228   233  0
+    0   254  CENTRAL SOLENOID
+    0   273  Flux swing
+  228   273  300.0
+  238   274  Wb
+    0   293  Flux remaining
+  228   293  300.00
+  238   294  Wb
+    0   313  Loop voltage
+  228   313  0.000
+  238   314  V
+    0   333  VS3 converter
+  228   333  AVAILABLE
+    0   354  CRYOPLANT & CRYOSTAT
+    0   373  Heat load
+  228   373  15.00
+  238   374  kW
+    0   393  Capacity available
+  228   393  48.12
+  238   394  kW
+    0   413  Cryostat pressure
+  228   413  1.00e-4
+  238   414  Pa
+    0   433  Quench line relief
+  228   433  NORMAL
+    0   453  Helium in quench tanks
+  228   453  0
+  238   454  kg
+    0   473  Helium released to building
+  228   473  0
+  238   474  kg
+    2   496  CS flux remaining
+  607   496  100.0 %
+    2   522  TF temperature margin
+  607   522  2.000 K
+  711   128  -0.001
+  741    87  0
+  717    47  0.001
+  745   136  -0
+  852   136  20
+  959   136  40
+ 1065   136  60
+ 1172   136  80
+ 1276   136  100
+  707    32  Toroidal field  [T]
+  810    32  0
+  741   251  0
+  735   210  50
+  729   170  100
+  745   259  -0
+  852   259  20
+  959   259  40
+ 1065   259  60
+ 1172   259  80
+ 1276   259  100
+  707   155  CS flux remaining  [%]
+  837   155  100.0
+  711   369  -0.001
+  741   331  0
+  717   293  0.001
+  745   382  -0
+  852   382  20
+  959   382  40
+ 1065   382  60
+ 1172   382  80
+ 1276   382  100
+  707   278  CS loop voltage  [V]
+  824   278  0
+  741   497  0
+  741   456  1
+  741   416  2
+  745   505  -0
+  852   505  20
+  959   505  40
+ 1065   505  60
+ 1172   505  80
+ 1276   505  100
+ 1349   449  minimum
+  707   401  TF temperature margin  [K]
+  865   401  2.000
+  741   620  0
+  735   566  10
+  745   628  -0
+  852   628  20
+  959   628  40
+ 1065   628  60
+ 1172   628  80
+ 1276   628  100
+  707   524  Cryoplant load  [kW]
+  829   524  15.00

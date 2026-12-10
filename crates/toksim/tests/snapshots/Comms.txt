@@ -1,0 +1,27 @@
+# INTERCOM / STATIONS
+    0     1  SITE  /  INTERCOM / STATIONS
+    0    34  INTERCOM
+    6   815  ALL DESKS
+  142   815  message
+  649   815  SEND
+    0   838  SITE PA ANNOUNCEMENT (shift supervisor)
+    6   858  Attention all personnel ...
+  619   859  ANNOUNCE
+  703    34  STATIONS
+  703    52  LOCAL
+  703    70  Desk
+  749    70  Name
+  795    70  Role
+  841    70  From
+  703    89  This station runs the site alone. Host the site to let other stations join.
+  703   110  THIS STATION
+  703   130  name
+  746   130  snap
+  703   151  desk
+  741   151  SHIFT SUPERVISOR
+  703   174  HOST THIS SITE
+  703   194  port
+  739   194  47031
+  786   194  password
+  709   216  START HOSTING
+  703   235  Other stations: toksim join <this-machine>[:port] --desk smr --name alice. On NixOS open the port in the firewall (networking.firewall.allowedTCPPorts).

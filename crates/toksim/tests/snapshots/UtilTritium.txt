@@ -1,0 +1,81 @@
+# TRITIUM & WASTE
+    0     1  SITE UTILITIES  /  TRITIUM & WASTE
+    0    34  STORAGE BEDS / ISOTOPE SEPARATION / FUEL SUPPLY
+    0    54  SB-1
+   46    54  900.0 g
+  121    54  25 C
+  199    54  IDLE
+  269    54  ISOLATE
+    0    76  SB-2
+   46    76  700.0 g
+  121    76  25 C
+  199    76  IDLE
+  269    75  ISOLATE
+    0    96  SB-3
+   46    96  400.0 g
+  121    96  25 C
+  199    96  IDLE
+  269    96  ISOLATE
+    0   117  ISS hold-up
+  157   117  45.0
+  167   118  g
+    0   137  LSC exhaust waiting
+  157   137  0.00
+  167   138  g
+    0   157  LSC fuel storage
+  157   157  3000
+  167   158  g
+    0   177  Supplied to LSC
+  157   177  0.0
+  167   178  g
+    0   197  Recovered by ISS
+  157   197  0.0
+  167   198  g
+   18   218  LSC fuel supply line
+  149   218  ISS running
+  235   218  ADS train A
+  322   218  ADS train B
+    0   241  FACILITY AIR / STACK
+    0   261  Hall air
+  159   261  0.00
+  169   262  DAC
+    0   281  Stack release
+  159   281  0
+  169   282  Bq/s
+    0   301  Stack total
+  159   301  0.0000
+  169   302  g
+    0   321  SBR-1 coolant H-3
+  159   321  2.00e12
+  169   322  Bq
+    0   341  SBR-1 effluent H-3
+  159   341  2.57e5
+  169   342  Bq/s
+  703    34  NUCLEAR MATERIAL ACCOUNTANCY
+  703    54  Book inventory
+  889    54  5045.00
+  899    54  g
+  703    74  Measured (last balance)
+  889    74  5045.00
+  899    74  g
+  703    94  MUF
+  889    94  +0.00
+  899    94  g
+  703   114  Next balance in
+  889   114  58
+  899   114  min
+  709   135  REQUEST SPECIAL BALANCE
+  703   161  RADIOACTIVE WASTE STORE
+  790   181  925 / 2400 drums (39 %)
+  703   200  LLW drums
+  874   200  820
+  703   220  ILW drums
+  874   220  64
+  703   240  Tritiated drums
+  874   240  41
+  703   260  Activity
+  874   260  32000.0
+  884   260  GBq
+  703   280  Shipments
+  874   280  0 (0 drums)
+  709   301  SHIP CONSIGNMENT

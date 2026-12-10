@@ -1,0 +1,35 @@
+# FUEL CYCLE / OUTAGE
+    0     1  SBR-1 REACTOR  /  FUEL CYCLE / OUTAGE
+    0    34  FUEL CYCLE
+   97    54  cycle 9: 120 / 400 EFPD
+    0    73  Remaining
+  174    73  280
+  184    74  EFPD
+    0    93  Rod pattern withdrawn
+  174    93  90
+  184    94  %
+    0   113  Burn-up reactivity
+  174   113  -0
+  184   114  pcm
+    0   133  Outages completed
+  174   133  0
+    0   156  SHUTDOWN COOLING / COOLDOWN
+    0   176  Shutdown cooling
+  187   176  standby
+    0   196  Shutdown cooling duty
+  187   196  0.0
+  197   196  MW
+    0   216  RPV water temperature
+  187   216  287
+  197   216  C
+    0   236  RPV pressure
+  187   236  7.00
+  197   236  MPa
+    0   256  Cooldown rate target
+  187   256  -
+  197   256  C/h
+    6   277  SHUTDOWN COOLING ON RHR-A
+  209   277  COOLDOWN 50 C/h ON THE BYPASS
+  703    34  REFUELLING OUTAGE
+  703    52  No outage in progress.
+  709    71  START REFUELLING OUTAGE

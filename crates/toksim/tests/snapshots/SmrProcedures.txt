@@ -1,0 +1,32 @@
+# PROCEDURES
+    0     1  SBR-1 REACTOR  /  PROCEDURES
+    0    34  SBR-1 NORMAL PROCEDURES
+    6    54  SBR-NOP-1  Reactor startup from cold shutdown
+    6    75  SBR-NOP-2  Power changes with recirculation flow
+    0    98  SBR-1 ABNORMAL PROCEDURES
+    6   118  SBR-AOP-1  Recirculation pump trip / power oscillations
+    0   141  SBR-1 EMERGENCY PROCEDURES
+    6   161  SBR-EOP-RC  RPV control (level, pressure, power)
+    6   182  SBR-EOP-PC  Primary containment control
+    6   203  SBR-EOP-ATWS  Failure to scram (RC/Q)
+    6   224  SBR-EOP-ED  Emergency depressurisation
+    6   245  SBR-EOP-SBO  Station blackout
+    0   268  SBR-1 SEVERE ACCIDENT PROCEDURES
+    6   288  SBR-SAMG  Severe accident management (entry and priorities)
+  703    30  SBR-NOP-1  Reactor startup from cold shutdown
+  703    50  Entry conditions: Cold shutdown: below 100 C, head vent open, all rods in, mode switch SHUTDOWN, shutdown cooling in service.
+  703    87  1. Shift handover and pre-job briefing complete; KY (danger prediction) for the startup recorded.
+  703   108  2. Verify the SRMs are fully inserted and reading above 3 cps; IRMs on range 1.
+  703   129  3. Stop shutdown cooling; line up RHR for LPCI standby. Close the RPV head vent below 100 C.
+  703   150  4. Mode switch to STARTUP (point and call). Reset the scram; verify the SDV is drained.
+  703   171  5. Withdraw rods in the RWM sequence, group by group, one notch at a time. Watch the SRM count rate and the period.
+  703   192  6. Criticality: count rate rising with rods stopped; period stable above 30 s. Log the critical rod position.
+  703   213  7. Hold a period of 60-100 s. Range up the IRMs as they reach 75/125. Retract the SRMs once the IRMs are on range 3.
+  703   234  8. Heat up at no more than 55 C/h on nuclear heat. Control level with CRD flow and the RWCU reject.
+  703   255  9. At 1 MPa open the MSIVs to warm the steam lines. Raise the pressure set point in steps; the bypass valves hold pressure.
+  703   290  10. At 6.9 MPa start a feed pump; feedwater level control in AUTO, single element.
+  703   311  11. With the IRMs on range 9-10 and the APRMs above 5 %: mode switch to RUN (point and call).
+  703   332  12. Latch the turbine and roll it to 1500 rpm. Synchronise the generator; load to 5 MWe.
+  703   353  13. Raise power with rods to the 60 % rod line, then with recirculation flow. Keep out of the exclusion region of the power-flow map.
+  703   388  14. Above 25 % transfer feedwater to three-element control. Start the second feed pump above 50 %.
+  703   413  Step sign-offs are recorded in the SBR-1 log.

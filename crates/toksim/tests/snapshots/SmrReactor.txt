@@ -1,0 +1,151 @@
+# REACTOR
+    0     1  SBR-1 REACTOR  /  REACTOR
+ 1373     2  ALL
+ 1338     2  1 h
+ 1283     2  30 min
+ 1227     2  10 min
+ 1178     2  5 min
+ 1129     2  2 min
+ 1081     2  1 min
+ 1069     4  TREND WINDOW
+    0    32  MODE SWITCH
+   88    32  SHUTDOWN
+  175    32  REFUEL
+  236    32  STARTUP
+  305    32  RUN
+  361    32  MANUAL SCRAM
+  466    32  SCRAM RESET
+  557    32  ARI
+  599    32  SLC
+  632    32  pump A
+  693    32  pump B
+  748    32  boron    0 ppm  tank 100 %
+    0    55  CONTROL RODS (notch 00 = in, 48 = out)
+   16    75  48
+   16   180  G1
+   59    75  48
+   59   180  G2
+  103    75  48
+  103   180  G3
+  146    75  48
+  146   180  G4
+  189    75  48
+  189   180  G5
+  233    75  48
+  233   180  G6
+  276    75  48
+  276   180  G7
+  319    75  48
+  319   180  G8
+  363    75  48
+  363   180  G9
+  406    75  48
+  403   180  G10
+  449    75  24
+  446   180  G11
+  493    75  12
+  490   180  G12
+    0   198  selected G1
+   88   198  WITHDRAW 1 NOTCH
+  217   198  INSERT 1 NOTCH
+  322   198  DRIVE IN
+    0   220  RWM not active (power above 10 %)
+  233   219  RWM bypass
+  309   220  SDV   0 %
+    0   238  no rod blocks
+    0   263  NEUTRON MONITORING
+    0   284  SRM     999.9 cps   period rate -0.24 dpm
+  296   283  SRM RETRACTED
+    0   302  IRM: bypassed in RUN (detectors withdrawn)
+    0   318  APRM  99.96 %   scram 120.0 %, rod block 108.0 % (flow biased)
+    0   334  string 1
+    0   348  D   75
+    0   363  C   89
+    0   378  B  101
+    0   393  A  106
+   52   334  string 2
+   52   348  D   78
+   52   363  C   92
+   52   378  B  104
+   52   393  A  110
+  104   334  string 3
+  104   348  D   79
+  104   363  C   93
+  104   378  B  105
+  104   393  A  111
+  155   334  string 4
+  155   348  D   77
+  155   363  C   91
+  155   378  B  103
+  155   393  A  108
+  207   334  OPRM
+  207   350  not armed
+  207   365  count  0/10
+  207   380  amp 1.01/1.15
+  207   395  osc  0.3 %pp
+  225   412  bypass
+  703    55  POWER-FLOW MAP
+  791   158  EXCLUSION REGION
+  736   311  0
+  820   311  20
+  907   311  40
+  993   311  60
+ 1080   311  80
+ 1164   311  100
+  731   304  0
+  725   268  20
+  725   231  40
+  725   195  60
+  725   158  80
+  720   122  100
+  720    85  120
+ 1100   117  100 % rod line
+ 1105   153  80 % rod line
+ 1105   190  60 % rod line
+  763   268  natural circulation
+  748   166  APRM scram
+  748   190  rod block
+  877   322  core flow [% rated]   vs   APRM [%]
+  703   336  operating point  100 % flow, 100.0 % power: stable
+  703   355  THERMAL LIMITS
+  703   375  MCPR
+  920   375  1.49
+  703   395  MFLCPR (OLMCPR 1.30)
+  920   395  0.872
+  703   415  LHGR
+  920   415  36.8
+  930   416  kW/m
+  703   435  MFLPD (44 kW/m)
+  920   435  0.837
+  703   455  MAPRAT
+  920   455  0.843
+  703   475  core average void
+  920   475  32.9
+  930   476  %
+  703   495  xenon / samarium (rel.)
+  920   495  1.00 / 1.00
+  703   515  reactivity
+  920   515  -3.0
+  930   516  pcm
+  703   535  fuel / clad
+  920   535  601 /  302
+  930   536  C
+   38   685  0
+   32   631  50
+   26   577  100
+   42   700  -0
+  154   700  10
+  266   700  20
+  378   700  30
+  490   700  40
+  602   700  50
+  714   700  60
+  826   700  70
+  938   700  80
+ 1050   700  90
+ 1159   700  100
+ 1271   700  110
+   34   556  APRM % 99.96
+  136   556  core flow % 100.0
+  269   556  LPRM osc %pp 0.276
+  408   556  MFLCPR 0.872

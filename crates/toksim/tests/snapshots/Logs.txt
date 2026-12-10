@@ -1,0 +1,12 @@
+# SHIFT LOG
+    0     1  LSC-1 TOKAMAK  /  SHIFT LOG
+    0    34  SHIFT LOG
+  292    54  ADD ENTRY
+  703    34  SHIFT HANDOVER SUMMARY
+  703    52  Plant state: MODE 3 COLD STANDBY / IDLE
+  703    68  Pulses this shift: 0 (0 disrupted), fusion energy -0.00 GJ
+  703    84  Active alarms: 0   LCOs entered: 0   open work orders: 0
+  703   100  Protection: normal   bypasses: 0
+  703   116  Event reports: 0
+  703   132  Tritium storage 3000.0 g, in-vessel 0.00 g, stack release 0.0000 g
+  703   152  AUDIT TRAIL (operator actions)
