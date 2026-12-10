@@ -55,6 +55,11 @@ rustPlatform.buildRustPackage {
       ../crates
       ../scenarios
       ../share
+      # embedded in the program (the manual) and read by its tests
+      ../README.md
+      ../README.ja.md
+      ../packaging/toksim.example.toml
+      ../docs/toksim.schema.json
     ];
   };
 
