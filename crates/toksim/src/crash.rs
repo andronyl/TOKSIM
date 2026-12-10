@@ -34,7 +34,7 @@ pub fn install() {
         let report = format!(
             "TOKSIM {} crash report\ntime: {}\nplatform: {} {}\nthread: {}\nmessage: {}\nlocation: {}\nsite saved: {}\n\nbacktrace:\n{}\n\nrecent log:\n{}\n",
             toksim_core::VERSION,
-            jiff::Zoned::now().to_string(),
+            jiff::Zoned::now(),
             std::env::consts::OS,
             std::env::consts::ARCH,
             std::thread::current().name().unwrap_or("?"),
