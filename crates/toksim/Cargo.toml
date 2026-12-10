@@ -12,10 +12,12 @@ description = "TOKSIM tokamak plant operator workstation and command-line tools"
 [lib]
 name = "toksim_app"
 path = "src/lib.rs"
+bench = false
 
 [[bin]]
 name = "toksim"
 path = "src/main.rs"
+bench = false
 
 [lints]
 workspace = true

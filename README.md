@@ -42,10 +42,15 @@ voices (the plant announcer and the broadcaster's newsreader), the Noto Sans JP
 font for Japanese text, and the manual in both languages (`MANUAL.md`,
 `MANUAL.ja.md`):
 
-- **Linux** (x86_64, glibc 2.28 or newer): `toksim-2.2.0-linux-x86_64.tar.gz`,
-  unpack and run `./toksim`
-- **Windows** (x86_64): `toksim-2.2.0-windows-x86_64.zip`, unpack and run
-  `toksim.exe`
+- **Linux** (x86_64, glibc 2.28 or newer): `toksim-2.3.0-linux-x86_64.tar.gz`,
+  unpack and run `./toksim`, or the single-file
+  `toksim-2.3.0-linux-x86_64.AppImage`
+- **Windows** (x86_64): `toksim-2.3.0-windows-x86_64.zip`, unpack and run
+  `toksim.exe`, or install `toksim-2.3.0-windows-x86_64.msi`
+- **macOS**: `toksim-2.3.0-macos-<arch>.tar.gz` from the GitHub release
+
+Every release lists SHA-256 checksums, a software bill of materials and signed
+build provenance; see SECURITY.md for how to verify a download.
 
 They are built by `packaging/make-release.sh` into `dist/`. Data lives in
 `~/.local/share/toksim` (Linux) or `%APPDATA%\toksim` (Windows); set
@@ -105,10 +110,10 @@ your system's nixpkgs, so nothing is downloaded twice.
 seconds, all downloads from the cache):
 
 ```bash
-nix-build nix/bin.nix --arg tarball ./toksim-2.2.0-linux-x86_64.tar.gz
+nix-build nix/bin.nix --arg tarball ./toksim-2.3.0-linux-x86_64.tar.gz
 ./result/bin/toksim
 # or keep it installed:
-nix-env -f nix/bin.nix --arg tarball ./toksim-2.2.0-linux-x86_64.tar.gz -i
+nix-env -f nix/bin.nix --arg tarball ./toksim-2.3.0-linux-x86_64.tar.gz -i
 ```
 
 Through the overlay, in a system or Home Manager configuration:
@@ -173,8 +178,12 @@ toksim join 192.168.1.20 --desk instructor --role instructor --name dave --passw
 ```
 
 The default port is 47031 (TCP). On NixOS, open it on the host:
-`networking.firewall.allowedTCPPorts = [ 47031 ];`. Traffic is not encrypted:
-use it on a local network, or over a VPN or SSH tunnel.
+`networking.firewall.allowedTCPPorts = [ 47031 ];`. The password never crosses
+the network (stations prove they know it), but the traffic itself is not
+encrypted: use it on a local network, or over a VPN or SSH tunnel. A station
+that loses its connection keeps trying, shows *reconnecting*, and comes back in
+step with the host; commands given meanwhile are refused, never queued. All
+stations must run the same minor version (2.3 talks to 2.3).
 
 Give each station a team with `--team` (or in the menu): the roster shows the
 teams and the intercom can address your own team only. The stations share an
@@ -189,6 +198,30 @@ The collider is built for teamwork. Before every fill the experiments must put
 their detectors in a safe state and answer the injection handshake (the beam
 interlock refuses injection otherwise). Detector high voltage goes on only in
 STABLE BEAMS. An experiment's AUTO shifter does this when nobody is at its desk.
+
+## Hosting a site server
+
+`toksim server` runs the site without a window for a training centre or a
+long-running exercise. It reads `toksim.toml` from the data directory (or
+`--config <file>`); every key is optional, the annotated defaults are in
+`packaging/toksim.example.toml`, and environment variables override the file
+(`TOKSIM_SERVER_PORT=47100`, `TOKSIM_SERVER_PASSWORD_FILE=/run/secrets/pw`).
+
+```bash
+toksim config check          # validate the file and the environment
+toksim config show           # the effective configuration (password hidden)
+toksim server                # run; Ctrl+C or SIGTERM saves and stops
+toksim health 127.0.0.1:47032
+```
+
+The server answers `GET /health` (status, stations, plant time, real-time
+factor, age of the last save) and `GET /ready` on port 47032 (localhost by
+default) for monitoring. It saves every two minutes and on shutdown, and logs
+to the terminal and to daily files in the data directory's `logs/` (14 days
+kept; `--log-level debug` or `TOKSIM_LOG=debug` for more detail). Ready-made
+deployments: `packaging/systemd/toksim.service` (Linux), `toksim service
+install` (a Windows service) and the `Dockerfile` with
+`packaging/docker-compose.yml` (a container with a health check).
 
 ## Sado Island
 
@@ -624,8 +657,13 @@ without running the plant.
   this manual in the display language.
 - **Accessibility.** A high-contrast theme, colour-blind-safe (Okabe-Ito)
   alarm and trend colours, text contrast checked against WCAG 2.2 AA, alarm
-  priorities always shown as text as well as colour, visible keyboard focus
-  and full keyboard operation (Tab, Shift+Tab, Enter, Space, Esc, F-keys).
+  priorities always shown as text as well as colour, visible keyboard focus,
+  full keyboard operation (Tab, Shift+Tab, Enter, Space, Esc, F-keys) and
+  controls at least 24 px tall (WCAG 2.2 target size; SETTINGS > compact
+  controls gives the denser layout of earlier versions).
+- **Diagnostics.** SITE / DIAGNOSTICS shows the version, the data files and
+  their backups, simulation timing, the network connection and the recent
+  log. Include it when you report a problem.
 
 ## Persistence
 
@@ -638,6 +676,14 @@ response, intercom; `collider.hist`, `smr.hist`, `site.hist`). Settings and best
 station that runs the site (or `toksim server`) saves every 5 minutes of plant
 time, every 2 minutes of wall time, after each tokamak pulse, on exit and on
 SIGINT/SIGTERM. Joined stations save nothing.
+
+Every save is written in full before it replaces the previous one, and the
+three previous versions are kept (`site.toksim.1` .. `.3`); a damaged save is
+replaced by its newest readable backup automatically. Saves from older
+versions are converted when they load. If one part of the site cannot be read,
+only that part starts fresh and the message says which. Should TOKSIM ever
+crash, it writes a report and an emergency save of the site to `crash/` in the
+data directory.
 
 Reset at any time from the instructor station: **IC-0** for the tokamak, the
 collider, SBR-1, SRR-1, the site utilities or the whole site replaces it with an as-built one (the old
@@ -659,10 +705,16 @@ can load. Event reports are printed at the end of a run.
 
 ## Continuous integration and releases
 
-GitHub Actions run the tests and clippy on every push
-(`.github/workflows/ci.yml`). A tagged release (`v*`) builds the Linux tarball
-and the Windows zip with Piper, both voices, the Japanese font and the
-manuals, and attaches them to the release (`.github/workflows/release.yml`).
+GitHub Actions check every push on Linux, Windows and macOS
+(`.github/workflows/ci.yml`): formatting, clippy, documentation, the tests
+(including golden scenario traces, display snapshots and the translation check),
+80 % coverage, licences and advisories, a multiplayer soak, the container image
+and the Nix flake; fuzzing runs weekly and an hour-long soak nightly. A tagged
+release (`v*`) builds the Linux tarball and AppImage, the Windows zip and MSI
+and the macOS bundle with Piper, both voices, the Japanese font and the
+manuals, with checksums, an SBOM and build provenance
+(`.github/workflows/release.yml`). The developer guide is in `docs/dev`
+(`mdbook serve docs/dev`).
 
 ## Source
 

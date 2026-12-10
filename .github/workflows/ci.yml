@@ -137,8 +137,8 @@ jobs:
       - run: docker build -t toksim:ci .
       - name: The server starts, answers its health check and stops cleanly
         run: |
-          docker run -d --name t -e TOKSIM_SERVER_SPEED=4 toksim:ci
-          for i in $(seq 60); do docker exec t toksim health 127.0.0.1:47032 && break; sleep 2; done
-          docker exec t toksim health 127.0.0.1:47032
-          docker stop -t 60 t
-          test "$(docker inspect -f '{{.State.ExitCode}}' t)" = 0
+          docker run -d --name toksim-ci -e TOKSIM_SERVER_SPEED=4 toksim:ci
+          for i in $(seq 60); do docker exec toksim-ci toksim health 127.0.0.1:47032 && break; sleep 2; done
+          docker exec toksim-ci toksim health 127.0.0.1:47032
+          docker stop -t 60 toksim-ci
+          test "$(docker inspect -f '{{.State.ExitCode}}' toksim-ci)" = 0

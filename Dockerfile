@@ -7,15 +7,22 @@
 # variables. The site is saved to the /data volume on every autosave and on
 # `docker stop` (SIGTERM).
 
+# Base images; override to use a registry mirror, e.g.
+#   --build-arg RUST_IMAGE=mirror.gcr.io/library/rust:1.97-bookworm
+ARG RUST_IMAGE=rust:1.97-bookworm
+ARG RUN_IMAGE=debian:bookworm-slim
+
 # ---- build
-FROM rust:1.97-bookworm AS build
+FROM ${RUST_IMAGE} AS build
+# use the image's compiler as is (the toolchain file would fetch extra targets)
+ENV RUSTUP_TOOLCHAIN=1.97.0
 RUN apt-get update && apt-get install -y --no-install-recommends libasound2-dev pkg-config && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY . .
 RUN cargo build --release --locked -p toksim && strip target/release/toksim
 
 # ---- run
-FROM debian:bookworm-slim
+FROM ${RUN_IMAGE}
 RUN apt-get update && apt-get install -y --no-install-recommends libasound2 ca-certificates && rm -rf /var/lib/apt/lists/* \
     && useradd --system --uid 10001 --home /data toksim && mkdir -p /data && chown toksim /data
 COPY --from=build /src/target/release/toksim /usr/local/bin/toksim

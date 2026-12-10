@@ -12,7 +12,7 @@
 
 pkgs.stdenv.mkDerivation {
   pname = "toksim-bin";
-  version = "2.2.0";
+  version = "2.3.0";
   src = tarball;
 
   nativeBuildInputs = [ pkgs.autoPatchelfHook pkgs.makeWrapper ];

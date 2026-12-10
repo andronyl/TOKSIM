@@ -9,6 +9,9 @@ authors.workspace = true
 publish.workspace = true
 description = "TOKSIM tokamak plant simulation core"
 
+[lib]
+bench = false
+
 [lints]
 workspace = true
 

@@ -4,6 +4,64 @@ All notable changes to TOKSIM are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-11
+
+An engineering release: no new plant features. The site behaves exactly as in
+2.2.0 (the golden scenario traces prove it); what changed is how safely it
+runs, saves, networks, deploys and is built.
+
+### Added
+- Dedicated server mode for real deployments: `toksim.toml` configuration with
+  a JSON Schema, validation that lists every problem, and
+  `TOKSIM_<SECTION>_<KEY>` environment overrides (`toksim config
+  check|show|schema|path`); an HTTP health endpoint (`/health`, `/ready`) and
+  `toksim health`; graceful shutdown that saves on SIGINT/SIGTERM; a hardened
+  systemd unit, a Windows service (`toksim service install`), a container image
+  with a health check and a compose example.
+- Structured logging: daily rotating log files (14 kept), `--log-level` and
+  `TOKSIM_LOG`.
+- A DIAGNOSTICS display: build, data files and backups, simulation timing,
+  network health and the recent log, for bug reports.
+- A crash handler: a report with a backtrace and the recent log, and an
+  emergency save of the running site.
+- Compact controls setting (the default now meets the WCAG 2.2 target size).
+
+### Changed
+- Network protocol 2: the session password is proven with HMAC-SHA256 over a
+  server nonce instead of being sent; versions are negotiated; frames are size
+  limited, commands rate limited, failed logins locked out, stations capped and
+  idle stations timed out. Stations reconnect by themselves and resynchronise.
+  2.3 stations and hosts do not talk to 2.2 ones.
+- Saves are versioned envelopes written atomically with three rotating backups;
+  older saves are migrated, a damaged file falls back to a backup, and a part of
+  the site that cannot be read restarts alone instead of losing the site.
+- Controls are at least 24 px tall (WCAG 2.2 AA target size).
+- Source files are split to at most 800 lines; every public item of the core is
+  documented; errors and identifiers are typed; clippy pedantic with no panics.
+- chrono replaced with jiff (chrono is unmaintained).
+
+### Fixed
+- The site file did not save SRR-1, the off-site response, the emergency
+  broadcast or a running scenario.
+- A value that became NaN was saved as `null` and made the save unreadable.
+- Floats lost their last bit through JSON (exact parsing now).
+- A forged historian record could make the decoder read past its buffer
+  (found by fuzzing).
+- serde and serde_json updated past yanked versions and three advisories.
+
+### Engineering
+- Tests: property tests, golden traces of all 23 scenarios, headless snapshots
+  of every display, five fuzz targets, an eight-station one-hour soak (passed:
+  12,104 commands, no drops), coverage gate, criterion benchmarks with a 10 %
+  regression gate.
+- Supply chain: cargo-deny and cargo-audit, CycloneDX SBOM, SHA-256 sums,
+  minisign/Authenticode/codesign hooks, SLSA provenance, reproducible builds
+  with a pinned toolchain.
+- Release: Linux tar.gz and AppImage, Windows zip and MSI, macOS bundle; CI on
+  Linux, Windows and macOS; Nix flake check.
+- Documentation: mdBook developer guide, ADRs 0005-0008, the user manual from
+  one bilingual source, updated SECURITY and CONTRIBUTING.
+
 ## [2.2.0] - 2026-12-10
 
 ### Added

@@ -17,13 +17,27 @@ hours of plant time.
 
 ## What a change needs
 
-Every pull request must pass the same checks CI runs:
+Every pull request must pass the same checks CI runs (the developer guide,
+`mdbook serve docs/dev`, explains each):
 
 - `cargo fmt --all -- --check`
-- `cargo clippy --workspace --all-targets -- -D warnings`
-- `cargo test --workspace --release`, including the translation coverage test
+- `cargo clippy --workspace --all-targets -- -D warnings` (pedantic; no
+  `unwrap`, `expect` or `panic!` outside tests)
+- `cargo test --workspace --release`: unit, integration, property, golden
+  scenario and display snapshot tests, and the translation coverage test
   (`every_ui_string_has_a_japanese_translation`): new user-visible text needs
-  a line in `crates/toksim/i18n/ja.tsv`.
+  a line in `crates/toksim/i18n/ja.tsv`
+- `RUSTDOCFLAGS="-D warnings" cargo doc -p toksim-core --no-deps`: every public
+  core item documented
+- `tools/check_sizes.sh` (no source file over 800 lines) and
+  `tools/manual.py --check` (edit the manual in `docs/manual/manual.md`, both
+  languages together, then run `tools/manual.py`)
+- coverage of at least 80 % (`cargo llvm-cov`), `cargo deny check`,
+  `cargo audit`, and on pull requests no benchmark more than 10 % slower
+
+A change in plant behaviour shows up in the golden traces or the display
+snapshots: re-record them (`UPDATE_GOLDEN=1`, `UPDATE_SNAPSHOTS=1`) in the same
+commit and explain the difference in the message.
 
 Plant model changes need a test showing the new behaviour (a steady state that
 stays steady, a transient that ends where it should, values that stay finite
@@ -45,8 +59,8 @@ or their sounds, logos or wording.
 Protect `main` in the repository settings:
 
 - require a pull request before merging, with at least one approval;
-- require the status checks of the `CI` workflow (`tests, clippy and format`)
-  to pass, and require branches to be up to date before merging;
+- require every status check of the `CI` workflow to pass (lint, tests on the
+  three platforms, coverage, supply chain, soak, book, nix, container), and require branches to be up to date before merging;
 - require linear history; do not allow force pushes or deletions;
 - include administrators.
 
@@ -56,8 +70,11 @@ Protect `main` in the repository settings:
    version in the workspace `Cargo.toml` (semantic versioning: a new feature
    is a minor version, a fix a patch).
 2. Commit, then tag: `git tag v2.x.y && git push origin v2.x.y`.
-3. The `Release` workflow builds the bundles and attaches them with their
-   checksums. `packaging/make-release.sh` builds the same bundles locally.
+3. The `Release` workflow builds the bundles (Linux tar.gz and AppImage,
+   Windows zip and MSI, macOS), the SBOM, checksums, signatures and build
+   provenance, and publishes them with `docs/release-notes/<version>.md`.
+   `packaging/make-release.sh` builds the Linux and Windows bundles locally,
+   byte for byte the same.
 
 ## Design decisions
 

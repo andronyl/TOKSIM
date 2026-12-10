@@ -78,7 +78,8 @@ pub fn filter(level: &str) -> EnvFilter {
 
 /// Install the logger. `files`: also write rotating log files.
 pub fn init(level: &str, files: bool) -> LogGuard {
-    let stderr = tracing_subscriber::fmt::layer().with_writer(std::io::stderr).with_target(false).compact();
+    let ansi = std::io::IsTerminal::is_terminal(&std::io::stderr());
+    let stderr = tracing_subscriber::fmt::layer().with_writer(std::io::stderr).with_ansi(ansi).with_target(false).compact();
     let mem = tracing_subscriber::fmt::layer().with_writer(TailWriter).with_ansi(false).with_target(false).compact();
     let (file, guard) = if files {
         let appender = tracing_appender::rolling::Builder::new()

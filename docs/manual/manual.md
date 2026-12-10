@@ -67,10 +67,15 @@ voices (the plant announcer and the broadcaster's newsreader), the Noto Sans JP
 font for Japanese text, and the manual in both languages (`MANUAL.md`,
 `MANUAL.ja.md`):
 
-- **Linux** (x86_64, glibc 2.28 or newer): `toksim-2.2.0-linux-x86_64.tar.gz`,
-  unpack and run `./toksim`
-- **Windows** (x86_64): `toksim-2.2.0-windows-x86_64.zip`, unpack and run
-  `toksim.exe`
+- **Linux** (x86_64, glibc 2.28 or newer): `toksim-2.3.0-linux-x86_64.tar.gz`,
+  unpack and run `./toksim`, or the single-file
+  `toksim-2.3.0-linux-x86_64.AppImage`
+- **Windows** (x86_64): `toksim-2.3.0-windows-x86_64.zip`, unpack and run
+  `toksim.exe`, or install `toksim-2.3.0-windows-x86_64.msi`
+- **macOS**: `toksim-2.3.0-macos-<arch>.tar.gz` from the GitHub release
+
+Every release lists SHA-256 checksums, a software bill of materials and signed
+build provenance; see SECURITY.md for how to verify a download.
 
 They are built by `packaging/make-release.sh` into `dist/`. Data lives in
 `~/.local/share/toksim` (Linux) or `%APPDATA%\toksim` (Windows); set
@@ -91,8 +96,11 @@ MAIN MENU in the status bar saves the site and returns there.
 
 単体配布版には、音声合成エンジン Piper と英国英語の音声2種（プラント放送と放送局のニュース読み上げ）、日本語表示用の Noto Sans JP フォント、両言語のマニュアル（`MANUAL.md`、`MANUAL.ja.md`）が含まれます：
 
-- **Linux**（x86_64、glibc 2.28 以降）：`toksim-2.2.0-linux-x86_64.tar.gz` を展開して `./toksim` を実行
-- **Windows**（x86_64）：`toksim-2.2.0-windows-x86_64.zip` を展開して `toksim.exe` を実行
+- **Linux**（x86_64、glibc 2.28 以降）：`toksim-2.3.0-linux-x86_64.tar.gz` を展開して `./toksim` を実行、または1ファイルの `toksim-2.3.0-linux-x86_64.AppImage`
+- **Windows**（x86_64）：`toksim-2.3.0-windows-x86_64.zip` を展開して `toksim.exe` を実行、またはインストーラ `toksim-2.3.0-windows-x86_64.msi`
+- **macOS**：GitHub のリリースにある `toksim-2.3.0-macos-<arch>.tar.gz`
+
+各リリースには SHA-256 チェックサム、ソフトウェア部品表（SBOM）、署名付きのビルド来歴が付きます。ダウンロードの検証方法は SECURITY.md を参照してください。
 
 これらは `packaging/make-release.sh` で `dist/` に作られます。データは `~/.local/share/toksim`（Linux）または `%APPDATA%\toksim`（Windows）に置かれます。USB メモリなど別の場所に置くには `TOKSIM_DATA` を設定してください。
 
@@ -170,10 +178,10 @@ your system's nixpkgs, so nothing is downloaded twice.
 seconds, all downloads from the cache):
 
 ```bash
-nix-build nix/bin.nix --arg tarball ./toksim-2.2.0-linux-x86_64.tar.gz
+nix-build nix/bin.nix --arg tarball ./toksim-2.3.0-linux-x86_64.tar.gz
 ./result/bin/toksim
 # or keep it installed:
-nix-env -f nix/bin.nix --arg tarball ./toksim-2.2.0-linux-x86_64.tar.gz -i
+nix-env -f nix/bin.nix --arg tarball ./toksim-2.3.0-linux-x86_64.tar.gz -i
 ```
 
 Through the overlay, in a system or Home Manager configuration:
@@ -230,10 +238,10 @@ nix run .#toksim-python         # the original Python/Qt version (legacy/python)
 **何もコンパイルせずに**、ビルド済みのリリース tar アーカイブをラップすることもできます（約30秒、ダウンロードはすべてキャッシュから）：
 
 ```bash
-nix-build nix/bin.nix --arg tarball ./toksim-2.2.0-linux-x86_64.tar.gz
+nix-build nix/bin.nix --arg tarball ./toksim-2.3.0-linux-x86_64.tar.gz
 ./result/bin/toksim
 # or keep it installed:
-nix-env -f nix/bin.nix --arg tarball ./toksim-2.2.0-linux-x86_64.tar.gz -i
+nix-env -f nix/bin.nix --arg tarball ./toksim-2.3.0-linux-x86_64.tar.gz -i
 ```
 
 システム構成または Home Manager の構成では overlay を使います：
@@ -291,8 +299,12 @@ toksim join 192.168.1.20 --desk instructor --role instructor --name dave --passw
 ```
 
 The default port is 47031 (TCP). On NixOS, open it on the host:
-`networking.firewall.allowedTCPPorts = [ 47031 ];`. Traffic is not encrypted:
-use it on a local network, or over a VPN or SSH tunnel.
+`networking.firewall.allowedTCPPorts = [ 47031 ];`. The password never crosses
+the network (stations prove they know it), but the traffic itself is not
+encrypted: use it on a local network, or over a VPN or SSH tunnel. A station
+that loses its connection keeps trying, shows *reconnecting*, and comes back in
+step with the host; commands given meanwhile are refused, never queued. All
+stations must run the same minor version (2.3 talks to 2.3).
 
 Give each station a team with `--team` (or in the menu): the roster shows the
 teams and the intercom can address your own team only. The stations share an
@@ -326,11 +338,51 @@ toksim join 192.168.1.20 --desk experiments --name carol --password tmi
 toksim join 192.168.1.20 --desk instructor --role instructor --name dave --password tmi
 ```
 
-既定のポートは 47031（TCP）です。NixOS ではホスト側で開けてください：`networking.firewall.allowedTCPPorts = [ 47031 ];`。通信は暗号化されません：ローカルネットワーク、または VPN や SSH トンネル越しに使ってください。
+既定のポートは 47031（TCP）です。NixOS ではホスト側で開けてください：`networking.firewall.allowedTCPPorts = [ 47031 ];`。パスワード自体はネットワークに流れません（端末はパスワードを知っていることを証明します）が、通信は暗号化されません：ローカルネットワーク、または VPN や SSH トンネル越しに使ってください。接続が切れた端末は再接続を続けて「再接続中」と表示し、ホストと同期した状態に戻ります。その間のコマンドは拒否され、後から送られることはありません。全端末を同じマイナーバージョン（2.3 同士）にしてください。
 
 各端末には `--team`（またはメニュー）でチームを設定できます：名簿にチームが表示され、インターホンで自分のチームだけに話しかけられます。端末間でインターホン（全卓、特定の卓、自分のチーム）を共有し、当直長は文字で所内放送ができ、各端末の放送装置がそれを読み上げます。各端末では自分の施設の音が最大音量で聞こえ、他の施設は壁越しに聞こえます。ホストはインターホン／端末表示からも開始できます。シミュレータの操作（速度、凍結、初期条件、故障）には `--role instructor` で参加した端末が必要です。
 
 加速器はチームワーク向けに作られています。毎回のフィルの前に、各実験は検出器を安全状態にして入射ハンドシェイクに応答しなければなりません（そうでなければビームインターロックが入射を拒否します）。検出器の高電圧は安定ビーム中にのみ投入します。卓に誰もいないときは実験の自動当番がこれを行います。
+
+<!-- section -->
+<!-- en -->
+## Hosting a site server
+
+`toksim server` runs the site without a window for a training centre or a
+long-running exercise. It reads `toksim.toml` from the data directory (or
+`--config <file>`); every key is optional, the annotated defaults are in
+`packaging/toksim.example.toml`, and environment variables override the file
+(`TOKSIM_SERVER_PORT=47100`, `TOKSIM_SERVER_PASSWORD_FILE=/run/secrets/pw`).
+
+```bash
+toksim config check          # validate the file and the environment
+toksim config show           # the effective configuration (password hidden)
+toksim server                # run; Ctrl+C or SIGTERM saves and stops
+toksim health 127.0.0.1:47032
+```
+
+The server answers `GET /health` (status, stations, plant time, real-time
+factor, age of the last save) and `GET /ready` on port 47032 (localhost by
+default) for monitoring. It saves every two minutes and on shutdown, and logs
+to the terminal and to daily files in the data directory's `logs/` (14 days
+kept; `--log-level debug` or `TOKSIM_LOG=debug` for more detail). Ready-made
+deployments: `packaging/systemd/toksim.service` (Linux), `toksim service
+install` (a Windows service) and the `Dockerfile` with
+`packaging/docker-compose.yml` (a container with a health check).
+
+<!-- ja -->
+## サイトサーバーのホスト
+
+`toksim server` はウィンドウなしでサイトを運転します。訓練センターや長時間の演習向けです。データディレクトリの `toksim.toml`（または `--config <ファイル>`）を読みます。すべての項目は省略でき、注釈付きの既定値は `packaging/toksim.example.toml` にあります。環境変数はファイルより優先されます（`TOKSIM_SERVER_PORT=47100`、`TOKSIM_SERVER_PASSWORD_FILE=/run/secrets/pw`）。
+
+```bash
+toksim config check          # validate the file and the environment
+toksim config show           # the effective configuration (password hidden)
+toksim server                # run; Ctrl+C or SIGTERM saves and stops
+toksim health 127.0.0.1:47032
+```
+
+サーバーは監視用にポート 47032（既定ではローカルホストのみ）で `GET /health`（状態、端末数、プラント時刻、実時間比、最後の保存からの経過時間）と `GET /ready` に応答します。2分ごとと停止時に保存し、端末画面とデータディレクトリの `logs/` にある日ごとのファイル（14日分保持）にログを残します（詳しく見るには `--log-level debug` または `TOKSIM_LOG=debug`）。用意済みの配置：`packaging/systemd/toksim.service`（Linux）、`toksim service install`（Windows サービス）、`Dockerfile` と `packaging/docker-compose.yml`（ヘルスチェック付きのコンテナ）。
 
 <!-- section -->
 <!-- en -->
@@ -954,15 +1006,21 @@ without running the plant.
   this manual in the display language.
 - **Accessibility.** A high-contrast theme, colour-blind-safe (Okabe-Ito)
   alarm and trend colours, text contrast checked against WCAG 2.2 AA, alarm
-  priorities always shown as text as well as colour, visible keyboard focus
-  and full keyboard operation (Tab, Shift+Tab, Enter, Space, Esc, F-keys).
+  priorities always shown as text as well as colour, visible keyboard focus,
+  full keyboard operation (Tab, Shift+Tab, Enter, Space, Esc, F-keys) and
+  controls at least 24 px tall (WCAG 2.2 target size; SETTINGS > compact
+  controls gives the denser layout of earlier versions).
+- **Diagnostics.** SITE / DIAGNOSTICS shows the version, the data files and
+  their backups, simulation timing, the network connection and the recent
+  log. Include it when you report a problem.
 
 <!-- ja -->
 ## 言語、ヘルプ、アクセシビリティ
 
 - **日本語と英語。** 設定 > 言語で、すべての表示、警報、手順、シナリオ、報告書、メニューが一度に切り替わります（疑似ロケールでは未翻訳の文字列が目立ちます）。日本語の表示には同梱の Noto Sans JP（SIL Open Font License）を使います。プラントのタグと単位はそのままです。音声は英語で話し、すべての音声呼出しと速報には日本語字幕が付きます。翻訳カタログは `crates/toksim/i18n/ja.tsv` で、利用者に見えるすべての文字列に翻訳があることをテストで確認しています。
 - **ヘルプ。** F1 で表示中の画面のヘルプが開きます。サイト／マニュアルでこのマニュアルを表示言語で読めます。
-- **アクセシビリティ。** 高コントラストテーマ、色覚多様性に配慮した（Okabe-Ito）警報とトレンドの配色、WCAG 2.2 AA に照らして確認した文字のコントラスト、色だけでなく文字でも示す警報の優先度、見えるキーボードフォーカス、キーボードだけでの操作（Tab、Shift+Tab、Enter、Space、Esc、ファンクションキー）。
+- **アクセシビリティ。** 高コントラストテーマ、色覚多様性に配慮した（Okabe-Ito）警報とトレンドの配色、WCAG 2.2 AA に照らして確認した文字のコントラスト、色だけでなく文字でも示す警報の優先度、見えるキーボードフォーカス、キーボードだけでの操作（Tab、Shift+Tab、Enter、Space、Esc、ファンクションキー）、高さ 24 px 以上の操作部品（WCAG 2.2 のターゲットサイズ。設定の「コンパクト表示」で以前の密な配置に戻せます）。
+- **診断。** サイト／診断で、バージョン、データファイルとそのバックアップ、シミュレーションの処理時間、ネットワーク接続、最近のログを確認できます。不具合を報告するときに添えてください。
 
 <!-- section -->
 <!-- en -->
@@ -978,6 +1036,14 @@ station that runs the site (or `toksim server`) saves every 5 minutes of plant
 time, every 2 minutes of wall time, after each tokamak pulse, on exit and on
 SIGINT/SIGTERM. Joined stations save nothing.
 
+Every save is written in full before it replaces the previous one, and the
+three previous versions are kept (`site.toksim.1` .. `.3`); a damaged save is
+replaced by its newest readable backup automatically. Saves from older
+versions are converted when they load. If one part of the site cannot be read,
+only that part starts fresh and the message says which. Should TOKSIM ever
+crash, it writes a report and an emergency save of the site to `crash/` in the
+data directory.
+
 Reset at any time from the instructor station: **IC-0** for the tokamak, the
 collider, SBR-1, SRR-1, the site utilities or the whole site replaces it with an as-built one (the old
 state is kept as a timestamped `.bak`). `toksim gui --fresh` starts a fresh site.
@@ -988,6 +1054,8 @@ Named site initial conditions go to `~/.local/share/toksim/ics/`. Pulse archives
 ## 保存
 
 サイトはデータディレクトリの `plants/`（通常 `~/.local/share/toksim/plants/`、Windows では `%APPDATA%\toksim\plants`）に保存されます：トカマク構成ごとに1つのトカマクプラント（`<plant>.toksim` とそのヒストリアン `<plant>.hist`）と、サイトの残り（`site.toksim`：加速器、SBR-1、SRR-1、所内ユーティリティ、敷地外対応、インターホン；`collider.hist`、`smr.hist`、`site.hist`）。設定とシナリオの最高得点は `settings.json` と `scores.json` に保存され、シナリオの実行がサイトを上書きすることはありません。サイトを運転している端末（または `toksim server`）は、プラント時間5分ごと、実時間2分ごと、トカマクのパルスごと、終了時、SIGINT／SIGTERM 受信時に保存します。参加している端末は何も保存しません。
+
+保存は新しい内容をすべて書き終えてから前の保存と置き換え、直前の3世代を残します（`site.toksim.1`～`.3`）。壊れた保存は、読める最新のバックアップに自動で置き換わります。古いバージョンの保存は読み込み時に変換されます。サイトの一部が読めない場合はその部分だけが初期状態に戻り、どの部分かがメッセージに表示されます。万一 TOKSIM がクラッシュした場合は、データディレクトリの `crash/` にレポートとサイトの緊急保存を書き出します。
 
 いつでも教官卓からリセットできます：トカマク、加速器、SBR-1、SRR-1、所内ユーティリティ、またはサイト全体の **IC-0** で竣工時の状態に置き換わります（古い状態はタイムスタンプ付きの `.bak` として残ります）。`toksim gui --fresh` は新しいサイトで始めます。名前付きのサイト初期条件は `~/.local/share/toksim/ics/` に、パルスのアーカイブ（パルスごとの CSV）は `~/.local/share/toksim/pulses/` に保存されます。
 
@@ -1020,15 +1088,21 @@ toksim run demo-class --save-state ~/.local/share/toksim/plants/demo-class.toksi
 <!-- en -->
 ## Continuous integration and releases
 
-GitHub Actions run the tests and clippy on every push
-(`.github/workflows/ci.yml`). A tagged release (`v*`) builds the Linux tarball
-and the Windows zip with Piper, both voices, the Japanese font and the
-manuals, and attaches them to the release (`.github/workflows/release.yml`).
+GitHub Actions check every push on Linux, Windows and macOS
+(`.github/workflows/ci.yml`): formatting, clippy, documentation, the tests
+(including golden scenario traces, display snapshots and the translation check),
+80 % coverage, licences and advisories, a multiplayer soak, the container image
+and the Nix flake; fuzzing runs weekly and an hour-long soak nightly. A tagged
+release (`v*`) builds the Linux tarball and AppImage, the Windows zip and MSI
+and the macOS bundle with Piper, both voices, the Japanese font and the
+manuals, with checksums, an SBOM and build provenance
+(`.github/workflows/release.yml`). The developer guide is in `docs/dev`
+(`mdbook serve docs/dev`).
 
 <!-- ja -->
 ## 継続的インテグレーションとリリース
 
-GitHub Actions がプッシュのたびにテストと clippy を実行します（`.github/workflows/ci.yml`）。タグ付きのリリース（`v*`）では、Piper、両方の音声、日本語フォント、マニュアルを含む Linux の tar アーカイブと Windows の zip を作り、リリースに添付します（`.github/workflows/release.yml`）。
+GitHub Actions がプッシュのたびに Linux、Windows、macOS で検査します（`.github/workflows/ci.yml`）：書式、clippy、ドキュメント、テスト（シナリオのゴールデントレース、画面スナップショット、翻訳チェックを含む）、80 % のカバレッジ、ライセンスと脆弱性情報、マルチプレイの耐久試験、コンテナイメージ、Nix flake。ファジングは毎週、1時間の耐久試験は毎晩実行します。タグ付きのリリース（`v*`）では、Piper、両方の音声、日本語フォント、マニュアルを含む Linux の tar アーカイブと AppImage、Windows の zip と MSI、macOS 版を、チェックサム、SBOM、ビルド来歴とともに作ります（`.github/workflows/release.yml`）。開発者ガイドは `docs/dev` にあります（`mdbook serve docs/dev`）。
 
 <!-- section -->
 <!-- en -->
