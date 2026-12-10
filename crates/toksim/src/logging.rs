@@ -82,6 +82,8 @@ pub fn init(level: &str, files: bool) -> LogGuard {
     let stderr = tracing_subscriber::fmt::layer().with_writer(std::io::stderr).with_ansi(ansi).with_target(false).compact();
     let mem = tracing_subscriber::fmt::layer().with_writer(TailWriter).with_ansi(false).with_target(false).compact();
     let (file, guard) = if files {
+        // the rotation prunes old files on start and needs the folder to exist
+        let _ = std::fs::create_dir_all(log_dir());
         let appender = tracing_appender::rolling::Builder::new()
             .rotation(tracing_appender::rolling::Rotation::DAILY)
             .filename_prefix("toksim.log")

@@ -6,5 +6,5 @@ Comment=Research site control room: tokamak, hadron collider, boiling water and 
 Exec=toksim gui
 Icon=toksim
 Terminal=false
-Categories=Science;Physics;Education;
+Categories=Science;Physics;
 Keywords=fusion;tokamak;plasma;collider;reactor;BWR;simulator;training;

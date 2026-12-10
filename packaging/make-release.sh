@@ -91,7 +91,11 @@ rm -f "$DIST/$L.AppImage"
 if fetch "https://github.com/AppImage/appimagetool/releases/download/1.9.0/appimagetool-x86_64.AppImage" appimagetool-x86_64.AppImage 2>/dev/null; then
     chmod +x "$CACHE/appimagetool-x86_64.AppImage"
     stamp "$A"
-    ARCH=x86_64 "$CACHE/appimagetool-x86_64.AppImage" --appimage-extract-and-run --no-appstream "$A" "$DIST/$L.AppImage" >/dev/null 2>&1 \
+    fetch "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64" appimage-runtime-x86_64 2>/dev/null || true
+    RT=(); [ -s "$CACHE/appimage-runtime-x86_64" ] && RT=(--runtime-file "$CACHE/appimage-runtime-x86_64")
+    # mksquashfs refuses SOURCE_DATE_EPOCH together with appimagetool's own
+    # timestamp option; the AppDir's file times are already fixed above
+    env -u SOURCE_DATE_EPOCH ARCH=x86_64 "$CACHE/appimagetool-x86_64.AppImage" --appimage-extract-and-run --no-appstream "${RT[@]}" "$A" "$DIST/$L.AppImage" >/dev/null 2>&1 \
         || { echo "AppImage: appimagetool failed; skipped"; rm -f "$DIST/$L.AppImage"; }
 else
     echo "AppImage: appimagetool not available; skipped"
