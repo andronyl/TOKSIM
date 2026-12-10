@@ -1,241 +1,365 @@
-//! SMR operator commands and instructor malfunctions.
+//! SBR-1 operator commands and instructor malfunctions.
 use serde::{Deserialize, Serialize};
 
 use super::*;
 use crate::engine::info::Role;
 
+/// An operator action at the SBR-1 control desk.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SmrCommand {
-    ReactorTrip,
-    ResetTrip,
-    RodMode(RodMode),
-    /// manual control bank step (+ out / - in), in steps of 228
-    RodStep(i32),
-    ShutdownBanks(bool),
-    Makeup(Makeup, f64),
-    EmergencyBoration(bool),
-    TurbineLoad(f64),
-    TurbineTrip,
-    TurbineLatch,
-    SteamDumps(bool),
-    SgPorv(usize, ValveMode),
+    /// manual scram push-buttons
+    ManualScram,
+    /// reset the scram
+    ScramReset,
+    /// reactor mode switch
+    Mode(ModeSwitch),
+    /// select a rod group
+    RodSelect(usize),
+    /// withdraw the selected group one notch (2)
+    RodWithdraw,
+    /// insert the selected group one notch
+    RodInsert,
+    /// drive a group fully in (emergency in)
+    RodDriveIn(usize),
+    /// rod worth minimiser bypass
+    RwmBypass(bool),
+    /// alternate rod insertion (manual)
+    Ari,
+    /// SRM detectors inserted / retracted
+    SrmInsert(bool),
+    /// IRM range switch (channel, range 1..10)
+    IrmRange(usize, u8),
+    /// OPRM trip bypass
+    OprmBypass(bool),
+    /// recirculation pump start / stop
+    RecircPump(usize, bool),
+    /// reset a recirculation pump trip
+    RecircReset(usize),
+    /// recirculation pump speed demand (manual)
+    RecircSpeed(usize, f64),
+    /// master flow control automatic (load following)
+    FlowAuto(bool),
+    /// master flow demand 0.3..1
+    FlowDemand(f64),
+    /// feed pump start / stop
+    FwPump(usize, bool),
+    /// reset a feed pump trip
+    FwReset(usize),
+    /// feedwater level control automatic
+    FwAuto(bool),
+    /// three-element control (else level only)
+    FwThreeElement(bool),
+    /// manual feed demand [kg/s]
+    FwManual(f64),
+    /// level set point [m above TAF]
+    LevelSetpoint(f64),
+    /// CRD hydraulic pump
+    CrdPump(bool),
+    /// CRD flow maximised for vessel makeup
+    CrdMax(bool),
+    /// reactor water cleanup in service
+    Rwcu(bool),
+    /// RWCU reject to radwaste [kg/s]
+    RwcuReject(f64),
+    /// RPV head vent
+    HeadVent(bool),
+    /// MSIV line open / close
     Msiv(usize, bool),
-    MfwPump(usize, bool),
-    FwAuto(usize, bool),
-    FwValve(usize, f64),
-    AfwMd(bool),
-    AfwTd(bool),
-    TdafwReset,
-    AfwValve(usize, f64),
-    AfwAuto(usize, bool),
-    Rcp(usize, bool),
-    Heaters(ValveMode),
-    Spray(ValveMode),
-    Porv(ValveMode),
-    PorvBlock(bool),
-    Charging(f64),
-    Letdown(bool),
-    SiActuate,
-    SiReset,
-    Hpi(usize, bool),
-    Lpi(bool),
-    AccIsolate(bool),
-    SumpRecirc(bool),
-    ContSpray(bool),
-    ContIsolate,
-    ContVent(bool),
-    EdgStart,
-    EdgStop,
+    /// EHC pressure set point [MPa]
+    PressureSetpoint(f64),
+    /// cooldown through the bypass at a rate [C/h]; None stops
+    Cooldown(Option<f64>),
+    /// SRV control switch
+    Srv(usize, ValveMode),
+    /// ADS inhibit
+    AdsInhibit(bool),
+    /// latch the turbine and roll it to speed
+    TurbineLatch,
+    /// close the generator breaker
+    GeneratorSync,
+    /// trip the turbine
+    TurbineTrip,
+    /// load set point [MWe]
+    TurbineLoad(f64),
+    /// RCIC start / stop
+    Rcic(bool),
+    /// reset the RCIC trip at the trip throttle valve
+    RcicReset,
+    /// RCIC automatic initiation armed
+    RcicAuto(bool),
+    /// HPCF start / stop
+    Hpcf(bool),
+    /// HPCF automatic initiation armed
+    HpcfAuto(bool),
+    /// core spray start / stop
+    CoreSpray(bool),
+    /// RHR pump start / stop
+    RhrPump(usize, bool),
+    /// RHR line-up
+    RhrLineup(usize, RhrMode),
+    /// SLC pump start / stop
+    Slc(usize, bool),
+    /// fire protection cross-tie to the RHR line
+    FpCrosstie(bool),
+    /// reset the ECCS initiation signal
+    EccsReset,
+    /// drywell coolers
+    DwCoolers(bool),
+    /// filtered vent valves (motor operated)
+    Fcvs(bool),
+    /// vent from the drywell (true) or the wetwell (false)
+    FcvsLine(bool),
+    /// open the vent valves by hand from the shielded room (30 min)
+    FcvsManual,
+    /// reactor building top vent / blowout panel
+    RbVent(bool),
+    /// start an emergency diesel
+    EdgStart(usize),
+    /// stop an emergency diesel
+    EdgStop(usize),
+    /// DC load shedding
+    LoadShed(bool),
+    /// bring portable equipment from the on-site emergency equipment yard
+    Deploy(PortableKind, PortTarget),
+    /// bypass an isolation or trip (engineer)
     Bypass(String, bool),
+    /// annunciator silence
     AnnSilence,
+    /// annunciator acknowledge
     AnnAck,
+    /// annunciator reset
     AnnReset,
+    /// annunciator lamp test
     AnnTest,
+    /// shift log note
     ShiftNote(String),
+    /// sign a procedure step
     ProcedureStep(String, usize, bool),
+    /// instructor: insert a malfunction
     Inject(SmrMalfunction),
+    /// instructor: clear malfunctions
     ClearMalfunctions,
-    /// begin the refuelling outage (reactor must be shut down)
+    /// begin the refuelling outage
     OutageStart,
-    /// sign off the current outage step when its condition is met
+    /// sign off the outage step
     OutageAdvance,
-    /// residual heat removal
-    Rhr(bool),
-    /// steam dumps in cooldown mode (50 C/h to RHR entry)
-    DumpCooldown(bool),
-    /// automatic boron letdown with rods in AUTO
-    BoronAuto(bool),
-    /// instructor: jump the fuel cycle forward (EFPD), diluting to stay critical
+    /// instructor: advance the fuel cycle [EFPD]
     AdvanceFuel(f64),
-    /// instructor: finish the current outage step now
+    /// instructor: finish the outage step now
     OutageSkip,
 }
 
+/// Instructor malfunctions.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum SmrMalfunction {
-    PorvStuck,
-    Sgtr,
-    SmallLoca,
-    MediumLoca,
-    LargeLoca,
-    SteamLineBreak,
-    LossOfFeed,
-    Atws,
-    Dilution,
-    RodEjection,
-    RcpTripA,
-    RcpTripB,
-    SealLoca,
-    Loop,
-    Sbo,
-    EdgFailStart,
-    TdafwTrip,
-    MdafwFail,
-    BatteryDegraded,
-    HeaterFail,
-    SprayStuck,
-    FwControlFail,
+    /// RPS fails to scram (ARI still works)
+    AtwsElectrical,
+    /// SDV full: hydraulic lock, scram and ARI fail until drained
+    AtwsHydraulic,
+    /// both recirculation pumps trip
+    RecircTrip,
+    /// spurious MSIV closure
+    MsivClosure,
+    /// main steam line break in the turbine building
+    MslBreak,
+    /// turbine trip
     TurbineTrip,
+    /// loss of feedwater
+    FeedwaterLoss,
+    /// feedwater controller fails to maximum demand
+    FwControlFail,
+    /// loss of feedwater heating
+    FwHeaterLoss,
+    /// loss of condenser vacuum
     CondenserLoss,
-    PurgeOpen,
-    HpiFail,
-    ChargingFail,
-    RodControl,
+    /// turbine bypass valves fail closed
+    BypassFail,
+    /// an SRV sticks open
+    SrvStuck,
+    /// small LOCA on a recirculation line
+    SmallLoca,
+    /// medium LOCA
+    MediumLoca,
+    /// large LOCA (recirculation suction line)
+    LargeLoca,
+    /// loss of off-site power at the unit
+    Loop,
+    /// station blackout
+    Sbo,
+    /// EDG-A fails to start
+    EdgAFail,
+    /// EDG-B fails to start
+    EdgBFail,
+    /// station battery degraded
+    BatteryDegraded,
+    /// RCIC trips on overspeed when it starts
+    RcicTrip,
+    /// HPCF pump fails
+    HpcfFail,
+    /// SLC squib valves fail
+    SlcFail,
+    /// RHR-A pump fails
+    RhrAFail,
+    /// an LPRM detector fails low
+    LprmFail,
+    /// containment de-inerted (air in the drywell)
+    DeInerted,
+    /// reactor building recombiners out of service
+    ParFail,
 }
 
 impl SmrMalfunction {
-    pub const ALL: [SmrMalfunction; 28] = [
-        SmrMalfunction::PorvStuck,
-        SmrMalfunction::Sgtr,
+    /// Every malfunction.
+    pub const ALL: [SmrMalfunction; 27] = [
+        SmrMalfunction::AtwsElectrical,
+        SmrMalfunction::AtwsHydraulic,
+        SmrMalfunction::RecircTrip,
+        SmrMalfunction::MsivClosure,
+        SmrMalfunction::MslBreak,
+        SmrMalfunction::TurbineTrip,
+        SmrMalfunction::FeedwaterLoss,
+        SmrMalfunction::FwControlFail,
+        SmrMalfunction::FwHeaterLoss,
+        SmrMalfunction::CondenserLoss,
+        SmrMalfunction::BypassFail,
+        SmrMalfunction::SrvStuck,
         SmrMalfunction::SmallLoca,
         SmrMalfunction::MediumLoca,
         SmrMalfunction::LargeLoca,
-        SmrMalfunction::SteamLineBreak,
-        SmrMalfunction::LossOfFeed,
-        SmrMalfunction::Atws,
-        SmrMalfunction::Dilution,
-        SmrMalfunction::RodEjection,
-        SmrMalfunction::RcpTripA,
-        SmrMalfunction::RcpTripB,
-        SmrMalfunction::SealLoca,
         SmrMalfunction::Loop,
         SmrMalfunction::Sbo,
-        SmrMalfunction::EdgFailStart,
-        SmrMalfunction::TdafwTrip,
-        SmrMalfunction::MdafwFail,
+        SmrMalfunction::EdgAFail,
+        SmrMalfunction::EdgBFail,
         SmrMalfunction::BatteryDegraded,
-        SmrMalfunction::HeaterFail,
-        SmrMalfunction::SprayStuck,
-        SmrMalfunction::FwControlFail,
-        SmrMalfunction::TurbineTrip,
-        SmrMalfunction::CondenserLoss,
-        SmrMalfunction::PurgeOpen,
-        SmrMalfunction::HpiFail,
-        SmrMalfunction::ChargingFail,
-        SmrMalfunction::RodControl,
+        SmrMalfunction::RcicTrip,
+        SmrMalfunction::HpcfFail,
+        SmrMalfunction::SlcFail,
+        SmrMalfunction::RhrAFail,
+        SmrMalfunction::LprmFail,
+        SmrMalfunction::DeInerted,
+        SmrMalfunction::ParFail,
     ];
-
+    /// Stable key.
     pub fn key(self) -> &'static str {
         self.meta().0
     }
+    /// Instructor menu category.
     pub fn category(self) -> &'static str {
         self.meta().1
     }
+    /// Description.
     pub fn description(self) -> &'static str {
         self.meta().2
     }
     fn meta(self) -> (&'static str, &'static str, &'static str) {
         use SmrMalfunction::*;
         match self {
-            PorvStuck => ("smr_porv", "RCS", "pressuriser PORV sticks open on its next lift (position light shows demand only)"),
-            Sgtr => ("smr_sgtr", "RCS", "steam generator A tube rupture"),
-            SmallLoca => ("smr_sbloca", "RCS", "small-break LOCA, 1 inch, cold leg"),
-            MediumLoca => ("smr_mbloca", "RCS", "medium-break LOCA, 3 inch, cold leg"),
-            LargeLoca => ("smr_lbloca", "RCS", "large-break LOCA, 10 inch, cold leg"),
-            SteamLineBreak => ("smr_mslb", "STEAM", "main steam line break inside containment, SG A"),
-            LossOfFeed => ("smr_lofw", "FEED", "loss of main feedwater (both pumps trip)"),
-            Atws => ("smr_atws", "RPS", "trip breakers fail to open on automatic demand (ATWS)"),
-            Dilution => ("smr_dilution", "CVCS", "primary water makeup valve fails open (boron dilution)"),
-            RodEjection => ("smr_rod_eject", "RCS", "control rod drive housing failure: rod ejection"),
-            RcpTripA => ("smr_rcp_a", "RCS", "RCP A motor trip"),
-            RcpTripB => ("smr_rcp_b", "RCS", "RCP B motor trip"),
-            SealLoca => ("smr_seal", "RCS", "RCP seal failure (seal LOCA)"),
-            Loop => ("smr_loop", "ELECTRICAL", "loss of off-site power at the SMR switchyard"),
-            Sbo => ("smr_sbo", "ELECTRICAL", "station blackout: loss of off-site power and EDG failure"),
-            EdgFailStart => ("smr_edg", "ELECTRICAL", "EDG latent fail-to-start"),
-            TdafwTrip => ("smr_tdafw", "FEED", "turbine-driven AFW pump trips on start"),
-            MdafwFail => ("smr_mdafw", "FEED", "motor-driven AFW pump fails to start"),
-            BatteryDegraded => ("smr_battery", "ELECTRICAL", "station battery degraded (45 min capacity)"),
-            HeaterFail => ("smr_heaters", "RCS", "pressuriser heaters fail"),
-            SprayStuck => ("smr_spray", "RCS", "pressuriser spray valve sticks 60 % open"),
-            FwControlFail => ("smr_fwcv", "FEED", "SG A feedwater control valve fails open (overfeed)"),
-            TurbineTrip => ("smr_turbine", "TURBINE", "turbine trip"),
-            CondenserLoss => ("smr_condenser", "TURBINE", "loss of condenser vacuum"),
-            PurgeOpen => ("smr_purge", "CONTAINMENT", "containment purge valve fails to isolate"),
-            HpiFail => ("smr_hpi", "ECCS", "both HPI pumps fail to start"),
-            ChargingFail => ("smr_charging", "CVCS", "charging pumps trip"),
-            RodControl => ("smr_rodctl", "RCS", "rod control urgent failure (rods frozen in auto)"),
+            AtwsElectrical => ("sbr_atws_e", "RPS", "RPS scram solenoids fail to de-energise (ATWS; ARI still works)"),
+            AtwsHydraulic => ("sbr_atws_h", "RPS", "scram discharge volume fills: hydraulic lock, scram and ARI fail (ATWS)"),
+            RecircTrip => ("sbr_rpt", "RECIRC", "both recirculation pumps trip (drive power supply fault)"),
+            MsivClosure => ("sbr_msiv", "STEAM", "spurious closure of all MSIVs"),
+            MslBreak => ("sbr_mslb", "STEAM", "main steam line break in the turbine building"),
+            TurbineTrip => ("sbr_turbine", "TURBINE", "turbine trip"),
+            FeedwaterLoss => ("sbr_lofw", "FEED", "loss of feedwater (both feed pumps trip)"),
+            FwControlFail => ("sbr_fwc", "FEED", "feedwater controller fails to maximum demand"),
+            FwHeaterLoss => ("sbr_fwh", "FEED", "loss of feedwater heating (extraction steam isolated)"),
+            CondenserLoss => ("sbr_condenser", "TURBINE", "loss of condenser vacuum"),
+            BypassFail => ("sbr_bypass", "TURBINE", "turbine bypass valves fail closed"),
+            SrvStuck => ("sbr_srv", "RPV", "SRV-4 sticks open"),
+            SmallLoca => ("sbr_sbloca", "RPV", "small-break LOCA on a recirculation line (drywell)"),
+            MediumLoca => ("sbr_mbloca", "RPV", "medium-break LOCA on a recirculation line"),
+            LargeLoca => ("sbr_lbloca", "RPV", "large-break LOCA: recirculation suction line guillotine"),
+            Loop => ("sbr_loop", "ELECTRICAL", "loss of off-site power at the unit switchyard"),
+            Sbo => ("sbr_sbo", "ELECTRICAL", "station blackout: loss of off-site power and both diesels"),
+            EdgAFail => ("sbr_edg_a", "ELECTRICAL", "EDG-A latent fail-to-start"),
+            EdgBFail => ("sbr_edg_b", "ELECTRICAL", "EDG-B latent fail-to-start"),
+            BatteryDegraded => ("sbr_battery", "ELECTRICAL", "station battery degraded (quarter capacity)"),
+            RcicTrip => ("sbr_rcic", "ECCS", "RCIC trips on mechanical overspeed when it starts"),
+            HpcfFail => ("sbr_hpcf", "ECCS", "HPCF pump fails to deliver"),
+            SlcFail => ("sbr_slc", "ECCS", "SLC squib valves fail to fire"),
+            RhrAFail => ("sbr_rhr_a", "ECCS", "RHR-A pump motor failure"),
+            LprmFail => ("sbr_lprm", "NMS", "LPRM 3B fails low"),
+            DeInerted => ("sbr_deinert", "CONTAINMENT", "drywell de-inerted (air ingress during maintenance)"),
+            ParFail => ("sbr_par", "CONTAINMENT", "reactor building recombiners out of service"),
         }
     }
+    /// Look up by key.
     pub fn from_key(k: &str) -> Option<Self> {
         Self::ALL.iter().copied().find(|m| m.key() == k)
     }
 }
 
 impl SmrCommand {
+    /// Lowest role allowed to issue the command.
     pub fn required_role(&self) -> Role {
         use SmrCommand::*;
         match self {
-            Bypass(..) | ContVent(_) | AccIsolate(false) => Role::Engineer,
+            Bypass(..) | RwmBypass(true) | OprmBypass(true) | Fcvs(true) | FcvsManual | RbVent(true) => Role::Engineer,
             Inject(_) | ClearMalfunctions | AdvanceFuel(_) | OutageSkip => Role::Instructor,
-            OutageStart => Role::Supervisor,
-            SiReset | TurbineLatch | ShutdownBanks(_) | EmergencyBoration(false) => Role::Supervisor,
+            OutageStart | Mode(_) | TurbineLatch | GeneratorSync | EccsReset | AdsInhibit(_) | HeadVent(_) => Role::Supervisor,
             _ => Role::Operator,
         }
     }
 
+    /// Text for the audit log.
     pub fn describe(&self) -> String {
         use SmrCommand::*;
+        let ab = |i: &usize| ["A", "B", "C"].get(*i).copied().unwrap_or("?");
         match self {
-            ReactorTrip => "MANUAL REACTOR TRIP".into(),
-            ResetTrip => "RESET REACTOR TRIP".into(),
+            ManualScram => "MANUAL SCRAM".into(),
+            ScramReset => "SCRAM RESET".into(),
+            Mode(m) => format!("MODE SWITCH TO {}", m.label()),
+            RodSelect(g) => format!("select rod group {}", g + 1),
+            RodWithdraw => "withdraw selected rods one notch".into(),
+            RodInsert => "insert selected rods one notch".into(),
+            RodDriveIn(g) => format!("drive rod group {} fully in", g + 1),
+            Ari => "MANUAL ALTERNATE ROD INSERTION".into(),
+            RecircPump(i, on) => format!("{} RECIRCULATION PUMP {}", if *on { "START" } else { "STOP" }, ab(i)),
+            FwPump(i, on) => format!("{} FEED PUMP {}", if *on { "START" } else { "STOP" }, ab(i)),
+            Msiv(i, on) => format!("{} MSIV LINE {}", if *on { "OPEN" } else { "CLOSE" }, ab(i)),
+            Srv(i, m) => format!("SRV-{} {}", i + 1, m.label()),
+            AdsInhibit(on) => format!("ADS INHIBIT {}", if *on { "ON" } else { "OFF" }),
+            TurbineLatch => "LATCH AND ROLL TURBINE".into(),
+            GeneratorSync => "CLOSE GENERATOR BREAKER".into(),
             TurbineTrip => "TRIP TURBINE".into(),
-            Rcp(i, false) => format!("STOP RCP-{}", if *i == 0 { 'A' } else { 'B' }),
-            Hpi(i, false) => format!("STOP HPI PUMP {}", i + 1),
-            Lpi(false) => "STOP LPI PUMP".into(),
-            SiReset => "RESET SAFETY INJECTION".into(),
-            Msiv(i, false) => format!("CLOSE MSIV {}", if *i == 0 { 'A' } else { 'B' }),
-            Porv(ValveMode::Open) => "OPEN PRESSURISER PORV".into(),
-            PorvBlock(false) => "CLOSE PORV BLOCK VALVE".into(),
-            ContVent(true) => "OPEN CONTAINMENT VENT (UNFILTERED)".into(),
-            Bypass(k, true) => format!("BYPASS TRIP {k}"),
-            SumpRecirc(true) => "TRANSFER ECCS SUCTION TO SUMP".into(),
-            EdgStop => "STOP EMERGENCY DIESEL".into(),
-            Makeup(super::Makeup::Dilute, r) => format!("DILUTE {r:.1} kg/s"),
+            Rcic(on) => format!("{} RCIC", if *on { "START" } else { "STOP" }),
+            Hpcf(on) => format!("{} HPCF", if *on { "START" } else { "STOP" }),
+            CoreSpray(on) => format!("{} CORE SPRAY", if *on { "START" } else { "STOP" }),
+            RhrPump(i, on) => format!("{} RHR PUMP {}", if *on { "START" } else { "STOP" }, ab(i)),
+            RhrLineup(i, m) => format!("RHR-{} LINE-UP {}", ab(i), m.label()),
+            Slc(i, on) => format!("{} SLC PUMP {}", if *on { "START" } else { "STOP" }, ab(i)),
+            Fcvs(true) => "OPEN FILTERED CONTAINMENT VENT".into(),
+            FcvsManual => "OPEN FILTERED VENT BY HAND (SHIELDED ROOM)".into(),
+            RbVent(true) => "OPEN REACTOR BUILDING TOP VENT".into(),
+            Deploy(k, t) => format!("DEPLOY {} TO {}", k.label().to_uppercase(), t.label().to_uppercase()),
+            Bypass(k, true) => format!("BYPASS {k}"),
             other => format!("{other:?}"),
         }
     }
 
-    pub fn needs_confirm(&self) -> bool {
+    /// Point-and-call (指差呼称) phrase for critical operations, if any.
+    pub fn point_and_call(&self) -> Option<String> {
         use SmrCommand::*;
-        matches!(
-            self,
-            ReactorTrip
-                | ResetTrip
-                | TurbineTrip
-                | Rcp(_, false)
-                | Hpi(_, false)
-                | Lpi(false)
-                | SiReset
-                | Msiv(_, false)
-                | Porv(ValveMode::Open)
-                | PorvBlock(false)
-                | ContVent(true)
-                | Bypass(_, true)
-                | SumpRecirc(true)
-                | EdgStop
-                | Makeup(super::Makeup::Dilute, _)
-        )
+        Some(match self {
+            ManualScram => "原子炉手動スクラム、よし！ (manual scram - check!)".into(),
+            ScramReset => "スクラムリセット、よし！ (scram reset - check!)".into(),
+            Mode(m) => format!("モードスイッチ {}、よし！ (mode switch {} - check!)", m.label(), m.label()),
+            RodWithdraw => "制御棒引抜、よし！ (rod withdrawal - check!)".into(),
+            Msiv(_, _) => "主蒸気隔離弁操作、よし！ (MSIV - check!)".into(),
+            Srv(_, ValveMode::Open) => "逃がし安全弁開、よし！ (SRV open - check!)".into(),
+            AdsInhibit(_) => "ADS阻止スイッチ、よし！ (ADS inhibit - check!)".into(),
+            GeneratorSync => "発電機並列、よし！ (generator synchronise - check!)".into(),
+            Slc(_, true) => "ほう酸水注入、よし！ (SLC injection - check!)".into(),
+            Fcvs(true) | FcvsManual => "フィルタベント開、よし！ (filtered vent open - check!)".into(),
+            RhrLineup(_, _) => "残留熱除去系ラインアップ、よし！ (RHR line-up - check!)".into(),
+            Bypass(..) => "インターロックバイパス、よし！ (interlock bypass - check!)".into(),
+            _ => return None,
+        })
+    }
+
+    /// Ask for confirmation in the workstation.
+    pub fn needs_confirm(&self) -> bool {
+        self.point_and_call().is_some() || matches!(self, SmrCommand::TurbineTrip | SmrCommand::EdgStop(_) | SmrCommand::RecircPump(_, false))
     }
 }
 
@@ -249,7 +373,8 @@ impl Smr {
         self.info.user = user.to_string();
         self.info.role = role;
         let desc = cmd.describe();
-        let r = self.exec(cmd);
+        let engineer = role.rank() >= Role::Engineer.rank();
+        let r = self.exec(cmd, engineer);
         match &r {
             Ok(m) => {
                 if !desc.starts_with("Ann") {
@@ -261,325 +386,415 @@ impl Smr {
         r
     }
 
-    fn exec(&mut self, cmd: SmrCommand) -> Result<String, String> {
+    fn exec(&mut self, cmd: SmrCommand, engineer: bool) -> Result<String, String> {
         use SmrCommand::*;
         let t = self.t;
-        let log = |s: &mut Self, txt: String| s.log.add(t, Severity::Info, "OPERATOR", txt);
         match cmd {
-            ReactorTrip => {
-                self.rps.manual = true;
-                // manual trip uses the shunt coils: works even with the ATWS fault
-                if !self.tripped {
-                    self.tripped = false;
-                    let was = self.faults.remove(&SmrMalfunction::Atws);
-                    self.reactor_trip("manual trip", false);
-                    if was {
-                        self.faults.insert(SmrMalfunction::Atws);
+            ManualScram => {
+                self.reactor_trip("manual scram", false);
+                Ok(String::new())
+            }
+            ScramReset => self.scram_reset(engineer),
+            Mode(m) => self.mode_switch(m),
+            RodSelect(g) => {
+                if g >= N_GROUPS {
+                    return Err("no such group".into());
+                }
+                self.rods.selected = g;
+                Ok(format!("group {} selected", g + 1))
+            }
+            RodWithdraw => {
+                let blocks = self.rod_blocks();
+                if !blocks.is_empty() {
+                    return Err(format!("ROD BLOCK: {}", blocks.join(", ")));
+                }
+                let g = self.rods.selected;
+                let new = (self.rods.pos[g] + 2.0).min(NOTCH_MAX);
+                if self.mode == ModeSwitch::Refuel && self.rods.pos.iter().enumerate().any(|(h, p)| h != g && *p > 0.0) {
+                    return Err("refuel interlock: one rod out".into());
+                }
+                self.rwm_check(g, new)?;
+                self.rods.pos[g] = new;
+                Ok(format!("group {} at {:02.0}", g + 1, new))
+            }
+            RodInsert => {
+                let g = self.rods.selected;
+                if !self.rods.crd_pump {
+                    return Err("CRD drive water pump off".into());
+                }
+                self.rods.pos[g] = ((self.rods.pos[g] / 2.0).ceil() * 2.0 - 2.0).max(0.0);
+                Ok(format!("group {} at {:02.0}", g + 1, self.rods.pos[g]))
+            }
+            RodDriveIn(g) => {
+                if g >= N_GROUPS {
+                    return Err("no such group".into());
+                }
+                if !self.rods.driving_in.contains(&g) {
+                    self.rods.driving_in.push(g);
+                }
+                Ok(format!("group {} driving in", g + 1))
+            }
+            RwmBypass(on) => {
+                self.rods.rwm_bypass = on;
+                Ok(String::new())
+            }
+            Ari => {
+                self.rods.ari = true;
+                self.log.add(t, Severity::Alarm, "ARI", "alternate rod insertion: manual initiation");
+                Ok(String::new())
+            }
+            SrmInsert(on) => {
+                self.nms.srm_inserted = on;
+                Ok(String::new())
+            }
+            IrmRange(ch, r) => {
+                if ch > 1 || !(1..=10).contains(&r) {
+                    return Err("IRM channel 0-1, range 1-10".into());
+                }
+                self.nms.irm_range[ch] = r;
+                Ok(String::new())
+            }
+            OprmBypass(on) => {
+                self.oprm.bypassed = on;
+                Ok(String::new())
+            }
+            RecircPump(i, on) => {
+                let p = self.recirc.get_mut(i).ok_or("no such pump")?;
+                if on {
+                    if p.tripped {
+                        return Err("pump tripped: reset first".into());
                     }
+                    if !self.elec.bus_n {
+                        return Err("no power to the drive".into());
+                    }
+                    p.running = true;
+                    p.demand = p.demand.max(0.25);
+                } else {
+                    p.running = false;
                 }
-                Ok("reactor tripped".into())
-            }
-            ResetTrip => {
-                let n = self.kin.n;
-                if self.si {
-                    return Err("trip reset blocked: safety injection not reset".into());
-                }
-                if self.p < 12.9 || self.sg.iter().any(|s| sg_level(s) < 0.15) {
-                    return Err("trip reset blocked: trip condition still present".into());
-                }
-                let _ = n;
-                self.tripped = false;
-                self.trip_demand = false;
-                self.rps = RpsFlags::default();
-                self.first_out.clear();
-                self.info.reset_first_out();
-                self.ann.first_out = None;
-                self.rod_drop_t = 0.0;
-                self.rod_pos_at_trip = (self.rods_cb, self.rods_sb);
-                self.rod_target = self.rods_cb;
-                self.sb_target = self.rods_sb;
-                self.was_online = false;
-                log(self, "reactor trip breakers reset".into());
-                Ok("trip breakers closed; rods can be withdrawn".into())
-            }
-            RodMode(m) => {
-                self.rod_mode = m;
-                self.rod_target = self.rods_cb;
-                Ok(format!("rod control {m:?}"))
-            }
-            RodStep(steps) => {
-                if self.tripped {
-                    return Err("rods cannot move: reactor tripped".into());
-                }
-                if self.rod_mode == super::RodMode::Auto {
-                    return Err("rod control in AUTO: select MANUAL".into());
-                }
-                if self.faults.contains(&SmrMalfunction::RodControl) {
-                    return Err("rod control urgent failure: rods frozen".into());
-                }
-                self.rod_target = (self.rod_target + steps as f64 / 228.0).clamp(0.0, 1.0);
-                Ok(format!("control banks to {:.0} steps", self.rod_target * 228.0))
-            }
-            ShutdownBanks(out) => {
-                if out && self.tripped {
-                    return Err("reset the reactor trip first".into());
-                }
-                self.sb_target = if out { 1.0 } else { 0.0 };
-                Ok(format!("shutdown banks {}", if out { "withdrawing" } else { "inserting" }))
-            }
-            Makeup(m, r) => {
-                self.makeup = m;
-                self.makeup_rate = r.clamp(0.0, 5.0);
-                log(self, format!("makeup {m:?} {:.1} kg/s", self.makeup_rate));
                 Ok(String::new())
             }
-            EmergencyBoration(on) => {
-                self.emerg_boration = on;
-                log(self, format!("emergency boration {}", if on { "STARTED" } else { "stopped" }));
+            RecircReset(i) => {
+                if self.p > 7.58 || self.level < L2 {
+                    return Err("ATWS trip signal still present".into());
+                }
+                self.recirc.get_mut(i).ok_or("no such pump")?.tripped = false;
                 Ok(String::new())
             }
-            TurbineLoad(mw) => {
-                self.load_sp = mw.clamp(0.0, 52.0);
-                Ok(format!("turbine load setpoint {:.1} MWe", self.load_sp))
+            RecircSpeed(i, s) => {
+                self.flow_auto = false;
+                self.recirc.get_mut(i).ok_or("no such pump")?.demand = s.clamp(0.25, 1.0);
+                Ok(String::new())
+            }
+            FlowAuto(on) => {
+                if on && self.turbine != TurbineState::Online {
+                    return Err("automatic flow control needs the generator on line".into());
+                }
+                self.flow_auto = on;
+                self.flow_demand = self.recirc.iter().map(|r| r.demand).sum::<f64>() / 2.0;
+                Ok(String::new())
+            }
+            FlowDemand(d) => {
+                self.flow_demand = d.clamp(0.3, 1.0);
+                Ok(String::new())
+            }
+            FwPump(i, on) => {
+                let f = self.fw.get_mut(i).ok_or("no such pump")?;
+                if on && f.tripped {
+                    return Err("pump tripped: reset first".into());
+                }
+                if on && !self.elec.bus_n {
+                    return Err("no power".into());
+                }
+                f.running = on;
+                Ok(String::new())
+            }
+            FwReset(i) => {
+                if self.level > L8 {
+                    return Err("level still above L8".into());
+                }
+                self.fw.get_mut(i).ok_or("no such pump")?.tripped = false;
+                self.faults.remove(&SmrMalfunction::FeedwaterLoss);
+                Ok(String::new())
+            }
+            FwAuto(on) => {
+                self.fwc.auto = on;
+                self.fwc.manual = self.w_fw;
+                self.fwc.integral = 0.0;
+                Ok(String::new())
+            }
+            FwThreeElement(on) => {
+                self.fwc.three_element = on;
+                Ok(String::new())
+            }
+            FwManual(w) => {
+                self.fwc.auto = false;
+                self.fwc.manual = w.clamp(0.0, 150.0);
+                Ok(String::new())
+            }
+            LevelSetpoint(l) => {
+                self.fwc.level_sp = l.clamp(3.8, 5.0);
+                Ok(String::new())
+            }
+            CrdPump(on) => {
+                if on && !self.elec.bus_n {
+                    return Err("no power".into());
+                }
+                self.rods.crd_pump = on;
+                Ok(String::new())
+            }
+            CrdMax(on) => {
+                if on {
+                    self.counters.insert("crd_max".into(), 1);
+                } else {
+                    self.counters.remove("crd_max");
+                }
+                Ok(String::new())
+            }
+            Rwcu(on) => {
+                if on && (self.level < L2 || self.eccs.slc.iter().any(|s| *s)) {
+                    return Err("RWCU isolation signal present".into());
+                }
+                self.eccs.rwcu = on;
+                Ok(String::new())
+            }
+            RwcuReject(w) => {
+                self.eccs.rwcu_reject = w.clamp(0.0, 8.0);
+                Ok(String::new())
+            }
+            HeadVent(on) => {
+                if on && self.p > 0.15 {
+                    return Err("head vent only below 0.15 MPa".into());
+                }
+                self.head_vent = on;
+                Ok(String::new())
+            }
+            Msiv(i, on) => {
+                if i > 1 {
+                    return Err("lines A and B".into());
+                }
+                if on && (self.level < L1_5 || (self.mode == ModeSwitch::Run && self.p < 5.9)) {
+                    return Err("isolation signal present".into());
+                }
+                if on && !self.elec.dc {
+                    return Err("no DC to the solenoids".into());
+                }
+                self.msiv_cmd[i] = on;
+                Ok(String::new())
+            }
+            PressureSetpoint(p) => {
+                self.p_sp = p.clamp(0.2, 7.2);
+                self.cooldown_target = None;
+                Ok(format!("pressure set point {:.2} MPa", self.p_sp))
+            }
+            Cooldown(rate) => {
+                if rate.is_some() && !self.tripped && self.aprm() > 1.0 {
+                    return Err("cooldown only with the reactor shut down".into());
+                }
+                self.cooldown_target = rate.map(|r| r.clamp(5.0, 80.0));
+                if rate.is_some() {
+                    self.p_sp = self.p_sp.min(self.p);
+                }
+                Ok(String::new())
+            }
+            Srv(i, m) => {
+                let s = self.srv.get_mut(i).ok_or("no such valve")?;
+                if m == ValveMode::Open && !self.elec.dc && self.elec.truck_kva <= 0.0 {
+                    return Err("no DC to the SRV solenoid (bring a power supply truck or portable batteries)".into());
+                }
+                s.mode = m;
+                Ok(String::new())
+            }
+            AdsInhibit(on) => {
+                self.ads.inhibit = on;
+                if on {
+                    self.ads.timer = None;
+                }
+                Ok(String::new())
+            }
+            TurbineLatch => {
+                if self.turbine != TurbineState::Tripped {
+                    return Err("turbine already latched".into());
+                }
+                if self.p < 5.0 || self.msiv[0].min(self.msiv[1]) < 0.9 || !self.cond_avail {
+                    return Err("needs main steam above 5 MPa, MSIVs open and condenser vacuum".into());
+                }
+                if self.level > L8 {
+                    return Err("level high (L8) trip present".into());
+                }
+                self.turbine = TurbineState::Latched;
+                Ok("turbine rolling to 1500 rpm".into())
+            }
+            GeneratorSync => {
+                if self.turbine != TurbineState::Latched || (self.turb_speed - 1500.0).abs() > 10.0 {
+                    return Err("turbine not at synchronous speed".into());
+                }
+                if !self.elec.grid {
+                    return Err("no grid voltage at the generator breaker".into());
+                }
+                self.turbine = TurbineState::Online;
+                self.was_online = true;
+                self.load_sp = self.load_sp.max(3.0);
+                self.log.add(t, Severity::Info, "TURBINE", "generator synchronised");
+                Ok(String::new())
             }
             TurbineTrip => {
                 self.turbine_trip("manual");
                 Ok(String::new())
             }
-            TurbineLatch => {
-                if self.turbine != TurbineState::Tripped {
-                    return Err("turbine is not tripped".into());
-                }
-                if self.faults.contains(&SmrMalfunction::TurbineTrip) || !self.cond_avail {
-                    return Err("turbine trip signal present".into());
-                }
-                self.turbine = TurbineState::Latched;
-                self.load_sp = 5.0;
-                Ok("turbine latched, rolling to synchronous speed".into())
+            TurbineLoad(mw) => {
+                self.load_sp = mw.clamp(0.0, PE_RATED * 1.05);
+                Ok(format!("load set point {:.1} MWe", self.load_sp))
             }
-            SteamDumps(a) => {
-                self.dumps_auto = a;
-                Ok(String::new())
-            }
-            SgPorv(i, m) => {
-                self.sg[i.min(1)].porv = m;
-                Ok(String::new())
-            }
-            Msiv(i, open) => {
-                if open && (p_sat(self.sg[i.min(1)].t) - p_sat(self.sg[1 - i.min(1)].t)).abs() > 1.0 {
-                    return Err("MSIV open blocked: differential pressure too high".into());
-                }
-                self.sg[i.min(1)].msiv = open;
-                log(self, format!("MSIV {} {}", if i == 0 { 'A' } else { 'B' }, if open { "opened" } else { "closed" }));
-                Ok(String::new())
-            }
-            MfwPump(i, on) => {
-                if on && !self.bus_n {
-                    return Err("no power on bus N".into());
-                }
-                if on && self.si {
-                    return Err("feedwater isolation signal (SI) present".into());
-                }
-                self.mfw[i.min(1)] = on;
+            Rcic(on) => {
+                let r = &mut self.eccs.rcic;
                 if on {
-                    self.mfw_tripped[i.min(1)] = false;
-                }
-                Ok(String::new())
-            }
-            FwAuto(i, a) => {
-                self.sg[i.min(1)].fw_auto = a;
-                self.sg[i.min(1)].fw_integral = 0.0;
-                Ok(format!("SG {} feedwater control {}", if i == 0 { 'A' } else { 'B' }, if a { "AUTO" } else { "MANUAL" }))
-            }
-            FwValve(i, d) => {
-                let s = &mut self.sg[i.min(1)];
-                if s.fw_auto {
-                    return Err("feedwater control in AUTO".into());
-                }
-                s.fw_valve = d.clamp(0.0, 1.0);
-                Ok(String::new())
-            }
-            AfwMd(on) => {
-                if on && (!self.bus_1e || self.faults.contains(&SmrMalfunction::MdafwFail)) {
-                    return Err("motor-driven AFW pump did not start".into());
-                }
-                self.afw_md = on;
-                Ok(String::new())
-            }
-            AfwTd(on) => {
-                if on {
-                    self.start_tdafw();
-                    if self.tdafw_trip {
-                        return Err("turbine-driven AFW pump tripped on overspeed".into());
+                    if r.tripped {
+                        return Err("RCIC tripped: reset the trip throttle valve".into());
                     }
-                } else {
-                    self.afw_td = false;
-                }
-                Ok(String::new())
-            }
-            TdafwReset => {
-                if self.faults.contains(&SmrMalfunction::TdafwTrip) {
-                    return Err("trip throttle valve will not reset (mechanical binding)".into());
-                }
-                self.tdafw_trip = false;
-                log(self, "TDAFW trip throttle valve reset locally".into());
-                Ok("TDAFW reset; start it again".into())
-            }
-            AfwValve(i, d) => {
-                self.sg[i.min(1)].afw_auto = false;
-                self.sg[i.min(1)].afw_valve = d.clamp(0.0, 1.0);
-                Ok(String::new())
-            }
-            AfwAuto(i, a) => {
-                self.sg[i.min(1)].afw_auto = a;
-                Ok(String::new())
-            }
-            Rcp(i, on) => {
-                let r = &mut self.rcps[i.min(1)];
-                if on {
-                    if !self.bus_n {
-                        return Err("no power on bus N".into());
-                    }
-                    if r.damaged {
-                        return Err(format!("{} damaged (seal failure)", r.tag));
-                    }
-                    if self.p < 2.0 {
-                        return Err("RCP start blocked: insufficient NPSH (RCS pressure low)".into());
+                    if !self.elec.dc || self.p < 0.45 {
+                        return Err("RCIC needs DC and steam above 0.45 MPa".into());
                     }
                 }
                 r.running = on;
-                let tag = r.tag.clone();
-                log(self, format!("{tag} {}", if on { "started" } else { "stopped" }));
                 Ok(String::new())
             }
-            Heaters(m) => {
-                self.heaters = m;
+            RcicReset => {
+                self.eccs.rcic.tripped = false;
+                self.faults.remove(&SmrMalfunction::RcicTrip);
+                Ok("trip throttle valve reset".into())
+            }
+            RcicAuto(on) => {
+                self.eccs.rcic.auto = on;
                 Ok(String::new())
             }
-            Spray(m) => {
-                self.spray = m;
+            Hpcf(on) => {
+                if on && !self.div_powered(1) {
+                    return Err("no power on division II".into());
+                }
+                self.eccs.hpcf.running = on;
+                self.eccs.hpcf.inject = on;
                 Ok(String::new())
             }
-            Porv(m) => {
-                self.porv = m;
-                if m == ValveMode::Closed && self.porv_stuck {
-                    // demand removed; the light goes out, the valve stays open
-                    return Ok("PORV close demand: light OFF".into());
+            HpcfAuto(on) => {
+                self.eccs.hpcf.auto = on;
+                Ok(String::new())
+            }
+            CoreSpray(on) => {
+                if on && !self.div_powered(0) {
+                    return Err("no power on division I".into());
+                }
+                self.eccs.cs.running = on;
+                self.eccs.cs.auto = on;
+                Ok(String::new())
+            }
+            RhrPump(i, on) => {
+                let div = self.eccs.rhr.get(i).ok_or("no such train")?.div;
+                if on && !self.div_powered(div) {
+                    return Err("no power to the pump".into());
+                }
+                self.eccs.rhr[i].running = on;
+                Ok(String::new())
+            }
+            RhrLineup(i, m) => {
+                if i > 2 {
+                    return Err("no such train".into());
+                }
+                if m == RhrMode::Sdc && (self.p > 0.9 || self.t_w > 180.0) {
+                    return Err(format!("shutdown cooling permissive: {:.2} MPa, {:.0} C (need < 0.9 MPa, < 180 C)", self.p, self.t_w));
+                }
+                if m == RhrMode::DwSpray && self.cont.p_dw < 0.11 && !self.sa.samg {
+                    return Err("drywell spray permissive: drywell pressure above 0.11 MPa".into());
+                }
+                self.eccs.rhr[i].mode = m;
+                Ok(String::new())
+            }
+            Slc(i, on) => {
+                if i > 1 {
+                    return Err("pumps A and B".into());
+                }
+                if on && !self.div_powered(i) {
+                    return Err("no power to the pump".into());
+                }
+                self.eccs.slc[i] = on;
+                if on {
+                    self.log.add(t, Severity::Alarm, "SLC", "STANDBY LIQUID CONTROL INJECTING");
                 }
                 Ok(String::new())
             }
-            PorvBlock(open) => {
-                if !self.bus_1e && !self.dc {
-                    return Err("no power to the block valve motor".into());
-                }
-                self.porv_block = open;
-                log(self, format!("PORV block valve {}", if open { "opened" } else { "CLOSED" }));
+            FpCrosstie(on) => {
+                self.eccs.fp_crosstie = on;
                 Ok(String::new())
             }
-            Charging(r) => {
-                self.charging_sp = r.clamp(0.0, 8.0);
+            EccsReset => {
+                if self.level < L1 || self.cont.p_dw > DW_HI_P {
+                    return Err("initiation signal still present".into());
+                }
+                self.eccs.init = false;
                 Ok(String::new())
             }
-            Letdown(on) => {
-                self.letdown = on;
+            DwCoolers(on) => {
+                self.cont.dw_coolers = on;
                 Ok(String::new())
             }
-            SiActuate => {
-                self.actuate_si("manual actuation");
+            Fcvs(on) => {
+                if on && !self.elec.dc {
+                    return Err("no DC to the motor-operated valves: open by hand".into());
+                }
+                self.cont.fcvs_open = on;
+                if !on {
+                    self.cont.fcvs_manual_at = None;
+                }
+                if on {
+                    self.log.add(t, Severity::Alarm, "CONTAINMENT", "FILTERED CONTAINMENT VENT OPEN");
+                }
                 Ok(String::new())
             }
-            SiReset => {
-                if !self.si {
-                    return Err("SI not actuated".into());
-                }
-                if self.t - self.si_time < 60.0 {
-                    return Err("SI reset blocked for 60 s after actuation".into());
-                }
-                self.si = false;
-                self.rps.si = false;
-                log(self, "safety injection RESET (pumps keep running until stopped)".into());
-                Ok("SI reset: ECCS pumps can now be stopped".into())
-            }
-            Hpi(i, on) => {
-                if !on && self.si {
-                    return Err("SI signal present: reset SI first".into());
-                }
-                if on && (!self.bus_1e || self.faults.contains(&SmrMalfunction::HpiFail)) {
-                    return Err("HPI pump did not start".into());
-                }
-                self.hpi[i.min(1)] = on;
-                log(self, format!("HPI pump {} {}", i + 1, if on { "started" } else { "STOPPED" }));
+            FcvsLine(dw) => {
+                self.cont.fcvs_dw = dw;
                 Ok(String::new())
             }
-            Lpi(on) => {
-                if !on && self.si {
-                    return Err("SI signal present: reset SI first".into());
-                }
-                if on && !self.bus_1e {
-                    return Err("no power on the 1E bus".into());
-                }
-                self.lpi = on;
+            FcvsManual => {
+                self.cont.fcvs_open = true;
+                self.cont.fcvs_manual_at = Some(t + 1800.0);
+                Ok("field team to the shielded vent valve room: about 30 min".into())
+            }
+            RbVent(on) => {
+                self.cont.rb_vent = on;
                 Ok(String::new())
             }
-            AccIsolate(iso) => {
-                self.acc_isolated = iso;
+            EdgStart(i) => {
+                if i > 1 {
+                    return Err("EDG A or B".into());
+                }
+                if self.elec.edg[i] == EdgState::Standby || self.elec.edg[i] == EdgState::Failed {
+                    if !self.elec.dc {
+                        return Err("no DC for field flashing".into());
+                    }
+                    self.elec.edg[i] = EdgState::Starting;
+                    self.elec.edg_timer[i] = 0.0;
+                }
                 Ok(String::new())
             }
-            SumpRecirc(on) => {
-                if on && self.cont.sump < 50_000.0 {
-                    return Err("sump level insufficient for recirculation".into());
+            EdgStop(i) => {
+                if i > 1 {
+                    return Err("EDG A or B".into());
                 }
-                self.recirc = on;
-                log(self, format!("ECCS suction {}", if on { "transferred to containment sump" } else { "returned to RWST" }));
+                self.elec.edg[i] = EdgState::Standby;
                 Ok(String::new())
             }
-            ContSpray(on) => {
-                if on && !self.bus_1e {
-                    return Err("no power on the 1E bus".into());
-                }
-                self.cs = on;
+            LoadShed(on) => {
+                self.elec.load_shed = on;
                 Ok(String::new())
             }
-            ContIsolate => {
-                self.cont.isolated = true;
-                if self.faults.contains(&SmrMalfunction::PurgeOpen) {
-                    return Err("purge valve indicates OPEN after isolation signal".into());
-                }
-                self.cont.purge_open = false;
-                Ok(String::new())
-            }
-            ContVent(open) => {
-                self.cont.vent_open = open;
-                self.log.add(t, Severity::Alarm, "CONTAINMENT", format!("containment vent {}", if open { "OPENED (unfiltered)" } else { "closed" }));
-                Ok(String::new())
-            }
-            EdgStart => {
-                if self.edg == EdgState::Running {
-                    return Ok("EDG already running".into());
-                }
-                if !self.dc {
-                    return Err("no DC for field flashing".into());
-                }
-                if self.faults.contains(&SmrMalfunction::Sbo) {
-                    self.edg = EdgState::Failed;
-                    return Err("EDG failed to start".into());
-                }
-                self.edg_fts = self.faults.contains(&SmrMalfunction::EdgFailStart) && self.rng.random() < 0.7;
-                self.edg = EdgState::Starting;
-                self.edg_timer = 12.0;
-                Ok("EDG starting".into())
-            }
-            EdgStop => {
-                self.edg = EdgState::Standby;
-                Ok(String::new())
-            }
+            Deploy(k, target) => self.deploy(k, target, "on-site emergency equipment yard (high ground)", 900.0),
             Bypass(k, on) => {
                 if on {
                     self.bypass.insert(k.clone());
                 } else {
                     self.bypass.remove(&k);
                 }
-                self.log.add(t, Severity::Warn, "RPS", format!("trip {k} {}", if on { "BYPASSED" } else { "returned to service" }));
+                self.log.add(t, Severity::Warn, "RPS", format!("{k} {}", if on { "BYPASSED" } else { "returned to service" }));
                 Ok(String::new())
             }
             AnnSilence => {
@@ -617,14 +832,22 @@ impl Smr {
                 self.inject(m);
                 Ok(format!("malfunction inserted: {}", m.description()))
             }
+            ClearMalfunctions => {
+                self.faults.clear();
+                self.elec.edg_fts = [false, false];
+                for s in self.srv.iter_mut() {
+                    s.stuck = false;
+                }
+                Ok("malfunctions cleared (breaks and damage remain)".into())
+            }
             OutageStart => {
                 if self.fuel.outage.is_some() {
                     return Err("outage already in progress".into());
                 }
-                if self.kin.n > 0.05 && !self.tripped {
-                    return Err("shut the reactor down first (below 5 % power)".into());
+                if self.aprm() > 5.0 && !self.tripped {
+                    return Err("shut the reactor down first".into());
                 }
-                self.fuel.outage = Some(super::fuel::Outage { step: super::fuel::OutageStep::Shutdown, started: t, step_started: t, moves: 0 });
+                self.fuel.outage = Some(fuel::Outage { step: fuel::OutageStep::Shutdown, started: t, step_started: t, moves: 0 });
                 self.log.add(t, Severity::Info, "OUTAGE", format!("REFUELLING OUTAGE {} started at {:.0} EFPD", self.fuel.cycle, self.fuel.burnup));
                 Ok("refuelling outage started".into())
             }
@@ -640,79 +863,85 @@ impl Smr {
                             o.step = n;
                             o.step_started = t;
                         }
+                        if n == fuel::OutageStep::Vent {
+                            self.head_vent = true;
+                        }
                         self.log.add(t, Severity::Info, "OUTAGE", format!("step complete: {} -> {}", step.label(), n.label()));
                         Ok(n.label().into())
                     }
-                    None => {
-                        self.complete_outage();
-                        Ok("outage complete: plant in hot standby".into())
-                    }
+                    None => Ok("outage steps complete".into()),
                 }
             }
             OutageSkip => {
-                let o = self.fuel.outage.as_mut().ok_or("no outage in progress")?;
-                use super::fuel::OutageStep::*;
-                match o.step {
+                let step = self.fuel.outage.as_ref().map(|o| o.step).ok_or("no outage in progress")?;
+                use fuel::OutageStep::*;
+                match step {
                     Shutdown => {
-                        if !self.tripped {
-                            self.reactor_trip("manual (outage)", false);
-                        }
+                        self.reactor_trip("manual (outage)", false);
+                        self.mode = ModeSwitch::Shutdown;
                         self.turbine_trip("outage");
                     }
-                    Borate => self.boron = self.boron.max(2050.0),
                     Cooldown => {
-                        self.t_c = 170.0;
-                        self.t_hot = 170.0;
-                        self.t_cold = 170.0;
-                        self.p = 2.8;
-                        self.t_pzr = 230.0;
+                        self.t_w = 140.0;
+                        self.m_s = props::rho_g(0.36) * V_DOME;
+                        self.p = 0.36;
                     }
                     Rhr => {
-                        self.rhr = true;
-                        self.t_c = 55.0;
+                        self.eccs.rhr[0].running = true;
+                        self.eccs.rhr[0].mode = RhrMode::Sdc;
+                        self.t_w = 55.0;
+                        self.p = 0.101;
+                        self.m_s = props::rho_g(0.101) * V_DOME;
                     }
-                    Vent | Reassemble | Refuel => o.step_started -= 24.0 * 3600.0,
-                    HeatUp => self.t_c = T_NOLOAD,
+                    Vent | Reassemble | Refuel => {
+                        if let Some(o) = self.fuel.outage.as_mut() {
+                            o.step_started -= 24.0 * 3600.0;
+                        }
+                    }
                 }
                 Ok("outage step fast-forwarded".into())
             }
-            Rhr(on) => {
-                if on && (self.p > 3.0 || self.t_c > 180.0) {
-                    return Err(format!("RHR entry conditions not met: {:.2} MPa, {:.0} C (need < 3.0 MPa, < 180 C)", self.p, self.t_c));
-                }
-                if on && !self.bus_1e {
-                    return Err("no power to the RHR pumps".into());
-                }
-                self.rhr = on;
-                Ok(format!("RHR {}", if on { "in service" } else { "stopped" }))
-            }
-            DumpCooldown(on) => {
-                if on && !self.tripped {
-                    return Err("cooldown mode only with the reactor shut down".into());
-                }
-                self.cooldown_target = if on { Some(self.t_c) } else { None };
-                Ok(format!("steam dumps {}", if on { "in cooldown mode, 50 C/h" } else { "back to Tavg mode" }))
-            }
-            BoronAuto(on) => {
-                self.fuel.boron_auto = on;
-                Ok(String::new())
-            }
             AdvanceFuel(efpd) => {
                 let efpd = efpd.clamp(0.0, self.fuel.left().max(0.0));
+                let before = self.fuel.rho();
                 self.fuel.burnup += efpd;
-                // the letdown that would have happened, to stay critical
-                self.boron = (self.boron - efpd * super::fuel::BURN_PCM / self.fuel.cycle_len / 9.0).max(0.0);
-                Ok(format!("fuel cycle advanced {efpd:.0} EFPD: {:.0} EFPD, {:.0} ppm", self.fuel.burnup, self.boron))
-            }
-            ClearMalfunctions => {
-                self.faults.clear();
-                self.porv_stuck = false;
-                self.edg_fts = false;
-                Ok("malfunctions cleared (breaks and damage remain)".into())
+                // the rod pattern adjustments that would have been made to stay critical
+                self.bias_pcm -= self.fuel.rho() - before;
+                Ok(format!("fuel cycle advanced {efpd:.0} EFPD: {:.0} EFPD", self.fuel.burnup))
             }
         }
     }
 
+    fn mode_switch(&mut self, m: ModeSwitch) -> Result<String, String> {
+        if m == self.mode {
+            return Ok(String::new());
+        }
+        match m {
+            ModeSwitch::Run => {
+                if self.aprm() < 5.0 {
+                    return Err("APRM downscale: power below 5 %".into());
+                }
+                if self.p < 5.9 {
+                    return Err("main steam pressure below 5.9 MPa: MSIV isolation would follow".into());
+                }
+            }
+            ModeSwitch::Refuel => {
+                if self.aprm() > 1.0 {
+                    return Err("reactor not shut down".into());
+                }
+            }
+            ModeSwitch::Shutdown => {
+                self.rps.mode_sd = true;
+                self.reactor_trip("mode switch to SHUTDOWN", false);
+            }
+            ModeSwitch::Startup => {}
+        }
+        self.mode = m;
+        self.log.add(self.t, Severity::Warn, "RPS", format!("reactor mode switch to {}", m.label()));
+        Ok(m.label().into())
+    }
+
+    /// Insert a malfunction.
     pub fn inject(&mut self, m: SmrMalfunction) {
         use SmrMalfunction::*;
         let t = self.t;
@@ -720,34 +949,38 @@ impl Smr {
         self.info.note_cause(t, m.description());
         self.log.add(t, Severity::Info, "INSTRUCTOR", format!("malfunction: {}", m.description()));
         match m {
-            Sgtr => {
-                self.sgtr_area = 3.5e-4;
-                self.info.queue_report(t, "Steam generator tube rupture", "SG A tube rupture");
+            AtwsHydraulic => {
+                self.rods.sdv = 0.9;
+                self.rods.sdv_drain = false;
             }
-            SmallLoca => {
-                self.break_area = self.break_area.max(5.1e-4);
-                self.info.queue_report(t, "Small-break LOCA", "1-inch cold leg break");
+            SrvStuck => {
+                self.srv[3].stuck = true;
+                self.info.queue_report(t, "SBR-1 stuck-open SRV", "SRV-4 failed to reseat");
             }
-            MediumLoca => {
-                self.break_area = self.break_area.max(4.6e-3);
-                self.info.queue_report(t, "Medium-break LOCA", "3-inch cold leg break");
+            SmallLoca | MediumLoca | LargeLoca => {
+                if m == LargeLoca {
+                    self.sound("break");
+                }
+                self.info.queue_report(t, "SBR-1 loss of coolant accident", m.description());
             }
-            LargeLoca => {
-                self.break_area = self.break_area.max(0.05);
+            MslBreak => {
                 self.sound("break");
-                self.info.queue_report(t, "Large-break LOCA", "10-inch cold leg break");
-            }
-            SteamLineBreak => {
-                self.msl_break = 0.05;
-                self.sound("break");
-                self.info.queue_report(t, "Main steam line break", "steam line break inside containment, SG A");
+                self.info.queue_report(t, "SBR-1 main steam line break", "break in the turbine building");
             }
             Sbo => {
-                self.edg_fts = true;
-                self.info.queue_report(t, "Station blackout", "loss of off-site power with EDG failure");
+                self.elec.edg_fts = [true, true];
+                self.info.queue_report(t, "SBR-1 station blackout", "loss of off-site power with both diesels failed");
             }
-            EdgFailStart => self.edg_fts = true,
-            Loop => self.info.queue_report(t, "Loss of off-site power", "SMR switchyard"),
+            EdgAFail => self.elec.edg_fts[0] = true,
+            EdgBFail => self.elec.edg_fts[1] = true,
+            Loop => self.info.queue_report(t, "SBR-1 loss of off-site power", "unit switchyard"),
+            DeInerted => {
+                let c = &mut self.cont;
+                let n = c.dw_n2 + c.dw_o2;
+                c.dw_o2 = n * 0.21;
+                c.dw_n2 = n * 0.79;
+            }
+            ParFail => self.cont.par_ok = false,
             _ => {}
         }
     }

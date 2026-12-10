@@ -96,7 +96,7 @@ impl Electrical {
         }
     }
 
-    /// The 400 kV connection itself (switchyard, main transformers).
+    /// The 154 kV connection itself (switchyard, main transformers).
     pub fn grid_400kv(&self) -> bool {
         self.grid && (self.main_tx[0] || self.main_tx[1]) && self.disturbance <= 0.0
     }

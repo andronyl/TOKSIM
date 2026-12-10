@@ -1,13 +1,13 @@
 //! Site electrical network.
 //!
-//! One 33 kV site bus fed from the 400 kV grid (through the incomer breaker)
-//! and from the SMR-1 generator. Every facility hangs off a feeder breaker.
+//! One 33 kV site bus fed from the 154 kV grid (through the incomer breaker)
+//! and from the SBR-1 generator. Every facility hangs off a feeder breaker.
 //! The tokamak's pulsed loads (heating systems and coil supplies) are taken
 //! through a flywheel motor-generator that smooths them; without it the pulse
 //! edges appear on the bus as frequency transients that the SMR governor and
 //! its generator protection see.
 //!
-//! When the 400 kV supply is lost the site can form an island on SMR-1 if the
+//! When the 154 kV supply is lost the site can form an island on SBR-1 if the
 //! island scheme is armed: the pre-selected feeders are shed, the SMR governor
 //! goes isochronous and under-frequency load shedding (UFLS) backs it up. If
 //! the frequency collapses the generator protection trips and the site is
@@ -21,7 +21,7 @@ use crate::engine::Engine;
 use crate::smr::{Smr, TurbineState};
 
 pub const F_NOM: f64 = 50.0;
-/// stored energy of the SMR-1 turbine-generator at rated speed [MJ]
+/// stored energy of the SBR-1 turbine-generator at rated speed [MJ]
 pub const H_SMR_MJ: f64 = 240.0;
 /// grid stiffness seen at the site connection [Hz per MW of fast imbalance]
 pub const K_GRID: f64 = 0.004;
@@ -164,9 +164,9 @@ impl Flywheel {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct SiteGrid {
     pub feeders: Vec<Feeder>,
-    /// 400 kV incomer breaker
+    /// 154 kV incomer breaker
     pub grid_cb: bool,
-    /// 400 kV supply present at the switchyard
+    /// 154 kV supply present at the switchyard
     pub grid_avail: bool,
     pub island: bool,
     pub island_armed: bool,
@@ -328,7 +328,7 @@ impl SiteGrid {
         }
     }
 
-    /// Before the facilities step: the 400 kV state, islanding, governor and
+    /// Before the facilities step: the 154 kV state, islanding, governor and
     /// dispatch set points.
     pub fn pre_step(&mut self, tok: &Engine, smr: &mut Smr, dt: f64, log: &mut EventLog, t: f64) {
         let was = self.grid_avail;
@@ -337,13 +337,13 @@ impl SiteGrid {
             self.on_grid_loss(smr, log, t);
         }
         if !was && self.grid_avail {
-            log.add(t, Severity::Info, "SITE ELEC", "400 kV supply restored at the switchyard");
+            log.add(t, Severity::Info, "SITE ELEC", "154 kV supply restored at the switchyard");
         }
         // a dead bus is re-energised automatically when the incomer can close onto the grid
         if self.dead && self.grid_avail && self.grid_cb {
             self.dead = false;
             self.island = false;
-            log.add(t, Severity::Info, "SITE ELEC", format!("site bus re-energised from the 400 kV grid after {:.0} s", self.dead_time));
+            log.add(t, Severity::Info, "SITE ELEC", format!("site bus re-energised from the 154 kV grid after {:.0} s", self.dead_time));
             self.dead_time = 0.0;
         }
         if self.dead {
@@ -365,6 +365,8 @@ impl SiteGrid {
         }
         // load following
         if self.dispatch == Dispatch::LoadFollow && self.connected() && smr.turbine == TurbineState::Online {
+            // automatic load following on recirculation flow
+            smr.flow_auto = true;
             let want = (self.p_load - self.p_tokgen - self.import_sp).clamp(15.0, 50.0);
             let step = 2.0 / 60.0 * dt;
             self.lf_target += (want - self.lf_target).clamp(-step, step);
@@ -389,7 +391,7 @@ impl SiteGrid {
                 f.tripped_by = Some("island scheme".into());
                 shed.push(f.id.tag());
             }
-            log.add(t, Severity::Alarm, "SITE ELEC", format!("400 kV LOST - site islanded on SMR-1 ({:.0} MWe); island scheme shed {}", smr.p_e, shed.join(" ")));
+            log.add(t, Severity::Alarm, "SITE ELEC", format!("154 kV LOST - site islanded on SBR-1 ({:.0} MWe); island scheme shed {}", smr.p_e, shed.join(" ")));
         } else {
             self.dead = true;
             self.island = false;
@@ -398,7 +400,7 @@ impl SiteGrid {
                 t,
                 Severity::Alarm,
                 "SITE ELEC",
-                if self.island_armed { "400 kV LOST - SMR-1 not on line: SITE BUS DEAD" } else { "400 kV LOST - island scheme not armed: SITE BUS DEAD" },
+                if self.island_armed { "154 kV LOST - SBR-1 not on line: SITE BUS DEAD" } else { "154 kV LOST - island scheme not armed: SITE BUS DEAD" },
             );
         }
     }
@@ -438,7 +440,7 @@ impl SiteGrid {
 
         // ---- flywheel motor-generator: takes the fast part of the pulse
         self.p_pulse = self.feeder(FeederId::TokPulse).load;
-        // the grid (and SMR-1) take the slow part of the pulse: a 20 s lag, ramp-limited
+        // the grid (and SBR-1) take the slow part of the pulse: a 20 s lag, ramp-limited
         let tau = 20.0;
         let target = self.p_pulse_slow + (self.p_pulse - self.p_pulse_slow) * (dt / tau);
         self.p_pulse_slow += (target - self.p_pulse_slow).clamp(-6.0 * dt, 6.0 * dt);
@@ -515,7 +517,7 @@ impl SiteGrid {
         let dev = (self.p_smr - self.smr_p_lp).abs();
         self.smr_swing = (self.smr_swing * (1.0 - dt / 60.0)).max(dev);
 
-        // ---- generator protection on SMR-1
+        // ---- generator protection on SBR-1
         if smr.turbine == TurbineState::Online && !self.dead {
             // RoCoF (loss-of-mains) relay: only in service with the grid connected
             if self.connected() && self.rocof.abs() > self.rocof_set {
@@ -548,7 +550,7 @@ impl SiteGrid {
                 self.uf_timer = 0.0;
                 self.of_timer = 0.0;
                 smr.generator_trip(&why);
-                log.add(t, Severity::Alarm, "SITE ELEC", format!("SMR-1 generator tripped: {why}"));
+                log.add(t, Severity::Alarm, "SITE ELEC", format!("SBR-1 generator tripped: {why}"));
                 if self.island {
                     self.island = false;
                     self.dead = true;
@@ -568,7 +570,7 @@ impl SiteGrid {
             self.dead = true;
             self.collapses += 1;
             smr.island = false;
-            log.add(t, Severity::Alarm, "SITE ELEC", "SMR-1 off line - ISLAND COLLAPSED, SITE BUS DEAD");
+            log.add(t, Severity::Alarm, "SITE ELEC", "SBR-1 off line - ISLAND COLLAPSED, SITE BUS DEAD");
         }
 
         // ---- under-frequency load shedding
@@ -610,14 +612,14 @@ impl SiteGrid {
         }
     }
 
-    /// Operator: close the 400 kV incomer. Dead-bus charging is always
+    /// Operator: close the 154 kV incomer. Dead-bus charging is always
     /// allowed; closing onto a live island needs synchronism.
     pub fn close_grid(&mut self, smr: &mut Smr, log: &mut EventLog, t: f64) -> Result<String, String> {
         if self.grid_cb {
-            return Err("400 kV incomer already closed".into());
+            return Err("154 kV incomer already closed".into());
         }
         if !self.grid_avail {
-            return Err("no voltage on the 400 kV side".into());
+            return Err("no voltage on the 154 kV side".into());
         }
         if self.island && !self.dead {
             if (self.f_filt - F_NOM).abs() > 0.15 {
@@ -626,11 +628,11 @@ impl SiteGrid {
             self.island = false;
             smr.island = false;
             self.grid_cb = true;
-            log.add(t, Severity::Info, "SITE ELEC", "island resynchronised to the 400 kV grid");
+            log.add(t, Severity::Info, "SITE ELEC", "island resynchronised to the 154 kV grid");
             return Ok("resynchronised".into());
         }
         self.grid_cb = true;
-        Ok("400 kV incomer closed".into())
+        Ok("154 kV incomer closed".into())
     }
 
     pub fn set_feeder(&mut self, id: FeederId, closed: bool, log: &mut EventLog, t: f64) -> Result<String, String> {

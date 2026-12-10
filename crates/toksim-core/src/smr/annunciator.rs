@@ -1,8 +1,8 @@
-//! Hard-wired lightbox annunciator of the 1990s SMR control room (ISA-18.1
-//! ringback sequence): every window is equal, there are no priorities, no
-//! shelving and no cause/response text on the board; the operator looks the
-//! window up in the alarm response procedure (ARP) binder.  A separate
-//! first-out panel latches the first reactor trip signal.
+//! SBR-1 annunciator panels in the Japanese convention: red windows for major
+//! faults (重故障), amber for minor faults (軽故障) and white for status, with
+//! an electronic chime instead of a bell; the operator finds the response in
+//! the alarm response procedure (警報処置手順). A first-out panel latches the
+//! first scram signal.
 //!
 //! Sequence per window:
 //!   NORMAL --condition--> ALERT (fast flash, bell)
@@ -12,31 +12,45 @@
 use serde::{Deserialize, Serialize};
 
 use super::view::SmrView;
+use super::{DW_HI_P, EdgState, L1_5, L2, L3, L4, L7, L8, ModeSwitch, RhrMode, TurbineState};
 
+/// Window sequence state.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WinState {
+    /// dark
     Normal,
+    /// fast flash, chime
     Alert,
+    /// steady
     Ack,
+    /// slow flash after the condition clears
     Ringback,
 }
 
+/// Lens colour class.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WinKind {
-    /// ordinary window (white lens)
-    Plain,
-    /// reactor trip / ESF actuation (red lens)
-    Trip,
+    /// major fault (red lens, 重故障)
+    Major,
+    /// minor fault (amber lens, 軽故障)
+    Minor,
+    /// status (white lens)
+    Status,
     /// first-out panel window
     FirstOut,
 }
 
+/// An annunciator window.
 pub struct Window {
+    /// window id
     pub id: &'static str,
     /// lens engraving, lines separated by '|'
     pub text: &'static str,
+    /// panel index
     pub panel: usize,
+    /// lens class
     pub kind: WinKind,
+    /// alarm condition
     pub cond: fn(&SmrView) -> bool,
     /// alarm response procedure entry
     pub arp: &'static str,
@@ -44,26 +58,34 @@ pub struct Window {
     pub delay: f64,
 }
 
-pub const PANELS: [&str; 5] = ["A  REACTOR / RCS", "B  PRZR / CVCS / RCP", "C  STEAM / FEED / TURBINE", "D  ECCS / CONTAINMENT / ELEC", "FIRST OUT"];
+/// Panel names.
+pub const PANELS: [&str; 5] = ["A  REACTOR / NMS / RODS", "B  RPV / RECIRC / FEEDWATER", "C  STEAM / TURBINE", "D  ECCS / CONTAINMENT / ELEC", "FIRST OUT"];
 
+/// The annunciator.
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 pub struct Annunciator {
+    /// window states
     pub state: Vec<WinState>,
     pending: Vec<f64>,
-    /// windows that alerted since the last ack (for the bell)
+    /// windows that alerted since the last ack (the chime sounds)
     pub bell: bool,
+    /// ringback buzzer
     pub buzzer: bool,
     /// seconds of ringback buzzer left (a short burst per cleared window)
     #[serde(default)]
     pub buzz_left: f64,
     /// first-out window index once a trip has occurred
     pub first_out: Option<usize>,
+    /// lamp test time left [s]
     pub lamp_test: f64,
+    /// alerts counted
     pub alerts_total: u64,
+    /// change serial
     pub serial: u64,
 }
 
 impl Annunciator {
+    /// All windows dark.
     pub fn new() -> Self {
         let n = windows().len();
         Self { state: vec![WinState::Normal; n], pending: vec![0.0; n], ..Default::default() }
@@ -80,6 +102,7 @@ impl Annunciator {
     }
 
     /// Evaluate all windows; returns the windows that went into ALERT.
+    /// Advance; returns windows that newly alerted.
     pub fn step(&mut self, v: &SmrView, dt: f64) -> Vec<usize> {
         self.fit();
         let mut new = Vec::new();
@@ -126,12 +149,14 @@ impl Annunciator {
         new
     }
 
+    /// Silence the chime.
     pub fn silence(&mut self) {
         self.bell = false;
         self.buzzer = false;
         self.buzz_left = 0.0;
     }
 
+    /// Acknowledge flashing windows.
     pub fn acknowledge(&mut self) {
         self.bell = false;
         for i in 0..self.state.len() {
@@ -164,10 +189,12 @@ impl Annunciator {
         self.serial += 1;
     }
 
+    /// Lamp test.
     pub fn test(&mut self) {
         self.lamp_test = 5.0;
     }
 
+    /// (lit, unacknowledged)
     pub fn count(&self) -> (usize, usize) {
         let lit = self.state.iter().filter(|s| **s != WinState::Normal).count();
         let unack = self.state.iter().filter(|s| **s == WinState::Alert).count();
@@ -181,298 +208,93 @@ macro_rules! win {
     };
 }
 
-/// The window layout.  Order within a panel is the engraving order on the board.
+/// The window layout. Order within a panel is the engraving order on the board.
 pub fn windows() -> &'static [Window] {
     &WINDOWS
 }
 
-static WINDOWS: [Window; 75] = [
-    // ---------------------------------------------------------------- panel A
-    win!(
-        "A-1",
-        0,
-        Plain,
-        "PR HI FLUX|ALERT",
-        0.5,
-        |v| v.n > 1.03,
-        "ARP-A1: power range above 103 %. Check turbine load and Tavg; reduce load or insert rods. Trip setpoint 109 %."
-    ),
-    win!(
-        "A-2",
-        0,
-        Plain,
-        "PR CHANNEL|DEVIATION",
-        2.0,
-        |v| v.qptr > 1.05,
-        "ARP-A2: quadrant power tilt above 1.05. Check rod positions for a misaligned or dropped rod."
-    ),
-    win!(
-        "A-3",
-        0,
-        Plain,
-        "ROD BANK|LO LIMIT",
-        1.0,
-        |v| v.rod_ril,
-        "ARP-A3: control bank below the rod insertion limit. Borate to restore rod position; shutdown margin may be reduced."
-    ),
-    win!(
-        "A-4",
-        0,
-        Plain,
-        "ROD BANK|LO-LO LIMIT",
-        1.0,
-        |v| v.rods_cb < 0.10 && v.n > 0.05,
-        "ARP-A4: control bank at bottom with reactor critical. Emergency borate."
-    ),
-    win!(
-        "A-5",
-        0,
-        Plain,
-        "ROD CONTROL|URGENT FAILURE",
-        0.2,
-        |v| v.rod_fail,
-        "ARP-A5: rod control logic cabinet failure; rods will not move in auto. Place rod control in manual."
-    ),
-    win!(
-        "A-6",
-        0,
-        Plain,
-        "TAVG/TREF|DEVIATION",
-        3.0,
-        |v| (v.t_avg - v.t_ref).abs() > 2.5 && v.n > 0.15,
-        "ARP-A6: Tavg more than 2.5 C from programme. Check rod control and turbine load."
-    ),
-    win!("A-7", 0, Plain, "RCS TAVG|HI", 2.0, |v| v.t_avg > 312.0, "ARP-A7: Tavg above 312 C. Reduce power; check steam dumps."),
-    win!("A-8", 0, Plain, "RCS LOOP|FLOW LO", 1.0, |v| v.flow < 0.90 && v.n > 0.1, "ARP-A8: RCS flow low. Check RCP breakers and amps. Reactor trip at 87 %."),
-    win!(
-        "A-9",
-        0,
-        Plain,
-        "SUBCOOLING|MARGIN LO",
-        2.0,
-        |v| v.subcool < 15.0,
-        "ARP-A9: core exit subcooling below 15 C (installed 1981 after industry event). Do NOT stop HPI on pressuriser level alone."
-    ),
-    win!(
-        "A-10",
-        0,
-        Plain,
-        "CORE EXIT TC|HI",
-        2.0,
-        |v| v.t_cet > 345.0,
-        "ARP-A10: core exit thermocouples above 345 C. Verify RCS inventory and heat sink. Inadequate core cooling above 650 C."
-    ),
-    win!(
-        "A-11",
-        0,
-        Plain,
-        "SR HI FLUX|AT SHUTDOWN",
-        1.0,
-        |v| v.shutdown && v.n > 1e-6 && v.sur > 0.05,
-        "ARP-A11: flux rising with reactor shut down. Possible boron dilution: stop all dilution, emergency borate."
-    ),
-    win!("A-12", 0, Plain, "RCS ACTIVITY|HI", 5.0, |v| v.rcs_activity > 30.0, "ARP-A12: letdown monitor high. Fuel failure suspected; sample RCS."),
-    win!("A-13", 0, Plain, "RCS LEAKAGE|HI", 10.0, |v| v.leak_unid > 0.06, "ARP-A13: unidentified leakage above 1 gpm. Perform RCS water inventory balance."),
-    win!("A-14", 0, Plain, "RX TRIP|BREAKER OPEN", 0.0, |v| v.tripped, "ARP-A14: reactor trip breakers open. Perform EOP-0 immediate actions."),
-    win!(
-        "A-15",
-        0,
-        Plain,
-        "RX TRIP|DEMAND NOT MET",
-        1.0,
-        |v| v.trip_demand && !v.tripped,
-        "ARP-A15: trip demand present, breakers closed. MANUAL TRIP. Then emergency borate (ATWS)."
-    ),
-    win!("A-16", 0, Plain, "XENON|OSC MONITOR", 30.0, |v| v.xe_rate.abs() > 0.05, "ARP-A16: axial offset trending. Informational."),
-    // ---------------------------------------------------------------- panel B
-    win!("B-1", 1, Plain, "PRZR PRESS|HI", 1.0, |v| v.p > 15.9, "ARP-B1: pressuriser pressure above 15.9 MPa. Check sprays; PORV lifts at 15.9."),
-    win!("B-2", 1, Plain, "PRZR PRESS|LO", 1.0, |v| v.p < 15.0, "ARP-B2: pressuriser pressure below 15.0 MPa. Check heaters, spray valves, PORV."),
-    win!(
-        "B-3",
-        1,
-        Plain,
-        "PRZR LEVEL|HI",
-        2.0,
-        |v| v.pzr_level > 0.70,
-        "ARP-B3: pressuriser level high. Reduce charging. CAUTION: level may be high due to steam voids in the RCS."
-    ),
-    win!("B-4", 1, Plain, "PRZR LEVEL|LO", 2.0, |v| v.pzr_level < 0.20, "ARP-B4: pressuriser level below 20 %. Increase charging; heaters cut out at 14 %."),
-    win!(
-        "B-5",
-        1,
-        Plain,
-        "PRZR HTRS|OFF / TRIPPED",
-        2.0,
-        |v| !v.heaters_on && v.pzr_level > 0.15 && v.p < 15.3,
-        "ARP-B5: heaters off with pressure low. Check heater breakers."
-    ),
-    win!(
-        "B-6",
-        1,
-        Plain,
-        "PORV|OPEN",
-        0.0,
-        |v| v.porv_demand,
-        "ARP-B6: PORV OPEN DEMAND. NOTE: light shows solenoid demand, not valve position. Check discharge temperature and PRT."
-    ),
-    win!(
-        "B-7",
-        1,
-        Plain,
-        "PORV / SV|DISCH TEMP HI",
-        1.0,
-        |v| v.tailpipe > 90.0,
-        "ARP-B7: relief line temperature above 90 C. Known seat leakage gives 80-90 C. Check PRT pressure and level trend."
-    ),
-    win!("B-8", 1, Plain, "PRT PRESS|HI", 1.0, |v| v.prt_p > 0.3, "ARP-B8: relief tank pressure high. A relief valve is passing. Rupture disk 0.85 MPa."),
-    win!("B-9", 1, Plain, "PRT|LEVEL HI", 2.0, |v| v.prt_level > 0.80, "ARP-B9: relief tank level high."),
-    win!("B-10", 1, Plain, "CHARGING|FLOW LO", 3.0, |v| v.charging < 1.0 && !v.si, "ARP-B10: charging flow low. Check charging pumps and VCT level."),
-    win!("B-11", 1, Plain, "LETDOWN|ISOLATED", 2.0, |v| !v.letdown, "ARP-B11: letdown isolated."),
-    win!(
-        "B-12",
-        1,
-        Plain,
-        "BORIC ACID|HEAT TRACE TRBL",
-        0.0,
-        |v| v.heat_trace_trouble,
-        "ARP-B12: boric acid heat trace circuit trouble. Known nuisance alarm (WO open since 2017). Check BA line temperature locally."
-    ),
-    win!("B-13", 1, Plain, "BORON|DILUTION IN PROG", 0.5, |v| v.diluting, "ARP-B13: primary water addition in progress. Verify the batch is intended."),
-    win!("B-14", 1, Plain, "RCP A|TROUBLE", 1.0, |v| v.rcp_trouble[0], "ARP-B14: RCP A vibration, seal or breaker trouble. Stop the pump above 20 mils."),
-    win!("B-15", 1, Plain, "RCP B|TROUBLE", 1.0, |v| v.rcp_trouble[1], "ARP-B15: RCP B vibration, seal or breaker trouble."),
-    win!(
-        "B-16",
-        1,
-        Plain,
-        "RCP SEAL|LEAKOFF HI",
-        2.0,
-        |v| v.seal_leak > 0.3,
-        "ARP-B16: RCP seal leakoff high. Restore seal injection or CCW to thermal barrier."
-    ),
-    win!("B-17", 1, Plain, "CCW HX|DP HI", 0.0, |v| v.ccw_dp_hi, "ARP-B17: CCW heat exchanger fouling. Standing alarm (HX cleaning deferred to outage)."),
-    // ---------------------------------------------------------------- panel C
-    win!(
-        "C-1",
-        2,
-        Plain,
-        "SG A LEVEL|HI / LO",
-        2.0,
-        |v| v.sg_level[0] > 0.70 || v.sg_level[0] < 0.35,
-        "ARP-C1: SG A level deviation. Below 15 % power feedwater control is unstable in AUTO: take MANUAL."
-    ),
-    win!(
-        "C-2",
-        2,
-        Plain,
-        "SG B LEVEL|HI / LO",
-        2.0,
-        |v| v.sg_level[1] > 0.70 || v.sg_level[1] < 0.35,
-        "ARP-C2: SG B level deviation. Below 15 % power feedwater control is unstable in AUTO: take MANUAL."
-    ),
-    win!("C-3", 2, Plain, "SG A STM/FW|MISMATCH", 3.0, |v| (v.steam_flow[0] - v.fw_flow[0]).abs() > 0.15, "ARP-C3: steam/feed mismatch SG A."),
-    win!("C-4", 2, Plain, "SG B STM/FW|MISMATCH", 3.0, |v| (v.steam_flow[1] - v.fw_flow[1]).abs() > 0.15, "ARP-C4: steam/feed mismatch SG B."),
-    win!(
-        "C-5",
-        2,
-        Plain,
-        "MAIN STEAM|LINE RAD HI",
-        2.0,
-        |v| v.msl_rad,
-        "ARP-C5: main steam line radiation high. STEAM GENERATOR TUBE LEAK. Identify and isolate the ruptured SG (EOP-3)."
-    ),
-    win!("C-6", 2, Plain, "COND AIR EJ|RAD HI", 2.0, |v| v.air_ej_rad, "ARP-C6: condenser air ejector radiation high. Primary-to-secondary leakage."),
-    win!(
-        "C-7",
-        2,
-        Plain,
-        "STEAM HDR|PRESS LO",
-        2.0,
-        |v| v.p_steam_min < 5.0,
-        "ARP-C7: steam header pressure low. Check for steam line break; MSIV closure at 4.0 MPa."
-    ),
-    win!("C-8", 2, Plain, "SG PORV|OPEN", 0.5, |v| v.sg_porv_open, "ARP-C8: SG atmospheric relief open."),
-    win!("C-9", 2, Plain, "MSIV|CLOSED", 0.5, |v| v.msiv_closed, "ARP-C9: one or more MSIVs closed."),
-    win!("C-10", 2, Plain, "MFW PUMP|TRIP", 0.5, |v| v.mfw_trip, "ARP-C10: main feedwater pump trip. Reduce load to 60 % on one pump."),
-    win!("C-11", 2, Plain, "AFW|PUMP RUNNING", 0.5, |v| v.afw_running, "ARP-C11: auxiliary feedwater running."),
-    win!(
-        "C-12",
-        2,
-        Plain,
-        "TD AFW|OVERSPEED TRIP",
-        0.0,
-        |v| v.tdafw_trip,
-        "ARP-C12: turbine-driven AFW tripped on overspeed. Known governor problem; reset locally (trip throttle valve)."
-    ),
-    win!(
-        "C-13",
-        2,
-        Plain,
-        "TURBINE|TRIP",
-        0.0,
-        |v| v.turb_tripped && v.was_online,
-        "ARP-C13: turbine trip. Reactor trips above 10 % power. Verify steam dumps."
-    ),
-    win!("C-14", 2, Plain, "CONDENSER|VACUUM LO", 2.0, |v| !v.cond_avail, "ARP-C14: condenser unavailable. Steam dumps blocked."),
-    win!("C-15", 2, Plain, "GEN|BREAKER OPEN", 0.0, |v| !v.gen_online && v.was_online, "ARP-C15: generator breaker open."),
-    win!("C-16", 2, Plain, "CST|LEVEL LO", 5.0, |v| v.cst < 0.25, "ARP-C16: condensate storage tank low. AFW suction: align service water (manual)."),
-    // ---------------------------------------------------------------- panel D
-    win!(
-        "D-1",
-        3,
-        Trip,
-        "SAFETY|INJECTION",
-        0.0,
-        |v| v.si,
-        "ARP-D1: safety injection actuated. EOP-0. Do not terminate SI unless the termination criteria are met (subcooling > 15 C)."
-    ),
-    win!("D-2", 3, Plain, "HPI PUMP|RUNNING", 0.0, |v| v.hpi_running, "ARP-D2: high pressure injection running."),
-    win!("D-3", 3, Plain, "ACCUM|DISCHARGING", 0.5, |v| v.acc_flow > 1.0, "ARP-D3: accumulator injection. RCS below 4.2 MPa."),
-    win!(
-        "D-4",
-        3,
-        Plain,
-        "RWST|LEVEL LO",
-        2.0,
-        |v| v.rwst < 0.25,
-        "ARP-D4: RWST low. SWITCH ECCS SUCTION TO SUMP (manual, ES-1.3). Pumps lose suction when empty."
-    ),
-    win!("D-5", 3, Plain, "CONT PRESS|HI", 1.0, |v| v.cont_p > 0.115, "ARP-D5: containment pressure high."),
-    win!("D-6", 3, Trip, "CONT SPRAY|ACTUATED", 0.0, |v| v.cs_running, "ARP-D6: containment spray running."),
-    win!("D-7", 3, Plain, "CONT SUMP|LEVEL HI", 5.0, |v| v.sump > 0.02, "ARP-D7: containment sump level rising. Leakage inside containment."),
-    win!("D-8", 3, Plain, "CONT RAD|HI", 2.0, |v| v.cont_rad > 1.0, "ARP-D8: containment area radiation high. Evacuate containment."),
-    win!("D-9", 3, Plain, "CONT H2|ANALYSER HI", 10.0, |v| v.h2_frac > 0.04, "ARP-D9: containment hydrogen above 4 %. No recombiners installed. Notify TSC."),
-    win!("D-10", 3, Plain, "CONT ISOL|VALVE OPEN", 3.0, |v| v.cont_isol_open && v.si, "ARP-D10: containment isolation valve not closed after phase A."),
-    win!("D-11", 3, Plain, "EDG|RUNNING", 1.0, |v| v.edg_running, "ARP-D11: emergency diesel running."),
-    win!("D-12", 3, Plain, "EDG|FAIL TO START", 0.0, |v| v.edg_failed, "ARP-D12: EDG failed to start. Single train: 1E bus has no backup. Attempt restart."),
-    win!(
-        "D-13",
-        3,
-        Plain,
-        "4KV BUS 1E|UNDERVOLTAGE",
-        1.0,
-        |v| !v.bus_1e,
-        "ARP-D13: 1E bus de-energised. ECCS unavailable. STATION BLACKOUT if EDG unavailable (EOP-7)."
-    ),
-    win!("D-14", 3, Plain, "6.9KV BUS N|UNDERVOLTAGE", 1.0, |v| !v.bus_n, "ARP-D14: non-1E bus lost: RCPs, MFW, condenser lost."),
-    win!(
-        "D-15",
-        3,
-        Plain,
-        "125V DC|BATT DISCHARGE",
-        5.0,
-        |v| v.battery_discharging,
-        "ARP-D15: station battery discharging. Approx. 2 h at design load. Shed non-essential DC loads."
-    ),
-    win!("D-16", 3, Plain, "RAD MON|CH 4 FAILURE", 0.0, |v| v.rm4_failed, "ARP-D16: area radiation monitor channel 4 failed. Standing (spare parts on order)."),
+fn mode(v: &SmrView) -> ModeSwitch {
+    v.mode.unwrap_or(ModeSwitch::Run)
+}
+
+static WINDOWS: [Window; 74] = [
+    // ---------------------------------------------------------------- panel A: reactor, NMS, rods
+    win!("A-1", 0, Major, "APRM|UPSCALE TRIP", 0.0, |v| v.rps.aprm_hi || v.rps.aprm_setdown, "ARP-A1: APRM high flux trip. Verify scram (all rods in, APRM downscale). If not: ATWS, EOP RC/Q."),
+    win!("A-2", 0, Minor, "APRM|UPSCALE ALARM", 1.0, |v| v.aprm > v.aprm_block, "ARP-A2: APRM above the flow-biased rod block line. Reduce power with recirculation flow; stay off the high rod lines."),
+    win!("A-3", 0, Minor, "APRM|DOWNSCALE", 2.0, |v| mode(v) == ModeSwitch::Run && v.aprm < 5.0 && !v.tripped, "ARP-A3: APRM downscale in RUN. Rod block. Place the mode switch in STARTUP if power is intentionally low."),
+    win!("A-4", 0, Major, "IRM|HI-HI TRIP", 0.0, |v| v.rps.irm_hihi, "ARP-A4: IRM high-high. Range up the IRMs earlier; verify scram."),
+    win!("A-5", 0, Minor, "IRM|UPSCALE", 0.5, |v| mode(v) != ModeSwitch::Run && v.irm.iter().any(|r| *r > 108.0), "ARP-A5: IRM upscale rod block. Range up the affected IRM channel."),
+    win!("A-6", 0, Minor, "IRM|DOWNSCALE", 1.0, |v| mode(v) != ModeSwitch::Run && v.irm.iter().zip(v.irm_range.iter()).any(|(r, g)| *r < 5.0 && *g > 1), "ARP-A6: IRM downscale rod block. Range down the IRM."),
+    win!("A-7", 0, Minor, "SRM|UPSCALE", 0.5, |v| v.srm > 1e5, "ARP-A7: SRM above 1E5 cps. Rod block. Retract the SRMs once the IRMs are on range 3 or above."),
+    win!("A-8", 0, Status, "SRM|PERIOD SHORT", 1.0, |v| v.sur > 1.0 && v.aprm < 5.0, "ARP-A8: startup rate above 1 decade per minute. Stop rod withdrawal; insert the last notch if the period keeps shortening."),
+    win!("A-9", 0, Major, "OPRM|TRIP", 0.0, |v| v.rps.oprm, "ARP-A9: OPRM trip: core-wide power oscillation. Verify scram. Exit the exclusion region."),
+    win!("A-10", 0, Minor, "OPRM|ENABLED", 2.0, |v| v.oprm_armed, "ARP-A10: OPRM armed (power above 25 %, flow below 60 %). Operating close to the exclusion region: raise flow or insert rods."),
+    win!("A-11", 0, Major, "POWER|OSCILLATION", 3.0, |v| v.osc_pp > 15.0, "ARP-A11: LPRM oscillations above 15 % peak to peak. IMMEDIATELY insert control rods per the stability procedure or scram."),
+    win!("A-12", 0, Minor, "ROD|BLOCK", 0.5, |v| !v.rod_blocks.is_empty() && !v.tripped && mode(v) != ModeSwitch::Shutdown, "ARP-A12: rod withdrawal block. See the rod block list on the REACTOR display."),
+    win!("A-13", 0, Minor, "RWM|INSERT ERROR", 0.5, |v| v.rwm_active && v.rwm_errors > 0, "ARP-A13: rod worth minimiser insert error. Return the group to the sequence before withdrawing further."),
+    win!("A-14", 0, Minor, "MCPR|LIMIT", 2.0, |v| v.mflcpr > 1.0 && v.aprm > 20.0, "ARP-A14: MFLCPR above 1.0. Reduce power with recirculation flow; core engineer to review the rod pattern."),
+    win!("A-15", 0, Minor, "LHGR|MAPLHGR LIMIT", 2.0, |v| (v.mflpd > 1.0 || v.maprat > 1.0) && v.aprm > 20.0, "ARP-A15: LHGR or MAPLHGR above the limit. Reduce power; insert the deep rods one notch."),
+    win!("A-16", 0, Major, "SCRAM DISCH VOL|LEVEL HIGH", 1.0, |v| v.sdv > 0.6 && !v.tripped, "ARP-A16: scram discharge volume high: scram. Check the SDV vent and drain valves."),
+    win!("A-17", 0, Major, "ATWS|ARI / RPT", 0.0, |v| v.ari, "ARP-A17: alternate rod insertion and ATWS recirculation pump trip actuated. EOP RC/Q: inhibit ADS, inject SLC before the pool reaches the HCTL, lower level."),
+    win!("A-18", 0, Major, "SLC|INJECTING", 0.0, |v| v.slc_on, "ARP-A18: standby liquid control injecting. RWCU isolates. Monitor boron and power."),
+    win!("A-19", 0, Status, "LPRM|DOWNSCALE", 5.0, |v| v.lprm.iter().flatten().any(|x| *x < 3.0) && v.aprm > 20.0, "ARP-A19: an LPRM is downscale. Bypass the detector; check APRM operability."),
+    // ---------------------------------------------------------------- panel B: RPV, recirculation, feedwater
+    win!("B-1", 1, Major, "RPV LEVEL|LOW L3", 0.5, |v| v.level_fz < L3, "ARP-B1: RPV level L3: scram. Verify feedwater recovers level; FW level set-down after scram."),
+    win!("B-2", 1, Major, "RPV LEVEL|LOW-LOW L2", 0.5, |v| v.level_fz < L2, "ARP-B2: RPV level L2: RCIC start, recirculation pump trip, RWCU isolation. Verify RCIC injecting."),
+    win!("B-3", 1, Major, "RPV LEVEL|L1.5 / L1", 0.5, |v| v.level_fz < L1_5, "ARP-B3: RPV level L1.5 / L1: MSIVs close, HPCF, LPCI and core spray start, ADS timer. EOP RC/L."),
+    win!("B-4", 1, Minor, "RPV LEVEL|HIGH L7", 2.0, |v| v.level_fz > L7, "ARP-B4: RPV level high. Check feedwater control. Turbine, feed pumps and RCIC trip at L8."),
+    win!("B-5", 1, Major, "RPV LEVEL|HIGH L8 TRIP", 0.0, |v| v.level_fz > L8, "ARP-B5: RPV level L8: turbine and feed pumps tripped."),
+    win!("B-6", 1, Minor, "RPV LEVEL|LOW L4", 2.0, |v| v.level_fz < L4 && v.level_fz > L3, "ARP-B6: RPV level low. Check feedwater flow against steam flow."),
+    win!("B-7", 1, Major, "RPV PRESS|HIGH", 0.5, |v| v.p > 7.3, "ARP-B7: reactor pressure high. Check the pressure regulator and the bypass valves. Scram at 7.48 MPa."),
+    win!("B-8", 1, Minor, "RECIRC PUMP|TRIP", 0.0, |v| v.recirc_trip.iter().any(|t| *t), "ARP-B8: recirculation pump trip. Check the power-flow map: if in the exclusion region, insert rods IMMEDIATELY."),
+    win!("B-9", 1, Status, "RECIRC|FLOW AUTO", 1.0, |v| v.flow_auto, "ARP-B9: master flow controller in automatic (load following)."),
+    win!("B-10", 1, Minor, "FEED PUMP|TRIP", 0.0, |v| v.fw_trip.iter().any(|t| *t), "ARP-B10: feed pump trip. Recirculation runs back to 60 %. Start the standby pump if available."),
+    win!("B-11", 1, Minor, "FW CONTROL|MANUAL", 5.0, |v| !v.fw_auto && v.aprm > 5.0, "ARP-B11: feedwater level control in manual."),
+    win!("B-12", 1, Minor, "FW TEMP|LOW", 10.0, |v| v.t_fw < 170.0 && v.aprm > 70.0, "ARP-B12: feedwater temperature low at power: loss of heating raises power. Reduce power 10 %."),
+    win!("B-13", 1, Minor, "HEATUP RATE|HIGH", 30.0, |v| v.heat_rate.abs() > 55.0 && v.p < 7.2, "ARP-B13: heat-up or cooldown rate above 55 C/h (vessel thermal stress limit)."),
+    win!("B-14", 1, Status, "RWCU|ISOLATED", 5.0, |v| v.p > 0.5 && !v.tripped && v.boron == 0.0 && v.level < L2, "ARP-B14: reactor water cleanup isolated."),
+    win!("B-15", 1, Minor, "CRD PUMP|OFF", 5.0, |v| v.crd < 0.5 && v.bus_n, "ARP-B15: CRD hydraulic pump not running: no rod motion, scram accumulators not recharged."),
+    // ---------------------------------------------------------------- panel C: steam, turbine
+    win!("C-1", 2, Major, "MSIV|CLOSURE", 0.0, |v| v.msiv.iter().any(|m| *m < 0.9) && v.p > 1.0, "ARP-C1: MSIV closure. Pressure control on SRVs; start RCIC. Scram on MSIV closure in RUN."),
+    win!("C-2", 2, Major, "SRV|OPEN", 0.5, |v| v.srv_open.iter().any(|s| *s), "ARP-C2: safety relief valve open. If pressure is below the reset point and the valve stays open: stuck-open SRV procedure; start pool cooling; scram before the pool reaches 43 C."),
+    win!("C-3", 2, Major, "ADS|ACTUATED", 0.0, |v| v.ads, "ARP-C3: automatic depressurisation. Low-pressure ECCS injection expected below 1.5 MPa."),
+    win!("C-4", 2, Minor, "ADS|TIMER RUNNING", 0.0, |v| v.ads_timer > 0.0 && !v.ads, "ARP-C4: ADS 120 s timer running. Inhibit only per EOP (ATWS) or if level is recovering."),
+    win!("C-5", 2, Major, "TURBINE|TRIP", 0.0, |v| v.turbine == Some(TurbineState::Tripped) && v.was_online, "ARP-C5: turbine trip. Scram above 30 % power. Verify bypass valves controlling pressure."),
+    win!("C-6", 2, Minor, "BYPASS VALVE|OPEN", 3.0, |v| v.bpv > 0.05 && v.gen_online, "ARP-C6: turbine bypass open with the generator on line."),
+    win!("C-7", 2, Major, "CONDENSER|VACUUM LOW", 2.0, |v| !v.cond_avail && v.p > 1.0, "ARP-C7: condenser vacuum low: turbine trip, bypass unavailable, MSIV closure."),
+    win!("C-8", 2, Status, "GENERATOR|BREAKER OPEN", 0.0, |v| !v.gen_online && v.was_online, "ARP-C8: generator breaker open."),
+    win!("C-9", 2, Minor, "MSL|RADIATION HIGH", 1.0, |v| v.msl_rad, "ARP-C9: main steam line radiation high: fuel failure. MSIVs close."),
+    win!("C-10", 2, Minor, "HOTWELL|LEVEL LOW", 5.0, |v| v.hotwell < 0.3, "ARP-C10: condenser hotwell low: feed pumps will lose suction. Align CST makeup."),
+    win!("C-11", 2, Status, "TURBINE|ROLLING", 1.0, |v| v.turbine == Some(TurbineState::Latched), "ARP-C11: turbine latched and rolling. Synchronise at 1500 rpm."),
+    // ---------------------------------------------------------------- panel D: ECCS, containment, electrical
+    win!("D-1", 3, Major, "ECCS|INITIATION", 0.0, |v| v.eccs_init, "ARP-D1: ECCS initiation (L1 or drywell pressure high). EOP RC and PC."),
+    win!("D-2", 3, Minor, "RCIC|RUNNING", 1.0, |v| v.rcic_run, "ARP-D2: RCIC running. Trips at L8 and restarts at L2. Suction transfers to the pool on CST low."),
+    win!("D-3", 3, Major, "RCIC|TRIP", 0.0, |v| v.rcic_trip, "ARP-D3: RCIC tripped. Reset the trip throttle valve locally; check exhaust pressure."),
+    win!("D-4", 3, Minor, "HPCF|RUNNING", 1.0, |v| v.hpcf_run, "ARP-D4: high-pressure core flooder running."),
+    win!("D-5", 3, Minor, "LPCI / CS|INJECTING", 1.0, |v| v.cs > 1.0 || v.rhr_flow.iter().zip(v.rhr_mode.iter()).any(|(f, m)| *f > 1.0 && *m == Some(RhrMode::Lpci)), "ARP-D5: low-pressure injection in progress."),
+    win!("D-6", 3, Major, "DRYWELL|PRESSURE HIGH", 0.5, |v| v.p_dw > DW_HI_P, "ARP-D6: drywell pressure high: scram, ECCS initiation, containment isolation. EOP PC."),
+    win!("D-7", 3, Minor, "DRYWELL|TEMP HIGH", 5.0, |v| v.t_dw > 80.0, "ARP-D7: drywell temperature high. Check coolers; drywell spray per EOP PC above 0.11 MPa."),
+    win!("D-8", 3, Minor, "SUPP POOL|TEMP HIGH 35 C", 5.0, |v| v.pool_t > 35.0, "ARP-D8: suppression pool above 35 C. Start pool cooling (RHR)."),
+    win!("D-9", 3, Major, "SUPP POOL|TEMP 43 C SCRAM", 5.0, |v| v.pool_t > 43.0 && !v.tripped && v.aprm > 1.0, "ARP-D9: suppression pool above 43 C at power: SCRAM (technical specification)."),
+    win!("D-10", 3, Major, "SUPP POOL|HCTL", 5.0, |v| v.hctl, "ARP-D10: pool temperature above the heat capacity temperature limit: emergency depressurisation (ATWS: lower level, inject SLC first)."),
+    win!("D-11", 3, Major, "CONT H2/O2|HIGH", 10.0, |v| v.h2_dw > 0.04 || v.h2_ww > 0.04 || v.o2_dw > 0.035, "ARP-D11: containment hydrogen above 4 % or oxygen above 3.5 %. SAMG hydrogen control."),
+    win!("D-12", 3, Major, "R/B HYDROGEN|HIGH", 10.0, |v| v.h2_rb > 0.02, "ARP-D12: hydrogen in the reactor building. Open the top vent; verify recombiners; evacuate the building."),
+    win!("D-13", 3, Major, "FILTERED VENT|FLOW", 1.0, |v| v.fcvs_flow > 0.1, "ARP-D13: filtered containment vent in service. Notify the prefecture and the regulator."),
+    win!("D-14", 3, Major, "CORE EXIT|TEMP > 650 C", 1.0, |v| v.t_cet > 650.0, "ARP-D14: core exit temperature above 650 C: transition to SAMG."),
+    win!("D-15", 3, Status, "EDG|RUNNING", 1.0, |v| v.edg.iter().any(|e| *e == Some(EdgState::Running)), "ARP-D15: emergency diesel running."),
+    win!("D-16", 3, Major, "EDG|FAIL", 0.0, |v| v.edg.iter().any(|e| *e == Some(EdgState::Failed)), "ARP-D16: emergency diesel failed. Attempt restart; request a power supply truck."),
+    win!("D-17", 3, Major, "DIV I / II|BUS LOST", 1.0, |v| !v.bus_1e[0] || !v.bus_1e[1], "ARP-D17: emergency bus de-energised. Both lost: STATION BLACKOUT procedure."),
+    win!("D-18", 3, Minor, "6.9 kV NORMAL|BUS LOST", 1.0, |v| !v.bus_n, "ARP-D18: normal buses lost: recirculation, feedwater and CRD pumps."),
+    win!("D-19", 3, Minor, "BATTERY|DISCHARGING", 5.0, |v| !v.bus_1e[0] && !v.bus_1e[1] && v.battery < 0.999, "ARP-D19: station battery discharging. Shed DC loads to extend to 8 h."),
+    win!("D-20", 3, Major, "CONTAINMENT|PRESS > 2 Pd", 2.0, |v| v.p_dw > 0.62, "ARP-D20: containment above twice design pressure: filtered venting (SAMG)."),
     // ---------------------------------------------------------------- first out
-    win!("F-1", 4, FirstOut, "PR HI|FLUX", 0.0, |v| v.rps.hi_flux, "First out: power range high flux 109 %."),
-    win!("F-2", 4, FirstOut, "PR FLUX|RATE", 0.0, |v| v.rps.flux_rate, "First out: power range positive rate."),
-    win!("F-3", 4, FirstOut, "PRZR|PRESS HI", 0.0, |v| v.rps.p_hi, "First out: pressuriser pressure high 16.6 MPa."),
-    win!("F-4", 4, FirstOut, "PRZR|PRESS LO", 0.0, |v| v.rps.p_lo, "First out: pressuriser pressure low 12.9 MPa."),
-    win!("F-5", 4, FirstOut, "RCS|FLOW LO", 0.0, |v| v.rps.flow_lo, "First out: RCS flow low 87 %."),
-    win!("F-6", 4, FirstOut, "SG LEVEL|LO-LO", 0.0, |v| v.rps.sg_lo, "First out: steam generator level low-low 15 %."),
-    win!("F-7", 4, FirstOut, "OT DELTA T|(DNB)", 0.0, |v| v.rps.ot_dt, "First out: overtemperature delta-T."),
-    win!("F-8", 4, FirstOut, "TURBINE|TRIP", 0.0, |v| v.rps.turb, "First out: turbine trip above P-7."),
-    win!("F-9", 4, FirstOut, "SAFETY|INJECTION", 0.0, |v| v.rps.si, "First out: SI actuation."),
-    win!("F-10", 4, FirstOut, "MANUAL|TRIP", 0.0, |v| v.rps.manual, "First out: manual reactor trip."),
+    win!("F-1", 4, FirstOut, "APRM|HI", 0.0, |v| v.rps.aprm_hi || v.rps.aprm_setdown, "First out: APRM high flux."),
+    win!("F-2", 4, FirstOut, "IRM|HI-HI", 0.0, |v| v.rps.irm_hihi, "First out: IRM high-high."),
+    win!("F-3", 4, FirstOut, "RPV PRESS|HI", 0.0, |v| v.rps.p_hi, "First out: reactor pressure high."),
+    win!("F-4", 4, FirstOut, "RPV LEVEL|LOW L3", 0.0, |v| v.rps.level_lo, "First out: reactor water level low (L3)."),
+    win!("F-5", 4, FirstOut, "MSIV|CLOSURE", 0.0, |v| v.rps.msiv, "First out: MSIV closure."),
+    win!("F-6", 4, FirstOut, "TURBINE|STOP VALVE", 0.0, |v| v.rps.tsv, "First out: turbine stop valve closure."),
+    win!("F-7", 4, FirstOut, "DRYWELL|PRESS HI", 0.0, |v| v.rps.dw_p, "First out: drywell pressure high."),
+    win!("F-8", 4, FirstOut, "OPRM|TRIP", 0.0, |v| v.rps.oprm, "First out: OPRM."),
+    win!("F-9", 4, FirstOut, "MANUAL /|MODE SW", 0.0, |v| v.rps.manual || v.rps.mode_sd || v.rps.sdv || v.rps.seismic, "First out: manual, mode switch, SDV or seismic."),
 ];

@@ -65,14 +65,16 @@ impl Default for Ecc {
     }
 }
 
-const ITEMS: [(&str, &str, u8, f64); 9] = [
+const ITEMS: [(&str, &str, u8, f64); 11] = [
     ("pa", "Site PA announcement and site alarm sounded", 1, 5.0),
-    ("ecc", "Emergency control centre staffed and activated", 1, 15.0),
-    ("regulator", "Initial notification to the nuclear regulator", 1, 15.0),
+    ("ecc", "Emergency response centre staffed and activated", 1, 15.0),
+    ("regulator", "Initial notification to the national nuclear regulator", 1, 15.0),
     ("muster", "Site muster ordered (assembly point chosen against the wind)", 2, 15.0),
-    ("authority", "Local authority and county fire service notified", 2, 30.0),
+    ("art10", "Article 10 notification: regulator, prefectural government and town offices", 2, 15.0),
     ("teams", "Off-site monitoring teams deployed", 2, 30.0),
-    ("shelter", "Shelter advice to the public downwind", 3, 30.0),
+    ("art15", "Article 15 report: general emergency reported to the national government", 3, 15.0),
+    ("shelter", "Protective action recommendation: PAZ evacuation, UPZ sheltering", 3, 30.0),
+    ("iodine", "Stable iodine distribution in the PAZ requested", 3, 30.0),
     ("press", "Holding statement to the press", 2, 60.0),
     ("followup", "Follow-up report to the regulator", 1, 60.0),
 ];

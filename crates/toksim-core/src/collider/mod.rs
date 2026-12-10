@@ -397,8 +397,7 @@ impl Collider {
     }
 
     pub fn clock(&self, t: f64) -> String {
-        let secs = crate::engine::PLANT_EPOCH + (self.plant_time - self.t + t) as i64;
-        chrono::DateTime::from_timestamp(secs, 0).map(|d| d.naive_utc().format("%Y-%m-%d %H:%M:%S").to_string()).unwrap_or_default()
+        crate::clock::iso(self.plant_time - self.t + t)
     }
 
     fn sound(&mut self, what: &str) {

@@ -3,6 +3,7 @@
 // double-clicked); the command-line tools attach to the parent console.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 mod app;
+mod i18n;
 mod audio;
 mod cli;
 mod net;

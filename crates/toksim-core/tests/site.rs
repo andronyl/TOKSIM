@@ -22,7 +22,7 @@ fn grid_loss_hits_every_facility() {
     s.advance(30.0);
     assert!(s.u.elec.dead, "site bus dead");
     assert!(!s.col.v.grid, "collider lost supply");
-    assert!(!s.smr.grid);
+    assert!(!s.smr.elec.grid);
     assert!(s.smr.tripped || s.smr.house_load, "SMR trips or goes to house load");
     assert!(!s.tok.elec.class4, "tokamak on diesels");
     assert!(s.col.sectors.iter().all(|x| x.state != toksim_core::collider::SectorState::On));
@@ -32,7 +32,7 @@ fn grid_loss_hits_every_facility() {
 fn desks_restrict_commands() {
     let mut s = site();
     let exp = Operator { name: "shifter".into(), role: Role::Operator, desk: Desk::Experiments, team: String::new() };
-    assert!(s.command(SiteCommand::Smr(SmrCommand::ReactorTrip), &exp).is_err());
+    assert!(s.command(SiteCommand::Smr(SmrCommand::ManualScram), &exp).is_err());
     assert!(s.command(SiteCommand::Col(toksim_core::collider::ColCommand::Dump), &exp).is_err());
     assert!(s.command(SiteCommand::Col(toksim_core::collider::ColCommand::ExpResync(0)), &exp).is_ok());
     assert!(s.command(SiteCommand::Chat { to: None, text: "ready for injection".into(), team: None }, &exp).is_ok());

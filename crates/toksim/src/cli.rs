@@ -321,7 +321,7 @@ pub fn malfunctions() -> i32 {
         println!("{:14} {:12} {}", m.key(), m.category(), m.description());
     }
     println!();
-    println!("SMR-1:");
+    println!("SBR-1:");
     for m in toksim_core::smr::SmrMalfunction::ALL {
         println!("{:14} {:12} {}", m.key(), m.category(), m.description());
     }

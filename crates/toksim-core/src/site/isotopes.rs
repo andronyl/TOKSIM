@@ -1,6 +1,6 @@
-//! Medical isotope production at SMR-1.
+//! Medical isotope production at SBR-1.
 //!
-//! Targets go into four irradiation positions in the SMR-1 reflector on a
+//! Targets go into four irradiation positions in the SBR-1 reflector on a
 //! schedule, are pulled after their irradiation time, cool in the pool, are
 //! processed in the hot cells and shipped. Activity follows production minus
 //! decay, so the delivered (decay-corrected) yield depends on reactor power
@@ -16,15 +16,23 @@ pub enum Product {
     Mo99,
     Lu177,
     Ir192,
+    /// from TeO2 targets in the research reactor
+    I131,
+    /// from enriched Sm2O3 in the research reactor
+    Sm153,
 }
 
 impl Product {
-    pub const ALL: [Product; 3] = [Product::Mo99, Product::Lu177, Product::Ir192];
+    pub const ALL: [Product; 5] = [Product::Mo99, Product::Lu177, Product::Ir192, Product::I131, Product::Sm153];
+    /// Products made in the research reactor.
+    pub const RR: [Product; 2] = [Product::I131, Product::Sm153];
     pub fn label(self) -> &'static str {
         match self {
             Product::Mo99 => "Mo-99",
             Product::Lu177 => "Lu-177",
             Product::Ir192 => "Ir-192",
+            Product::I131 => "I-131",
+            Product::Sm153 => "Sm-153",
         }
     }
     pub fn half_life_h(self) -> f64 {
@@ -32,6 +40,8 @@ impl Product {
             Product::Mo99 => 65.94,
             Product::Lu177 => 159.5,
             Product::Ir192 => 1771.0,
+            Product::I131 => 192.5,
+            Product::Sm153 => 46.3,
         }
     }
     pub fn lambda(self) -> f64 {
@@ -43,6 +53,8 @@ impl Product {
             Product::Mo99 => 1.6e4,
             Product::Lu177 => 3.0e3,
             Product::Ir192 => 9.0e3,
+            Product::I131 => 1.2e3,
+            Product::Sm153 => 2.5e3,
         }
     }
     /// nominal irradiation time [h]
@@ -51,6 +63,8 @@ impl Product {
             Product::Mo99 => 120.0,
             Product::Lu177 => 240.0,
             Product::Ir192 => 720.0,
+            Product::I131 => 96.0,
+            Product::Sm153 => 60.0,
         }
     }
     /// price per delivered GBq [EUR]
@@ -59,6 +73,8 @@ impl Product {
             Product::Mo99 => 9.0,
             Product::Lu177 => 45.0,
             Product::Ir192 => 1.5,
+            Product::I131 => 30.0,
+            Product::Sm153 => 25.0,
         }
     }
 }
@@ -255,6 +271,14 @@ impl IsotopeLab {
     }
 
     /// Returns the coolant activity added by target failures (relative units).
+    /// A target irradiated in the research reactor arrives at the pool for processing.
+    pub fn receive(&mut self, product: Product, gbq: f64, t: f64) -> u32 {
+        let id = self.next_id;
+        self.next_id += 1;
+        self.targets.push(Target { id, product, pos: Position::Pool, loaded: t, unload_at: t, moved: t, gbq, eoi_gbq: gbq, delivered_gbq: 0.0 });
+        id
+    }
+
     pub fn step(&mut self, dt: f64, t: f64, smr_n: f64, log: &mut EventLog) {
         let flux = smr_n.clamp(0.0, 1.2);
         let hot_ok = self.hotcell_decon <= 0.0 && self.powered;

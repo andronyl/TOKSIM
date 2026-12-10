@@ -99,7 +99,7 @@ impl Comp {
             Comp::DetritiationA => ("DS-F-A", "detritiation system train A fan", "CONFINEMENT", 1.0 / 40000.0, 24.0, true),
             Comp::DetritiationB => ("DS-F-B", "detritiation system train B fan", "CONFINEMENT", 1.0 / 40000.0, 24.0, true),
             Comp::MainTransformer => ("MT-1", "main step-down transformer 1", "ELECTRICAL", 1.0 / 150000.0, 720.0, false),
-            Comp::OffsiteGrid => ("GRID", "400 kV off-site grid connection", "ELECTRICAL", 1.0 / 8000.0, 0.5, false),
+            Comp::OffsiteGrid => ("GRID", "154 kV off-site grid connection", "ELECTRICAL", 1.0 / 8000.0, 0.5, false),
             Comp::FirstWallPipe => ("FW-PIPE", "first wall cooling channel weld", "IN-VESSEL", 1.0 / 2.0e6, 2880.0, false),
             Comp::DivertorCassette => ("DIV-CAS", "divertor cassette cooling pipe", "IN-VESSEL", 1.0 / 4.0e5, 720.0, false),
             Comp::PortWindow => ("VV-PORT", "vacuum boundary (port window / bellows)", "VACUUM", 1.0 / 1.0e6, 480.0, false),

@@ -259,6 +259,11 @@ impl<S> AlarmManager<S> {
         }
     }
 
+    /// Is the alarm with this tag active now?
+    pub fn is_active(&self, tag: &str) -> bool {
+        self.alarms.get(tag).is_some_and(|a| a.active)
+    }
+
     pub fn ack_all(&mut self) {
         let tags: Vec<String> = self.alarms.keys().cloned().collect();
         for t in tags {

@@ -276,13 +276,12 @@ impl Audio {
             ups: if v.sbo { 1.0 } else { 0.15 },
             smr: w_smr * {
                 let r = &site.smr;
-                let rcp: f32 = r.rcps.iter().map(|p| p.speed as f32).sum::<f32>() / 2.0;
-                (0.6 * rcp + 0.4 * (r.p_e / 48.0).clamp(0.0, 1.0) as f32) * if r.bus_n { 1.0 } else { 0.2 }
+                let rip: f32 = r.recirc.iter().map(|p| p.speed as f32).sum::<f32>() / 2.0;
+                (0.6 * rip + 0.4 * (r.p_e / 56.0).clamp(0.0, 1.0) as f32) * if r.elec.bus_n { 1.0 } else { 0.2 }
             },
             smr_steam: w_smr * {
                 let r = &site.smr;
-                let relief =
-                    (r.w_relief / 20.0).min(1.0) as f32 + r.sg.iter().map(|s| (s.to_atm / 10.0).min(1.0) as f32).sum::<f32>() + (r.dump_pos as f32) * 0.3;
+                let relief = (r.w_steam.srv / 20.0).min(1.0) as f32 + (r.w_steam.brk / 20.0).min(1.0) as f32 + (r.bp_pos as f32) * 0.3 + (r.cont.fcvs_flow / 10.0).min(1.0) as f32;
                 relief.min(1.5)
             },
             col: w_col * if site.col.grid { 0.4 + 0.6 * site.col.rf_on as u8 as f32 } else { 0.0 },

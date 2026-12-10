@@ -244,7 +244,7 @@ pub fn col_alarms() -> Vec<AlarmDef<ColView>> {
             cons: "Field reproducibility lost: losses during the ramp.",
             resp: "Run the precycle.", proc: "HCR-OP-02"),
         alarm!("HCR-POWER", Emergency, "ELECTRICAL", "collider supply lost", 0.5, |v: &ColView| !v.grid,
-            cause: "Site 400 kV grid lost.",
+            cause: "Site 154 kV grid lost.",
             cons: "Fast power abort; cryo stops; sectors warm up.",
             resp: "Wait for supply; restart cryoplants first.", proc: "HCR-EM-04"),
     ]

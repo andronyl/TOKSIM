@@ -5,7 +5,7 @@ use toksim_core::engine::info::Role;
 use toksim_core::engine::{Command, Phase};
 use toksim_core::scenario::{self, Kind, ScenarioRun};
 use toksim_core::site::{Desk, Operator, Site, SiteCommand};
-use toksim_core::smr::{Makeup, RodMode, SmrCommand, TurbineState, ValveMode};
+use toksim_core::smr::{ModeSwitch, PortTarget, PortableKind, RhrMode, SmrCommand, TurbineState, ValveMode};
 
 fn op() -> Operator {
     Operator { name: "trainee".into(), role: Role::Supervisor, desk: Desk::Supervisor, team: String::new() }
@@ -71,98 +71,11 @@ fn setups_reach_their_start_conditions() {
     assert!(s.col.v.breach || s.col.mode == BeamMode::StableBeams, "collider at {:?}", s.col.mode);
     let s = scenario::start("C6-LSC-FLOW", 1).unwrap();
     assert!(matches!(s.tok.phase, Phase::FlatTop | Phase::RampDown), "tokamak at {:?}", s.tok.phase);
-    let s = scenario::start("T4-SMR-STARTUP", 1).unwrap();
-    assert!(s.smr.v.n < 1e-5 && s.smr.rods_sb < 0.01 && !s.smr.tripped);
-    let s = scenario::start("C1-SMR-PORV", 1).unwrap();
-    assert!(s.smr.porv_stuck, "PORV not stuck");
-}
-
-#[test]
-fn smr_trip_training_can_be_completed() {
-    let mut s = scenario::start("T3-SMR-TRIP", 3).unwrap();
-    s.advance(5.0);
-    smr(&mut s, SmrCommand::ReactorTrip);
-    s.advance(30.0);
-    if s.smr.tdafw_trip {
-        smr(&mut s, SmrCommand::TdafwReset);
-    }
-    smr(&mut s, SmrCommand::AnnSilence);
-    smr(&mut s, SmrCommand::AnnAck);
-    s.advance(900.0);
-    report(&s);
-    let r = run(&s);
-    assert!(r.is_finished(), "not finished at step {}", r.step);
-    assert!(r.score().grade <= 'B', "grade {:?}", r.score());
-}
-
-#[test]
-fn stuck_porv_challenge_can_be_passed() {
-    let mut s = scenario::start("C1-SMR-PORV", 4).unwrap();
-    s.advance(60.0);
-    smr(&mut s, SmrCommand::PorvBlock(false));
-    s.advance(3560.0);
-    report(&s);
-    let r = run(&s);
-    assert!(r.is_finished());
-    assert_eq!(r.score().grade, 'A', "{:?}", r.score());
-}
-
-#[test]
-fn stuck_porv_ignored_loses_points() {
-    let mut s = scenario::start("C1-SMR-PORV", 4).unwrap();
-    s.advance(3620.0);
-    report(&s);
-    let r = run(&s);
-    assert!(r.is_finished());
-    assert!(r.score().points <= 70 && r.objective_ok(0) == Some(false), "{:?}", r.score());
-}
-
-#[test]
-fn sgtr_challenge_can_be_passed() {
-    let mut s = scenario::start("C3-SMR-SGTR", 5).unwrap();
-    s.advance(120.0);
-    smr(&mut s, SmrCommand::ReactorTrip);
-    s.advance(60.0);
-    // isolate SG A
-    smr(&mut s, SmrCommand::Msiv(0, false));
-    smr(&mut s, SmrCommand::AfwAuto(0, false));
-    smr(&mut s, SmrCommand::AfwValve(0, 0.0));
-    smr(&mut s, SmrCommand::FwAuto(0, false));
-    smr(&mut s, SmrCommand::FwValve(0, 0.0));
-    // cool down with the intact generator, then depressurise to SG A pressure
-    smr(&mut s, SmrCommand::SgPorv(1, ValveMode::Open));
-    for i in 0..300 {
-        s.advance(10.0);
-        let p_sg = s.smr.v.sg_p[0];
-        if i % 6 == 0 { println!(
-            "t={:5.0} P={:5.2} psgA={:4.2} psgB={:4.2} sub={:5.1} sgtr={:5.2} pzr={:.2} lvlA={:.2} lvlB={:.2} si={} hpi={:.1} porv={:?} tav={:.1}",
-            s.t(), s.smr.v.p, s.smr.v.sg_p[0], s.smr.v.sg_p[1], s.smr.v.subcool, s.smr.w_sgtr, s.smr.v.pzr_level, s.smr.v.sg_level[0], s.smr.v.sg_level[1], s.smr.si, s.smr.w_hpi, s.smr.porv, s.smr.v.t_avg
-        ); }
-        // cooldown: stop once the RCS is 30 C subcooled at SG A pressure
-        if s.smr.v.subcool > 35.0 {
-            smr(&mut s, SmrCommand::SgPorv(1, ValveMode::Closed));
-        } else if s.smr.v.subcool < 25.0 {
-            smr(&mut s, SmrCommand::SgPorv(1, ValveMode::Open));
-        }
-        // SI termination criteria (EOP-1): subcooled, pressuriser level, heat sink
-        if s.smr.v.subcool > 20.0 && s.smr.v.pzr_level > 0.10 && s.smr.si {
-            s.command(SiteCommand::Smr(SmrCommand::SiReset), &op()).ok();
-            // block the low-pressure SI signal (no automatic P-11 block on this plant)
-            s.command(SiteCommand::Smr(SmrCommand::Bypass("SI".into(), true)), &op()).ok();
-        }
-        if !s.smr.si {
-            s.command(SiteCommand::Smr(SmrCommand::Hpi(0, false)), &op()).ok();
-            s.command(SiteCommand::Smr(SmrCommand::Hpi(1, false)), &op()).ok();
-        }
-        // depressurise to SG A pressure on the PORV, hold with charging
-        let mode = if s.smr.v.p > p_sg + 0.05 && s.smr.v.subcool > 15.0 && s.smr.v.pzr_level < 0.7 { ValveMode::Open } else { ValveMode::Closed };
-        s.command(SiteCommand::Smr(SmrCommand::Porv(mode)), &op()).ok();
-    }
-    s.advance(1800.0);
-    report(&s);
-    let r = run(&s);
-    assert!(r.is_finished());
-    assert!(r.objective_ok(0) == Some(true) && r.objective_ok(1) == Some(true), "isolation and leak");
+    let s = scenario::start("T4-SBR-STARTUP", 1).unwrap();
+    assert!(s.smr.mode == ModeSwitch::Startup && s.smr.aprm() < 5.0 && !s.smr.tripped);
+    let s = scenario::start("C10-SBR-MELT", 1).unwrap();
+    assert!(s.smr.sa.core_damage >= 0.03 && s.smr.sa.samg, "melt in progress at hand-over");
+    assert!((s.smr.t - s.tok.t).abs() < 1.0);
 }
 
 #[test]
@@ -202,142 +115,6 @@ fn first_pulse_training_completes() {
     assert_eq!(r.score().grade, 'A');
 }
 
-/// The full start-up procedure, scripted: shows the training scenario is
-/// achievable with the plant model.
-#[test]
-fn smr_startup_from_hot_standby_is_achievable() {
-    let mut s = scenario::start("T4-SMR-STARTUP", 8).unwrap();
-    let st = |s: &Site| {
-        let v = &s.smr.v;
-        format!(
-            "t={:6.0} n={:.2e} sur={:5.2} rods={:.2}/{:.2} B={:4.0} rho={:6.1} Tavg={:5.1} Tref={:5.1} Pe={:4.1} sg={:.2}/{:.2} turb={:?} step={}",
-            s.t(),
-            v.n,
-            v.sur,
-            v.rods_sb,
-            v.rods_cb,
-            v.boron,
-            v.rho,
-            v.t_avg,
-            v.t_ref,
-            v.p_e,
-            v.sg_level[0],
-            v.sg_level[1],
-            s.smr.turbine,
-            s.scenario.as_ref().unwrap().step
-        )
-    };
-    smr(&mut s, SmrCommand::ShutdownBanks(true));
-    s.advance(120.0);
-    smr(&mut s, SmrCommand::RodStep(120));
-    s.advance(240.0);
-    // approach to criticality
-    while s.smr.v.sur < 0.2 && s.smr.rods_cb < 0.95 {
-        smr(&mut s, SmrCommand::RodStep(3));
-        s.advance(90.0);
-    }
-    println!("{}", st(&s));
-    // power ascension at ~0.5 dpm to 3 %
-    while s.smr.v.n < 0.03 && !s.smr.tripped {
-        if s.smr.v.sur < 0.3 {
-            smr(&mut s, SmrCommand::RodStep(2));
-        }
-        s.advance(20.0);
-    }
-    println!("{}", st(&s));
-    // heat up to Tref with rods, then turbine
-    smr(&mut s, SmrCommand::TurbineLatch);
-    for i in 0..700 {
-        for _ in 0..15 {
-            s.advance(1.0);
-            if s.t() > 1860.0 && s.t() < 1890.0 {
-                println!("DBG {} fw={:.1}/{:.1} afw={:.1} steam={:.1}/{:.1} dump={:.2} tv={:.3} mfw={:?} psg={:.2}", st(&s), s.smr.sg[0].w_fw, s.smr.sg[1].w_fw, s.smr.sg[0].w_afw, s.smr.sg[0].w_steam, s.smr.sg[1].w_steam, s.smr.dump_pos, s.smr.tv, s.smr.mfw, s.smr.v.sg_p[0]);
-            }
-        }
-        if s.smr.tripped {
-            break;
-        }
-        let v = &s.smr.v;
-        let err = v.t_avg - v.t_ref;
-        let n_cap = v.p_e / 48.0 + 0.06;
-        if s.smr.rod_mode == RodMode::Manual {
-            if v.n > n_cap * 2.0 || err > 1.0 || v.sur > 0.6 {
-                smr(&mut s, SmrCommand::RodStep(-1));
-            } else if err < -0.8 && v.sur < 0.2 {
-                smr(&mut s, SmrCommand::RodStep(if err < -3.0 { 3 } else { 1 }));
-            }
-        }
-        if s.smr.turbine == TurbineState::Online {
-            let pe = s.smr.v.p_e;
-            if pe < 25.0 && err.abs() < 1.5 && s.smr.v.sur.abs() < 0.3 {
-                smr(&mut s, SmrCommand::TurbineLoad(pe + 0.5));
-            }
-            if pe > 8.0 && !s.smr.mfw[0] {
-                smr(&mut s, SmrCommand::MfwPump(0, true));
-                smr(&mut s, SmrCommand::FwAuto(0, true));
-                smr(&mut s, SmrCommand::FwAuto(1, true));
-            }
-            if s.smr.rods_cb > 0.92 && s.smr.v.boron > 50.0 {
-                smr(&mut s, SmrCommand::Makeup(Makeup::Dilute, 2.0));
-            }
-            if pe > 24.0 && err.abs() < 1.5 && s.smr.rod_mode == RodMode::Manual {
-                smr(&mut s, SmrCommand::RodMode(RodMode::Auto));
-            }
-        }
-        if i % 2 == 0 && i < 120 || i % 20 == 0 {
-            println!("{}", st(&s));
-        }
-        if run(&s).is_finished() || s.smr.tripped {
-            break;
-        }
-    }
-    println!("{}", st(&s));
-    report(&s);
-    let r = run(&s);
-    assert!(!s.smr.tripped, "tripped: {:?}", s.smr.log.entries.iter().rev().take(12).map(|e| format!("{:.0} {}", e.t, e.text)).collect::<Vec<_>>());
-    assert!(r.step >= 8, "stalled at step {}", r.step + 1);
-}
-
-#[test]
-fn station_blackout_is_survivable_with_tdafw() {
-    let mut s = scenario::start("C2-SMR-SBO", 9).unwrap();
-    s.advance(120.0);
-    smr(&mut s, SmrCommand::TdafwReset);
-    s.advance(10.0);
-    smr(&mut s, SmrCommand::AfwTd(true));
-    // cool down on the SG PORVs to reduce RCS pressure and seal leakage and let the accumulators in
-    s.advance(600.0);
-    smr(&mut s, SmrCommand::SgPorv(0, ValveMode::Open));
-    smr(&mut s, SmrCommand::SgPorv(1, ValveMode::Open));
-    for _ in 0..36 {
-        s.advance(300.0);
-        let v = &s.smr.v;
-        println!(
-            "t={:6.0} P={:5.2} Tcet={:5.1} sg={:.2}/{:.2} psg={:.2} unc={:.2} pzr={:.2} acc={:.0} afw_td={} dc={}",
-            s.t(),
-            v.p,
-            v.t_cet,
-            v.sg_level[0],
-            v.sg_level[1],
-            v.sg_p[0],
-            v.uncovered,
-            v.pzr_level,
-            s.smr.w_acc,
-            s.smr.afw_td,
-            s.smr.dc
-        );
-        println!("     porv={:?}/{:?} open={}/{} w_afw={:.1}/{:.1} afwv={:.2} cst={:.2} steam={:.1} bus1e={} edg={:?}", s.smr.sg[0].porv, s.smr.sg[1].porv, s.smr.sg[0].porv_open, s.smr.sg[1].porv_open, s.smr.sg[0].w_afw, s.smr.sg[1].w_afw, s.smr.sg[0].afw_valve, s.smr.cst, s.smr.sg[0].w_steam, s.smr.bus_1e, s.smr.edg);
-        println!("     q_sg={:.1}/{:.1} MW decay={:.4} n={:.2e} flow={:.3} Tsg={:.1} Tc={:.1} m_rcs={:.0} void={:.2} safety={}", s.smr.sg[0].q / 1e6, s.smr.sg[1].q / 1e6, s.smr.kin.decay(), s.smr.kin.n, s.smr.flow, s.smr.sg[0].t, s.smr.t_c, s.smr.m_rcs, s.smr.v.void_frac, s.smr.sg[0].safety_open);
-        if run(&s).is_finished() {
-            break;
-        }
-    }
-    report(&s);
-    let r = run(&s);
-    assert!(r.is_finished());
-    assert!(r.objective_ok(2) == Some(true), "core uncovered");
-}
-
 // ============================================================ site-wide scenarios
 
 fn util(s: &mut Site, c: toksim_core::site::UtilCommand) -> Result<String, String> {
@@ -368,7 +145,7 @@ fn flywheel_failed_pulse_can_be_passed() {
     run_to_end(&mut s);
     report(&s);
     let r = run(&s);
-    assert!(r.objective_ok(0) == Some(true) && r.objective_ok(1) == Some(true), "pulse done, SMR-1 on line");
+    assert!(r.objective_ok(0) == Some(true) && r.objective_ok(1) == Some(true), "pulse done, SBR-1 on line");
     assert!(r.score().grade <= 'B', "{:?}", r.score());
 }
 
@@ -451,7 +228,6 @@ fn tritium_release_with_wind_shift_can_be_passed() {
 fn earthquake_can_be_managed() {
     use toksim_core::site::UtilCommand as U;
     use toksim_core::site::ecc::ASSEMBLY;
-    use toksim_core::smr::{SmrCommand as C, ValveMode};
     let mut s = scenario::start("S4-EARTHQUAKE", 14).unwrap();
     s.advance(70.0);
     assert!(s.u.events.seismic.is_some());
@@ -462,13 +238,9 @@ fn earthquake_can_be_managed() {
     for k in ["pa", "ecc", "regulator", "followup"] {
         let _ = util(&mut s, U::Check(k.into()));
     }
-    // SMR-1: make sure there is a heat sink
-    if s.smr.tdafw_trip {
-        let _ = s.command(SiteCommand::Smr(C::TdafwReset), &op());
-    }
-    let _ = s.command(SiteCommand::Smr(C::AfwTd(true)), &op());
+    // SBR-1: mode switch to SHUTDOWN after the seismic scram; RCIC and the diesels look after the core
+    let _ = s.command(SiteCommand::Smr(SmrCommand::Mode(ModeSwitch::Shutdown)), &op());
     s.advance(600.0);
-    let _ = s.command(SiteCommand::Smr(C::SgPorv(0, ValveMode::Auto)), &op());
     run_to_end(&mut s);
     report(&s);
     assert!(run(&s).score().grade <= 'B', "{:?}", run(&s).score());
@@ -482,17 +254,20 @@ fn heatwave_peak_can_be_passed() {
     util(&mut s, U::TowerFans(3, true)).unwrap();
     while !run(&s).is_finished() {
         s.advance(30.0);
-        // back off SMR-1 if the cooling water gets near the condenser limit
-        if s.u.svc.cw_temp > 35.5 && s.smr.load_sp > 30.0 {
-            let l = s.smr.load_sp - 2.0;
-            s.command(SiteCommand::Smr(toksim_core::smr::SmrCommand::TurbineLoad(l)), &op()).unwrap();
+        // back off SBR-1 if the cooling water gets near the condenser limit
+        // a BWR cuts power with recirculation flow (the bypass would still load the condenser)
+        if s.u.svc.cw_temp > 34.5 && s.smr.flow > 0.55 {
+            for i in 0..2 {
+                let d = (s.smr.recirc[i].demand - 0.03).max(0.5);
+                s.command(SiteCommand::Smr(toksim_core::smr::SmrCommand::RecircSpeed(i, d)), &op()).unwrap();
+            }
         }
         if s.u.svc.legionella > 500.0 {
             let _ = util(&mut s, U::Biocide(true));
         }
     }
     report(&s);
-    println!("cw {:.1} C, SMR-1 {:.1} MWe", s.u.svc.cw_temp, s.smr.p_e);
+    println!("cw {:.1} C, SBR-1 {:.1} MWe", s.u.svc.cw_temp, s.smr.p_e);
     assert!(run(&s).score().grade <= 'B', "{:?}", run(&s).score());
 }
 
@@ -502,7 +277,7 @@ fn heatwave_ignored_trips_smr1() {
     run_to_end(&mut s);
     report(&s);
     println!("cw {:.1} C", s.u.svc.cw_temp);
-    assert_eq!(run(&s).objective_ok(1), Some(false), "SMR-1 lost on condenser vacuum");
+    assert_eq!(run(&s).objective_ok(1), Some(false), "SBR-1 lost on condenser vacuum");
 }
 
 #[test]
@@ -546,4 +321,319 @@ fn cryoplant_trip_ignored_loses_points() {
     run_to_end(&mut s);
     report(&s);
     assert!(run(&s).score().points <= 70, "{:?}", run(&s).score());
+}
+
+// ============================================================ SBR-1 (BWR) scenarios
+
+fn smr_eng() -> Operator {
+    Operator { name: "sbr-engineer".into(), role: Role::Engineer, desk: Desk::Smr, team: String::new() }
+}
+
+fn smr_try(s: &mut Site, c: SmrCommand) -> Result<String, String> {
+    s.command(SiteCommand::Smr(c), &smr_eng())
+}
+
+#[test]
+fn sbr_scram_training_completes() {
+    let mut s = scenario::start("T3-SBR-SCRAM", 21).unwrap();
+    let mut done_sd = false;
+    while !run(&s).is_finished() && elapsed(&s) < 1700.0 {
+        s.advance(2.0);
+        if s.smr.tripped && !done_sd && s.smr.rods.all_in() {
+            smr(&mut s, SmrCommand::Mode(ModeSwitch::Shutdown));
+            done_sd = true;
+        }
+        if s.smr.ann.bell {
+            smr(&mut s, SmrCommand::AnnSilence);
+            smr(&mut s, SmrCommand::AnnAck);
+        }
+    }
+    finish(&mut s);
+    report(&s);
+    let r = run(&s);
+    assert_eq!(r.step, r.def().unwrap().steps.len(), "all steps");
+    assert!(r.score().grade <= 'B', "{:?}", r.score());
+}
+
+#[test]
+fn sbr_startup_training_is_achievable() {
+    let mut s = scenario::start("T4-SBR-STARTUP", 22).unwrap();
+    smr(&mut s, SmrCommand::TurbineLatch);
+    let mut last_rod = 0.0;
+    while !run(&s).is_finished() && elapsed(&s) < 3.0 * 3600.0 - 60.0 {
+        s.advance(5.0);
+        let e = elapsed(&s);
+        if s.smr.turbine == TurbineState::Latched && (s.smr.turb_speed - 1500.0).abs() < 5.0 {
+            smr(&mut s, SmrCommand::GeneratorSync);
+        }
+        // rods up to about 12 %, then RUN
+        if s.smr.mode == ModeSwitch::Startup && s.smr.aprm() > 6.0 {
+            smr(&mut s, SmrCommand::Mode(ModeSwitch::Run));
+        }
+        if s.smr.turbine == TurbineState::Online {
+            let target = (s.smr.load_sp + 0.15).min(29.0);
+            if s.smr.p_e > s.smr.load_sp - 1.5 {
+                smr(&mut s, SmrCommand::TurbineLoad(target));
+            }
+        }
+        // withdraw on the sequence, slowly, while the reactor makes less steam than the turbine wants
+        let want_more = s.smr.mode == ModeSwitch::Startup || s.smr.w_steam.bypass > 0.0 || s.smr.p < 6.95 || s.smr.p_e < s.smr.load_sp - 1.0;
+        let short_of_load = s.smr.turbine == TurbineState::Online && s.smr.p_e < s.smr.load_sp - 1.0;
+        if (want_more || short_of_load) && e - last_rod > 40.0 && s.smr.v.sur < 0.3 && !in_exclusion(&s) {
+            let next = (0..12).find(|&g| s.smr.rods.pos[g] < 48.0 && s.smr.rwm_check(g, s.smr.rods.pos[g] + 2.0).is_ok());
+            if let Some(g) = next {
+                smr(&mut s, SmrCommand::RodSelect(g));
+                if smr_try(&mut s, SmrCommand::RodWithdraw).is_ok() {
+                    last_rod = e;
+                }
+            }
+        }
+        if s.smr.w_steam.total() > 0.3 * 96.4 && !s.smr.fwc.three_element {
+            smr(&mut s, SmrCommand::FwThreeElement(true));
+        }
+        if s.smr.p_e > 15.0 && !s.smr.fw[1].running {
+            smr(&mut s, SmrCommand::FwPump(1, true));
+        }
+        if s.smr.p_e > 20.0 && s.smr.flow < 0.6 {
+            let d = s.smr.flow_demand + 0.02;
+            smr(&mut s, SmrCommand::FlowDemand(d));
+            smr(&mut s, SmrCommand::RecircSpeed(0, d));
+            smr(&mut s, SmrCommand::RecircSpeed(1, d));
+        }
+    }
+    finish(&mut s);
+    report(&s);
+    println!("pe {:.1} aprm {:.1} flow {:.2} rods {:?}", s.smr.p_e, s.smr.aprm(), s.smr.flow, s.smr.rods.pos);
+    let r = run(&s);
+    assert_eq!(r.objective_ok(2), Some(true), "no scram");
+    assert!(r.score().grade <= 'B', "{:?}", r.score());
+}
+
+fn in_exclusion(s: &Site) -> bool {
+    s.smr.v.stability >= 0.9
+}
+
+#[test]
+fn stuck_srv_challenge_can_be_passed() {
+    let mut s = scenario::start("C1-SBR-SRV", 23).unwrap();
+    while elapsed(&s) < 40.0 {
+        s.advance(1.0);
+    }
+    assert!(s.smr.srv.iter().any(|v| v.stuck));
+    for i in 0..2 {
+        smr(&mut s, SmrCommand::RhrPump(i, true));
+        smr(&mut s, SmrCommand::RhrLineup(i, RhrMode::Spc));
+    }
+    smr(&mut s, SmrCommand::ManualScram);
+    s.advance(30.0);
+    smr(&mut s, SmrCommand::Mode(ModeSwitch::Shutdown));
+    smr(&mut s, SmrCommand::Cooldown(Some(50.0)));
+    run_to_end(&mut s);
+    report(&s);
+    println!("p {:.2} pool {:.1}", s.smr.p, s.smr.cont.pool_t);
+    assert!(run(&s).score().grade <= 'B', "{:?}", run(&s).score());
+}
+
+#[test]
+fn sbo_challenge_can_be_passed() {
+    let mut s = scenario::start("C2-SBR-SBO", 24).unwrap();
+    s.advance(120.0);
+    assert!(!s.smr.elec.bus_1e[0] && !s.smr.elec.bus_1e[1], "SBO");
+    smr(&mut s, SmrCommand::LoadShed(true));
+    smr(&mut s, SmrCommand::Deploy(PortableKind::PowerTruckSmall, PortTarget::Bus1e));
+    smr(&mut s, SmrCommand::Deploy(PortableKind::FireEngine, PortTarget::RpvInjection));
+    smr(&mut s, SmrCommand::Mode(ModeSwitch::Shutdown));
+    while !run(&s).is_finished() {
+        s.advance(30.0);
+        // RCIC holds level; restart it if it tripped on high level
+        if s.smr.level < 3.6 && !s.smr.eccs.rcic.running {
+            let _ = smr_try(&mut s, SmrCommand::Rcic(true));
+        }
+    }
+    report(&s);
+    println!("level {:.2} batt {:.2} truck {}", s.smr.level, s.smr.elec.battery, s.smr.elec.truck_kva);
+    let r = run(&s);
+    assert_eq!(r.objective_ok(3), Some(true), "core stayed covered");
+    assert!(r.score().grade <= 'B', "{:?}", r.score());
+}
+
+#[test]
+fn recirc_trip_challenge_can_be_passed() {
+    let mut s = scenario::start("C3-SBR-RPT", 25).unwrap();
+    while elapsed(&s) < 42.0 {
+        s.advance(1.0);
+    }
+    for g in [11, 10, 9] {
+        smr(&mut s, SmrCommand::RodDriveIn(g));
+    }
+    s.advance(240.0);
+    for i in 0..2 {
+        smr(&mut s, SmrCommand::RecircReset(i));
+        smr(&mut s, SmrCommand::RecircSpeed(i, 0.55));
+        smr(&mut s, SmrCommand::RecircPump(i, true));
+    }
+    run_to_end(&mut s);
+    report(&s);
+    println!("flow {:.2} aprm {:.1} stability {:.2}", s.smr.flow, s.smr.aprm(), s.smr.v.stability);
+    let r = run(&s);
+    assert_eq!(r.objective_ok(2), Some(true), "no OPRM scram");
+    assert!(r.score().grade <= 'B', "{:?}", r.score());
+}
+
+#[test]
+fn recirc_trip_ignored_ends_in_an_oprm_scram() {
+    let mut s = scenario::start("C3-SBR-RPT", 25).unwrap();
+    run_to_end(&mut s);
+    report(&s);
+    assert_eq!(run(&s).objective_ok(2), Some(false));
+}
+
+#[test]
+fn atws_challenge_can_be_passed() {
+    let mut s = scenario::start("C8-SBR-ATWS", 26).unwrap();
+    while elapsed(&s) < 40.0 {
+        s.advance(1.0);
+    }
+    assert!(s.smr.tripped && !s.smr.rods.all_in(), "ATWS");
+    smr(&mut s, SmrCommand::AdsInhibit(true));
+    smr(&mut s, SmrCommand::Slc(0, true));
+    smr(&mut s, SmrCommand::Slc(1, true));
+    for i in 0..2 {
+        smr(&mut s, SmrCommand::FwPump(i, false));
+        smr(&mut s, SmrCommand::RhrPump(i, true));
+        smr(&mut s, SmrCommand::RhrLineup(i, RhrMode::Spc));
+    }
+    smr_try(&mut s, SmrCommand::Bypass("sdv_hi".into(), true)).unwrap();
+    smr_try(&mut s, SmrCommand::ScramReset).unwrap();
+    s.advance(150.0);
+    smr(&mut s, SmrCommand::ManualScram);
+    s.advance(30.0);
+    println!("rods in {} aprm {:.1} boron {:.0}", s.smr.rods.all_in(), s.smr.aprm(), s.smr.boron);
+    smr_try(&mut s, SmrCommand::Bypass("sdv_hi".into(), false)).unwrap();
+    smr(&mut s, SmrCommand::Mode(ModeSwitch::Shutdown));
+    run_to_end(&mut s);
+    report(&s);
+    println!("pool {:.1} p {:.2}", s.smr.cont.pool_t, s.smr.p);
+    assert!(run(&s).score().grade <= 'B', "{:?}", run(&s).score());
+}
+
+#[test]
+fn loss_of_feedwater_challenge_can_be_passed() {
+    let mut s = scenario::start("C9-SBR-LOFW", 27).unwrap();
+    while elapsed(&s) < 120.0 {
+        s.advance(5.0);
+    }
+    smr(&mut s, SmrCommand::RcicReset);
+    smr(&mut s, SmrCommand::Mode(ModeSwitch::Shutdown));
+    while !run(&s).is_finished() {
+        s.advance(20.0);
+        if s.smr.level < 3.6 && !s.smr.eccs.rcic.running && !s.smr.eccs.rcic.tripped {
+            let _ = smr_try(&mut s, SmrCommand::Rcic(true));
+        }
+    }
+    report(&s);
+    println!("level {:.2} p {:.2}", s.smr.level, s.smr.p);
+    let r = run(&s);
+    assert_eq!(r.objective_ok(1), Some(true), "core covered");
+    assert!(r.score().grade <= 'B', "{:?}", r.score());
+}
+
+#[test]
+fn melt_in_progress_can_be_recovered() {
+    let mut s = scenario::start("C10-SBR-MELT", 28).unwrap();
+    smr(&mut s, SmrCommand::Deploy(PortableKind::PowerTruckSmall, PortTarget::Bus1e));
+    smr(&mut s, SmrCommand::Deploy(PortableKind::FireEngine, PortTarget::RpvInjection));
+    smr(&mut s, SmrCommand::Deploy(PortableKind::FireEngine, PortTarget::DwSpray));
+    smr(&mut s, SmrCommand::FpCrosstie(true));
+    let mut opened = false;
+    while !run(&s).is_finished() {
+        s.advance(20.0);
+        if !opened {
+            let ok = (0..3).all(|i| smr_try(&mut s, SmrCommand::Srv(i, ValveMode::Open)).is_ok());
+            opened = ok;
+        }
+        if s.smr.cont.p_dw > 0.45 && !s.smr.cont.fcvs_open {
+            if smr_try(&mut s, SmrCommand::Fcvs(true)).is_err() {
+                let _ = smr_try(&mut s, SmrCommand::FcvsManual);
+            }
+        }
+        if s.smr.rb_h2_frac() > 0.02 && !s.smr.cont.rb_vent {
+            let _ = smr_try(&mut s, SmrCommand::RbVent(true));
+        }
+    }
+    report(&s);
+    println!("cd {:.2} p {:.2} level {:.2} w_alt {:.1} release {:.2e}", s.smr.sa.core_damage, s.smr.p, s.smr.level, s.smr.eccs.w_alt, s.smr.source.env[0]);
+    let r = run(&s);
+    assert_eq!(r.objective_ok(2), Some(true), "no vessel failure");
+    assert!(r.score().grade <= 'C', "{:?}", r.score());
+}
+
+fn rr(s: &mut Site, c: toksim_core::rr::RrCommand) {
+    s.command(SiteCommand::Rr(c.clone()), &op()).unwrap_or_else(|e| panic!("{c:?}: {e}"));
+}
+
+#[test]
+fn srr_pulse_training_completes() {
+    use toksim_core::rr::{RrCommand as R, RrMode};
+    let mut s = scenario::start("T5-SRR-PULSE", 31).unwrap();
+    rr(&mut s, R::Shutter(0, false));
+    rr(&mut s, R::PulsePreset(2.0));
+    s.advance(20.0);
+    rr(&mut s, R::Fire);
+    s.advance(30.0);
+    while s.rr.rods.iter().take(3).any(|x| *x > 0.01) {
+        s.advance(1.0);
+    }
+    rr(&mut s, R::ScramReset);
+    rr(&mut s, R::Mode(RrMode::Steady));
+    s.advance(30.0);
+    finish(&mut s);
+    report(&s);
+    let r = run(&s);
+    assert_eq!(r.step, r.def().unwrap().steps.len(), "all steps");
+    assert!(s.rr.last_pulse.peak_mw > 500.0, "{:?}", s.rr.last_pulse);
+    assert!(r.score().grade <= 'B', "{:?}", r.score());
+}
+
+#[test]
+fn srr_pulse_with_shutter_open_loses_points() {
+    use toksim_core::rr::RrCommand as R;
+    let mut s = scenario::start("T5-SRR-PULSE", 32).unwrap();
+    rr(&mut s, R::PulsePreset(2.0));
+    rr(&mut s, R::Fire);
+    s.advance(30.0);
+    finish(&mut s);
+    let r = run(&s);
+    assert_eq!(r.objective_ok(2), Some(false), "shutter objective lost");
+}
+
+#[test]
+fn srr_pool_leak_challenge_can_be_passed() {
+    use toksim_core::rr::RrCommand as R;
+    let mut s = scenario::start("C11-SRR-LEAK", 33).unwrap();
+    let mut acted = false;
+    while !run(&s).is_finished() {
+        s.advance(5.0);
+        if !acted && (s.rr.alarms.is_active("RR-POOL-LO") || s.rr.level < 6.95) {
+            rr(&mut s, R::Scram);
+            rr(&mut s, R::Pump(false));
+            rr(&mut s, R::Makeup(true));
+            rr(&mut s, R::AckAll);
+            acted = true;
+        }
+    }
+    report(&s);
+    let r = run(&s);
+    assert!(acted, "leak seen");
+    assert!(r.failed.is_none());
+    assert!(r.score().grade <= 'B', "{:?}", r.score());
+    assert!(s.rr.level > 6.8, "level {:.2}", s.rr.level);
+}
+
+#[test]
+fn srr_pool_leak_ignored_scrams_on_low_level() {
+    let mut s = scenario::start("C11-SRR-LEAK", 34).unwrap();
+    s.advance(3600.0);
+    assert!(s.rr.scrammed && s.rr.scram_why.contains("pool level"), "{}", s.rr.scram_why);
+    assert!(run(&s).score().grade >= 'D', "{:?}", run(&s).score());
 }

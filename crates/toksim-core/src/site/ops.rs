@@ -20,7 +20,7 @@ impl JobFacility {
         match self {
             JobFacility::Lsc => "LSC",
             JobFacility::Hcr => "HCR-18",
-            JobFacility::Smr => "SMR-1",
+            JobFacility::Smr => "SBR-1",
             JobFacility::Cryo => "CRYO",
             JobFacility::Tritium => "TRITIUM",
             JobFacility::Services => "SERVICES",
@@ -51,8 +51,8 @@ impl JobCond {
             JobCond::LscNoPlasma => "LSC: no plasma".into(),
             JobCond::LscTfOff => "LSC: TF de-energised".into(),
             JobCond::HcrNoBeam => "HCR-18: no beam".into(),
-            JobCond::SmrShutdown => "SMR-1: reactor shut down".into(),
-            JobCond::SmrOutage => "SMR-1: refuelling outage".into(),
+            JobCond::SmrShutdown => "SBR-1: reactor shut down".into(),
+            JobCond::SmrOutage => "SBR-1: refuelling outage".into(),
             JobCond::CompressorStopped(i) => format!("cryo compressor CC-{} stopped", i + 1),
             JobCond::FlywheelOut => "flywheel MG out of service".into(),
             JobCond::TowerCellOff(i) => format!("cooling tower CT-{} fans off", i + 1),
@@ -86,7 +86,7 @@ pub const TEMPLATES: [(&str, JobFacility, JobCond, f64, JobEffect); 12] = [
     ("Cooling tower CT-4 fill and drift eliminator", JobFacility::Services, JobCond::TowerCellOff(3), 24.0, JobEffect::TowerOverhaul(3)),
     ("LSC in-vessel inspection (remote handling)", JobFacility::Lsc, JobCond::LscTfOff, 36.0, JobEffect::LscInspection),
     ("HCR-18 QPS and energy extraction test", JobFacility::Hcr, JobCond::HcrNoBeam, 12.0, JobEffect::HcrQpsTest),
-    ("SMR-1 steam generator eddy-current inspection", JobFacility::Smr, JobCond::SmrOutage, 72.0, JobEffect::SmrSgInspection),
+    ("SBR-1 jet pump and core shroud inspection", JobFacility::Smr, JobCond::SmrOutage, 72.0, JobEffect::SmrSgInspection),
     ("ADS train B filter change", JobFacility::Tritium, JobCond::AdsStandby, 6.0, JobEffect::None),
 ];
 
@@ -127,7 +127,7 @@ pub enum BlockKind {
     Pulses,
     /// HCR-18 integrated luminosity [pb-1]
     Luminosity,
-    /// SMR-1 electrical energy [MWh]
+    /// SBR-1 electrical energy [MWh]
     Energy,
     /// isotope deliveries [GBq]
     Isotopes,
@@ -234,7 +234,7 @@ impl Operations {
             }
             self.add_block(format!("HCR-18 physics fills day {}", d + 1), BlockKind::Luminosity, s, s + day, 400.0);
         }
-        self.add_block("SMR-1 contracted generation (week)".into(), BlockKind::Energy, d0, d0 + 7.0 * day, 7000.0);
+        self.add_block("SBR-1 contracted generation (week)".into(), BlockKind::Energy, d0, d0 + 7.0 * day, 7000.0);
         self.add_block("Isotope deliveries (week)".into(), BlockKind::Isotopes, d0, d0 + 7.0 * day, 4.0e4);
         self.add_block("HSN-1 neutron user programme (week)".into(), BlockKind::Neutrons, d0, d0 + 7.0 * day, 110.0);
     }

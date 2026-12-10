@@ -34,7 +34,7 @@ pub fn electrical(ui: &mut Ui, s: &Site, st: &mut St) {
         let (txt, l) = if e.dead {
             ("SITE BUS DEAD", Lvl::Emerg)
         } else if e.island {
-            ("ISLANDED ON SMR-1", Lvl::High)
+            ("ISLANDED ON SBR-1", Lvl::High)
         } else {
             ("GRID CONNECTED", Lvl::Normal)
         };
@@ -42,23 +42,23 @@ pub fn electrical(ui: &mut Ui, s: &Site, st: &mut St) {
         let fl = if e.dead { Lvl::Emerg } else { grade((e.f_filt - 50.0).abs(), 0.2, 0.5, false) };
         state_tag(ui, &p, &format!("{:.3} Hz", e.f_filt), fl, 100.0);
         state_tag(ui, &p, &format!("RoCoF {:+.2} Hz/s", e.rocof), grade(e.rocof.abs(), 0.25, e.rocof_set, false), 140.0);
-        ui.label(RichText::new(format!("load {:.1} MW   SMR-1 {:.1} MWe   import {:+.1} MW   price {:.0} EUR/MWh", e.p_load, e.p_smr, e.p_import, e.price)).font(style::mono(12.0)));
+        ui.label(RichText::new(format!("load {:.1} MW   SBR-1 {:.1} MWe   import {:+.1} MW   price {:.0} EUR/MWh", e.p_load, e.p_smr, e.p_import, e.price)).font(style::mono(12.0)));
     });
     ui.add_space(4.0);
     let h = (ui.available_height() * 0.58).max(330.0);
     let mut c = Canvas::with_height(ui, &p, Vec2::new(ui.available_width(), h), 470.0);
     let live = !e.dead;
     // grid and incomer
-    c.text(60.0, 22.0, "400 kV GRID", 11.0, if e.grid_avail { p.ink } else { style::EMERG }, Align2::LEFT_BOTTOM);
+    c.text(60.0, 22.0, "154 kV GRID", 11.0, if e.grid_avail { p.ink } else { style::EMERG }, Align2::LEFT_BOTTOM);
     c.pipe(&[(60.0, 30.0), (200.0, 30.0)], e.grid_avail);
     c.pipe(&[(130.0, 30.0), (130.0, 70.0)], e.grid_avail);
     c.text(140.0, 50.0, "SGT-1 400/33 kV", 9.5, p.ink2, Align2::LEFT_CENTER);
     c.breaker(130.0, 82.0, e.grid_cb, "CB-400");
-    // SMR-1 generator
+    // SBR-1 generator
     let gen_on = s.smr.turbine == TurbineState::Online && !e.dead;
     c.pipe(&[(860.0, 70.0), (860.0, 104.0)], gen_on);
-    c.breaker(860.0, 82.0, gen_on, "GCB SMR-1");
-    c.text(860.0, 40.0, &format!("SMR-1 G  {:.1} MWe", s.smr.p_e), 11.0, p.ink, Align2::CENTER_CENTER);
+    c.breaker(860.0, 82.0, gen_on, "GCB SBR-1");
+    c.text(860.0, 40.0, &format!("SBR-1 G  {:.1} MWe", s.smr.p_e), 11.0, p.ink, Align2::CENTER_CENTER);
     c.text(860.0, 56.0, &format!("gov {}  {}", if e.gov == GovMode::Droop { "DROOP" } else { "BLOCKED" }, if e.dispatch == Dispatch::LoadFollow { "LOAD-FOLLOW" } else { "MANUAL" }), 9.5, p.ink2, Align2::CENTER_CENTER);
     // flywheel MG
     let fw = &e.flywheel;
@@ -101,11 +101,11 @@ pub fn electrical(ui: &mut Ui, s: &Site, st: &mut St) {
         "POWER BALANCE",
         &[
             (format!("site load        {:7.1} MW", e.p_load), Lvl::Normal),
-            (format!("SMR-1            {:7.1} MWe", e.p_smr), Lvl::Normal),
+            (format!("SBR-1            {:7.1} MWe", e.p_smr), Lvl::Normal),
             (format!("LSC generation   {:7.1} MWe", e.p_tokgen), Lvl::Normal),
             (format!("grid import      {:+7.1} MW", e.p_import), Lvl::Normal),
             (format!("pulse load       {:7.1} MW (unbuffered {:.1})", e.p_pulse, e.p_unbuffered), lvl_of(!fw.available() && e.p_pulse > 20.0, Lvl::Med)),
-            (format!("SMR-1 load swing {:7.1} MW", e.smr_swing), grade(e.smr_swing, 3.0, 6.0, false)),
+            (format!("SBR-1 load swing {:7.1} MW", e.smr_swing), grade(e.smr_swing, 3.0, 6.0, false)),
             (format!("island margin    {:+7.1} MW", 50.0 - e.island_load_estimate()), lvl_of(50.0 - e.island_load_estimate() < 0.0, Lvl::Low)),
         ],
         None,
@@ -180,7 +180,7 @@ pub fn electrical(ui: &mut Ui, s: &Site, st: &mut St) {
             }
         });
         b.horizontal_wrapped(|ui| {
-            ui.label("SMR-1 dispatch");
+            ui.label("SBR-1 dispatch");
             if ui.selectable_label(e.dispatch == Dispatch::Manual, "MANUAL").clicked() {
                 u(st, UtilCommand::Dispatch(Dispatch::Manual));
             }
@@ -453,8 +453,8 @@ pub fn tritium(ui: &mut Ui, s: &Site, st: &mut St) {
                 ("Hall air".into(), format!("{:.2}", tr.room_dac()), "DAC", grade(tr.room_dac(), 1.0, 10.0, false)),
                 ("Stack release".into(), fmt(tr.stack_g_s * toksim_core::site::tritium::BQ_PER_G), "Bq/s", grade(tr.stack_g_s * 3.57e14, 1e8, 1e9, false)),
                 ("Stack total".into(), format!("{:.4}", tr.stack_total_g), "g", Lvl::Normal),
-                ("SMR-1 coolant H-3".into(), fmt(tr.smr_coolant_bq), "Bq", Lvl::Normal),
-                ("SMR-1 effluent H-3".into(), fmt(tr.smr_release_bq_s), "Bq/s", Lvl::Normal),
+                ("SBR-1 coolant H-3".into(), fmt(tr.smr_coolant_bq), "Bq", Lvl::Normal),
+                ("SBR-1 effluent H-3".into(), fmt(tr.smr_release_bq_s), "Bq/s", Lvl::Normal),
             ],
         );
         widgets::header(b, &p, "NUCLEAR MATERIAL ACCOUNTANCY");
@@ -509,12 +509,12 @@ pub fn isotopes(ui: &mut Ui, s: &Site, st: &mut St) {
         if ui.checkbox(&mut a, "automatic programme").changed() {
             u(st, UtilCommand::IsoAuto(a));
         }
-        ui.label(RichText::new(format!("SMR-1 flux {:.0} %   delivered {:.0} GBq   revenue EUR {:.0}", s.smr.kin.n * 100.0, iso.delivered_gbq, iso.revenue)).font(style::mono(12.0)));
+        ui.label(RichText::new(format!("SBR-1 flux {:.0} %   delivered {:.0} GBq   revenue EUR {:.0}", s.smr.kin.n * 100.0, iso.delivered_gbq, iso.revenue)).font(style::mono(12.0)));
         if iso.hotcell_decon > 0.0 {
             state_tag(ui, &p, &format!("HOT CELL DECON {:.1} h", iso.hotcell_decon / 3600.0), Lvl::High, 180.0);
         }
     });
-    widgets::header(ui, &p, "IRRADIATION POSITIONS (SMR-1 REFLECTOR)");
+    widgets::header(ui, &p, "IRRADIATION POSITIONS (SBR-1 REFLECTOR)");
     egui::Grid::new("slots").num_columns(6).striped(true).show(ui, |ui| {
         for slot in 0..SLOTS {
             ui.label(RichText::new(format!("R{}", slot + 1)).font(style::mono(12.0)));
@@ -612,7 +612,7 @@ pub fn services(ui: &mut Ui, s: &Site, st: &mut St) {
             &[
                 ("Conductivity".into(), format!("{:.0}", sv.conductivity), "uS/cm", grade(sv.conductivity, 2000.0, 3000.0, false)),
                 ("Legionella".into(), format!("{:.0}", sv.legionella), "CFU/L", grade(sv.legionella, 100.0, 1000.0, false)),
-                ("SMR-1 condenser".into(), format!("{:.0}", s.smr.cw_factor * 100.0), "%", grade(s.smr.cw_factor, 0.6, 0.2, true)),
+                ("SBR-1 condenser".into(), format!("{:.0}", s.smr.cw_factor * 100.0), "%", grade(s.smr.cw_factor, 0.6, 0.2, true)),
             ],
         );
         a.horizontal(|ui| {
@@ -732,7 +732,7 @@ pub fn environment(ui: &mut Ui, s: &Site, st: &mut St) {
         }
         pa.text(to(0.0, 950.0), Align2::CENTER_BOTTOM, "site fence", style::mono(9.0), p.ink2);
         // facilities
-        for (lab, x, y) in [("LSC", 160.0, -120.0), ("HCR-18 ring", 0.0, -450.0), ("SMR-1", -320.0, 180.0), ("TRITIUM", 330.0, 60.0), ("HOT CELLS", -220.0, 330.0), ("CRYO", 120.0, 250.0)] {
+        for (lab, x, y) in [("LSC", 160.0, -120.0), ("HCR-18 ring", 0.0, -450.0), ("SBR-1", -320.0, 180.0), ("TRITIUM", 330.0, 60.0), ("HOT CELLS", -220.0, 330.0), ("CRYO", 120.0, 250.0)] {
             pa.rect_filled(egui::Rect::from_center_size(to(x, y), Vec2::splat(7.0)), 0.0, p.equip);
             pa.text(to(x, y) + Vec2::new(6.0, 0.0), Align2::LEFT_CENTER, lab, style::mono(9.5), p.ink);
         }

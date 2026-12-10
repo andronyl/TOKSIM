@@ -583,8 +583,8 @@ impl Engine {
                 self.elec.grid = false;
                 self.x.grid_restore = 900.0 + self.rng_acc.random() * 9000.0;
                 announce = false;
-                self.info.note_cause(t, "grid fault on the 400 kV connection");
-                self.info.queue_report(t, "Loss of off-site power", "400 kV grid fault");
+                self.info.note_cause(t, "grid fault on the 154 kV connection");
+                self.info.queue_report(t, "Loss of off-site power", "154 kV grid fault");
                 let _ = announce;
                 return;
             }

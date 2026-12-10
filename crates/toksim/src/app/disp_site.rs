@@ -78,7 +78,11 @@ pub fn site_alarms(s: &Site) -> Vec<AlarmRow> {
         v.push(AlarmRow {
             fac: Fac::Smr,
             tag: format!("ANN {}", w.id),
-            prio: if w.kind == WinKind::Plain { Priority::Medium } else { Priority::High },
+            prio: match w.kind {
+                WinKind::Status => Priority::Low,
+                WinKind::Minor => Priority::Medium,
+                _ => Priority::High,
+            },
             text: w.text.replace('|', " "),
             state: match st {
                 WinState::Alert => "ALERT",
@@ -175,14 +179,14 @@ pub fn overview(ui: &mut Ui, s: &Site, st: &mut St) {
         let (txt, l) = if e.dead {
             ("SITE BUS DEAD", Lvl::Emerg)
         } else if e.island {
-            ("ISLANDED ON SMR-1", Lvl::High)
+            ("ISLANDED ON SBR-1", Lvl::High)
         } else if e.grid_avail {
-            ("400 kV GRID CONNECTED", Lvl::Normal)
+            ("154 kV GRID CONNECTED", Lvl::Normal)
         } else {
-            ("400 kV GRID LOST", Lvl::Emerg)
+            ("154 kV GRID LOST", Lvl::Emerg)
         };
         state_tag(ui, &p, txt, l, 190.0);
-        ui.label(RichText::new(format!("{:.2} Hz   site load {:.0} MW   SMR-1 {:.1} MWe   import {:+.0} MW", e.f_filt, e.p_load, e.p_smr, e.p_import)).font(style::mono(12.0)));
+        ui.label(RichText::new(format!("{:.2} Hz   site load {:.0} MW   SBR-1 {:.1} MWe   import {:+.0} MW", e.f_filt, e.p_load, e.p_smr, e.p_import)).font(style::mono(12.0)));
     });
     ui.add_space(4.0);
     let h = (ui.available_height() - 8.0).max(460.0);
@@ -202,14 +206,14 @@ pub fn overview(ui: &mut Ui, s: &Site, st: &mut St) {
     c.pipe(&[(80.0, 40.0), (920.0, 40.0)], grid);
     c.pipe(&[(920.0, 10.0), (920.0, 40.0)], grid);
     let g400 = s.u.elec.connected();
-    c.text(912.0, 12.0, if g400 { "400 kV GRID" } else if s.u.elec.island { "ISLAND (SMR-1)" } else { "GRID LOST" }, 10.0, if g400 { p.ink2 } else { style::EMERG }, Align2::RIGHT_TOP);
+    c.text(912.0, 12.0, if g400 { "154 kV GRID" } else if s.u.elec.island { "ISLAND (SBR-1)" } else { "GRID LOST" }, 10.0, if g400 { p.ink2 } else { style::EMERG }, Align2::RIGHT_TOP);
     let load_tok = s.u.elec.feeder(toksim_core::site::elec::FeederId::TokAux).load + s.u.elec.feeder(toksim_core::site::elec::FeederId::TokPulse).load;
     let load_col = s.u.elec.feeder(toksim_core::site::elec::FeederId::ColMagnets).load + s.u.elec.feeder(toksim_core::site::elec::FeederId::ColExp).load;
     let gen_smr = smr.p_e;
     for (x, lab, val, on) in [
         (180.0, "LSC-1 TOKAMAK", format!("load {load_tok:.0} MWe"), tv.class4),
         (500.0, "HCR-18 COLLIDER", format!("load {load_col:.0} MW"), cv.grid),
-        (820.0, "SMR-1", format!("gen {gen_smr:.1} MWe"), sv.gen_online),
+        (820.0, "SBR-1", format!("gen {gen_smr:.1} MWe"), sv.gen_online),
     ] {
         c.pipe(&[(x, 40.0), (x, 78.0)], on);
         c.breaker(x, 86.0, on, "");
@@ -261,16 +265,16 @@ pub fn overview(ui: &mut Ui, s: &Site, st: &mut St) {
         110.0,
         280.0,
         260.0,
-        "SMR-1 (1994)",
+        "SBR-1 (BWR)",
         &[
-            (format!("reactor {}", if smr.tripped { "TRIPPED" } else { "CRITICAL" }), if smr.tripped { Lvl::Med } else { Lvl::Normal }),
-            (format!("power  {:6.1} %", sv.n * 100.0), Lvl::Normal),
+            (format!("reactor {}", if smr.tripped { "SCRAMMED" } else { "CRITICAL" }), if smr.tripped { Lvl::Med } else { Lvl::Normal }),
+            (format!("APRM   {:6.1} %", sv.aprm), Lvl::Normal),
             (format!("gen    {:6.1} MWe", sv.p_e), Lvl::Normal),
-            (format!("RCS    {:5.2} MPa {:4.0} C", sv.p, sv.t_avg), g(sv.p, 15.9, 16.6, false)),
-            (format!("subcool {:5.1} C", sv.subcool), g(sv.subcool, 15.0, 5.0, true)),
-            (format!("SI     {}", if sv.si { "ACTUATED" } else { "-" }), if sv.si { Lvl::High } else { Lvl::Normal }),
+            (format!("RPV    {:5.2} MPa {:+5.2} m", sv.p, sv.level_fz), g(sv.p, 7.3, 7.48, false)),
+            (format!("mode   {}", sv.mode.map(|m| m.label()).unwrap_or("-")), Lvl::Normal),
+            (format!("ECCS   {}", if sv.eccs_init { "INITIATED" } else { "-" }), if sv.eccs_init { Lvl::High } else { Lvl::Normal }),
             (format!("core damage {:4.1} %", sv.core_damage * 100.0), if sv.core_damage > 0.0 { Lvl::Emerg } else { Lvl::Normal }),
-            (format!("cont   {:5.3} MPa", sv.cont_p), g(sv.cont_p, 0.115, 0.42, false)),
+            (format!("drywell {:5.3} MPa", sv.p_dw), g(sv.p_dw, 0.115, 0.42, false)),
             (format!("annunc lit {sl}  alert {su}"), if su > 0 { Lvl::Med } else { Lvl::Normal }),
         ],
         Some(Disp::SmrOverview),

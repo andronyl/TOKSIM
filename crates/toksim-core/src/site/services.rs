@@ -14,11 +14,100 @@ pub struct Weather {
     /// heatwave offset [C] (event)
     pub heat: f64,
     pub heat_target: f64,
-    /// rain [mm/h]
+    /// event rain [mm/h] (storms, typhoons, flash floods)
     pub rain: f64,
+    /// day of the year (set from the plant clock each step)
+    #[serde(default)]
+    pub doy: f64,
+    /// wind at the met mast (speed m/s, from deg), set each step
+    #[serde(default)]
+    pub wind: (f64, f64),
+    /// natural showers [mm/h water equivalent]
+    #[serde(default)]
+    pub showers: f64,
+    #[serde(default)]
+    pub shower_timer: f64,
+    /// heavy-snow event: extra snowfall [cm/h]
+    #[serde(default)]
+    pub snow_event: f64,
+    /// snowfall now [cm/h] and lying snow [cm]
+    #[serde(default)]
+    pub snowfall: f64,
+    #[serde(default)]
+    pub snow_cm: f64,
+    /// significant wave height in the strait [m]
+    #[serde(default)]
+    pub wave_m: f64,
+    /// salt deposit on outdoor insulators 0..1 (winter monsoon spray)
+    #[serde(default)]
+    pub salt: f64,
 }
 
 impl Weather {
+    pub fn new(doy: f64) -> Self {
+        let t = super::climate::mean_temp(doy);
+        Self {
+            temp: t,
+            humidity: 75.0,
+            heat: 0.0,
+            heat_target: 0.0,
+            rain: 0.0,
+            doy,
+            wind: (6.0, 310.0),
+            showers: 0.0,
+            shower_timer: 0.0,
+            snow_event: 0.0,
+            snowfall: 0.0,
+            snow_cm: if t < 5.0 { 25.0 } else { 0.0 },
+            wave_m: 2.0,
+            salt: 0.2,
+        }
+    }
+
+    /// Total precipitation [mm/h water equivalent].
+    pub fn precip(&self) -> f64 {
+        self.rain + self.showers + self.snow_event
+    }
+
+    /// Advance the island weather by `dt` seconds.
+    pub fn step(&mut self, dt: f64, hour: f64, rng: &mut Rng) {
+        use super::climate;
+        let doy = self.doy;
+        self.heat += (self.heat_target - self.heat) * (dt / 3600.0).min(1.0);
+        let diurnal = climate::diurnal(doy) * ((hour - 8.0) / 24.0 * std::f64::consts::TAU).sin();
+        let base = climate::mean_temp(doy) + diurnal + self.heat;
+        self.temp += (base - self.temp) * (dt / 900.0).min(1.0);
+        // showers come and go in spells of 30-90 min
+        self.shower_timer -= dt;
+        if self.shower_timer <= 0.0 {
+            self.shower_timer = 1800.0 + rng.random() * 3600.0;
+            let m = climate::monsoon(doy);
+            self.showers = if rng.random() < climate::wet_chance(doy) { (0.5 + rng.random() * 3.0) * (1.0 + m) } else { 0.0 };
+        }
+        let p = self.precip();
+        let snowing = self.temp < 1.5;
+        self.snowfall = if snowing { p * 1.1 } else { 0.0 };
+        self.snow_cm += self.snowfall * dt / 3600.0;
+        if self.temp > 0.5 || (!snowing && p > 0.0) {
+            self.snow_cm -= ((self.temp - 0.5).max(0.0) * 0.25 + if snowing { 0.0 } else { p * 0.08 }) * dt / 3600.0;
+        }
+        self.snow_cm = self.snow_cm.clamp(0.0, 400.0);
+        let (ws, wd) = self.wind;
+        let wave = climate::wave_height(ws, wd);
+        self.wave_m += (wave - self.wave_m) * (dt / 3600.0).min(1.0);
+        // salt spray from on-shore gales; washed off by steady rain in calm weather
+        if ws > 11.0 && ((250.0..=360.0).contains(&wd) || wd < 20.0) {
+            self.salt += 0.12 * (ws - 11.0) / 10.0 * dt / 3600.0;
+        } else if p > 2.0 && !snowing && ws < 8.0 {
+            self.salt -= 0.3 * dt / 3600.0;
+        } else {
+            self.salt -= 0.004 * dt / 3600.0;
+        }
+        self.salt = self.salt.clamp(0.0, 1.0);
+        let rh = (75.0 - 1.5 * (self.temp - 10.0) + p * 3.0).clamp(20.0, 98.0);
+        self.humidity += (rh - self.humidity) * (dt / 900.0).min(1.0);
+    }
+
     pub fn wet_bulb(&self) -> f64 {
         // Stull's approximation
         let t = self.temp;
@@ -55,7 +144,7 @@ impl SiteFireLoc {
     pub const ALL: [SiteFireLoc; 5] = [SiteFireLoc::Transformer, SiteFireLoc::CryoHall, SiteFireLoc::CoolingTower, SiteFireLoc::WasteStore, SiteFireLoc::HotCell];
     pub fn label(self) -> &'static str {
         match self {
-            SiteFireLoc::Transformer => "400 kV grid transformer SGT-1",
+            SiteFireLoc::Transformer => "154 kV grid transformer SGT-1",
             SiteFireLoc::CryoHall => "cryoplant compressor hall",
             SiteFireLoc::CoolingTower => "cooling tower CT-2 fill",
             SiteFireLoc::WasteStore => "radioactive waste store",
@@ -85,7 +174,7 @@ impl Area {
     pub fn label(self) -> &'static str {
         match self {
             Area::ColliderShaft => "HCR-18 shaft PX-4 sump",
-            Area::SmrBasement => "SMR-1 auxiliary building basement",
+            Area::SmrBasement => "SBR-1 auxiliary building basement",
             Area::CryoHall => "cryoplant hall floor",
             Area::WasteStore => "waste store lower bay",
         }
@@ -137,7 +226,7 @@ pub struct Services {
 impl Default for Services {
     fn default() -> Self {
         Self {
-            weather: Weather { temp: 14.0, humidity: 65.0, heat: 0.0, heat_target: 0.0, rain: 0.0 },
+            weather: Weather::new(13.0),
             towers: (0..4).map(|i| TowerCell { tag: format!("CT-{}", i + 1), fans: i < 3, failed: false }).collect(),
             heat_load: 0.0,
             capacity: 0.0,
@@ -171,7 +260,7 @@ pub struct ServiceEffects {
     pub smr_cw: f64,
     /// cryoplant aftercooler performance
     pub cryo_cooling: f64,
-    /// SMR-1 basement flooded (AFW pump room) 0..1
+    /// SBR-1 basement flooded (AFW pump room) 0..1
     pub smr_basement: f64,
     pub collider_shaft: f64,
     pub cryo_hall: f64,
@@ -214,13 +303,7 @@ impl Services {
     /// `tok_fire`: a fire is burning in the LSC; `heat` = (SMR condenser, LSC, cryo, collider) heat to reject [MW]
     pub fn step(&mut self, dt: f64, t: f64, hour: f64, heat: [f64; 4], tok_fire: Option<String>, log: &mut EventLog) -> ServiceEffects {
         // ---- weather
-        let w = &mut self.weather;
-        w.heat += (w.heat_target - w.heat) * (dt / 3600.0).min(1.0);
-        let diurnal = 6.0 * ((hour - 9.0) / 24.0 * std::f64::consts::TAU).sin();
-        let base = 14.0 + diurnal + w.heat;
-        w.temp += (base - w.temp) * (dt / 900.0).min(1.0);
-        let rh = (70.0 - 1.5 * (w.temp - 14.0) + w.rain * 3.0).clamp(20.0, 98.0);
-        w.humidity += (rh - w.humidity) * (dt / 900.0).min(1.0);
+        self.weather.step(dt, hour, &mut self.rng);
 
         // ---- cooling towers
         let powered = self.powered;

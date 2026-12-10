@@ -51,7 +51,8 @@ pub use trend::Trend;
 pub const DT: f64 = 0.01;
 pub const TREND_HZ: f64 = 10.0;
 /// Plant calendar origin: 2031-03-03 06:00:00 (plant local time)
-pub const PLANT_EPOCH: i64 = 1_930_284_000;
+/// JST wall-clock time of plant time zero: 2031-01-14 06:00 JST (see `clock`).
+pub const PLANT_EPOCH: i64 = 1_926_136_800;
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Default)]
 pub enum Phase {
@@ -817,8 +818,7 @@ impl Engine {
 
     /// Calendar time string for a simulation time value.
     pub fn plant_clock(&self, t: f64) -> String {
-        let secs = PLANT_EPOCH + (self.plant_time - self.t + t) as i64;
-        chrono::DateTime::from_timestamp(secs, 0).map(|d| d.naive_utc().format("%Y-%m-%d %H:%M:%S").to_string()).unwrap_or_default()
+        crate::clock::iso(self.plant_time - self.t + t)
     }
 
     pub fn update_snapshot(&mut self) {

@@ -1,43 +1,46 @@
-//! SMR-1 behaviour: steady state, trips, accidents.
+//! SBR-1 (boiling water reactor): steady state, transients, accidents and a
+//! startup from cold, each driven the way an operator would.
 use toksim_core::engine::info::Role;
-use toksim_core::smr::{Smr, SmrCommand, SmrMalfunction};
+use toksim_core::smr::*;
 
 fn run(s: &mut Smr, secs: f64, grid: bool) {
-    let n = (secs / toksim_core::smr::DT).round() as usize;
+    let n = (secs / DT).round() as usize;
     for _ in 0..n {
         s.step(grid);
     }
 }
 
+fn op(s: &mut Smr, c: SmrCommand) -> Result<String, String> {
+    s.command(c, "op", Role::Engineer)
+}
+
 fn status(s: &Smr) -> String {
-    let v = &s.v;
     format!(
-        "t={:7.0} n={:6.3} P={:6.2} Tavg={:6.1} Th={:6.1} pzr={:5.1}% void={:4.1}% sgA={:4.1}% sgB={:4.1}% Psg={:4.2} Pe={:5.1} rods={:4.2} B={:5.0} rho={:7.1} flow={:4.2} m={:6.0} unc={:4.2} Tcl={:6.0} cd={:4.2} Pc={:5.3} H2={:4.1}% trip={} si={} dose={:.3}",
+        "t={:7.0} aprm={:6.2} q={:6.1} p={:5.3} lvl={:+5.2} flow={:4.2} fw={:5.1} st={:5.1} pe={:5.1} tw={:5.1} pool={:5.1} pdw={:5.3} unc={:4.2} cd={:4.2} trip={} fo={} mode={:?}",
         s.t,
-        v.n,
-        v.p,
-        v.t_avg,
-        v.t_hot,
-        v.pzr_level * 100.0,
-        v.void_frac * 100.0,
-        v.sg_level[0] * 100.0,
-        v.sg_level[1] * 100.0,
-        v.sg_p[0],
-        v.p_e,
-        v.rods_cb,
-        v.boron,
-        v.rho,
-        v.flow,
-        s.m_rcs,
-        v.uncovered,
-        v.t_clad,
-        v.core_damage,
-        v.cont_p,
-        v.h2_frac * 100.0,
+        s.aprm(),
+        s.q_core() / 1e6,
+        s.p,
+        s.level,
+        s.flow,
+        s.w_fw,
+        s.w_steam.total(),
+        s.p_e,
+        s.t_w,
+        s.cont.pool_t,
+        s.cont.p_dw,
+        s.sa.uncovered,
+        s.sa.core_damage,
         s.tripped,
-        s.si,
-        v.dose_msv
+        s.first_out,
+        s.mode
     )
+}
+
+fn finite(s: &Smr) {
+    for (k, v) in [("n", s.kin.n), ("p", s.p), ("level", s.level), ("t_w", s.t_w), ("t_fuel", s.t_fuel), ("t_clad", s.t_clad), ("pool", s.cont.pool_t), ("p_dw", s.cont.p_dw), ("m_w", s.m_w), ("m_s", s.m_s)] {
+        assert!(v.is_finite(), "{k} not finite: {}", status(s));
+    }
 }
 
 #[test]
@@ -47,310 +50,360 @@ fn steady_state_at_rated_power() {
         run(&mut s, 100.0, true);
         println!("{}", status(&s));
     }
-    let v = &s.v;
-    assert!(!s.tripped, "tripped: {:?}", s.log.entries.back());
-    assert!((v.n - 1.0).abs() < 0.03, "n {}", v.n);
-    assert!((v.p - 15.5).abs() < 0.3, "p {}", v.p);
-    assert!((v.t_avg - 307.0).abs() < 2.0, "tavg {}", v.t_avg);
-    assert!((v.p_e - 48.0).abs() < 3.0, "pe {}", v.p_e);
-    for i in 0..2 {
-        assert!((v.sg_level[i] - 0.5).abs() < 0.12, "sg {} {}", i, v.sg_level[i]);
-    }
-    assert!((v.pzr_level - 0.6).abs() < 0.12, "pzr {}", v.pzr_level);
+    assert!(!s.tripped, "{}", status(&s));
+    assert!((s.aprm() - 100.0).abs() < 3.0, "{}", status(&s));
+    assert!((s.p - 7.0).abs() < 0.1);
+    assert!((s.level - L_NWL).abs() < 0.2);
+    assert!((s.p_e - 56.0).abs() < 3.0);
+    let (mcpr, lhgr, _) = s.limits();
+    assert!(mcpr > 1.3 && lhgr < 44.0, "mcpr {mcpr} lhgr {lhgr}");
+    assert!(!s.oprm.armed);
 }
 
-fn scenario(name: &str, m: Option<SmrMalfunction>, cmds: &[SmrCommand], secs: f64, every: f64, grid: bool) -> Smr {
-    let mut s = Smr::new(7);
+#[test]
+fn turbine_trip_scrams_and_feedwater_recovers_level() {
+    let mut s = Smr::new(2);
+    run(&mut s, 10.0, true);
+    s.inject(SmrMalfunction::TurbineTrip);
+    run(&mut s, 5.0, true);
+    assert!(s.tripped && s.rps.tsv, "{}", status(&s));
+    run(&mut s, 300.0, true);
+    println!("{}", status(&s));
+    assert!(s.rods.all_in());
+    assert!(s.aprm() < 1.0);
+    assert!(s.level > L2 && s.level < L8, "{}", status(&s));
+    assert!(!s.eccs.init);
+    assert!(s.p < 7.7);
+}
+
+#[test]
+fn msiv_closure_scrams_and_isolates() {
+    let mut s = Smr::new(3);
+    run(&mut s, 10.0, true);
+    s.inject(SmrMalfunction::MsivClosure);
+    run(&mut s, 600.0, true);
+    println!("{}", status(&s));
+    assert!(s.tripped && s.rps.msiv);
+    assert!(s.msiv[0] < 0.01 && s.msiv[1] < 0.01);
+    assert!(s.sa.uncovered < 0.01);
+    assert!(s.p < 8.2);
+}
+
+#[test]
+fn two_pump_trip_lands_in_the_exclusion_region_and_the_oprm_trips() {
+    let mut s = Smr::new(4);
+    run(&mut s, 10.0, true);
+    s.inject(SmrMalfunction::RecircTrip);
+    run(&mut s, 30.0, true);
+    println!("{}", status(&s));
+    assert!(s.v.stability >= 1.0, "stability {}", s.v.stability);
+    assert!(s.oprm.armed);
+    run(&mut s, 300.0, true);
+    println!("{}", status(&s));
+    assert!(s.tripped && s.rps.oprm, "OPRM should scram: {}", status(&s));
+    assert_eq!(s.sa.clad_failed, 0.0);
+}
+
+#[test]
+fn inserting_rods_after_a_pump_trip_avoids_the_oprm_scram() {
+    let mut s = Smr::new(5);
+    run(&mut s, 10.0, true);
+    s.inject(SmrMalfunction::RecircTrip);
+    run(&mut s, 15.0, true);
+    for g in [11, 10, 9] {
+        op(&mut s, SmrCommand::RodDriveIn(g)).unwrap();
+    }
+    run(&mut s, 240.0, true);
+    println!("{}", status(&s));
+    assert!(!s.tripped, "{}", status(&s));
+    assert!(s.v.stability < 1.0, "stability {}", s.v.stability);
+    assert!(s.v.osc_pp < 10.0);
+}
+
+#[test]
+fn atws_with_slc_and_level_reduction_shuts_the_reactor_down() {
+    let mut s = Smr::new(6);
+    run(&mut s, 10.0, true);
+    s.inject(SmrMalfunction::AtwsHydraulic);
+    s.inject(SmrMalfunction::MsivClosure);
     run(&mut s, 60.0, true);
-    if let Some(m) = m {
-        s.command(SmrCommand::Inject(m), "inst", Role::Instructor).unwrap();
-    }
-    for c in cmds {
-        let _ = s.command(c.clone(), "op", Role::Instructor);
-    }
-    println!("--- {name}");
-    let mut t = 0.0;
-    while t < secs {
-        run(&mut s, every, grid);
-        t += every;
+    assert!(s.tripped && !s.rods.all_in(), "ATWS: {}", status(&s));
+    assert!(s.rods.ari && s.recirc.iter().all(|r| r.tripped));
+    op(&mut s, SmrCommand::AdsInhibit(true)).unwrap();
+    op(&mut s, SmrCommand::Slc(0, true)).unwrap();
+    op(&mut s, SmrCommand::Slc(1, true)).unwrap();
+    op(&mut s, SmrCommand::FwPump(0, false)).unwrap();
+    op(&mut s, SmrCommand::FwPump(1, false)).unwrap();
+    op(&mut s, SmrCommand::RhrPump(0, true)).unwrap();
+    op(&mut s, SmrCommand::RhrLineup(0, RhrMode::Spc)).unwrap();
+    for _ in 0..12 {
+        run(&mut s, 100.0, true);
         println!("{}", status(&s));
     }
-    s
+    assert!(s.boron > 600.0, "boron {}", s.boron);
+    assert!(s.aprm() < 5.0, "{}", status(&s));
+    assert!(!s.ads.actuated);
+    assert!(s.sa.core_damage == 0.0);
+    finite(&s);
 }
 
 #[test]
-#[ignore]
-fn explore() {
-    let which = std::env::var("SMR_CASE").unwrap_or_default();
-    let secs: f64 = std::env::var("SMR_SECS").ok().and_then(|x| x.parse().ok()).unwrap_or(1800.0);
-    let every: f64 = std::env::var("SMR_EVERY").ok().and_then(|x| x.parse().ok()).unwrap_or(60.0);
-    let s = match which.as_str() {
-        "trip" => scenario("manual trip", None, &[SmrCommand::ReactorTrip], secs, every, true),
-        "porv" => scenario("stuck PORV", Some(SmrMalfunction::PorvStuck), &[SmrCommand::Porv(toksim_core::smr::ValveMode::Open)], secs, every, true),
-        "lbloca" => scenario("large LOCA", Some(SmrMalfunction::LargeLoca), &[], secs, every, true),
-        "sbloca" => scenario("small LOCA", Some(SmrMalfunction::SmallLoca), &[], secs, every, true),
-        "sbo" => scenario("SBO", Some(SmrMalfunction::Sbo), &[], secs, every, false),
-        "sgtr" => scenario("SGTR", Some(SmrMalfunction::Sgtr), &[], secs, every, true),
-        "atws" => scenario("ATWS loss of feed", Some(SmrMalfunction::Atws), &[SmrCommand::Inject(SmrMalfunction::LossOfFeed)], secs, every, true),
-        "mslb" => scenario("MSLB", Some(SmrMalfunction::SteamLineBreak), &[], secs, every, true),
-        "dilution" => scenario("dilution", Some(SmrMalfunction::Dilution), &[], secs, every, true),
-        "eject" => scenario("rod ejection", Some(SmrMalfunction::RodEjection), &[], secs, every, true),
-        _ => scenario("steady", None, &[], secs, every, true),
-    };
-    for e in s.log.entries.iter().filter(|e| e.severity >= toksim_core::Severity::Warn).take(60) {
-        println!("{:8.1} {:10} {}", e.t, e.source, e.text);
-    }
-}
-
-#[test]
-fn manual_trip_settles_at_no_load() {
-    let mut s = Smr::new(3);
-    run(&mut s, 30.0, true);
-    s.command(SmrCommand::ReactorTrip, "op", Role::Operator).unwrap();
-    run(&mut s, 900.0, true);
-    assert!(s.tripped && !s.si, "si {}", s.si);
-    assert!((s.v.t_avg - 291.0).abs() < 5.0, "tavg {}", s.v.t_avg);
-    assert!(s.v.p > 12.5 && s.v.p < 16.5, "p {}", s.v.p);
-    assert!(s.v.n < 1e-3);
-    assert_eq!(s.ann.first_out.map(|i| toksim_core::smr::annunciator::windows()[i].id), Some("F-10"));
-}
-
-#[test]
-fn stuck_porv_shows_the_tmi_signature() {
-    // PORV sticks open; the pre-1980 SI logic (pressure AND level) does not
-    // actuate because steam voids push the pressuriser level up
-    let mut s = Smr::new(5);
-    run(&mut s, 30.0, true);
-    s.command(SmrCommand::Inject(SmrMalfunction::PorvStuck), "i", Role::Instructor).unwrap();
-    s.command(SmrCommand::Porv(toksim_core::smr::ValveMode::Open), "op", Role::Operator).unwrap();
-    run(&mut s, 2.0, true);
-    s.command(SmrCommand::Porv(toksim_core::smr::ValveMode::Auto), "op", Role::Operator).unwrap();
-    run(&mut s, 400.0, true);
-    assert!(!s.v.porv_demand, "PORV light should be OFF");
-    assert!(s.v.porv_actual, "PORV still open");
-    assert!(s.v.p < 9.0, "p {}", s.v.p);
-    assert!(s.v.pzr_level > 0.9, "pzr level {}", s.v.pzr_level);
-    assert!(s.v.void_frac > 0.1, "void {}", s.v.void_frac);
-    assert!(!s.si, "SI must not actuate on pressure alone");
-    // closing the block valve and starting HPI by hand recovers the plant
-    s.command(SmrCommand::PorvBlock(false), "op", Role::Operator).unwrap();
-    s.command(SmrCommand::Hpi(0, true), "op", Role::Operator).unwrap();
-    s.command(SmrCommand::Hpi(1, true), "op", Role::Operator).unwrap();
-    run(&mut s, 1200.0, true);
-    assert_eq!(s.core_damage, 0.0);
-    assert!(s.v.subcool > 0.0 || s.v.void_frac < 0.05, "subcool {} void {}", s.v.subcool, s.v.void_frac);
-}
-
-#[test]
-fn large_loca_is_terminated_by_eccs() {
-    let mut s = Smr::new(9);
-    run(&mut s, 30.0, true);
-    s.command(SmrCommand::Inject(SmrMalfunction::LargeLoca), "i", Role::Instructor).unwrap();
-    run(&mut s, 1500.0, true);
-    assert!(s.si && s.tripped);
-    assert!(s.v.acc_flow >= 0.0 && s.acc_m[0] < 25_000.0, "accumulators discharged");
-    assert_eq!(s.core_damage, 0.0, "clad {}", s.t_clad);
-    assert!(s.v.uncovered < 0.01);
-    assert!(s.cont.sump > 1.0e4 && !s.cont.failed);
-}
-
-#[test]
-fn station_blackout_progresses_to_core_damage() {
-    let mut s = Smr::new(11);
-    run(&mut s, 30.0, true);
-    s.command(SmrCommand::Inject(SmrMalfunction::Sbo), "i", Role::Instructor).unwrap();
-    s.command(SmrCommand::Inject(SmrMalfunction::TdafwTrip), "i", Role::Instructor).unwrap();
-    run(&mut s, 4.0 * 3600.0, false);
-    assert!(!s.bus_1e && !s.dc);
-    assert!(s.core_damage > 0.3, "core damage {}", s.core_damage);
-    assert!(s.v.h2_frac > 0.01);
-    assert!(s.source.env[1] > 0.0, "some release");
-    assert!(s.info.reports.iter().any(|r| r.title.contains("blackout")));
-}
-
-#[test]
-fn every_malfunction_is_finite() {
-    for m in SmrMalfunction::ALL {
-        let mut s = Smr::new(13);
-        run(&mut s, 5.0, true);
-        s.command(SmrCommand::Inject(m), "i", Role::Instructor).unwrap();
-        run(&mut s, 300.0, true);
-        let v = &s.v;
-        for x in [v.n, v.p, v.t_avg, v.t_clad, v.cont_p, v.sg_level[0], v.dose_msv, s.m_rcs] {
-            assert!(x.is_finite(), "{m:?}: non-finite");
-        }
-        assert!(v.p > 0.0 && v.p < 25.0, "{m:?}: p {}", v.p);
-    }
-}
-
-#[test]
-fn smr_state_round_trips() {
-    let mut s = Smr::new(2);
-    run(&mut s, 20.0, true);
-    let j = serde_json::to_string(&s).unwrap();
-    let mut b: Smr = serde_json::from_str(&j).unwrap();
-    b.post_load();
+fn draining_the_scram_discharge_volume_allows_a_second_scram() {
+    let mut s = Smr::new(7);
+    run(&mut s, 5.0, true);
+    s.inject(SmrMalfunction::AtwsHydraulic);
+    run(&mut s, 15.0, true);
+    assert!(s.tripped && !s.rods.all_in());
+    // ARI is also defeated by the hydraulic lock
+    assert!(s.rods.pos.iter().any(|p| *p > 40.0));
+    op(&mut s, SmrCommand::Bypass("sdv_hi".into(), true)).unwrap();
+    op(&mut s, SmrCommand::ScramReset).unwrap();
+    run(&mut s, 150.0, true);
+    assert!(!s.has(SmrMalfunction::AtwsHydraulic), "SDV drained: {}", s.rods.sdv);
+    op(&mut s, SmrCommand::ManualScram).unwrap();
     run(&mut s, 10.0, true);
-    run(&mut b, 10.0, true);
-    assert!((s.v.p - b.v.p).abs() < 1e-9 && (s.v.n - b.v.n).abs() < 1e-9);
+    assert!(s.rods.all_in());
 }
 
 #[test]
-fn annunciator_is_quiet_in_normal_operation() {
-    let mut s = Smr::new(1);
-    let (mut on, mut n, mut first) = (0u64, 0u64, None);
-    for i in 0..(2 * 3600 * 100) {
-        s.step(true);
-        if s.ann.buzzer {
-            on += 1;
-            if first.is_none() {
-                first = Some(i as f64 / 100.0);
-            }
-        }
-        n += 1;
+fn station_blackout_rcic_keeps_the_core_covered() {
+    let mut s = Smr::new(8);
+    s.inject(SmrMalfunction::Sbo);
+    run(&mut s, 600.0, false);
+    op(&mut s, SmrCommand::LoadShed(true)).unwrap();
+    for _ in 0..12 {
+        run(&mut s, 1200.0, false);
+        println!("{}", status(&s));
     }
-    let ws = toksim_core::smr::annunciator::windows();
-    let lit: Vec<_> = s.ann.state.iter().enumerate().filter(|(_, x)| **x != toksim_core::smr::annunciator::WinState::Normal).map(|(i, x)| format!("{} {:?}", ws[i].id, x)).collect();
-    let duty = on as f64 / n as f64;
-    println!("buzzer on {:.2} % of 2 h, first at {:?} s; windows {:?}", duty * 100.0, first, lit);
-    // a new plant starts with a reset board: only the standing windows are lit
-    assert!(duty < 0.01, "ringback buzzer on {:.1} % of the time", duty * 100.0);
+    assert!(!s.elec.bus_1e[0] && !s.elec.bus_1e[1]);
+    assert!(s.elec.dc && s.elec.battery > 0.3, "battery {}", s.elec.battery);
+    assert!(s.sa.uncovered < 0.01, "{}", status(&s));
+    assert_eq!(s.sa.core_damage, 0.0);
 }
 
 #[test]
-fn hot_standby_is_stable_and_can_be_taken_critical() {
-    let mut s = Smr::hot_standby(3);
+fn station_blackout_without_injection_melts_and_enters_samg() {
+    let mut s = Smr::new(9);
+    s.inject(SmrMalfunction::Sbo);
+    s.inject(SmrMalfunction::RcicTrip);
+    s.inject(SmrMalfunction::HpcfFail);
+    run(&mut s, 7.0 * 3600.0, false);
+    println!("{}", status(&s));
+    assert!(s.sa.samg, "SAMG entry");
+    assert!(s.sa.core_damage > 0.05, "{}", status(&s));
+    assert!(s.sa.ox > 0.0 && s.cont.ww_h2 + s.cont.dw_h2 + s.sa.h2_rpv > 1.0);
+    assert!(s.info.reports.iter().any(|r| r.title.contains("blackout")));
+    assert!(s.samg_status().iter().any(|g| g.needed));
+    finite(&s);
+}
+
+#[test]
+fn depressurising_and_fire_engine_injection_stop_a_melt_in_the_vessel() {
+    let mut s = Smr::new(10);
+    s.inject(SmrMalfunction::Sbo);
+    s.inject(SmrMalfunction::RcicTrip);
+    s.inject(SmrMalfunction::HpcfFail);
+    op(&mut s, SmrCommand::Deploy(PortableKind::FireEngine, PortTarget::RpvInjection)).unwrap();
+    op(&mut s, SmrCommand::Deploy(PortableKind::FireEngine, PortTarget::RpvInjection)).unwrap();
+    op(&mut s, SmrCommand::Deploy(PortableKind::PowerTruckSmall, PortTarget::Bus1e)).unwrap();
+    while s.cet() < 650.0 && s.t < 8.0 * 3600.0 {
+        run(&mut s, 30.0, false);
+    }
+    assert!(s.sa.samg, "{}", status(&s));
+    for i in 0..3 {
+        op(&mut s, SmrCommand::Srv(i, ValveMode::Open)).unwrap();
+    }
+    for _ in 0..8 {
+        run(&mut s, 900.0, false);
+        println!("{}", status(&s));
+    }
+    assert!(s.p < 1.0);
+    assert!(s.eccs.w_alt > 5.0, "fire engines injecting {}", s.eccs.w_alt);
+    assert!(!s.sa.vessel_failed, "{}", status(&s));
+    assert!(s.sa.core_damage < 0.4, "{}", status(&s));
+    assert!(s.sa.uncovered < 0.2, "{}", status(&s));
+}
+
+#[test]
+fn loss_of_feedwater_without_rcic_leads_to_ads_and_low_pressure_injection() {
+    let mut s = Smr::new(11);
+    s.inject(SmrMalfunction::RcicTrip);
+    s.inject(SmrMalfunction::HpcfFail);
+    run(&mut s, 5.0, true);
+    s.inject(SmrMalfunction::FeedwaterLoss);
+    op(&mut s, SmrCommand::CrdPump(false)).unwrap();
+    for _ in 0..16 {
+        run(&mut s, 900.0, true);
+        println!("{}", status(&s));
+    }
+    assert!(s.tripped && s.eccs.init);
+    assert!(s.ads.actuated, "ADS should depressurise: {}", status(&s));
+    assert!(s.p < 1.5);
+    assert!(s.level > 0.0, "core reflooded: {}", status(&s));
+    assert!(s.sa.core_damage < 0.01, "{}", status(&s));
+}
+
+#[test]
+fn large_loca_is_handled_by_low_pressure_eccs() {
+    let mut s = Smr::new(12);
+    run(&mut s, 10.0, true);
+    s.inject(SmrMalfunction::LargeLoca);
     for _ in 0..6 {
         run(&mut s, 300.0, true);
         println!("{}", status(&s));
     }
-    assert!(!s.tripped, "tripped: {:?}", s.log.entries.back());
-    assert!(s.v.n < 1e-4, "n {}", s.v.n);
-    assert!((s.v.p - 15.5).abs() < 0.5, "p {}", s.v.p);
-    assert!((s.v.t_avg - 291.0).abs() < 3.0, "tavg {}", s.v.t_avg);
-    let alerting: Vec<String> = toksim_core::smr::annunciator::windows()
-        .iter()
-        .zip(&s.ann.state)
-        .filter(|(_, st)| **st != toksim_core::smr::annunciator::WinState::Normal)
-        .map(|(w, st)| format!("{} {:?}", w.id, st))
-        .collect();
-    println!("windows: {alerting:?}");
-    // only the standing and nuisance windows are lit (B-12 heat trace comes and goes)
-    for w in &alerting {
-        assert!(["B-12", "B-17", "C-11", "D-16"].iter().any(|id| w.starts_with(&format!("{id} "))), "unexpected window {w}");
-    }
-    s.command(SmrCommand::ShutdownBanks(true), "test", Role::Supervisor).unwrap();
-    run(&mut s, 120.0, true);
-    s.command(SmrCommand::RodStep(120), "test", Role::Operator).unwrap();
-    run(&mut s, 240.0, true);
-    let mut crit = false;
-    for _ in 0..40 {
-        s.command(SmrCommand::RodStep(3), "test", Role::Operator).unwrap();
-        // let the prompt jump settle before reading the startup rate
-        run(&mut s, 90.0, true);
-        println!("{} sur={:.2}", status(&s), s.v.sur);
-        if s.v.sur > 0.15 {
-            crit = true;
-            break;
+    assert!(s.tripped && s.eccs.init && s.rps.dw_p);
+    assert!(s.cont.p_dw > DW_HI_P && !s.cont.failed);
+    assert!(s.sa.core_damage < 0.01, "{}", status(&s));
+    finite(&s);
+}
+
+/// The startup from cold, as the procedure SBR-NOP-1 has it, driven by a
+/// scripted operator: criticality, heat-up below 55 C/h, pressurisation,
+/// feedwater, RUN, turbine roll and synchronisation.
+#[test]
+fn startup_from_cold_shutdown_to_the_grid() {
+    let mut s = Smr::cold_shutdown(13);
+    op(&mut s, SmrCommand::RhrPump(0, false)).unwrap();
+    op(&mut s, SmrCommand::RhrLineup(0, RhrMode::Standby)).unwrap();
+    op(&mut s, SmrCommand::HeadVent(false)).unwrap();
+    op(&mut s, SmrCommand::Mode(ModeSwitch::Startup)).unwrap();
+    op(&mut s, SmrCommand::PressureSetpoint(7.0)).unwrap();
+    let mut max_rate: f64 = 0.0;
+    let mut critical_at = None;
+    let (mut last_t, mut last_tw) = (s.t, s.t_w);
+    let mut synced = false;
+    let mut last_move = 0.0;
+    for _ in 0..(11 * 360) {
+        run(&mut s, 10.0, true);
+        assert!(!s.tripped, "scram during startup: {}", status(&s));
+        // heat-up rate over 10 minutes
+        if s.t - last_t >= 600.0 {
+            max_rate = max_rate.max((s.t_w - last_tw) / (s.t - last_t) * 3600.0);
+            last_t = s.t;
+            last_tw = s.t_w;
+        }
+        // IRM ranging and SRM retraction
+        for ch in 0..2 {
+            let r = s.irm(ch);
+            if r > 60.0 && s.nms.irm_range[ch] < 10 {
+                let up = s.nms.irm_range[ch] + 1;
+                op(&mut s, SmrCommand::IrmRange(ch, up)).unwrap();
+            }
+            if r < 15.0 && s.nms.irm_range[ch] > 1 {
+                let down = s.nms.irm_range[ch] - 1;
+                op(&mut s, SmrCommand::IrmRange(ch, down)).unwrap();
+            }
+        }
+        if s.nms.irm_range.iter().all(|r| *r >= 3) && s.nms.srm_inserted {
+            op(&mut s, SmrCommand::SrmInsert(false)).unwrap();
+        }
+        // level: CRD adds water, heat-up swells it: reject to radwaste
+        let rej = (2.0 + 6.0 * (s.level - L_NWL)).clamp(0.0, 8.0);
+        if s.fw.iter().all(|f| !f.running) {
+            op(&mut s, SmrCommand::RwcuReject(rej)).unwrap();
+        }
+        // power: target heat-up of about 45 C/h, later the bypass load
+        let target = if s.p < 6.8 { 0.03 } else { 0.08 };
+        if critical_at.is_none() && s.v.sur > 0.3 && s.kin.n > 1e-8 {
+            critical_at = Some(s.t);
+        }
+        let n = s.kin.n;
+        let settle = s.t - last_move > if critical_at.is_none() { 30.0 } else { 60.0 };
+        if settle && ((critical_at.is_none() && s.v.sur < 0.2) || (critical_at.is_some() && n < target * 0.8 && s.v.sur < 0.4)) {
+            last_move = s.t;
+            let next = (0..N_GROUPS).find(|&g| s.rods.pos[g] < NOTCH_MAX && s.rwm_check(g, s.rods.pos[g] + 2.0).is_ok());
+            if let Some(g) = next {
+                op(&mut s, SmrCommand::RodSelect(g)).unwrap();
+                let _ = op(&mut s, SmrCommand::RodWithdraw);
+            }
+        } else if n > target * 1.4 || s.v.sur > 0.8 {
+            last_move = s.t;
+            let g = (0..N_GROUPS).rev().find(|&g| s.rods.pos[g] > 0.0).unwrap_or(0);
+            op(&mut s, SmrCommand::RodSelect(g)).unwrap();
+            op(&mut s, SmrCommand::RodInsert).unwrap();
+        }
+        // steam lines open once there is pressure
+        if s.p > 1.0 && s.msiv_cmd.iter().any(|m| !m) {
+            op(&mut s, SmrCommand::Msiv(0, true)).unwrap();
+            op(&mut s, SmrCommand::Msiv(1, true)).unwrap();
+        }
+        if s.p > 6.8 && !s.fw[0].running {
+            op(&mut s, SmrCommand::RwcuReject(0.0)).unwrap();
+            op(&mut s, SmrCommand::FwPump(0, true)).unwrap();
+            op(&mut s, SmrCommand::FwAuto(true)).unwrap();
+            op(&mut s, SmrCommand::FwThreeElement(false)).unwrap();
+        }
+        if s.mode == ModeSwitch::Startup && s.aprm() > 6.0 && s.p > 6.5 {
+            op(&mut s, SmrCommand::Mode(ModeSwitch::Run)).unwrap();
+        }
+        if s.mode == ModeSwitch::Run && s.turbine == TurbineState::Tripped {
+            op(&mut s, SmrCommand::TurbineLatch).unwrap();
+        }
+        if s.turbine == TurbineState::Latched && (s.turb_speed - 1500.0).abs() < 5.0 {
+            op(&mut s, SmrCommand::GeneratorSync).unwrap();
+            op(&mut s, SmrCommand::TurbineLoad(3.0)).unwrap();
+        }
+        if s.turbine == TurbineState::Online && s.t_fw > 0.0 {
+            synced = true;
+            if s.p_e > 2.0 {
+                break;
+            }
+        }
+        if (s.t as i64) % 1800 < 10 {
+            println!("{} irm={:?} rods={:?}", status(&s), s.nms.irm_range, s.rods.pos);
         }
     }
-    // hold the rods and watch power climb on a stable positive period
-    let n0 = s.v.n;
-    run(&mut s, 300.0, true);
-    println!("{} sur={:.2} n0={n0:e} n={:e}", status(&s), s.v.sur, s.v.n);
-    assert!(s.v.n > 3.0 * n0, "power not rising: {n0:e} -> {:e}", s.v.n);
-    assert!(!s.tripped, "tripped on the approach");
-    for e in s.log.entries.iter().rev().take(12) {
-        println!("  {:.0} {}", e.t, e.text);
-    }
-    assert!(crit, "never went supercritical");
+    println!("{}", status(&s));
+    assert!(critical_at.is_some(), "never critical");
+    assert!(synced && s.turbine == TurbineState::Online, "{}", status(&s));
+    assert_eq!(s.mode, ModeSwitch::Run);
+    assert!(max_rate < 60.0, "heat-up rate {max_rate:.1} C/h");
+    assert!(s.p > 6.5);
 }
 
 #[test]
-fn refuelling_outage_from_full_power_to_a_new_cycle() {
-    use toksim_core::smr::ValveMode;
-    let mut s = Smr::new(5);
-    let sup = |s: &mut Smr, c: SmrCommand| s.command(c.clone(), "crew", Role::Supervisor).unwrap_or_else(|e| panic!("{c:?}: {e}"));
-    run(&mut s, 60.0, true);
-    let cycle = s.fuel.cycle;
-    assert!(s.command(SmrCommand::OutageStart, "crew", Role::Supervisor).is_err(), "not at power");
-    sup(&mut s, SmrCommand::ReactorTrip);
-    sup(&mut s, SmrCommand::TurbineTrip);
+fn every_malfunction_stays_finite() {
+    for m in SmrMalfunction::ALL {
+        let mut s = Smr::new(20);
+        run(&mut s, 2.0, true);
+        s.inject(m);
+        run(&mut s, 300.0, !matches!(m, SmrMalfunction::Loop | SmrMalfunction::Sbo));
+        finite(&s);
+        assert!(m.description().len() > 5 && SmrMalfunction::from_key(m.key()) == Some(m));
+    }
+}
+
+#[test]
+fn saved_plant_round_trips() {
+    let mut s = Smr::new(21);
     run(&mut s, 30.0, true);
-    sup(&mut s, SmrCommand::OutageStart);
-    sup(&mut s, SmrCommand::OutageAdvance);
-    // borate
-    sup(&mut s, SmrCommand::EmergencyBoration(true));
-    for _ in 0..240 {
-        run(&mut s, 60.0, true);
-        if s.boron >= 2000.0 {
-            break;
-        }
-    }
-    println!("boron {:.0}", s.boron);
-    sup(&mut s, SmrCommand::EmergencyBoration(false));
-    sup(&mut s, SmrCommand::OutageAdvance);
-    // cool down on the SG PORVs, depressurise with sprays, heaters off
-    sup(&mut s, SmrCommand::DumpCooldown(true));
-    sup(&mut s, SmrCommand::Heaters(ValveMode::Closed));
-    sup(&mut s, SmrCommand::Spray(ValveMode::Open));
-    let _ = s.command(SmrCommand::Bypass("SI".into(), true), "crew", Role::Engineer);
-    for i in 0..400 {
-        run(&mut s, 60.0, true);
-        if i % 20 == 0 {
-            println!("{} rhr={} cond={:?}", status(&s), s.rhr, s.outage_condition());
-        }
-        if s.t_c < 240.0 && s.rcps[1].running {
-            sup(&mut s, SmrCommand::Rcp(1, false));
-        }
-        if s.p < 3.0 && s.t_c < 177.0 {
-            break;
-        }
-    }
-    let r = s.command(SmrCommand::OutageAdvance, "crew", Role::Supervisor);
-    assert!(r.is_ok(), "{r:?} {}", status(&s));
-    sup(&mut s, SmrCommand::Rhr(true));
-    for _ in 0..600 {
-        run(&mut s, 60.0, true);
-        if s.t_c < 60.0 {
-            break;
-        }
-    }
-    println!("{} rhr={} q_rhr={:.1} MW", status(&s), s.rhr, s.q_rhr / 1e6);
-    sup(&mut s, SmrCommand::OutageAdvance);
-    // vent, refuel and reassemble run on the clock
-    for _ in 0..30 {
-        run(&mut s, 3600.0, true);
-        if s.fuel.outage.as_ref().map(|o| o.step) == Some(toksim_core::smr::fuel::OutageStep::HeatUp) {
-            break;
-        }
-    }
-    assert_eq!(s.fuel.outage.as_ref().unwrap().step, toksim_core::smr::fuel::OutageStep::HeatUp);
-    for _ in 0..12 {
-        run(&mut s, 3600.0, true);
-        if s.outage_condition().0 {
-            break;
-        }
-    }
-    sup(&mut s, SmrCommand::OutageAdvance);
-    run(&mut s, 600.0, true);
-    println!("{}", status(&s));
-    assert_eq!(s.fuel.cycle, cycle + 1);
-    assert!(s.fuel.outage.is_none() && s.fuel.burnup < 0.01);
-    assert!((s.v.t_avg - 291.0).abs() < 4.0 && (s.v.p - 15.5).abs() < 0.6);
-    assert!(s.v.n < 1e-4 && !s.tripped, "subcritical in hot standby, trip reset");
-    assert!(s.boron > 1000.0);
+    let json = serde_json::to_string(&s).unwrap();
+    let mut back: Smr = serde_json::from_str(&json).unwrap();
+    back.post_load();
+    assert_eq!(back.mode, s.mode);
+    assert!((back.p - s.p).abs() < 1e-9 && (back.level - s.level).abs() < 1e-9);
+    run(&mut back, 30.0, true);
+    assert!(!back.tripped);
 }
 
 #[test]
-fn fuel_cycle_advance_dilutes_and_stays_critical() {
-    let mut s = Smr::new(6);
-    s.command(SmrCommand::RodMode(toksim_core::smr::RodMode::Auto), "i", Role::Supervisor).unwrap();
-    run(&mut s, 120.0, true);
-    let b = s.boron;
-    s.command(SmrCommand::AdvanceFuel(200.0), "i", Role::Instructor).unwrap();
-    run(&mut s, 600.0, true);
-    println!("{}", status(&s));
-    assert!(s.boron < b - 300.0);
-    assert!((s.v.n - 1.0).abs() < 0.05, "still at power: {}", s.v.n);
+fn refuelling_outage_ends_in_cold_shutdown() {
+    let mut s = Smr::new(22);
+    run(&mut s, 5.0, true);
+    s.command(SmrCommand::OutageStart, "ss", Role::Supervisor).unwrap_err();
+    op(&mut s, SmrCommand::ManualScram).unwrap();
+    run(&mut s, 20.0, true);
+    s.command(SmrCommand::OutageStart, "ss", Role::Supervisor).unwrap();
+    for _ in 0..6 {
+        s.command(SmrCommand::OutageSkip, "i", Role::Instructor).unwrap();
+        run(&mut s, 5.0, true);
+        let _ = s.command(SmrCommand::OutageAdvance, "ss", Role::Supervisor);
+        run(&mut s, 5.0, true);
+    }
+    run(&mut s, 60.0, true);
+    assert!(s.fuel.outage.is_none(), "outage still at {:?}", s.fuel.outage.as_ref().map(|o| o.step));
+    assert_eq!(s.mode, ModeSwitch::Shutdown);
+    assert!(s.t_w < 100.0 && s.rods.all_in());
+    assert_eq!(s.fuel.burnup, 0.0);
 }

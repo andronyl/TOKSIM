@@ -3,7 +3,7 @@
 //! The facility holds the site tritium stock on three uranium storage beds,
 //! runs the isotope separation system (ISS) that cleans up the LSC exhaust,
 //! keeps the tokamak's fuel-cycle storage topped up through the supply line,
-//! and detritiates the facility air (atmospheric detritiation, ADS). SMR-1
+//! and detritiates the facility air (atmospheric detritiation, ADS). SBR-1
 //! makes a little tritium in its coolant (boron and lithium activation),
 //! which leaves with the liquid and gaseous effluents.
 //!
@@ -138,7 +138,7 @@ pub struct TritiumFacility {
     /// facility stack release rate [g/s] and total [g]
     pub stack_g_s: f64,
     pub stack_total_g: f64,
-    /// SMR-1 coolant tritium [Bq] and effluent release rate [Bq/s]
+    /// SBR-1 coolant tritium [Bq] and effluent release rate [Bq/s]
     pub smr_coolant_bq: f64,
     pub smr_release_bq_s: f64,
     pub smr_released_bq: f64,
@@ -331,8 +331,8 @@ impl TritiumFacility {
         }
         self.stack_g_s = stack / dt;
         self.stack_total_g += stack;
-        // ---- SMR-1 coolant tritium (about 1 TBq per year at full power)
-        let prod = 3.2e4 * smr.kin.n.clamp(0.0, 1.2) * (0.5 + smr.boron / 1900.0);
+        // ---- SBR-1 reactor water tritium (ternary fission; boron after SLC)
+        let prod = 1.2e4 * smr.kin.n.clamp(0.0, 1.2) + 50.0 * smr.boron;
         let out = self.smr_coolant_bq * dt / (90.0 * 86400.0);
         self.smr_coolant_bq += (prod - out / dt) * dt;
         self.smr_release_bq_s = out / dt;
@@ -382,7 +382,7 @@ impl TritiumFacility {
         self.bed_total() + self.iss_g + self.exhaust_g + self.room_g + tok.trit.total() + tok.conf.zones.iter().map(|z| z.tritium).sum::<f64>()
     }
 
-    /// Release rates to the environment for the plume model [Bq/s]: (facility stack, LSC stack, SMR-1 effluent)
+    /// Release rates to the environment for the plume model [Bq/s]: (facility stack, LSC stack, SBR-1 effluent)
     pub fn releases_bq_s(&self, tok: &Engine) -> (f64, f64, f64) {
         (self.stack_g_s * BQ_PER_G, tok.conf.stack_rate * BQ_PER_G, self.smr_release_bq_s)
     }

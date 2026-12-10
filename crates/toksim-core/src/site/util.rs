@@ -20,7 +20,7 @@ use crate::control::alarms::AlarmManager;
 use crate::control::eventlog::EventLog;
 use crate::engine::info::Role;
 use crate::engine::trend::Trend;
-use crate::engine::{Engine, PLANT_EPOCH};
+use crate::engine::Engine;
 use crate::plant::fire::FireState;
 use crate::plant::maintenance::{WoState, WorkCondition, WorkTarget};
 use crate::rng::Rng;
@@ -146,12 +146,12 @@ impl UtilCommand {
             Feeder(f, c) => format!("{} {} {}", if *c { "CLOSE" } else { "OPEN" }, f.tag(), f.label()),
             ShedOnIsland(f, s) => format!("{} {} {} island scheme", f.tag(), if *s { "INTO" } else { "OUT OF" }, ""),
             UflsStage(f, s) => format!("{} UFLS stage {s}", f.tag()),
-            CloseGrid => "CLOSE 400 kV INCOMER".into(),
-            OpenGrid => "OPEN 400 kV INCOMER".into(),
+            CloseGrid => "CLOSE 154 kV INCOMER".into(),
+            OpenGrid => "OPEN 154 kV INCOMER".into(),
             IslandArm(a) => format!("ISLAND SCHEME {}", if *a { "ARMED" } else { "DISARMED" }),
-            Dispatch(d) => format!("SMR-1 dispatch {d:?}"),
+            Dispatch(d) => format!("SBR-1 dispatch {d:?}"),
             ImportSetpoint(x) => format!("contracted import {x:.0} MW"),
-            Governor(g) => format!("SMR-1 governor {g:?}"),
+            Governor(g) => format!("SBR-1 governor {g:?}"),
             RocofSetting(x) => format!("RoCoF relay {x:.2} Hz/s"),
             FlywheelService(s) => format!("FLYWHEEL MG {}", if *s { "TO SERVICE" } else { "OUT OF SERVICE" }),
             CompStart(i) => format!("START CC-{}", i + 1),
@@ -219,7 +219,7 @@ impl Default for Utilities {
 
 /// Hour of the day on the plant clock.
 pub fn hour_of(plant_time: f64) -> f64 {
-    ((PLANT_EPOCH as f64 + plant_time).rem_euclid(86400.0)) / 3600.0
+    crate::clock::hour(plant_time)
 }
 
 impl Utilities {
@@ -241,6 +241,8 @@ impl Utilities {
         tok.elec.pulse_feed = sup.tok_pulse;
         col.exp_feed = sup.col_exp;
         smr.cw_factor = self.effects_smr_cw;
+        smr.seawater = self.events.intake;
+        smr.eccs.fire_main_bar = self.svc.fire_main_bar;
         self.cryo.powered = sup.cryo;
         self.trit.powered = sup.tritium;
         self.svc.powered = sup.services;
@@ -276,6 +278,7 @@ impl Utilities {
     }
 
     fn slow(&mut self, tok: &mut Engine, col: &mut Collider, smr: &mut Smr, dt: f64, t: f64, hour: f64) {
+        let doy = crate::clock::day_of_year(tok.plant_time);
         // ---- HSN-1 shares the collider's injector
         let injecting = matches!(col.mode, BeamMode::Injection | BeamMode::Setup);
         let inj_fault = col.faults.contains(&crate::collider::ColMalfunction::InjectorFault);
@@ -284,7 +287,8 @@ impl Utilities {
         self.trit.step(dt, t, tok, smr, &mut self.log);
         self.iso.step(dt, t, smr.kin.n, &mut self.log);
         // ---- services: heat to the towers
-        let smr_heat = (smr.kin.n.clamp(0.0, 1.2) * 160.0 + smr.kin.decay() * 160.0 - smr.p_e).max(0.0) * if smr.turbine == TurbineState::Online || smr.dump_pos > 0.01 { 1.0 } else { 0.1 };
+        // condenser heat: steam to the turbine and bypass less the electrical output
+        let smr_heat = ((smr.w_steam.turbine + smr.w_steam.bypass) * 2.3 - smr.p_e).max(0.0);
         // the LSC has its own heat sink; its auxiliaries reject to the site towers
         let tok_heat = 8.0 + (0.1 * (tok.v.p_th - tok.v.p_gross)).clamp(0.0, 50.0);
         let heat = [smr_heat, tok_heat, self.cryo.p_elec, col.power_mw * 0.6];
@@ -294,6 +298,8 @@ impl Utilities {
             .iter()
             .find(|f| matches!(f.state, FireState::Incipient | FireState::Developing) && f.detected)
             .map(|f| format!("LSC {}", f.zone.label()));
+        self.svc.weather.doy = doy;
+        self.svc.weather.wind = (self.env.met.speed, self.env.met.dir);
         let fx = self.svc.step(dt, t, hour, heat, tok_fire, &mut self.log);
         self.apply_service_effects(fx, tok, col, smr, t);
         // the brigade on scene puts out tokamak fires that the fixed systems could not
@@ -318,7 +324,7 @@ impl Utilities {
         self.env.set_release(SourceId::TritiumStack, Release { noble: 0.0, iodine: 0.0, tritium: trit_fac });
         self.env.set_release(SourceId::HotCellStack, Release { noble: self.iso.release_bq_s * 0.5, iodine: self.iso.release_bq_s, tritium: 0.0 });
         self.env.set_release(SourceId::SnsStack, Release { noble: self.sns.release_bq_s * 0.3, iodine: 0.0, tritium: self.sns.release_bq_s * 0.7 });
-        self.env.step(t, hour, self.svc.weather.temp, self.svc.weather.rain, &mut self.log);
+        self.env.step(t, hour, doy, self.svc.weather.temp, self.svc.weather.precip(), &mut self.log);
         // ---- emergency control centre
         let ap = ASSEMBLY[self.ecc.muster.point];
         let ap_rate = self.env.dose_rate_at(ap.1, ap.2);
@@ -340,7 +346,7 @@ impl Utilities {
     }
 
     fn apply_service_effects(&mut self, fx: ServiceEffects, tok: &mut Engine, col: &mut Collider, smr: &mut Smr, t: f64) {
-        self.effects_smr_cw = fx.smr_cw;
+        self.effects_smr_cw = fx.smr_cw * self.events.intake.max(0.05);
         self.cryo.cooling = fx.cryo_cooling;
         let _ = tok;
         let hit = |key: &str, log: &mut EventLog, text: &str, hits: &mut Vec<String>| -> bool {
@@ -351,12 +357,11 @@ impl Utilities {
             log.add(t, Severity::Alarm, "FLOOD", text.to_string());
             true
         };
-        if fx.smr_basement > 0.5 && hit("smr_afw", &mut self.log, "water in the SMR-1 AFW pump room: motor-driven AFW pump lost", &mut self.flood_hits) {
-            smr.faults.insert(SmrMalfunction::MdafwFail);
+        if fx.smr_basement > 0.5 && hit("smr_hpcf", &mut self.log, "water in the SBR-1 HPCF pump room: HPCF lost", &mut self.flood_hits) {
+            smr.faults.insert(SmrMalfunction::HpcfFail);
         }
-        if fx.smr_basement > 0.9 && hit("smr_edg", &mut self.log, "SMR-1 EDG room flooded: diesel unavailable", &mut self.flood_hits) {
-            smr.faults.insert(SmrMalfunction::EdgFailStart);
-            smr.edg_fts = true;
+        if fx.smr_basement > 0.9 && hit("smr_edg", &mut self.log, "SBR-1 diesel generator room flooded: EDG-A unavailable", &mut self.flood_hits) {
+            smr.inject(SmrMalfunction::EdgAFail);
         }
         if fx.collider_shaft > 0.6 && hit("col_shaft", &mut self.log, "HCR-18 shaft PX-4 flooded: sector 4 cryogenics tripped", &mut self.flood_hits) {
             if let Some(s) = col.sectors.get_mut(3) {
@@ -393,7 +398,7 @@ impl Utilities {
             self.events.reclose_at = None;
             if self.events.repair_at.is_none() {
                 tok.elec.grid = true;
-                self.log.add(t, Severity::Info, "SITE ELEC", "400 kV line auto-reclosed");
+                self.log.add(t, Severity::Info, "SITE ELEC", "154 kV line auto-reclosed");
             }
         }
         if let Some(at) = self.events.repair_at
@@ -401,14 +406,109 @@ impl Utilities {
         {
             self.events.repair_at = None;
             tok.elec.grid = true;
-            self.log.add(t, Severity::Info, "SITE ELEC", "400 kV switchyard repaired and re-energised");
+            self.log.add(t, Severity::Info, "SITE ELEC", "154 kV switchyard repaired and re-energised");
         }
         if let Some((t0, _)) = self.events.seismic
             && t - t0 > 120.0
         {
             self.events.seismic_alarm = false;
         }
-        let _ = (col, smr);
+        // ---- heavy snow: winter lightning now and then
+        if self.events.snowstorm > 0.0 {
+            self.events.snowstorm -= dt;
+            if t >= self.events.next_strike {
+                self.events.next_strike = t + 900.0 + self.events.rng.random() * 2400.0;
+                self.lightning(tok, t);
+            }
+            if self.events.snowstorm <= 0.0 {
+                self.svc.weather.snow_event = 0.0;
+                self.env.met.gale = 0.0;
+                self.events.history.push((t, "heavy snow has eased".into()));
+                self.log.add(t, Severity::Info, "SITE", "heavy snow has eased");
+            }
+        }
+        // ---- typhoon
+        if self.events.typhoon > 0.0 {
+            self.events.typhoon -= dt;
+            if self.events.typhoon <= 0.0 {
+                self.env.met.gale = 0.0;
+                self.env.met.storm = false;
+                self.svc.weather.rain = 0.0;
+                self.events.flood = false;
+                for f in self.svc.floods.iter_mut() {
+                    f.inflow = 0.0;
+                }
+                self.events.history.push((t, "typhoon has passed".into()));
+                self.log.add(t, Severity::Info, "SITE", "typhoon has passed");
+            }
+        }
+        // ---- salt spray on the 154 kV insulators (winter monsoon)
+        let w = &self.svc.weather;
+        if tok.elec.grid && w.salt > 0.55 && w.humidity > 85.0 && self.events.repair_at.is_none() {
+            let rate = (w.salt - 0.55) * 3.0 / 3600.0;
+            if self.events.rng.chance(rate, dt) {
+                tok.elec.grid = false;
+                self.events.flashovers += 1;
+                self.events.repair_at = Some(t + 5400.0);
+                self.svc.weather.salt *= 0.3;
+                self.elec.disturb(0.4);
+                self.log.add(t, Severity::Alarm, "SITE ELEC", "salt-contamination flashover on the 154 kV insulators: line tripped, live-line washing about 90 min");
+            }
+        }
+        // ---- tsunami
+        if let Some(mut ts) = self.events.tsunami {
+            if !ts.arrived && t >= ts.arrive_at {
+                ts.arrived = true;
+                self.tsunami_arrives(tok, smr, ts.height, t);
+            }
+            if ts.arrived && t >= ts.until && self.events.flood && self.events.typhoon <= 0.0 {
+                self.events.flood = false;
+                for f in self.svc.floods.iter_mut() {
+                    f.inflow = 0.0;
+                }
+            }
+            if t >= ts.until + 3600.0 {
+                self.events.history.push((t, "tsunami warning lifted".into()));
+                self.log.add(t, Severity::Info, "SITE", "tsunami warning lifted");
+                self.events.tsunami = None;
+            } else {
+                self.events.tsunami = Some(ts);
+            }
+        }
+        if self.events.intake < 1.0 && t >= self.events.intake_clear_at {
+            self.events.intake = 1.0;
+            self.log.add(t, Severity::Info, "SITE", "seawater intake screens cleared of tsunami debris");
+        }
+        let _ = col;
+    }
+
+    fn tsunami_arrives(&mut self, tok: &mut Engine, smr: &mut Smr, h: f64, t: f64) {
+        use crate::geo::{SEAWALL, SITE_GRADE};
+        self.events.history.push((t, format!("tsunami arrived: {h:.1} m run-up")));
+        if h > SEAWALL {
+            self.log.add(t, Severity::Alarm, "TSUNAMI", format!("tsunami overtops the {SEAWALL:.0} m seawall: {:.1} m of water over the site grade", h - SITE_GRADE));
+            self.events.flood = true;
+            for f in self.svc.floods.iter_mut() {
+                f.inflow = 4.0;
+            }
+            smr.inject(SmrMalfunction::EdgAFail);
+            smr.inject(SmrMalfunction::EdgBFail);
+            smr.faults.insert(SmrMalfunction::HpcfFail);
+            tok.elec.grid = false;
+            self.events.repair_at = Some(t + 10.0 * 3600.0);
+            self.events.intake = 0.0;
+            self.events.intake_clear_at = t + 12.0 * 3600.0;
+            for c in self.svc.towers.iter_mut().take(2) {
+                c.failed = true;
+            }
+            self.log.add(t, Severity::Alarm, "TSUNAMI", "switchyard, SBR-1 diesel rooms and seawater pump house flooded");
+        } else if h > 3.0 {
+            self.events.intake = 0.4;
+            self.events.intake_clear_at = t + 3.0 * 3600.0;
+            self.log.add(t, Severity::Alarm, "TSUNAMI", format!("tsunami {h:.1} m held by the seawall; debris on the seawater intake screens"));
+        } else {
+            self.log.add(t, Severity::Warn, "TSUNAMI", format!("tsunami {h:.1} m at the site; no damage"));
+        }
     }
 
     fn lightning(&mut self, tok: &mut Engine, t: f64) {
@@ -416,16 +516,16 @@ impl Utilities {
         self.events.strikes += 1;
         if r < 0.6 {
             self.elec.disturb(0.35);
-            self.log.add(t, Severity::Warn, "SITE ELEC", "lightning: 400 kV voltage dip");
+            self.log.add(t, Severity::Warn, "SITE ELEC", "lightning: 154 kV voltage dip");
         } else if r < 0.88 {
             tok.elec.grid = false;
             self.events.reclose_at = Some(t + 12.0);
-            self.log.add(t, Severity::Alarm, "SITE ELEC", "lightning: 400 kV line tripped, auto-reclose in 12 s");
+            self.log.add(t, Severity::Alarm, "SITE ELEC", "lightning: 154 kV line tripped, auto-reclose in 12 s");
         } else {
             tok.elec.grid = false;
             self.events.repair_at = Some(t + 3.0 * 3600.0);
             self.svc.ignite(SiteFireLoc::Transformer, t, &mut self.log);
-            self.log.add(t, Severity::Alarm, "SITE ELEC", "lightning: grid transformer SGT-1 flashover - 400 kV lost");
+            self.log.add(t, Severity::Alarm, "SITE ELEC", "lightning: grid transformer SGT-1 flashover - 154 kV lost");
         }
     }
 
@@ -521,7 +621,7 @@ impl Utilities {
 }
 
 fn smr_mwh(u: &Utilities) -> f64 {
-    // SMR-1 generation is counted through the export/import balance; this keeps the block counter monotonic
+    // SBR-1 generation is counted through the export/import balance; this keeps the block counter monotonic
     u.elec.energy_import_mwh * 0.0
 }
 
@@ -559,6 +659,8 @@ impl Site {
         } else if u.env.max_gamma > 1.0
             || u.trit.room_dac() > 50.0
             || u.events.seismic.is_some_and(|(t0, g)| g >= 0.08 && self.tok.t - t0 < 3600.0)
+            || u.events.recent_intensity(self.tok.t, 3600.0).is_some_and(|i| i >= 5.5)
+            || u.events.tsunami.is_some_and(|ts| super::events::tsunami_class(ts.height) >= 3)
             || u.svc.fires.iter().any(|f| !f.out && f.size > 0.3)
             || u.svc.flood(Area::SmrBasement).level > 0.5
             || u.cryo.hall_o2 < 18.0
@@ -610,6 +712,29 @@ impl Site {
             }
             SiteEvent::CyberRestore(d) => self.u.events.scada_out.retain(|(x, _)| *x != d),
             SiteEvent::WindShift(dir) => self.u.env.met.dir_target = dir.rem_euclid(360.0),
+            SiteEvent::SnowStorm(h) => {
+                self.u.events.snowstorm = h * 3600.0;
+                self.u.svc.weather.snow_event = 3.5;
+                self.u.env.met.gale = 17.0;
+                self.u.env.met.dir_target = 315.0;
+                self.u.events.next_strike = t + 600.0;
+            }
+            SiteEvent::Typhoon(h) => {
+                self.u.events.typhoon = h * 3600.0;
+                self.u.events.storm = h * 3600.0;
+                self.u.events.next_strike = t + 60.0;
+                self.u.env.met.storm = true;
+                self.u.env.met.gale = 32.0;
+                self.u.env.met.dir_target = 160.0;
+                self.u.svc.weather.rain = 35.0;
+                self.u.events.flood = true;
+                for f in self.u.svc.floods.iter_mut() {
+                    f.inflow = 0.6;
+                }
+            }
+            SiteEvent::Tsunami(height, arrive_min) => {
+                self.u.events.tsunami = Some(super::events::Tsunami { height, warned_at: t, arrive_at: t + arrive_min * 60.0, until: t + arrive_min * 60.0 + 1800.0, arrived: false });
+            }
         }
     }
 
@@ -622,8 +747,9 @@ impl Site {
             self.col.dump(false, "seismic event: orbit excursion");
         }
         if g >= 0.08 {
+            self.rr.scram("seismic trip (80 gal)");
             if !self.smr.tripped {
-                self.smr.reactor_trip("seismic trip (0.08 g)", true);
+                self.smr.reactor_trip("seismic trip (80 gal)", true);
             }
             if self.tok.plasma_alive() {
                 let _ = self.tok.fast_shutdown("seismic event");
@@ -637,7 +763,7 @@ impl Site {
         if g >= 0.15 {
             self.tok.elec.grid = false;
             u.events.repair_at = Some(t + 2.0 * 3600.0);
-            u.log.add(t, Severity::Alarm, "SITE ELEC", "seismic: 400 kV switchyard insulators damaged - grid lost for about 2 h");
+            u.log.add(t, Severity::Alarm, "SITE ELEC", "seismic: 154 kV switchyard insulators damaged - grid lost for about 2 h");
             if u.rng.random() < 0.6 {
                 u.trit.inject(TritFault::BedLeak, &mut u.log, t);
             }
@@ -693,11 +819,11 @@ impl Site {
                     u.elec.island = true;
                     self.smr.island = true;
                     self.smr.load_sp = self.smr.p_e;
-                    Ok("400 kV incomer opened: site islanded on SMR-1".into())
+                    Ok("154 kV incomer opened: site islanded on SBR-1".into())
                 } else {
                     u.elec.grid_cb = false;
                     u.elec.dead = true;
-                    Ok("400 kV incomer opened: site bus dead".into())
+                    Ok("154 kV incomer opened: site bus dead".into())
                 }
             }
             IslandArm(a) => {
@@ -1015,7 +1141,7 @@ impl Site {
         let u = &self.u;
         let _ = writeln!(s, "SHIFT HANDOVER  {}  by {author}{}", self.clock(), if team.is_empty() { String::new() } else { format!(" (team {team})") });
         let _ = writeln!(s, "Emergency class: {} (conditions: {})", super::ecc::CLASSES[u.ecc.declared as usize], super::ecc::CLASSES[u.ecc.recommended as usize]);
-        let _ = writeln!(s, "\nELECTRICAL: {:.2} Hz, load {:.1} MW, SMR-1 {:.1} MWe, import {:.1} MW{}{}", u.elec.f_filt, u.elec.p_load, u.elec.p_smr, u.elec.p_import, if u.elec.island { ", ISLANDED" } else { "" }, if u.elec.dead { ", BUS DEAD" } else { "" });
+        let _ = writeln!(s, "\nELECTRICAL: {:.2} Hz, load {:.1} MW, SBR-1 {:.1} MWe, import {:.1} MW{}{}", u.elec.f_filt, u.elec.p_load, u.elec.p_smr, u.elec.p_import, if u.elec.island { ", ISLANDED" } else { "" }, if u.elec.dead { ", BUS DEAD" } else { "" });
         let open: Vec<&str> = u.elec.feeders.iter().filter(|f| !f.closed).map(|f| f.id.tag()).collect();
         if !open.is_empty() {
             let _ = writeln!(s, "  feeders open: {}", open.join(" "));
@@ -1032,11 +1158,11 @@ impl Site {
         let _ = writeln!(s, "HCR-18: {}, {:.1} pb-1 delivered to GPD-A, quenched sectors {}", self.col.mode.label(), self.col.exps[0].delivered, self.col.v.sectors_quench);
         let _ = writeln!(
             s,
-            "SMR-1: {} at {:.1} % power, {:.1} MWe, {:.0} ppm boron, cycle {} at {:.0} EFPD",
-            if self.smr.tripped { "TRIPPED" } else { "on line" },
-            self.smr.kin.n * 100.0,
+            "SBR-1: {} at {:.1} % APRM, {:.1} MWe, mode {}, cycle {} at {:.0} EFPD",
+            if self.smr.tripped { "SCRAMMED" } else { "on line" },
+            self.smr.aprm(),
             self.smr.p_e,
-            self.smr.boron,
+            self.smr.mode.label(),
             self.smr.fuel.cycle,
             self.smr.fuel.burnup
         );

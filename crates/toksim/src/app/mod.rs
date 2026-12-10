@@ -8,7 +8,7 @@ mod disp_ops;
 mod disp_plant;
 mod disp_plasma;
 mod disp_site;
-mod disp_smr;
+mod sbr;
 mod disp_util;
 mod faceplate;
 mod instructor;
@@ -54,7 +54,7 @@ impl Fac {
             Fac::Site => "SITE",
             Fac::Tok => "LSC-1 TOKAMAK",
             Fac::Col => "HCR-18 COLLIDER",
-            Fac::Smr => "SMR-1 REACTOR",
+            Fac::Smr => "SBR-1 REACTOR",
             Fac::Util => "SITE UTILITIES",
         }
     }
@@ -63,7 +63,7 @@ impl Fac {
             Fac::Site => "SITE",
             Fac::Tok => "TOK",
             Fac::Col => "HCR",
-            Fac::Smr => "SMR",
+            Fac::Smr => "SBR",
             Fac::Util => "UTIL",
         }
     }
@@ -149,6 +149,7 @@ pub enum Disp {
     SmrSecondary,
     SmrEccs,
     SmrElectrical,
+    SmrSamg,
     SmrLog,
     SmrReports,
     SmrHistorian,
@@ -211,8 +212,9 @@ impl Disp {
             SmrOverview => "PLANT MIMIC",
             SmrAnnunciator => "ANNUNCIATOR",
             SmrReactor => "REACTOR",
-            SmrRcs => "RCS / PRESSURISER",
-            SmrSecondary => "STEAM / FEED / TURBINE",
+            SmrRcs => "RPV / RECIRC / FEED",
+            SmrSecondary => "STEAM / TURBINE",
+            SmrSamg => "SAMG / PORTABLE",
             SmrEccs => "ECCS / CONTAINMENT",
             SmrElectrical => "ELECTRICAL / RPS",
             SmrLog => "LOG",
@@ -227,7 +229,7 @@ impl Disp {
             SiteOverview | Comms | Ecc | Ops | Training => Fac::Site,
             UtilElectrical | UtilCryo | UtilTritium | UtilIsotopes | UtilServices | UtilEnvironment | UtilAlarms | UtilLog | UtilHistorian => Fac::Util,
             ColSns | ColOverview | ColBeam | ColMagnets | ColProtection | ColExperiments | ColPhysics | ColAlarms | ColLog | ColReports | ColHistorian => Fac::Col,
-            SmrFuel | SmrProcedures | SmrOverview | SmrAnnunciator | SmrReactor | SmrRcs | SmrSecondary | SmrEccs | SmrElectrical | SmrLog | SmrReports | SmrHistorian => Fac::Smr,
+            SmrFuel | SmrProcedures | SmrOverview | SmrAnnunciator | SmrReactor | SmrRcs | SmrSecondary | SmrEccs | SmrElectrical | SmrSamg | SmrLog | SmrReports | SmrHistorian => Fac::Smr,
             _ => Fac::Tok,
         }
     }
@@ -257,7 +259,7 @@ impl Disp {
             ],
             Fac::Smr => &[
                 ("BOARD", &[SmrOverview, SmrAnnunciator]),
-                ("SYSTEMS", &[SmrReactor, SmrRcs, SmrSecondary, SmrEccs, SmrElectrical, SmrFuel]),
+                ("SYSTEMS", &[SmrReactor, SmrRcs, SmrSecondary, SmrEccs, SmrElectrical, SmrSamg, SmrFuel]),
                 ("INFO", &[SmrProcedures, SmrLog, SmrReports, SmrHistorian]),
             ],
         }
@@ -361,7 +363,6 @@ pub struct St {
     pub sim_info: SimCtrl,
     // facility display state
     pub ann_sel: Option<usize>,
-    pub smr_makeup_rate: f64,
     pub col_fill: (u32, f64),
     pub col_blm: f64,
     pub col_phys: usize,
@@ -472,7 +473,7 @@ fn describe(c: &SiteCommand) -> String {
     match c {
         SiteCommand::Tok(c) => format!("TOKAMAK: {}", describe_tok(c)),
         SiteCommand::Col(c) => format!("COLLIDER: {}", c.describe()),
-        SiteCommand::Smr(c) => format!("SMR-1: {}", c.describe()),
+        SiteCommand::Smr(c) => format!("SBR-1: {}", c.describe()),
         SiteCommand::Util(c) => format!("SITE: {}", c.describe()),
         other => other.describe(),
     }
@@ -543,7 +544,6 @@ impl TokApp {
             host_request: None,
             sim_info: SimCtrl::default(),
             ann_sel: None,
-            smr_makeup_rate: 1.0,
             col_fill: (2016, 1.15),
             col_blm: 1.0,
             col_phys: 0,
@@ -661,7 +661,7 @@ impl TokApp {
                     170.0,
                 );
             }
-            ui.label(RichText::new(s.clock()).font(style::mono(12.5)).strong());
+            ui.label(RichText::new(format!("{} JST", crate::i18n::datetime(s.tok.plant_time))).font(style::mono(12.5)).strong());
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if self.st.local {
                     let mut role = self.st.op.role;
@@ -807,8 +807,8 @@ impl TokApp {
                     ui.separator();
                 }
                 Fac::Smr => {
-                    if ui.add(egui::Button::new(RichText::new("REACTOR TRIP").font(style::prop(12.0))).stroke(Stroke::new(1.5, style::EMERG))).clicked() {
-                        self.st.smr(SmrCommand::ReactorTrip);
+                    if ui.add(egui::Button::new(RichText::new(crate::i18n::t!("MANUAL SCRAM")).font(style::prop(12.0))).stroke(Stroke::new(1.5, style::EMERG))).clicked() {
+                        self.st.smr(SmrCommand::ManualScram);
                     }
                     for (txt, c) in [("ANN SILENCE", SmrCommand::AnnSilence), ("ANN ACK", SmrCommand::AnnAck), ("ANN RESET", SmrCommand::AnnReset)] {
                         if ui.button(RichText::new(txt).font(style::prop(12.0))).clicked() {
@@ -819,7 +819,7 @@ impl TokApp {
                 }
                 Fac::Util => {
                     let e = &s.u.elec;
-                    ui.label(RichText::new(format!("{:.2} Hz  load {:.0} MW  SMR-1 {:.1} MWe  import {:+.0} MW", e.f_filt, e.p_load, e.p_smr, e.p_import)).font(style::mono(12.0)).strong());
+                    ui.label(RichText::new(format!("{:.2} Hz  load {:.0} MW  SBR-1 {:.1} MWe  import {:+.0} MW", e.f_filt, e.p_load, e.p_smr, e.p_import)).font(style::mono(12.0)).strong());
                     ui.separator();
                 }
                 Fac::Site => {
@@ -886,30 +886,30 @@ impl TokApp {
             Fac::Smr => {
                 let r = &s.smr;
                 let v = &r.v;
+                let all_ac_lost = !v.bus_1e[0] && !v.bus_1e[1];
                 vec![
                     ("REACTOR".into(), "".into(), "", Lvl::Normal),
-                    ("State".into(), if r.tripped { "TRIPPED".into() } else { "CRITICAL".into() }, "", if r.tripped { Lvl::Med } else { Lvl::Normal }),
-                    ("Power range".into(), format!("{:.1}", v.n * 100.0), "%", grade(v.n, 1.03, 1.09, false)),
-                    ("Rods (control)".into(), format!("{:.0}", v.rods_cb * 228.0), "steps", if v.rod_ril { Lvl::Med } else { Lvl::Normal }),
-                    ("Boron".into(), format!("{:.0}", v.boron), "ppm", Lvl::Normal),
-                    ("Tavg / Tref".into(), format!("{:.1} / {:.1}", v.t_avg, v.t_ref), "C", Lvl::Normal),
-                    ("RCS".into(), "".into(), "", Lvl::Normal),
-                    ("Pressure".into(), format!("{:.2}", v.p), "MPa", grade(v.p, 15.9, 16.6, false)),
-                    ("Pressuriser level".into(), format!("{:.0}", v.pzr_level * 100.0), "%", Lvl::Normal),
-                    ("Subcooling".into(), format!("{:.1}", v.subcool), "C", grade(v.subcool, 15.0, 0.0, true)),
-                    ("Core exit TC".into(), format!("{:.0}", v.t_cet), "C", grade(v.t_cet, 345.0, 650.0, false)),
-                    ("SECONDARY".into(), "".into(), "", Lvl::Normal),
-                    ("SG A / B level".into(), format!("{:.0} / {:.0}", v.sg_level[0] * 100.0, v.sg_level[1] * 100.0), "%", Lvl::Normal),
+                    ("Mode switch".into(), r.mode.label().into(), "", Lvl::Normal),
+                    ("State".into(), if r.tripped { "SCRAMMED".into() } else { "CRITICAL".into() }, "", if r.tripped { Lvl::Med } else { Lvl::Normal }),
+                    ("APRM".into(), format!("{:.1}", v.aprm), "%", grade(v.aprm, 100.5, 118.0, false)),
+                    ("Core flow".into(), format!("{:.0}", v.flow * 100.0), "%", Lvl::Normal),
+                    ("MFLCPR".into(), format!("{:.3}", v.mflcpr), "", grade(v.mflcpr, 0.95, 1.0, false)),
+                    ("Stability".into(), if v.stability >= 1.0 { "EXCLUSION REGION".into() } else { format!("{:.2}", v.stability) }, "", grade(v.stability, 0.8, 1.0, false)),
+                    ("RPV".into(), "".into(), "", Lvl::Normal),
+                    ("Pressure".into(), format!("{:.2}", v.p), "MPa", grade(v.p, 7.3, 7.48, false)),
+                    ("Level (fuel zone)".into(), format!("{:+.2}", v.level_fz), "m", grade(v.level_fz, 4.15, 2.9, true)),
+                    ("Core exit TC".into(), format!("{:.0}", v.t_cet), "C", grade(v.t_cet, 350.0, 650.0, false)),
                     ("Generator".into(), format!("{:.1}", v.p_e), "MWe", Lvl::Normal),
                     ("SAFETY".into(), "".into(), "", Lvl::Normal),
-                    ("SI".into(), if v.si { "ACTUATED".into() } else { "-".into() }, "", if v.si { Lvl::High } else { Lvl::Normal }),
-                    ("Containment".into(), format!("{:.3}", v.cont_p), "MPa", grade(v.cont_p, 0.115, 0.42, false)),
+                    ("ECCS".into(), if v.eccs_init { "INITIATED".into() } else { "-".into() }, "", if v.eccs_init { Lvl::High } else { Lvl::Normal }),
+                    ("Drywell".into(), format!("{:.3}", v.p_dw), "MPa", grade(v.p_dw, 0.119, 0.42, false)),
+                    ("Suppression pool".into(), format!("{:.1}", v.pool_t), "C", grade(v.pool_t, 35.0, 43.0, false)),
                     ("Core damage".into(), format!("{:.1}", v.core_damage * 100.0), "%", if v.core_damage > 0.0 { Lvl::Emerg } else { Lvl::Normal }),
                     (
-                        "1E bus / battery".into(),
-                        format!("{} / {:.0} %", if v.bus_1e { "ON" } else { "OFF" }, v.battery * 100.0),
+                        "Div I / II / battery".into(),
+                        format!("{} / {} / {:.0} %", if v.bus_1e[0] { "ON" } else { "OFF" }, if v.bus_1e[1] { "ON" } else { "OFF" }, v.battery * 100.0),
                         "",
-                        if v.bus_1e { Lvl::Normal } else { Lvl::Emerg },
+                        if all_ac_lost { Lvl::Emerg } else { Lvl::Normal },
                     ),
                     ("Boundary dose".into(), format!("{:.4}", v.dose_msv), "mSv", grade(v.dose_msv, 0.1, 1.0, false)),
                 ]
@@ -923,7 +923,7 @@ impl TokApp {
                     ("Frequency".into(), format!("{:.3}", e.f_filt), "Hz", if e.dead { Lvl::Emerg } else { grade((e.f_filt - 50.0).abs(), 0.2, 0.5, false) }),
                     ("Mode".into(), (if e.dead { "DEAD BUS" } else if e.island { "ISLAND" } else { "GRID" }).into(), "", if e.dead { Lvl::Emerg } else if e.island { Lvl::Med } else { Lvl::Normal }),
                     ("Site load".into(), format!("{:.1}", e.p_load), "MW", Lvl::Normal),
-                    ("SMR-1".into(), format!("{:.1}", e.p_smr), "MWe", Lvl::Normal),
+                    ("SBR-1".into(), format!("{:.1}", e.p_smr), "MWe", Lvl::Normal),
                     ("Import".into(), format!("{:+.1}", e.p_import), "MW", Lvl::Normal),
                     ("Flywheel".into(), format!("{:.0} %", e.flywheel.energy / e.flywheel.e_max * 100.0), "", if e.flywheel.available() { Lvl::Normal } else { Lvl::Med }),
                     ("CRYOPLANT".into(), "".into(), "", Lvl::Normal),
@@ -952,7 +952,7 @@ impl TokApp {
                     ("Emergency class".into(), class.into(), "", if lvl > 0 { Lvl::High } else { Lvl::Normal }),
                     ("Boundary dose".into(), format!("{:.4}", s.boundary_dose()), "mSv", grade(s.boundary_dose(), 0.1, 1.0, false)),
                     (
-                        "400 kV grid".into(),
+                        "154 kV grid".into(),
                         if s.tok.elec.offsite() { "CONNECTED".into() } else { "LOST".into() },
                         "",
                         if s.tok.elec.offsite() { Lvl::Normal } else { Lvl::Emerg },
@@ -963,7 +963,7 @@ impl TokApp {
                     ("COLLIDER".into(), "".into(), "", Lvl::Normal),
                     ("Mode".into(), s.col.mode.label().into(), "", Lvl::Normal),
                     ("Luminosity".into(), format!("{:.2}", s.col.v.lumi[0]), "e34", Lvl::Normal),
-                    ("SMR-1".into(), "".into(), "", Lvl::Normal),
+                    ("SBR-1".into(), "".into(), "", Lvl::Normal),
                     ("Power".into(), format!("{:.1}", s.smr.v.n * 100.0), "%", Lvl::Normal),
                     ("Generator".into(), format!("{:.1}", s.smr.v.p_e), "MWe", Lvl::Normal),
                     ("UTILITIES".into(), "".into(), "", Lvl::Normal),
@@ -1296,13 +1296,14 @@ impl TokApp {
                 disp_common::historian(ui, s.col.trend.as_ref(), s.col.t, &clock, &names, &mut sel, st);
                 st.col_hist_pens = sel;
             }
-            Disp::SmrOverview => disp_smr::overview(ui, &s.smr, st),
-            Disp::SmrAnnunciator => disp_smr::annunciator(ui, &s.smr, st),
-            Disp::SmrReactor => disp_smr::reactor(ui, &s.smr, st),
-            Disp::SmrRcs => disp_smr::rcs(ui, &s.smr, st),
-            Disp::SmrSecondary => disp_smr::secondary(ui, &s.smr, st),
-            Disp::SmrEccs => disp_smr::eccs(ui, &s.smr, st),
-            Disp::SmrElectrical => disp_smr::electrical(ui, &s.smr, st),
+            Disp::SmrOverview => sbr::overview(ui, &s.smr, st),
+            Disp::SmrAnnunciator => sbr::annunciator(ui, &s.smr, st),
+            Disp::SmrReactor => sbr::reactor(ui, &s.smr, st),
+            Disp::SmrRcs => sbr::rpv(ui, &s.smr, st),
+            Disp::SmrSecondary => sbr::steam(ui, &s.smr, st),
+            Disp::SmrEccs => sbr::eccs(ui, &s.smr, st),
+            Disp::SmrElectrical => sbr::electrical(ui, &s.smr, st),
+            Disp::SmrSamg => sbr::samg(ui, &s.smr, st),
             Disp::SmrLog => {
                 let clock = |t: f64| s.smr.clock(t);
                 disp_common::event_log(ui, &s.smr.log, &clock, st, &|t| SiteCommand::Smr(SmrCommand::ShiftNote(t)));

@@ -26,7 +26,7 @@ pub fn show(ui: &mut Ui, s: &Site, st: &mut St) -> Vec<Action> {
             ui.label(RichText::new("This station joined without the instructor role: controls here will be refused by the host.").color(style::HIGH));
         }
         ui.horizontal(|ui| {
-            for (i, t) in ["SIMULATION", "TOKAMAK", "COLLIDER", "SMR-1", "SITE"].iter().enumerate() {
+            for (i, t) in ["SIMULATION", "TOKAMAK", "COLLIDER", "SBR-1", "SITE"].iter().enumerate() {
                 if ui.selectable_label(st.inst_tab == i, *t).clicked() {
                     st.inst_tab = i;
                 }
@@ -74,7 +74,7 @@ fn simulation(ui: &mut Ui, s: &Site, st: &mut St, out: &mut Vec<Action>) {
     super::widgets::header(ui, &p, "INITIAL CONDITIONS");
     ui.horizontal(|ui| {
         ui.label("IC-0 (as built):");
-        for (lab, f) in [("TOKAMAK", Facility::Tokamak), ("COLLIDER", Facility::Collider), ("SMR-1", Facility::Smr), ("UTILITIES", Facility::Utilities), ("WHOLE SITE", Facility::All)] {
+        for (lab, f) in [("TOKAMAK", Facility::Tokamak), ("COLLIDER", Facility::Collider), ("SBR-1", Facility::Smr), ("UTILITIES", Facility::Utilities), ("WHOLE SITE", Facility::All)] {
             if ui.button(lab).on_hover_text("factory-fresh; the current state is kept as a backup").clicked() {
                 out.push(Action::Sim(SimControl::Reset(f)));
             }
@@ -197,7 +197,7 @@ fn collider(ui: &mut Ui, s: &Site, st: &mut St, out: &mut Vec<Action>) {
 
 fn smr(ui: &mut Ui, s: &Site, st: &mut St, out: &mut Vec<Action>) {
     let p = st.pal;
-    super::widgets::header(ui, &p, "SMR-1 MALFUNCTIONS");
+    super::widgets::header(ui, &p, "SBR-1 MALFUNCTIONS");
     filter_row(ui, st, || Action::Cmd(SiteCommand::Smr(SmrCommand::ClearMalfunctions)), out);
     if !s.smr.faults.is_empty() {
         ui.label(RichText::new(format!("active: {}", s.smr.faults.iter().map(|m| m.key()).collect::<Vec<_>>().join(", "))).color(style::HIGH));

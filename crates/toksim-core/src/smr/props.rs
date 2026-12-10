@@ -3,14 +3,28 @@
 //! integrator.
 use serde::{Deserialize, Serialize};
 
-/// Saturation temperature [C] at pressure [MPa].
+/// Clausius-Clapeyron constant [K] matched to 100 C at 0.1013 MPa and 179.9 C at 1 MPa.
+const CC_K: f64 = 4845.0;
+
+/// Saturation temperature [C] at pressure [MPa]: Clausius-Clapeyron below
+/// 1 MPa, a power law above (good to a few kelvin up to 18 MPa).
 pub fn t_sat(p_mpa: f64) -> f64 {
-    179.9 * p_mpa.max(0.005).powf(0.24)
+    let p = p_mpa.max(0.005);
+    if p >= 1.0 {
+        179.9 * p.powf(0.24)
+    } else {
+        1.0 / (1.0 / 373.15 - (p / 0.101_325).ln() / CC_K) - 273.15
+    }
 }
 
-/// Saturation pressure [MPa] at temperature [C].
+/// Saturation pressure [MPa] at temperature [C] (inverse of `t_sat`).
 pub fn p_sat(t_c: f64) -> f64 {
-    (t_c.max(20.0) / 179.9).powf(1.0 / 0.24)
+    if t_c >= 179.9 {
+        (t_c / 179.9).powf(1.0 / 0.24)
+    } else {
+        let tk = t_c.max(5.0) + 273.15;
+        0.101_325 * (CC_K * (1.0 / 373.15 - 1.0 / tk)).exp()
+    }
 }
 
 /// Compressed / saturated liquid density [kg/m3].
@@ -71,6 +85,11 @@ pub struct Kinetics {
     pub xenon: f64,
     /// external neutron source (startup source), normalised
     pub source: f64,
+    /// promethium-149 and samarium-149, normalised like xenon
+    #[serde(default)]
+    pub pm: f64,
+    #[serde(default)]
+    pub sm: f64,
 }
 
 /// Startup neutron source strength [n/s, normalised]: about 1e-9 of rated flux
@@ -83,6 +102,16 @@ pub const XE_LAMBDA_X: f64 = 2.09e-5;
 pub const XE_SIGMA_PHI: f64 = 6.0e-5;
 pub const XE_GAMMA_I: f64 = 0.061;
 pub const XE_GAMMA_X: f64 = 0.003;
+
+pub const SM_LAMBDA_PM: f64 = 3.63e-6;
+pub const SM_GAMMA_PM: f64 = 0.0113;
+pub const SM_SIGMA_PHI: f64 = 1.1e-5;
+
+/// Equilibrium promethium and samarium at power `n`.
+pub fn samarium_eq(n: f64) -> (f64, f64) {
+    let n = n.max(1e-3);
+    (SM_GAMMA_PM * n / SM_LAMBDA_PM, SM_GAMMA_PM / SM_SIGMA_PHI)
+}
 
 pub fn xenon_eq(n: f64) -> (f64, f64) {
     let n = n.max(0.0);
@@ -101,7 +130,8 @@ impl Kinetics {
             d[i] = a * n;
         }
         let (iodine, xenon) = if xe { xenon_eq(n) } else { (0.0, 0.0) };
-        Self { n, c, d, iodine, xenon, source: STARTUP_SOURCE }
+        let (pm, sm) = if xe { samarium_eq(n) } else { (0.0, 0.0) };
+        Self { n, c, d, iodine, xenon, source: STARTUP_SOURCE, pm, sm }
     }
 
     /// Advance by `dt` with reactivity `rho` (absolute, not pcm), using
@@ -117,7 +147,7 @@ impl Kinetics {
                 num += h * LAMBDA[i] * self.c[i] / k;
                 den -= h * LAMBDA[i] * h * BETA[i] / GEN_TIME / k;
             }
-            let n_new = (num / den).clamp(0.0, 1e3);
+            let n_new = (num / den).clamp(0.0, 1e4);
             for i in 0..6 {
                 self.c[i] = (self.c[i] + h * BETA[i] / GEN_TIME * n_new) / (1.0 + h * LAMBDA[i]);
             }
@@ -132,6 +162,15 @@ impl Kinetics {
         let dx = XE_GAMMA_X * phi + XE_LAMBDA_I * self.iodine - XE_LAMBDA_X * self.xenon - XE_SIGMA_PHI * phi * self.xenon;
         self.iodine = (self.iodine + dt * di).max(0.0);
         self.xenon = (self.xenon + dt * dx).max(0.0);
+        let dp = SM_GAMMA_PM * phi - SM_LAMBDA_PM * self.pm;
+        let ds = SM_LAMBDA_PM * self.pm - SM_SIGMA_PHI * phi * self.sm;
+        self.pm = (self.pm + dt * dp).max(0.0);
+        self.sm = (self.sm + dt * ds).max(0.0);
+    }
+
+    /// Samarium relative to equilibrium at rated power.
+    pub fn samarium_rel(&self) -> f64 {
+        self.sm / samarium_eq(1.0).1
     }
 
     /// Decay heat as a fraction of rated thermal power.
@@ -153,7 +192,10 @@ mod tests {
     fn saturation_fits() {
         assert!((t_sat(15.5) - 344.8).abs() < 4.0);
         assert!((t_sat(7.0) - 285.8).abs() < 3.0);
-        assert!((t_sat(0.1) - 99.6).abs() < 5.0);
+        assert!((t_sat(0.101_325) - 100.0).abs() < 0.2);
+        assert!((t_sat(0.5) - 151.8).abs() < 4.0);
+        assert!((p_sat(t_sat(0.3)) - 0.3).abs() < 1e-6);
+        assert!((t_sat(0.999) - t_sat(1.001)).abs() < 0.2);
         assert!((p_sat(t_sat(6.0)) - 6.0).abs() < 1e-6);
         assert!((h_fg(7.0) - 1.505e6).abs() < 0.08e6);
     }

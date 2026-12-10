@@ -1,6 +1,6 @@
 //! Site organisation displays: the emergency control centre, operations
 //! (maintenance plan, experiment schedule, budget, shift handover), the
-//! SMR-1 fuel cycle and refuelling outage, and the training/scenario panel.
+//! SBR-1 fuel cycle and refuelling outage, and the training/scenario panel.
 use eframe::egui::{self, RichText, Ui};
 use toksim_core::plant::maintenance::WoState;
 use toksim_core::scenario::{self, Kind, ObjKind};
@@ -236,7 +236,7 @@ pub fn operations(ui: &mut Ui, s: &Site, st: &mut St) {
     });
 }
 
-// ======================================================================== SMR-1 fuel cycle
+// ======================================================================== SBR-1 fuel cycle
 
 pub fn smr_fuel(ui: &mut Ui, s: &Site, st: &mut St) {
     let p = st.pal;
@@ -253,35 +253,37 @@ pub fn smr_fuel(ui: &mut Ui, s: &Site, st: &mut St) {
             "fuel",
             &[
                 ("Remaining".into(), format!("{:.0}", f.left()), "EFPD", grade(f.left(), 60.0, 30.0, true)),
-                ("Boron".into(), format!("{:.0}", s.smr.boron), "ppm", Lvl::Normal),
-                ("Diluted this cycle".into(), format!("{:.0}", f.diluted_ppm), "ppm", Lvl::Normal),
+                ("Rod pattern withdrawn".into(), format!("{:.0}", s.smr.rods.mean_out() * 100.0), "%", Lvl::Normal),
                 ("Burn-up reactivity".into(), format!("{:.0}", f.rho() - s.smr.fuel_ref), "pcm", Lvl::Normal),
                 ("Outages completed".into(), format!("{}", f.outages), "", Lvl::Normal),
             ],
         );
-        let mut auto = f.boron_auto;
-        if a.checkbox(&mut auto, "automatic boron letdown (rods in AUTO)").changed() {
-            st.smr(SmrCommand::BoronAuto(auto));
-        }
-        widgets::header(a, &p, "RESIDUAL HEAT REMOVAL / COOLDOWN");
+        widgets::header(a, &p, "SHUTDOWN COOLING / COOLDOWN");
+        let sdc = s.smr.eccs.rhr.iter().any(|r| r.running && r.mode == toksim_core::smr::RhrMode::Sdc);
         widgets::kv_table(
             a,
             &p,
             "rhr",
             &[
-                ("RHR".into(), (if s.smr.rhr { "IN SERVICE" } else { "standby" }).into(), "", Lvl::Normal),
-                ("RHR duty".into(), format!("{:.1}", s.smr.q_rhr / 1e6), "MW", Lvl::Normal),
-                ("Tavg".into(), format!("{:.0}", s.smr.v.t_avg), "C", Lvl::Normal),
-                ("RCS pressure".into(), format!("{:.2}", s.smr.v.p), "MPa", Lvl::Normal),
-                ("Dumps cooldown target".into(), s.smr.cooldown_target.map(|x| format!("{x:.0}")).unwrap_or("-".into()), "C", Lvl::Normal),
+                ("Shutdown cooling".into(), (if sdc { "IN SERVICE" } else { "standby" }).into(), "", Lvl::Normal),
+                ("Shutdown cooling duty".into(), format!("{:.1}", s.smr.eccs.q_sdc / 1e6), "MW", Lvl::Normal),
+                ("RPV water temperature".into(), format!("{:.0}", s.smr.t_w), "C", Lvl::Normal),
+                ("RPV pressure".into(), format!("{:.2}", s.smr.p), "MPa", Lvl::Normal),
+                ("Cooldown rate target".into(), s.smr.cooldown_target.map(|x| format!("{x:.0}")).unwrap_or("-".into()), "C/h", Lvl::Normal),
             ],
         );
         a.horizontal_wrapped(|ui| {
-            if ui.button(if s.smr.rhr { "STOP RHR" } else { "START RHR" }).clicked() {
-                st.smr(SmrCommand::Rhr(!s.smr.rhr));
+            if ui.button(if sdc { "STOP SHUTDOWN COOLING" } else { "SHUTDOWN COOLING ON RHR-A" }).clicked() {
+                if sdc {
+                    st.smr(SmrCommand::RhrPump(0, false));
+                    st.smr(SmrCommand::RhrLineup(0, toksim_core::smr::RhrMode::Standby));
+                } else {
+                    st.smr(SmrCommand::RhrLineup(0, toksim_core::smr::RhrMode::Sdc));
+                    st.smr(SmrCommand::RhrPump(0, true));
+                }
             }
-            if ui.button(if s.smr.cooldown_target.is_some() { "DUMPS TO TAVG MODE" } else { "DUMPS COOLDOWN 50 C/h" }).clicked() {
-                st.smr(SmrCommand::DumpCooldown(s.smr.cooldown_target.is_none()));
+            if ui.button(if s.smr.cooldown_target.is_some() { "STOP COOLDOWN" } else { "COOLDOWN 50 C/h ON THE BYPASS" }).clicked() {
+                st.smr(SmrCommand::Cooldown(if s.smr.cooldown_target.is_some() { None } else { Some(50.0) }));
             }
         });
         widgets::header(b, &p, "REFUELLING OUTAGE");
@@ -415,10 +417,11 @@ pub fn training(ui: &mut Ui, s: &Site, st: &mut St) {
     });
 }
 
-// ======================================================================== SMR-1 procedures
+// ======================================================================== SBR-1 procedures
 
 pub fn smr_procedures(ui: &mut Ui, s: &Site, st: &mut St) {
-    use toksim_core::smr::procedures::{SMR_PROCEDURES, find};
+    use toksim_core::smr::procedures::SMR_PROCEDURES;
+    let find = |id: &str| SMR_PROCEDURES.iter().find(|p| p.id == id);
     let p = st.pal;
     if find(&st.smr_proc_sel).is_none() {
         st.smr_proc_sel = SMR_PROCEDURES[0].id.into();
@@ -427,8 +430,8 @@ pub fn smr_procedures(ui: &mut Ui, s: &Site, st: &mut St) {
         let (a, b) = c.split_at_mut(1);
         let a = &mut a[0];
         let b = &mut b[0];
-        for kind in ["NORMAL", "EMERGENCY"] {
-            widgets::header(a, &p, &format!("SMR-1 {kind} PROCEDURES"));
+        for kind in ["NORMAL", "ABNORMAL", "EMERGENCY", "SEVERE ACCIDENT"] {
+            widgets::header(a, &p, &format!("SBR-1 {kind} PROCEDURES"));
             for pr in SMR_PROCEDURES.iter().filter(|x| x.kind == kind) {
                 if a.selectable_label(st.smr_proc_sel == pr.id, RichText::new(format!("{}  {}", pr.id, pr.title)).font(style::prop(12.0))).clicked() {
                     st.smr_proc_sel = pr.id.into();
@@ -451,7 +454,7 @@ pub fn smr_procedures(ui: &mut Ui, s: &Site, st: &mut St) {
                 });
             }
             b.add_space(4.0);
-            b.label(RichText::new("Step sign-offs are recorded in the SMR-1 log.").color(p.ink2).font(style::prop(11.0)));
+            b.label(RichText::new("Step sign-offs are recorded in the SBR-1 log.").color(p.ink2).font(style::prop(11.0)));
         }
     });
 }

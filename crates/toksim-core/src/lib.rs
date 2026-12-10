@@ -2,13 +2,16 @@
 //! TOKSIM simulation core: tokamak plasma, plant systems, control, protection and
 //! plant information functions.  Deterministic for a given seed and command
 //! sequence; no UI or audio dependencies.
+pub mod clock;
 pub mod collider;
 pub mod config;
 pub mod control;
 pub mod engine;
+pub mod geo;
 pub mod physics;
 pub mod plant;
 pub mod rng;
+pub mod rr;
 pub mod scenario;
 pub mod site;
 pub mod smr;

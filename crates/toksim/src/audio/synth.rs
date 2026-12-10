@@ -14,7 +14,7 @@ pub struct Ambient {
     pub gas: f32,
     pub hvac: f32,
     pub ups: f32,
-    /// SMR-1 heard from its control room: RCPs, turbine hall, steam lines
+    /// SBR-1 heard from its control room: RCPs, turbine hall, steam lines
     pub smr: f32,
     pub smr_steam: f32,
     /// collider: klystrons and cryo compressors

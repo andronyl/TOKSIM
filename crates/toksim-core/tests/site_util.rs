@@ -63,7 +63,7 @@ fn site_steady_state_is_quiet_and_balanced() {
     println!("alarms {:?}", u.alarms.alarms.keys().collect::<Vec<_>>());
     assert!((u.elec.f_filt - 50.0).abs() < 0.05);
     assert!(u.elec.p_load > 80.0 && u.elec.p_load < 200.0);
-    assert!(u.elec.p_smr > 45.0, "SMR-1 on line at full output");
+    assert!(u.elec.p_smr > 45.0, "SBR-1 on line at full output");
     assert!(u.elec.p_import > 0.0, "site imports from the grid");
     assert!(u.cryo.capacity >= u.cryo.demand_col + u.cryo.demand_tok, "cryoplant keeps up");
     assert!(s.col.sectors.iter().all(|x| x.temp < 2.0));
@@ -155,14 +155,14 @@ fn flywheel_buffers_pulses_and_without_it_smr1_trips() {
     s.advance(30.0);
     pulse(&mut s, 900.0);
     assert!(!s.tok.pulses.is_empty());
-    assert_eq!(s.smr.turbine, TurbineState::Online, "SMR-1 rides through a buffered pulse");
+    assert_eq!(s.smr.turbine, TurbineState::Online, "SBR-1 rides through a buffered pulse");
     assert_eq!(s.u.elec.smr_gen_trips, 0);
 
     let mut s = site();
     s.advance(30.0);
     util(&mut s, UtilCommand::FlywheelFail);
     pulse(&mut s, 900.0);
-    assert!(s.u.elec.smr_gen_trips >= 1, "unbuffered pulse trips SMR-1 on RoCoF");
+    assert!(s.u.elec.smr_gen_trips >= 1, "unbuffered pulse trips SBR-1 on RoCoF");
     assert!(s.smr.tripped, "reactor trip follows the turbine trip");
 
     // mitigated: governor blocked, RoCoF relay raised under a temporary modification
@@ -184,7 +184,7 @@ fn load_following_tracks_site_demand() {
     util(&mut s, UtilCommand::Dispatch(toksim_core::site::elec::Dispatch::LoadFollow));
     s.advance(1800.0);
     let want = (s.u.elec.p_load - 90.0).clamp(15.0, 50.0);
-    println!("load {:.1} smr {:.1} want {:.1}", s.u.elec.p_load, s.smr.p_e, want);
+    println!("load {:.1} smr {:.1} want {:.1} flow {:.2} aprm {:.1} bp {:.2} trip {} fo {} turb {:?} p {:.2}", s.u.elec.p_load, s.smr.p_e, want, s.smr.flow, s.smr.aprm(), s.smr.bp_pos, s.smr.tripped, s.smr.first_out, s.smr.turbine, s.smr.p);
     assert!((s.smr.p_e - want).abs() < 4.0);
     assert!(!s.smr.tripped);
 }
@@ -276,13 +276,13 @@ fn isotopes_are_produced_decay_corrected_and_targets_can_fail() {
     let shipped = s.u.iso.targets.iter().find(|x| x.pos == Position::Shipped).expect("shipped");
     assert!(shipped.delivered_gbq < shipped.eoi_gbq, "decay-corrected");
     assert!(s.u.iso.revenue > 0.0);
-    // failure in core raises SMR-1 coolant activity
+    // failure in core raises SBR-1 coolant activity
     s.command(SiteCommand::Util(UtilCommand::IsoLoad(1, toksim_core::site::isotopes::Product::Lu177)), &op(Desk::Smr, Role::Operator)).unwrap();
     s.advance(24.0 * 3600.0);
-    let before = s.smr.rcs_activity;
+    let before = s.smr.ext_activity;
     util(&mut s, UtilCommand::IsoFault(IsoFault::TargetFailure));
     s.advance(10.0);
-    assert!(s.smr.rcs_activity > before + 1.0);
+    assert!(s.smr.ext_activity > before + 1.0);
     util(&mut s, UtilCommand::IsoFault(IsoFault::HandlingIncident));
     s.advance(10.0);
     assert!(s.u.iso.hotcell_decon > 0.0);
@@ -292,13 +292,15 @@ fn isotopes_are_produced_decay_corrected_and_targets_can_fail() {
 #[test]
 fn heatwave_derates_smr1_and_the_cryoplant() {
     let mut s = site();
+    // August
+    s.tok.plant_time += 200.0 * 86400.0;
     s.advance(3600.0);
     let pe = s.smr.p_e;
     util(&mut s, UtilCommand::Event(SiteEvent::Heatwave(true)));
     s.advance(8.0 * 3600.0);
     println!("ambient {:.1} cw {:.1} smr {:.1} -> {:.1} cryo cap {:.0}", s.u.svc.weather.temp, s.u.svc.cw_temp, pe, s.smr.p_e, s.u.cryo.capacity);
     assert!(s.u.svc.cw_temp > 26.0);
-    assert!(s.smr.p_e < pe - 1.0, "SMR-1 output falls with warm cooling water");
+    assert!(s.smr.p_e < pe - 1.0, "SBR-1 output falls with warm cooling water");
     // legionella grows without biocide in warm water
     util(&mut s, UtilCommand::Biocide(false));
     s.advance(24.0 * 3600.0);
@@ -379,11 +381,11 @@ fn storms_cyber_floods_and_fires() {
     assert!(s.command(SiteCommand::Util(UtilCommand::ScadaRestore(Desk::Utilities)), &uo).is_err(), "forensics first");
     s.advance(610.0);
     s.command(SiteCommand::Util(UtilCommand::ScadaRestore(Desk::Utilities)), &uo).unwrap();
-    // flood with failed pumps reaches the SMR-1 AFW pumps
+    // flood with failed pumps reaches the SBR-1 AFW pumps
     util(&mut s, UtilCommand::PumpFail(Area::SmrBasement));
     util(&mut s, UtilCommand::Event(SiteEvent::Flood(true)));
     s.advance(3600.0);
-    assert!(s.smr.faults.contains(&toksim_core::smr::SmrMalfunction::MdafwFail));
+    assert!(s.smr.faults.contains(&toksim_core::smr::SmrMalfunction::HpcfFail));
     // a site fire: the brigade attends and puts it out
     util(&mut s, UtilCommand::SiteFire(SiteFireLoc::WasteStore));
     s.advance(40.0 * 60.0);
@@ -420,7 +422,7 @@ fn maintenance_plan_handover_and_schedule() {
     // handover
     s.command(SiteCommand::Util(UtilCommand::Handover("flywheel back after the bearing check".into())), &op(Desk::Smr, Role::Operator)).unwrap();
     let h = s.u.ops.handovers.last().unwrap();
-    assert!(h.text.contains("SMR-1") && h.text.contains("flywheel back"));
+    assert!(h.text.contains("SBR-1") && h.text.contains("flywheel back"));
     assert_eq!(h.team, "blue");
     // schedule and budget
     assert!(!s.u.ops.blocks.is_empty());
@@ -429,15 +431,12 @@ fn maintenance_plan_handover_and_schedule() {
 }
 
 #[test]
-fn smr1_burns_up_and_letdown_keeps_it_critical() {
+fn smr1_burns_up_and_stays_critical() {
     let mut s = site();
-    s.smr.command(toksim_core::smr::SmrCommand::RodMode(toksim_core::smr::RodMode::Auto), "t", Role::Supervisor).ok();
-    let b0 = s.smr.boron;
     let bu0 = s.smr.fuel.burnup;
-    // two days at full power, sped up by the fuel-cycle advance
     s.advance(2.0 * 3600.0);
     assert!(s.smr.fuel.burnup > bu0);
-    assert!(s.smr.boron <= b0);
+    assert_eq!(s.smr.boron, 0.0);
     assert!(!s.smr.tripped && s.smr.kin.n > 0.9);
 }
 

@@ -24,6 +24,9 @@ pub struct MetMast {
     pub rain: f64,
     /// storm: gusts and higher mean wind
     pub storm: bool,
+    /// gale from a typhoon or a winter storm: mean wind [m/s], 0 = none
+    #[serde(default)]
+    pub gale: f64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -33,17 +36,20 @@ pub enum SourceId {
     TritiumStack,
     HotCellStack,
     SnsStack,
+    /// SRR-1 research reactor stack (Ar-41)
+    RrStack,
 }
 
 impl SourceId {
-    pub const ALL: [SourceId; 5] = [SourceId::SmrStack, SourceId::LscStack, SourceId::TritiumStack, SourceId::HotCellStack, SourceId::SnsStack];
+    pub const ALL: [SourceId; 6] = [SourceId::SmrStack, SourceId::LscStack, SourceId::TritiumStack, SourceId::HotCellStack, SourceId::SnsStack, SourceId::RrStack];
     pub fn label(self) -> &'static str {
         match self {
-            SourceId::SmrStack => "SMR-1 vent stack",
+            SourceId::SmrStack => "SBR-1 vent stack",
             SourceId::LscStack => "LSC stack",
             SourceId::TritiumStack => "tritium facility stack",
             SourceId::HotCellStack => "hot cell stack",
             SourceId::SnsStack => "HSN-1 target station vent",
+            SourceId::RrStack => "SRR-1 research reactor stack",
         }
     }
     /// (x, y, effective height)
@@ -54,6 +60,7 @@ impl SourceId {
             SourceId::TritiumStack => (330.0, 60.0, 40.0),
             SourceId::HotCellStack => (-220.0, 330.0, 30.0),
             SourceId::SnsStack => (470.0, -520.0, 35.0),
+            SourceId::RrStack => (-560.0, -260.0, 30.0),
         }
     }
 }
@@ -180,7 +187,7 @@ impl Default for Environment {
             monitors.push(Monitor { tag: tag.into(), x, y, gamma: BACKGROUND_USV_H, air_t: 0.0, air_i: 0.0, ground: 0.0, dose: 0.0, int_t: 0.0, int_i: 0.0, failed: false });
         }
         Self {
-            met: MetMast { speed: 4.5, dir: 240.0, dir_target: 240.0, stability: 3, temp: 14.0, rain: 0.0, storm: false },
+            met: MetMast { speed: 8.0, dir: 310.0, dir_target: 310.0, stability: 3, temp: 3.0, rain: 0.0, storm: false, gale: 0.0 },
             monitors,
             releases: SourceId::ALL.iter().map(|&s| (s, Release::default())).collect(),
             samples: Vec::new(),
@@ -302,7 +309,7 @@ impl Environment {
         Ok(format!("sample S{id:04} ({}) taken at {}: result in {lab:.0} h", kind.label(), self.monitors[monitor].tag))
     }
 
-    pub fn step(&mut self, t: f64, hour: f64, weather_temp: f64, rain: f64, log: &mut EventLog) {
+    pub fn step(&mut self, t: f64, hour: f64, doy: f64, weather_temp: f64, rain: f64, log: &mut EventLog) {
         let dt = t - self.last;
         if dt < 1.0 {
             return;
@@ -312,11 +319,21 @@ impl Environment {
         // ---- met mast
         let m = &mut self.met;
         let day = (7.0..19.0).contains(&hour);
-        let mean = if m.storm { 14.0 } else if day { 5.0 } else { 3.0 };
-        m.speed += (mean - m.speed) * (dt / 1800.0) + self.rng.gauss(0.0, if m.storm { 1.2 } else { 0.15 }) * (dt / 10.0).sqrt();
-        m.speed = m.speed.clamp(0.5, 35.0);
+        let (pdir, pspeed) = super::climate::prevailing(doy, hour);
+        let mean = if m.gale > 0.0 {
+            m.gale
+        } else if m.storm {
+            pspeed.max(14.0)
+        } else {
+            pspeed * if day { 1.1 } else { 0.8 }
+        };
+        let gust = if m.gale > 0.0 { 2.0 } else if m.storm { 1.2 } else { 0.15 };
+        m.speed += (mean - m.speed) * (dt / 1800.0) + self.rng.gauss(0.0, gust) * (dt / 10.0).sqrt();
+        m.speed = m.speed.clamp(0.5, 50.0);
         if self.rng.chance(1.0 / 7200.0, dt) {
-            m.dir_target = (m.dir_target + self.rng.gauss(0.0, 35.0)).rem_euclid(360.0);
+            // wander, but drift back towards the seasonal wind
+            let back = (pdir - m.dir_target + 540.0).rem_euclid(360.0) - 180.0;
+            m.dir_target = (m.dir_target + 0.5 * back + self.rng.gauss(0.0, 30.0)).rem_euclid(360.0);
         }
         let mut d = (m.dir_target - m.dir + 540.0).rem_euclid(360.0) - 180.0;
         d = d.clamp(-dt * 0.05, dt * 0.05);

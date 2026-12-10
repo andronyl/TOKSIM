@@ -1,5 +1,5 @@
-//! The research site: the LSC tokamak, the HCR-18 collider and the SMR-1
-//! reactor on one 400 kV switchyard, one clock and one emergency organisation.
+//! The research site: the LSC tokamak, the HCR-18 collider and the SBR-1
+//! reactor on one 154 kV switchyard, one clock and one emergency organisation.
 //! Commands carry the identity of the operator who issued them (name, role,
 //! desk) so several workstations can share the site.
 //!
@@ -7,6 +7,7 @@
 //! electrical network, cryoplant, tritium facility, isotope production,
 //! cooling water and fire services, environmental monitoring, the emergency
 //! control centre and operations) lives in `Utilities`.
+pub mod climate;
 pub mod cryo;
 pub mod ecc;
 pub mod elec;
@@ -30,6 +31,7 @@ use crate::control::alarms::Priority;
 use crate::engine::info::{PaCall, Role};
 use crate::engine::{Command, Engine};
 use crate::scenario::ScenarioRun;
+use crate::rr::{ResearchReactor, RrCommand};
 use crate::smr::{Smr, SmrCommand};
 pub use util::{UtilCommand, Utilities};
 
@@ -46,19 +48,22 @@ pub enum Desk {
     Instructor,
     /// site utilities: electrical network, cryoplant, tritium, water, environment
     Utilities,
+    /// SRR-1 research reactor
+    ResearchReactor,
 }
 
 impl Desk {
-    pub const ALL: [Desk; 7] = [Desk::Supervisor, Desk::Tokamak, Desk::Collider, Desk::Experiments, Desk::Smr, Desk::Utilities, Desk::Instructor];
+    pub const ALL: [Desk; 8] = [Desk::Supervisor, Desk::Tokamak, Desk::Collider, Desk::Experiments, Desk::Smr, Desk::ResearchReactor, Desk::Utilities, Desk::Instructor];
     pub fn label(self) -> &'static str {
         match self {
             Desk::Supervisor => "SHIFT SUPERVISOR",
             Desk::Tokamak => "TOKAMAK DESK",
             Desk::Collider => "COLLIDER CONTROL",
             Desk::Experiments => "EXPERIMENTS",
-            Desk::Smr => "SMR-1 CONTROL",
+            Desk::Smr => "SBR-1 CONTROL",
             Desk::Instructor => "INSTRUCTOR",
             Desk::Utilities => "SITE UTILITIES",
+            Desk::ResearchReactor => "SRR-1 RESEARCH REACTOR",
         }
     }
     pub fn short(self) -> &'static str {
@@ -70,6 +75,7 @@ impl Desk {
             Desk::Smr => "SMR",
             Desk::Instructor => "INST",
             Desk::Utilities => "UTIL",
+            Desk::ResearchReactor => "SRR",
         }
     }
     pub fn parse(s: &str) -> Option<Desk> {
@@ -79,9 +85,10 @@ impl Desk {
             "tokamak" | "tok" => Desk::Tokamak,
             "collider" | "hcr" | "ccc" => Desk::Collider,
             "experiments" | "experiment" | "exp" => Desk::Experiments,
-            "smr" | "reactor" | "pwr" => Desk::Smr,
+            "smr" | "sbr" | "bwr" | "reactor" => Desk::Smr,
             "instructor" | "inst" => Desk::Instructor,
             "utilities" | "util" | "utility" | "elec" | "cryo" => Desk::Utilities,
+            "rr" | "srr" | "research" | "pool" => Desk::ResearchReactor,
             _ => return None,
         })
     }
@@ -110,6 +117,8 @@ pub enum SiteCommand {
     Smr(SmrCommand),
     /// site utilities, emergency control centre and operations
     Util(UtilCommand),
+    /// research reactor
+    Rr(RrCommand),
     /// intercom message; `to` = None for all desks; `team` restricts it to one team
     Chat {
         to: Option<Desk>,
@@ -131,6 +140,7 @@ impl SiteCommand {
             SiteCommand::Col(c) => c.describe(),
             SiteCommand::Smr(c) => c.describe(),
             SiteCommand::Util(c) => c.describe(),
+            SiteCommand::Rr(c) => c.describe(),
             SiteCommand::Chat { .. } => "intercom".into(),
             SiteCommand::Announce(t) => format!("PA: {t}"),
             SiteCommand::SiteGridLoss => "SITE LOSS OF OFF-SITE POWER".into(),
@@ -173,6 +183,9 @@ pub struct Site {
     /// shared site plant and organisation
     #[serde(default)]
     pub u: Utilities,
+    /// SRR-1 research reactor
+    #[serde(default)]
+    pub rr: ResearchReactor,
 }
 
 /// The parts of the site saved in `site.toksim` (the tokamak keeps its own
@@ -186,6 +199,8 @@ pub struct SiteRest {
     pub scenario: Option<ScenarioRun>,
     #[serde(default)]
     pub u: Utilities,
+    #[serde(default)]
+    pub rr: ResearchReactor,
 }
 
 impl Site {
@@ -195,14 +210,15 @@ impl Site {
         col.plant_time = tok.plant_time;
         smr.plant_time = tok.plant_time;
         {
-            let mut s = Self { tok, col, smr, comms: Comms::default(), scenario: None, u: Utilities::default() };
+            let mut s = Self { tok, col, smr, comms: Comms::default(), scenario: None, u: Utilities::default(), rr: ResearchReactor::new(seed ^ 0x7712) };
             s.u.post_load();
             s
         }
     }
 
     pub fn from_parts(tok: Engine, rest: SiteRest) -> Self {
-        let mut s = Self { tok, col: rest.col, smr: rest.smr, comms: rest.comms, scenario: rest.scenario, u: rest.u };
+        let mut s = Self { tok, col: rest.col, smr: rest.smr, comms: rest.comms, scenario: rest.scenario, u: rest.u, rr: rest.rr };
+        s.rr.post_load();
         s.u.post_load();
         s.col.post_load();
         s.smr.post_load();
@@ -210,7 +226,7 @@ impl Site {
     }
 
     pub fn split(self) -> (Engine, SiteRest) {
-        (self.tok, SiteRest { col: self.col, smr: self.smr, comms: self.comms, scenario: self.scenario, u: self.u })
+        (self.tok, SiteRest { col: self.col, smr: self.smr, comms: self.comms, scenario: self.scenario, u: self.u, rr: self.rr })
     }
 
     pub fn t(&self) -> f64 {
@@ -226,6 +242,7 @@ impl Site {
     pub fn post_load(&mut self) {
         self.col.post_load();
         self.smr.post_load();
+        self.rr.post_load();
         self.u.post_load();
     }
 
@@ -237,6 +254,7 @@ impl Site {
             col.step(col_grid);
             smr.step(smr_grid);
         });
+        self.rr_step();
         // scenario evaluation once per simulated second
         if self.scenario.as_ref().is_some_and(|r| r.finished.is_none() && self.tok.t - r.t0 - r.last_eval >= 1.0) {
             let mut run = self.scenario.take().unwrap();
@@ -283,14 +301,30 @@ impl Site {
         (["NORMAL", "ALERT", "SITE AREA EMERGENCY", "GENERAL EMERGENCY"][c as usize], c)
     }
 
+    /// Step the research reactor with its site supplies.
+    fn rr_step(&mut self) {
+        let f = self.u.elec.feeder(elec::FeederId::Isotopes);
+        self.rr.powered = f.closed && !self.u.elec.dead;
+        self.rr.cw_temp = self.u.svc.cw_temp;
+        self.rr.step();
+        for (prod, gbq) in std::mem::take(&mut self.rr.to_lab) {
+            let id = self.u.iso.receive(prod, gbq, self.tok.t);
+            self.u.log.add(self.tok.t, Severity::Info, "ISOTOPES", format!("T{id:04} {} from SRR-1 received ({gbq:.0} GBq)", prod.label()));
+        }
+        if (self.tok.t * 100.0).round() as u64 % 100 == 0 {
+            let fp = if self.rr.has(crate::rr::RrMalfunction::FuelFailure) { self.rr.kin.n * 2.0e4 } else { 0.0 };
+            self.u.env.set_release(env::SourceId::RrStack, env::Release { noble: self.rr.ar41_bq_s, iodine: fp, tritium: 0.0 });
+        }
+    }
+
     /// Emergency classification from the three plants alone.
     pub fn emergency_base(&self) -> (&'static str, u8) {
         let s = &self.smr;
-        if s.vessel_failed || s.cont.failed || self.boundary_dose() > 10.0 {
+        if s.sa.vessel_failed || s.cont.failed || s.sa.core_damage > 0.05 || self.boundary_dose() > 10.0 {
             ("GENERAL EMERGENCY", 3)
-        } else if s.core_damage > 0.01 || self.boundary_dose() > 1.0 || self.tok.v.offsite_dose > 0.5 {
+        } else if s.sa.core_damage > 0.01 || (!s.elec.bus_1e[0] && !s.elec.bus_1e[1]) || s.sa.uncovered > 0.01 || self.boundary_dose() > 1.0 || self.tok.v.offsite_dose > 0.5 {
             ("SITE AREA EMERGENCY", 2)
-        } else if s.si || s.clad_failed > 0.0 || self.col.v.o2_min < 19.5 || self.col.v.breach || self.tok.v.vault_dac > 10.0 || self.tok.vessel.breached {
+        } else if self.rr.level < 6.0 || self.rr.pool_activity > 500.0 || s.eccs.init || s.sa.clad_failed > 0.0 || s.counters.contains_key("atws") || s.cont.p_dw > crate::smr::DW_HI_P || self.col.v.o2_min < 19.5 || self.col.v.breach || self.tok.v.vault_dac > 10.0 || self.tok.vessel.breached {
             ("ALERT", 1)
         } else {
             ("NORMAL", 0)
@@ -305,6 +339,7 @@ impl Site {
             SiteCommand::Col(c) => all || op.desk == Desk::Collider || (op.desk == Desk::Experiments && c.is_experiment()),
             SiteCommand::Smr(_) => all || op.desk == Desk::Smr,
             SiteCommand::Util(c) => c.desk_ok(op.desk),
+            SiteCommand::Rr(_) => all || op.desk == Desk::ResearchReactor,
             SiteCommand::Chat { .. } => true,
             SiteCommand::Announce(_) => op.desk == Desk::Supervisor || op.desk == Desk::Instructor || op.role.rank() >= Role::Supervisor.rank(),
             SiteCommand::SiteGridLoss | SiteCommand::SiteGridRestore => op.role == Role::Instructor,
@@ -326,6 +361,7 @@ impl Site {
             SiteCommand::Col(c) => self.col.command(c, &op.name, op.role),
             SiteCommand::Smr(c) => self.smr.command(c, &op.name, op.role),
             SiteCommand::Util(c) => self.util_command(c, op),
+            SiteCommand::Rr(c) => self.rr.command(c, &op.name, op.role),
             SiteCommand::Chat { to, text, team } => {
                 let text = text.trim().chars().take(400).collect::<String>();
                 if text.is_empty() {
@@ -353,12 +389,12 @@ impl Site {
             }
             SiteCommand::SiteGridLoss => {
                 self.tok.inject_malfunction(crate::engine::safety::Malfunction::Grid);
-                Ok("site 400 kV grid disconnected".into())
+                Ok("site 154 kV grid disconnected".into())
             }
             SiteCommand::SiteGridRestore => {
                 self.tok.faults.remove(&crate::engine::safety::Malfunction::Grid);
                 self.tok.elec.grid = true;
-                Ok("site 400 kV grid restored".into())
+                Ok("site 154 kV grid restored".into())
             }
         }
     }

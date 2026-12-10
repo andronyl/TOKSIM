@@ -1,93 +1,91 @@
-//! SMR-1 fuel cycle: burn-up, boron letdown and the refuelling outage.
+//! SBR-1 fuel cycle: burn-up and the refuelling outage.
 use serde::{Deserialize, Serialize};
 
-/// reactivity consumed by burn-up over a full cycle [pcm]
+/// Reactivity consumed by burn-up over a full cycle [pcm].
 pub const BURN_PCM: f64 = 8400.0;
-pub const CYCLE_EFPD: f64 = 540.0;
-/// fuel assemblies moved in a reload (a third of the core)
-pub const RELOAD_MOVES: u32 = 19;
+/// Cycle length [effective full-power days].
+pub const CYCLE_EFPD: f64 = 400.0;
+/// Fuel bundles moved in a reload.
+pub const RELOAD_MOVES: u32 = 24;
 
+/// Steps of the refuelling outage.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum OutageStep {
-    /// reactor shut down, turbine off line
+    /// reactor shut down (mode switch SHUTDOWN), turbine off line
     Shutdown,
-    /// borate to the refuelling concentration (2000 ppm)
-    Borate,
-    /// cool down to RHR entry conditions (below 177 C and 3 MPa)
+    /// cool down through the bypass to shutdown cooling entry
     Cooldown,
-    /// residual heat removal in service, cool to below 60 C
+    /// shutdown cooling, below 60 C
     Rhr,
-    /// depressurise, vent and remove the vessel head
+    /// head off, reactor well flooded
     Vent,
     /// fuel moves
     Refuel,
-    /// head on, fill and vent the RCS
+    /// head on, vessel filled: ends in cold shutdown
     Reassemble,
-    /// heat up with the RCPs to hot standby
-    HeatUp,
 }
 
 impl OutageStep {
-    pub const ALL: [OutageStep; 8] = [
-        OutageStep::Shutdown,
-        OutageStep::Borate,
-        OutageStep::Cooldown,
-        OutageStep::Rhr,
-        OutageStep::Vent,
-        OutageStep::Refuel,
-        OutageStep::Reassemble,
-        OutageStep::HeatUp,
-    ];
+    /// Steps in order.
+    pub const ALL: [OutageStep; 6] = [OutageStep::Shutdown, OutageStep::Cooldown, OutageStep::Rhr, OutageStep::Vent, OutageStep::Refuel, OutageStep::Reassemble];
+    /// Description.
     pub fn label(self) -> &'static str {
         match self {
-            OutageStep::Shutdown => "Shut down the reactor and take the turbine off line",
-            OutageStep::Borate => "Borate the RCS to 2000 ppm",
-            OutageStep::Cooldown => "Cool down below 177 C and 3 MPa",
-            OutageStep::Rhr => "Place RHR in service, cool below 60 C",
-            OutageStep::Vent => "Depressurise, vent and remove the vessel head",
-            OutageStep::Refuel => "Refuel: move 19 assemblies",
-            OutageStep::Reassemble => "Head on, fill and vent the RCS",
-            OutageStep::HeatUp => "Heat up to hot standby (291 C, 15.5 MPa)",
+            OutageStep::Shutdown => "Shut down the reactor (mode switch SHUTDOWN) and take the turbine off line",
+            OutageStep::Cooldown => "Cool down below 150 C and 0.9 MPa",
+            OutageStep::Rhr => "Place RHR shutdown cooling in service, cool below 60 C",
+            OutageStep::Vent => "Remove the vessel head and flood the reactor well",
+            OutageStep::Refuel => "Refuel: move 24 bundles",
+            OutageStep::Reassemble => "Head on, fill the vessel: cold shutdown",
         }
     }
+    /// Following step.
     pub fn next(self) -> Option<OutageStep> {
         let i = Self::ALL.iter().position(|s| *s == self)?;
         Self::ALL.get(i + 1).copied()
     }
 }
 
+/// An outage in progress.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Outage {
+    /// current step
     pub step: OutageStep,
+    /// outage start [s]
     pub started: f64,
+    /// step start [s]
     pub step_started: f64,
+    /// fuel moves done
     pub moves: u32,
 }
 
+/// Fuel cycle state.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct FuelCycle {
+    /// cycle number
     pub cycle: u32,
     /// effective full-power days into the cycle
     pub burnup: f64,
+    /// cycle length [EFPD]
     pub cycle_len: f64,
-    /// automatic boron letdown (routine dilution) when rods are in AUTO
-    pub boron_auto: bool,
-    pub diluted_ppm: f64,
+    /// outage in progress
     pub outage: Option<Outage>,
+    /// outages completed in the simulation
     pub outages: u32,
 }
 
 impl Default for FuelCycle {
     fn default() -> Self {
-        Self { cycle: 14, burnup: 120.0, cycle_len: CYCLE_EFPD, boron_auto: true, diluted_ppm: 0.0, outage: None, outages: 0 }
+        Self { cycle: 9, burnup: 120.0, cycle_len: CYCLE_EFPD, outage: None, outages: 0 }
     }
 }
 
 impl FuelCycle {
-    /// burn-up reactivity relative to the reference (start of the simulated plant)
+    /// Burn-up reactivity [pcm].
     pub fn rho(&self) -> f64 {
         -BURN_PCM * self.burnup / self.cycle_len
     }
+    /// EFPD left in the cycle.
     pub fn left(&self) -> f64 {
         self.cycle_len - self.burnup
     }

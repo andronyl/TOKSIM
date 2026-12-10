@@ -521,7 +521,7 @@ pub fn electrical(ui: &mut Ui, e: &Engine, st: &mut St) {
     c.text(
         120.0,
         20.0,
-        &format!("400 kV GRID  {}", if el.grid { "CONNECTED" } else { "LOST" }),
+        &format!("154 kV GRID  {}", if el.grid { "CONNECTED" } else { "LOST" }),
         12.0,
         if el.grid { p.ink } else { style::EMERG },
         egui::Align2::CENTER_TOP,

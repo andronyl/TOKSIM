@@ -34,6 +34,8 @@ pub struct Settings {
     pub host_port: u16,
     pub speed: f64,
     pub scenario: String,
+    /// display language code (en, ja, pseudo)
+    pub lang: String,
 }
 
 impl Default for Settings {
@@ -52,6 +54,7 @@ impl Default for Settings {
             host_port: crate::net::DEFAULT_PORT,
             speed: 1.0,
             scenario: toksim_core::scenario::SCENARIO_TOKAMAK.into(),
+            lang: "en".into(),
         }
     }
 }
@@ -123,6 +126,8 @@ pub struct Shell {
 
 impl Shell {
     pub fn new(ctx: &egui::Context, settings: Settings, station: Option<TokApp>) -> Self {
+        crate::i18n::install_fonts(ctx);
+        crate::i18n::set_lang(crate::i18n::Lang::parse(&settings.lang).unwrap_or_default());
         style::apply(ctx, settings.theme());
         ctx.set_zoom_factor(settings.ui_scale);
         let screen = match station {
@@ -187,7 +192,7 @@ impl Shell {
             ui.vertical_centered(|ui| {
                 ui.label(RichText::new("TOKSIM").font(style::prop(40.0)).strong());
                 ui.label(RichText::new("RESEARCH SITE SIMULATOR").font(style::prop(15.0)).color(p.ink2));
-                ui.label(RichText::new("LSC-1 tokamak   HCR-18 collider   SMR-1 reactor   site utilities").font(style::mono(12.0)).color(p.ink2));
+                ui.label(RichText::new("LSC-1 tokamak   HCR-18 collider   SBR-1 reactor   site utilities").font(style::mono(12.0)).color(p.ink2));
                 ui.label(RichText::new(format!("version {}", toksim_core::VERSION)).font(style::mono(10.5)).color(p.ink2));
                 ui.add_space(20.0);
             });
@@ -324,6 +329,16 @@ impl Shell {
                 }
                 Page::Settings => {
                     egui::Grid::new("settings").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                        ui.label("language / 言語");
+                        ui.horizontal(|ui| {
+                            for l in crate::i18n::Lang::ALL {
+                                if ui.selectable_label(crate::i18n::lang() == l, l.label()).clicked() {
+                                    crate::i18n::set_lang(l);
+                                    set.lang = l.code().into();
+                                }
+                            }
+                        });
+                        ui.end_row();
                         ui.label("interface scale");
                         if ui.add(egui::Slider::new(&mut set.ui_scale, 0.7..=2.0).step_by(0.05)).changed() {
                             ui.ctx().set_zoom_factor(set.ui_scale);
