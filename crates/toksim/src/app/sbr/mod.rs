@@ -68,7 +68,7 @@ pub(super) fn lamp(ui: &mut Ui, on: bool, label: &str) {
 fn level_lvl(l: f64) -> Lvl {
     if !l.is_finite() {
         Lvl::Med
-    } else if l < L1 || l > L8 {
+    } else if !(L1..=L8).contains(&l) {
         Lvl::Emerg
     } else if l < L2 {
         Lvl::High
@@ -172,7 +172,7 @@ pub fn overview(ui: &mut Ui, s: &Smr, st: &mut St) {
         110.0,
         &t!("TURBINE-GENERATOR"),
         &[
-            (t!(&v.turbine.map(|t| t.label()).unwrap_or("-").to_string()), Lvl::Normal),
+            (t!(v.turbine.map(|t| t.label()).unwrap_or("-")), Lvl::Normal),
             (tf!("{:5.1} MWe  {:4.0} rpm", v.p_e, v.turb_speed), Lvl::Normal),
             (tf!("load set {:4.1} MWe", v.load_sp), Lvl::Normal),
         ],
@@ -214,7 +214,19 @@ pub fn overview(ui: &mut Ui, s: &Smr, st: &mut St) {
             (tf!("RCIC {:4.1}  HPCF {:4.1} kg/s", v.rcic, v.hpcf), Lvl::Normal),
             (tf!("LPCI {:4.1}  CS {:4.1} kg/s", v.rhr_flow.iter().sum::<f64>(), v.cs), Lvl::Normal),
             (tf!("alternative injection {:4.1} kg/s", v.alt_inj), Lvl::Normal),
-            (tf!("ADS {}", t!(if v.ads { "ACTUATED" } else if v.ads_inhibit { "INHIBITED" } else { "ready" })), if v.ads { Lvl::High } else { Lvl::Normal }),
+            (
+                tf!(
+                    "ADS {}",
+                    t!(if v.ads {
+                        "ACTUATED"
+                    } else if v.ads_inhibit {
+                        "INHIBITED"
+                    } else {
+                        "ready"
+                    })
+                ),
+                if v.ads { Lvl::High } else { Lvl::Normal },
+            ),
         ],
         Some(Disp::SmrEccs),
     );
@@ -225,8 +237,14 @@ pub fn overview(ui: &mut Ui, s: &Smr, st: &mut St) {
         80.0,
         &t!("ELECTRICAL"),
         &[
-            (tf!("grid {}  6.9 kV {}", t!(if v.grid { "on" } else { "OFF" }), t!(if v.bus_n { "on" } else { "OFF" })), if v.bus_n { Lvl::Normal } else { Lvl::High }),
-            (tf!("div I {}  div II {}", t!(if v.bus_1e[0] { "on" } else { "OFF" }), t!(if v.bus_1e[1] { "on" } else { "OFF" })), if v.bus_1e.iter().all(|b| !*b) { Lvl::Emerg } else { Lvl::Normal }),
+            (
+                tf!("grid {}  6.9 kV {}", t!(if v.grid { "on" } else { "OFF" }), t!(if v.bus_n { "on" } else { "OFF" })),
+                if v.bus_n { Lvl::Normal } else { Lvl::High },
+            ),
+            (
+                tf!("div I {}  div II {}", t!(if v.bus_1e[0] { "on" } else { "OFF" }), t!(if v.bus_1e[1] { "on" } else { "OFF" })),
+                if v.bus_1e.iter().all(|b| !*b) { Lvl::Emerg } else { Lvl::Normal },
+            ),
             (tf!("battery {:3.0} %", v.battery * 100.0), g(v.battery, 0.4, 0.15, true)),
         ],
         Some(Disp::SmrElectrical),
@@ -250,16 +268,24 @@ impl ViewExt for toksim_core::smr::SmrView {
 pub fn annunciator(ui: &mut Ui, s: &Smr, st: &mut St) {
     let p = st.pal;
     ui.horizontal(|ui| {
-        for (txt, c) in [("SILENCE", SmrCommand::AnnSilence), ("ACKNOWLEDGE", SmrCommand::AnnAck), ("RESET", SmrCommand::AnnReset), ("LAMP TEST", SmrCommand::AnnTest)] {
+        for (txt, c) in
+            [("SILENCE", SmrCommand::AnnSilence), ("ACKNOWLEDGE", SmrCommand::AnnAck), ("RESET", SmrCommand::AnnReset), ("LAMP TEST", SmrCommand::AnnTest)]
+        {
             if ui.add(egui::Button::new(RichText::new(t!(txt)).font(style::mono(12.5)).strong()).min_size(Vec2::new(120.0, 28.0))).clicked() {
                 st.smr(c);
             }
         }
         let (lit, alert) = s.ann.count();
-        ui.label(RichText::new(tf!("windows lit {}   alerting {}   chime {}", lit, alert, t!(if s.ann.bell { "SOUNDING" } else { "-" }))).font(style::mono(11.5)));
+        ui.label(
+            RichText::new(tf!("windows lit {}   alerting {}   chime {}", lit, alert, t!(if s.ann.bell { "SOUNDING" } else { "-" }))).font(style::mono(11.5)),
+        );
     });
     ui.horizontal(|ui| {
-        for (c, label) in [(Color32::from_rgb(0xE8, 0x2A, 0x22), "major fault (重故障)"), (Color32::from_rgb(0xF0, 0xA8, 0x20), "minor fault (軽故障)"), (Color32::from_rgb(0xF4, 0xF0, 0xDC), "status")] {
+        for (c, label) in [
+            (Color32::from_rgb(0xE8, 0x2A, 0x22), "major fault (重故障)"),
+            (Color32::from_rgb(0xF0, 0xA8, 0x20), "minor fault (軽故障)"),
+            (Color32::from_rgb(0xF4, 0xF0, 0xDC), "status"),
+        ] {
             let (r, _) = ui.allocate_exact_size(Vec2::new(18.0, 12.0), Sense::hover());
             ui.painter().rect_filled(r, 1.0, c);
             ui.label(RichText::new(t!(label)).font(style::prop(10.5)).color(p.ink2));

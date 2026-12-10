@@ -270,7 +270,18 @@ pub struct Rods {
 impl Rods {
     /// Rods at a pattern.
     pub fn at(pos: [f64; N_GROUPS]) -> Self {
-        Self { pos, selected: 0, rwm_bypass: false, insert_errors: 0, ari: false, sdv: 0.0, sdv_drain: true, accum_ok: true, crd_pump: true, driving_in: Vec::new() }
+        Self {
+            pos,
+            selected: 0,
+            rwm_bypass: false,
+            insert_errors: 0,
+            ari: false,
+            sdv: 0.0,
+            sdv_drain: true,
+            accum_ok: true,
+            crd_pump: true,
+            driving_in: Vec::new(),
+        }
     }
     /// Mean withdrawal 0..1.
     pub fn mean_out(&self) -> f64 {
@@ -316,7 +327,19 @@ pub struct RpsFlags {
 impl RpsFlags {
     /// Any scram signal.
     pub fn any(&self) -> bool {
-        self.aprm_hi || self.aprm_setdown || self.irm_hihi || self.p_hi || self.level_lo || self.msiv || self.tsv || self.dw_p || self.sdv || self.oprm || self.mode_sd || self.seismic || self.manual
+        self.aprm_hi
+            || self.aprm_setdown
+            || self.irm_hihi
+            || self.p_hi
+            || self.level_lo
+            || self.msiv
+            || self.tsv
+            || self.dw_p
+            || self.sdv
+            || self.oprm
+            || self.mode_sd
+            || self.seismic
+            || self.manual
     }
 }
 

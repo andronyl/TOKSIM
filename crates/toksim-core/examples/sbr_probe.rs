@@ -4,7 +4,29 @@ use toksim_core::smr::*;
 fn show(s: &Smr, tag: &str) {
     println!(
         "{tag:>10} t={:7.1} n={:.4} q={:6.1}MW p={:.3} lvl={:+.2} void={:.3} osc={:+.4} flow={:.3} fw={:5.1} st={:5.1} tcv={:.3} bp={:.3} pe={:5.1} tf={:5.0} tw={:5.1} rho={:+7.1} srv={:.1} trip={} fo={} mode={:?} pool={:.1} pdw={:.4} mcpr={:.2}",
-        s.t, s.kin.n, s.q_core() / 1e6, s.p, s.level, s.void, s.osc.0, s.flow, s.w_fw, s.w_steam.total(), s.tv, s.bp_pos, s.p_e, s.t_fuel, s.t_w, s.rho_pcm, s.w_steam.srv, s.tripped, s.first_out, s.mode, s.cont.pool_t, s.cont.p_dw, s.limits().0
+        s.t,
+        s.kin.n,
+        s.q_core() / 1e6,
+        s.p,
+        s.level,
+        s.void,
+        s.osc.0,
+        s.flow,
+        s.w_fw,
+        s.w_steam.total(),
+        s.tv,
+        s.bp_pos,
+        s.p_e,
+        s.t_fuel,
+        s.t_w,
+        s.rho_pcm,
+        s.w_steam.srv,
+        s.tripped,
+        s.first_out,
+        s.mode,
+        s.cont.pool_t,
+        s.cont.p_dw,
+        s.limits().0
     );
 }
 
@@ -78,7 +100,17 @@ fn main() {
                     s.step(false);
                 }
                 show(&s, "melt");
-                println!("   dc={} batt={:.2} srv={:?} msiv={:?} alt={:.1} lvl={:.2} edg={:?} bus={:?}", s.elec.dc, s.elec.battery, s.srv.iter().map(|x| x.open).collect::<Vec<_>>(), s.msiv, s.eccs.w_alt, s.level, s.elec.edg, s.elec.bus_1e);
+                println!(
+                    "   dc={} batt={:.2} srv={:?} msiv={:?} alt={:.1} lvl={:.2} edg={:?} bus={:?}",
+                    s.elec.dc,
+                    s.elec.battery,
+                    s.srv.iter().map(|x| x.open).collect::<Vec<_>>(),
+                    s.msiv,
+                    s.eccs.w_alt,
+                    s.level,
+                    s.elec.edg,
+                    s.elec.bus_1e
+                );
             }
         }
         "hsb" => {

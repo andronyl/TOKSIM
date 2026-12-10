@@ -3,7 +3,19 @@ use toksim_core::engine::info::Role;
 use toksim_core::rr::*;
 
 fn show(r: &ResearchReactor, tag: &str) {
-    println!("{tag:>8} t={:7.2} P={:10.3} kW rho={:+6.3}$ Tf={:6.1} Tp={:5.1} lvl={:4.2} rods={:?} per={:8.1} scram={} {}", r.t, r.power_mw() * 1e3, r.rho, r.t_fuel, r.t_pool, r.level, r.rods.map(|x| (x * 100.0).round()), r.v.period, r.scrammed, r.scram_why);
+    println!(
+        "{tag:>8} t={:7.2} P={:10.3} kW rho={:+6.3}$ Tf={:6.1} Tp={:5.1} lvl={:4.2} rods={:?} per={:8.1} scram={} {}",
+        r.t,
+        r.power_mw() * 1e3,
+        r.rho,
+        r.t_fuel,
+        r.t_pool,
+        r.level,
+        r.rods.map(|x| (x * 100.0).round()),
+        r.v.period,
+        r.scrammed,
+        r.scram_why
+    );
 }
 
 fn main() {

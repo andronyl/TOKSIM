@@ -177,7 +177,8 @@ impl Dem {
         let fy = ((y - self.y0) / self.cell).clamp(0.0, (self.ny - 1) as f64);
         let (i, j) = (fx.floor() as usize, fy.floor() as usize);
         let (u, v) = (fx - i as f64, fy - j as f64);
-        let h = self.raw(i, j) * (1.0 - u) * (1.0 - v) + self.raw(i + 1, j) * u * (1.0 - v) + self.raw(i, j + 1) * (1.0 - u) * v + self.raw(i + 1, j + 1) * u * v;
+        let h =
+            self.raw(i, j) * (1.0 - u) * (1.0 - v) + self.raw(i + 1, j) * u * (1.0 - v) + self.raw(i, j + 1) * (1.0 - u) * v + self.raw(i + 1, j + 1) * u * v;
         let d = dist_to_site(x, y);
         if d < 1600.0 {
             let w = ((1600.0 - d) / 500.0).clamp(0.0, 1.0);
@@ -241,7 +242,14 @@ impl Geo {
             match f[0] {
                 "P" if f.len() >= 7 => {
                     if let Some(kind) = PlaceKind::parse(f[1]) {
-                        g.places.push(Place { kind, x: f[2].parse().unwrap_or(0.0), y: f[3].parse().unwrap_or(0.0), n: f[4].parse().unwrap_or(0), en: f[5].into(), ja: f[6].into() });
+                        g.places.push(Place {
+                            kind,
+                            x: f[2].parse().unwrap_or(0.0),
+                            y: f[3].parse().unwrap_or(0.0),
+                            n: f[4].parse().unwrap_or(0),
+                            en: f[5].into(),
+                            ja: f[6].into(),
+                        });
                     }
                 }
                 "C" if f.len() >= 2 => g.coast.push(f[1].split(' ').filter_map(pt).collect()),
@@ -264,7 +272,11 @@ impl Geo {
                     let reference = if f[4] == "-" { String::new() } else { f[4].into() };
                     g.edges.push(Edge { a, b, class, reference, name: f.get(6).unwrap_or(&"").to_string(), pts, len, min_elev: 0.0, max_elev: 0.0 });
                 }
-                "F" if f.len() >= 3 => g.ferries.push(FerryRoute { name: f[1].split('|').next().unwrap_or("").into(), ja: f[1].split('|').nth(1).unwrap_or("").into(), pts: f[2].split(' ').filter_map(pt).collect() }),
+                "F" if f.len() >= 3 => g.ferries.push(FerryRoute {
+                    name: f[1].split('|').next().unwrap_or("").into(),
+                    ja: f[1].split('|').nth(1).unwrap_or("").into(),
+                    pts: f[2].split(' ').filter_map(pt).collect(),
+                }),
                 _ => {}
             }
         }

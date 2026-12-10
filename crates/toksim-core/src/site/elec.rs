@@ -391,7 +391,12 @@ impl SiteGrid {
                 f.tripped_by = Some("island scheme".into());
                 shed.push(f.id.tag());
             }
-            log.add(t, Severity::Alarm, "SITE ELEC", format!("154 kV LOST - site islanded on SBR-1 ({:.0} MWe); island scheme shed {}", smr.p_e, shed.join(" ")));
+            log.add(
+                t,
+                Severity::Alarm,
+                "SITE ELEC",
+                format!("154 kV LOST - site islanded on SBR-1 ({:.0} MWe); island scheme shed {}", smr.p_e, shed.join(" ")),
+            );
         } else {
             self.dead = true;
             self.island = false;
@@ -593,7 +598,12 @@ impl SiteGrid {
                     if !shed.is_empty() {
                         self.ufls_done = self.ufls_done.max(stage);
                         self.ufls_events += 1;
-                        log.add(t, Severity::Alarm, "SITE ELEC", format!("UNDER-FREQUENCY LOAD SHEDDING stage {stage} at {:.2} Hz: {}", self.f_filt, shed.join(" ")));
+                        log.add(
+                            t,
+                            Severity::Alarm,
+                            "SITE ELEC",
+                            format!("UNDER-FREQUENCY LOAD SHEDDING stage {stage} at {:.2} Hz: {}", self.f_filt, shed.join(" ")),
+                        );
                     }
                 }
             }

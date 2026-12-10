@@ -184,7 +184,19 @@ fn load_following_tracks_site_demand() {
     util(&mut s, UtilCommand::Dispatch(toksim_core::site::elec::Dispatch::LoadFollow));
     s.advance(1800.0);
     let want = (s.u.elec.p_load - 90.0).clamp(15.0, 50.0);
-    println!("load {:.1} smr {:.1} want {:.1} flow {:.2} aprm {:.1} bp {:.2} trip {} fo {} turb {:?} p {:.2}", s.u.elec.p_load, s.smr.p_e, want, s.smr.flow, s.smr.aprm(), s.smr.bp_pos, s.smr.tripped, s.smr.first_out, s.smr.turbine, s.smr.p);
+    println!(
+        "load {:.1} smr {:.1} want {:.1} flow {:.2} aprm {:.1} bp {:.2} trip {} fo {} turb {:?} p {:.2}",
+        s.u.elec.p_load,
+        s.smr.p_e,
+        want,
+        s.smr.flow,
+        s.smr.aprm(),
+        s.smr.bp_pos,
+        s.smr.tripped,
+        s.smr.first_out,
+        s.smr.turbine,
+        s.smr.p
+    );
     assert!((s.smr.p_e - want).abs() < 4.0);
     assert!(!s.smr.tripped);
 }
@@ -199,7 +211,10 @@ fn cryoplant_deficit_forces_a_choice() {
     util(&mut s, UtilCommand::CompStop(3));
     util(&mut s, UtilCommand::CryoPriority(CryoPriority::Tokamak));
     s.advance(1200.0);
-    println!("cap {:.0} dcol {:.0} dtok {:.0} sector T {:.2} tf {:.2}", s.u.cryo.capacity, s.u.cryo.demand_col, s.u.cryo.demand_tok, s.col.sectors[0].temp, s.tok.mag.tf_temp);
+    println!(
+        "cap {:.0} dcol {:.0} dtok {:.0} sector T {:.2} tf {:.2}",
+        s.u.cryo.capacity, s.u.cryo.demand_col, s.u.cryo.demand_tok, s.col.sectors[0].temp, s.tok.mag.tf_temp
+    );
     assert!(s.u.cryo.capacity < s.u.cryo.demand_col + s.u.cryo.demand_tok);
     assert!(s.col.sectors.iter().any(|x| x.temp > 2.0), "collider warms when the tokamak is protected");
     assert!(s.tok.mag.tf_temp < 4.7, "tokamak protected");
@@ -415,7 +430,8 @@ fn maintenance_plan_handover_and_schedule() {
     let id = s.u.ops.jobs[0].id;
     assert!(s.command(SiteCommand::Util(UtilCommand::ReleaseJob(id)), &ss).is_err(), "KY first");
     use toksim_core::site::practice::Hazard;
-    s.command(SiteCommand::Util(UtilCommand::Ky(id, vec![Hazard::Pinch, Hazard::HeavyLift, Hazard::Electrical], "lock out the MG, sling checked".into())), &ss).unwrap();
+    s.command(SiteCommand::Util(UtilCommand::Ky(id, vec![Hazard::Pinch, Hazard::HeavyLift, Hazard::Electrical], "lock out the MG, sling checked".into())), &ss)
+        .unwrap();
     s.command(SiteCommand::Util(UtilCommand::ReleaseJob(id)), &ss).unwrap();
     s.advance(600.0);
     assert_eq!(s.u.ops.jobs[0].state, toksim_core::plant::maintenance::WoState::Released, "waits for the flywheel to be released");

@@ -2,10 +2,10 @@
 use eframe::egui::{RichText, Ui};
 use toksim_core::smr::{L1, L1_5, L2, L3, L4, L7, L8, Smr, SmrCommand, TurbineState, ValveMode};
 
+use super::super::St;
 use super::super::chart::{PenKind::*, StripOpts};
 use super::super::style;
 use super::super::widgets::{self, Lvl, grade};
-use super::super::St;
 use super::{btn, cols2, lamp, level_lvl, pc, trend};
 use crate::i18n::{t, tf};
 
@@ -27,7 +27,20 @@ pub fn rpv(ui: &mut Ui, s: &Smr, st: &mut St) {
             (t!("CRD flow"), format!("{:4.1}", v.crd), "kg/s", Lvl::Normal),
         ];
         widgets::kv_table(a, &p, "sbr_rpv", &rows);
-        a.label(RichText::new(tf!("level set points: L8 {:.1}  L7 {:.1}  L4 {:.2}  L3 {:.2}  L2 {:.1}  L1.5 {:.1}  L1 {:.1} m above the top of the fuel", L8, L7, L4, L3, L2, L1_5, L1)).font(style::mono(9.5)).color(p.ink2));
+        a.label(
+            RichText::new(tf!(
+                "level set points: L8 {:.1}  L7 {:.1}  L4 {:.2}  L3 {:.2}  L2 {:.1}  L1.5 {:.1}  L1 {:.1} m above the top of the fuel",
+                L8,
+                L7,
+                L4,
+                L3,
+                L2,
+                L1_5,
+                L1
+            ))
+            .font(style::mono(9.5))
+            .color(p.ink2),
+        );
         a.horizontal(|ui| {
             let hv = s.head_vent;
             if ui.selectable_label(hv, t!(if hv { "HEAD VENT OPEN" } else { "head vent closed" })).clicked() {
@@ -120,7 +133,13 @@ pub fn rpv(ui: &mut Ui, s: &Smr, st: &mut St) {
             }
         });
     });
-    trend(ui, s, st, &[pc("level", "level m", Series(0)), pc("p", "pressure MPa", Series(1)), pc("fw_flow", "feed kg/s", Series(2)), pc("steam", "steam kg/s", Series(3))], &StripOpts { height: 170.0, ..Default::default() });
+    trend(
+        ui,
+        s,
+        st,
+        &[pc("level", "level m", Series(0)), pc("p", "pressure MPa", Series(1)), pc("fw_flow", "feed kg/s", Series(2)), pc("steam", "steam kg/s", Series(3))],
+        &StripOpts { height: 170.0, ..Default::default() },
+    );
 }
 
 /// Main steam, SRVs, ADS and the turbine-generator.
@@ -140,7 +159,18 @@ pub fn steam(ui: &mut Ui, s: &Smr, st: &mut St) {
         widgets::header(a, &p, &t!("SAFETY RELIEF VALVES (to the suppression pool)"));
         for (i, sv) in s.srv.iter().enumerate() {
             a.horizontal(|ui| {
-                lamp(ui, sv.open, &tf!("{} {}{}  set {:.2} MPa  lifts {}", sv.tag, if sv.ads { "ADS " } else { "" }, if sv.stuck { t!("STUCK") } else { String::new() }, sv.setpoint, sv.lifts));
+                lamp(
+                    ui,
+                    sv.open,
+                    &tf!(
+                        "{} {}{}  set {:.2} MPa  lifts {}",
+                        sv.tag,
+                        if sv.ads { "ADS " } else { "" },
+                        if sv.stuck { t!("STUCK") } else { String::new() },
+                        sv.setpoint,
+                        sv.lifts
+                    ),
+                );
                 for m in [ValveMode::Auto, ValveMode::Open, ValveMode::Closed] {
                     if ui.selectable_label(sv.mode == m, t!(m.label())).clicked() {
                         st.smr(SmrCommand::Srv(i, m));
@@ -153,7 +183,13 @@ pub fn steam(ui: &mut Ui, s: &Smr, st: &mut St) {
             if ui.selectable_label(inh, t!(if inh { "ADS INHIBITED" } else { "ADS inhibit" })).clicked() {
                 st.smr(SmrCommand::AdsInhibit(!inh));
             }
-            let txt = if v.ads { t!("ADS ACTUATED") } else if v.ads_timer > 0.0 { tf!("ADS timer {:3.0} / 120 s", v.ads_timer) } else { t!("ADS ready") };
+            let txt = if v.ads {
+                t!("ADS ACTUATED")
+            } else if v.ads_timer > 0.0 {
+                tf!("ADS timer {:3.0} / 120 s", v.ads_timer)
+            } else {
+                t!("ADS ready")
+            };
             ui.label(RichText::new(t!(txt)).font(style::mono(11.0)).color(if v.ads || v.ads_timer > 0.0 { style::HIGH } else { p.ink2 }));
         });
         widgets::header(b, &p, &t!("PRESSURE CONTROL (EHC)"));
@@ -168,7 +204,15 @@ pub fn steam(ui: &mut Ui, s: &Smr, st: &mut St) {
                 st.smr(SmrCommand::Cooldown(if cd { None } else { Some(50.0) }));
             }
         });
-        b.label(RichText::new(tf!("turbine valves {:3.0} %   bypass {:3.0} %   condenser {}", v.tcv * 100.0, v.bpv * 100.0, t!(if v.cond_avail { "available" } else { "NOT AVAILABLE" }))).font(style::mono(11.0)));
+        b.label(
+            RichText::new(tf!(
+                "turbine valves {:3.0} %   bypass {:3.0} %   condenser {}",
+                v.tcv * 100.0,
+                v.bpv * 100.0,
+                t!(if v.cond_avail { "available" } else { "NOT AVAILABLE" })
+            ))
+            .font(style::mono(11.0)),
+        );
         widgets::header(b, &p, &t!("TURBINE-GENERATOR"));
         b.label(RichText::new(tf!("{}   {:5.0} rpm   {:5.1} MWe", t!(s.turbine.label()), v.turb_speed, v.p_e)).font(style::mono(12.5)).strong());
         b.horizontal(|ui| {
@@ -191,5 +235,11 @@ pub fn steam(ui: &mut Ui, s: &Smr, st: &mut St) {
             b.label(RichText::new(t!("SITE ISLAND: the generator carries the site; flow control holds pressure")).font(style::mono(10.5)).color(style::MED));
         }
     });
-    trend(ui, s, st, &[pc("p_e", "MWe", Series(0)), pc("p", "pressure MPa", Series(1)), pc("steam_srv", "SRV kg/s", Series(2)), pc("pool_t", "pool C", Series(3))], &StripOpts { height: 170.0, ..Default::default() });
+    trend(
+        ui,
+        s,
+        st,
+        &[pc("p_e", "MWe", Series(0)), pc("p", "pressure MPa", Series(1)), pc("steam_srv", "SRV kg/s", Series(2)), pc("pool_t", "pool C", Series(3))],
+        &StripOpts { height: 170.0, ..Default::default() },
+    );
 }

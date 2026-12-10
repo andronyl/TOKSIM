@@ -3,7 +3,7 @@
 use eframe::egui::{self, Color32, FontFamily, FontId, Stroke, TextStyle, Visuals};
 use toksim_core::control::alarms::Priority;
 
-#[derive(Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize, Debug)]
 pub enum Theme {
     Day,
     Night,
@@ -92,6 +92,7 @@ pub fn rel_luminance(c: Color32) -> f32 {
 }
 
 /// WCAG contrast ratio between two colours.
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn contrast(a: Color32, b: Color32) -> f32 {
     let (la, lb) = (rel_luminance(a), rel_luminance(b));
     (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
@@ -244,4 +245,30 @@ pub fn mono(sz: f32) -> FontId {
 
 pub fn prop(sz: f32) -> FontId {
     FontId::new(sz, FontFamily::Proportional)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// WCAG 2.2 AA: text on alarm colours and body text on the backgrounds
+    /// keep a contrast ratio of at least 4.5:1.
+    #[test]
+    fn text_contrast_meets_wcag_aa() {
+        for cvd_on in [false, true] {
+            set_cvd(cvd_on);
+            for pr in [Priority::Emergency, Priority::High, Priority::Medium, Priority::Low] {
+                let c = prio_color(pr);
+                assert!(contrast(on_color(c), c) >= 4.5, "{pr:?} cvd {cvd_on}: {}", contrast(on_color(c), c));
+            }
+            for t in [Theme::Day, Theme::Night, Theme::Contrast] {
+                let p = pal(t);
+                assert!(contrast(p.ink, p.bg) >= 4.5, "{t:?} ink/bg");
+                assert!(contrast(p.ink, p.panel) >= 4.5, "{t:?} ink/panel");
+                assert!(contrast(p.ink2, p.panel) >= 3.0, "{t:?} ink2/panel (large or secondary text)");
+            }
+            assert!(contrast(pal(Theme::Contrast).ink, pal(Theme::Contrast).bg) >= 7.0, "AAA in the high-contrast theme");
+        }
+        set_cvd(false);
+    }
 }

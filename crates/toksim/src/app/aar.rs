@@ -8,10 +8,10 @@ use eframe::egui::{self, RichText, Ui};
 use toksim_core::aar::{CHANNELS, MarkKind, Recorder, Recording, report};
 use toksim_core::site::Site;
 
+use super::St;
 use super::chart::{self, Curve, XyOpts};
 use super::style;
 use super::widgets::{self, Lvl, state_tag};
-use super::St;
 use crate::i18n::{t, tf, tr};
 
 /// Recorder and replay state.
@@ -53,7 +53,9 @@ fn save(r: &Recording) -> Result<PathBuf, String> {
 }
 
 fn list() -> Vec<PathBuf> {
-    let mut v: Vec<PathBuf> = std::fs::read_dir(dir()).map(|d| d.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect()).unwrap_or_default();
+    let mut v: Vec<PathBuf> = std::fs::read_dir(dir())
+        .map(|d| d.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect())
+        .unwrap_or_default();
     v.sort();
     v.reverse();
     v
@@ -128,7 +130,12 @@ pub fn show(ui: &mut Ui, s: &Site, st: &mut St) {
     }
     let Some(rec) = st.aar.loaded.clone() else {
         ui.add_space(20.0);
-        ui.label(RichText::new(t!("Every scenario run is recorded automatically. Free play can be recorded with START RECORDING. Stop a recording to review it here.")).color(p.ink2));
+        ui.label(
+            RichText::new(t!(
+                "Every scenario run is recorded automatically. Free play can be recorded with START RECORDING. Stop a recording to review it here."
+            ))
+            .color(p.ink2),
+        );
         return;
     };
     let dur = rec.duration().max(1.0);
@@ -168,8 +175,14 @@ pub fn show(ui: &mut Ui, s: &Site, st: &mut St) {
             let ymin = y.iter().copied().fold(f64::INFINITY, f64::min);
             let ymax = y.iter().copied().fold(f64::NEG_INFINITY, f64::max).max(ymin + 1e-6);
             let label = rec.channels.get(ch).map_or(String::new(), |c| format!("{} [{}]", tr(&c.1), c.2));
-            let curves = vec![Curve::line(&label, x, y, ch % 8), Curve::refline(&report::elapsed(cursor), vec![cursor / 60.0, cursor / 60.0], vec![ymin, ymax])];
-            chart::xy(a, &p, &curves, &XyOpts { title: &label, xlabel: "min", ylabel: "", xrange: Some((0.0, dur / 60.0)), yrange: (None, None), height: 120.0, nearest: true });
+            let curves =
+                vec![Curve::line(&label, x, y, ch % 8), Curve::refline(&report::elapsed(cursor), vec![cursor / 60.0, cursor / 60.0], vec![ymin, ymax])];
+            chart::xy(
+                a,
+                &p,
+                &curves,
+                &XyOpts { title: &label, xlabel: "min", ylabel: "", xrange: Some((0.0, dur / 60.0)), yrange: (None, None), height: 120.0, nearest: true },
+            );
         }
         a.horizontal_wrapped(|ui| {
             for (i, (_, label, _)) in rec.channels.iter().enumerate() {
@@ -250,7 +263,8 @@ pub fn show(ui: &mut Ui, s: &Site, st: &mut St) {
                     let md = report::markdown(&rec, &|x| tr(x), major);
                     let d = toksim_core::engine::archive::data_dir().join("exports");
                     let suffix = if crate::i18n::lang() == crate::i18n::Lang::Ja { "ja" } else { "en" };
-                    let path = d.join(format!("shift-report-{}-{}.{suffix}.md", rec.scenario.as_deref().unwrap_or("session"), rec.started.replace([' ', ':'], "-")));
+                    let path =
+                        d.join(format!("shift-report-{}-{}.{suffix}.md", rec.scenario.as_deref().unwrap_or("session"), rec.started.replace([' ', ':'], "-")));
                     st.aar.msg = match std::fs::create_dir_all(&d).and_then(|_| std::fs::write(&path, md)) {
                         Ok(()) => tf!("report written to {}", path.display()),
                         Err(e) => e.to_string(),

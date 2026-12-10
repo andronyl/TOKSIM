@@ -80,7 +80,10 @@ impl ResearchReactor {
         v.pump = self.pump;
         v.diffuser = self.diffuser;
         v.q_hx = self.q_hx / 1e3;
-        v.pool_dose = 0.2 + self.kin.n.clamp(0.0, 2.0) * if self.diffuser { 15.0 } else { 900.0 } + self.pool_activity * 0.01 + (POOL_LEVEL - self.level).max(0.0) * 400.0 * self.kin.n.clamp(0.0, 1.0);
+        v.pool_dose = 0.2
+            + self.kin.n.clamp(0.0, 2.0) * if self.diffuser { 15.0 } else { 900.0 }
+            + self.pool_activity * 0.01
+            + (POOL_LEVEL - self.level).max(0.0) * 400.0 * self.kin.n.clamp(0.0, 1.0);
         v.pool_activity = self.pool_activity;
         v.ar41 = self.ar41_bq_s;
         v.scrammed = self.scrammed;

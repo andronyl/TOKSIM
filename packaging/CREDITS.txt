@@ -21,5 +21,20 @@ Voice en_GB-northern_english_male-medium (directory voices/)
   licenses/voice-MODEL_CARD.txt. If you redistribute the voice, keep this
   attribution and share it under the same licence.
 
+Voice en_GB-cori-medium (directory voices/) - the broadcaster's newsreader
+  https://huggingface.co/rhasspy/piper-voices
+  Trained on public-domain LibriVox recordings. Model card:
+  licenses/voice-cori-MODEL_CARD.txt.
+
+Noto Sans JP (built into the program for Japanese text)
+  https://github.com/notofonts/noto-cjk
+  SIL Open Font License 1.1 - licenses/NotoSansJP-OFL.txt
+
+Map data
+  Sado Island: (c) OpenStreetMap contributors, Open Database License (ODbL)
+  1.0 - https://www.openstreetmap.org/copyright. Terrain derived from the
+  AWS Terrain Tiles (Mapzen terrarium; SRTM and other public sources).
+  Japan map strip: Natural Earth 1:10m admin-1, public domain.
+
 TOKSIM itself is built with Rust and the egui / eframe, cpal, serde, clap
 and chrono crates (MIT / Apache-2.0).

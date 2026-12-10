@@ -45,7 +45,12 @@ impl Smr {
                             self.log.add(self.t, Severity::Alarm, "ELECTRICAL", format!("EDG-{} failed to start", ["A", "B"][i]));
                         } else {
                             self.elec.edg[i] = EdgState::Running;
-                            self.log.add(self.t, Severity::Info, "ELECTRICAL", format!("EDG-{} running, division {} bus energised", ["A", "B"][i], ["I", "II"][i]));
+                            self.log.add(
+                                self.t,
+                                Severity::Info,
+                                "ELECTRICAL",
+                                format!("EDG-{} running, division {} bus energised", ["A", "B"][i], ["I", "II"][i]),
+                            );
                         }
                     }
                 }
@@ -55,7 +60,12 @@ impl Smr {
                         self.elec.edg_timer[i] += dt;
                         if self.elec.edg_timer[i] > 70.0 {
                             self.elec.edg[i] = EdgState::Failed;
-                            self.log.add(self.t, Severity::Alarm, "ELECTRICAL", format!("EDG-{} tripped: jacket water temperature high (no seawater cooling)", ["A", "B"][i]));
+                            self.log.add(
+                                self.t,
+                                Severity::Alarm,
+                                "ELECTRICAL",
+                                format!("EDG-{} tripped: jacket water temperature high (no seawater cooling)", ["A", "B"][i]),
+                            );
                         }
                     }
                     if sbo {
@@ -65,9 +75,17 @@ impl Smr {
                 _ => {}
             }
         }
-        let truck_big = self.portable.iter().any(|p| p.kind == PortableKind::PowerTruckLarge && p.target == PortTarget::Bus1e && p.state == PortState::Connected);
-        let truck_small = self.portable.iter().any(|p| p.kind == PortableKind::PowerTruckSmall && p.target == PortTarget::Bus1e && p.state == PortState::Connected);
-        self.elec.truck_kva = if truck_big { 4000.0 } else if truck_small { 500.0 } else { 0.0 };
+        let truck_big =
+            self.portable.iter().any(|p| p.kind == PortableKind::PowerTruckLarge && p.target == PortTarget::Bus1e && p.state == PortState::Connected);
+        let truck_small =
+            self.portable.iter().any(|p| p.kind == PortableKind::PowerTruckSmall && p.target == PortTarget::Bus1e && p.state == PortState::Connected);
+        self.elec.truck_kva = if truck_big {
+            4000.0
+        } else if truck_small {
+            500.0
+        } else {
+            0.0
+        };
         for i in 0..2 {
             self.elec.bus_1e[i] = self.elec.bus_n || self.elec.edg[i] == EdgState::Running || (i == 0 && truck_big);
         }

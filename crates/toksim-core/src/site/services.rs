@@ -112,7 +112,8 @@ impl Weather {
         // Stull's approximation
         let t = self.temp;
         let rh = self.humidity.clamp(5.0, 99.0);
-        t * (0.151977 * (rh + 8.313659).sqrt()).atan() + (t + rh).atan() - (rh - 1.676331).atan() + 0.00391838 * rh.powf(1.5) * (0.023101 * rh).atan() - 4.686035
+        t * (0.151977 * (rh + 8.313659).sqrt()).atan() + (t + rh).atan() - (rh - 1.676331).atan() + 0.00391838 * rh.powf(1.5) * (0.023101 * rh).atan()
+            - 4.686035
     }
 }
 
@@ -141,7 +142,8 @@ pub enum SiteFireLoc {
 }
 
 impl SiteFireLoc {
-    pub const ALL: [SiteFireLoc; 5] = [SiteFireLoc::Transformer, SiteFireLoc::CryoHall, SiteFireLoc::CoolingTower, SiteFireLoc::WasteStore, SiteFireLoc::HotCell];
+    pub const ALL: [SiteFireLoc; 5] =
+        [SiteFireLoc::Transformer, SiteFireLoc::CryoHall, SiteFireLoc::CoolingTower, SiteFireLoc::WasteStore, SiteFireLoc::HotCell];
     pub fn label(self) -> &'static str {
         match self {
             SiteFireLoc::Transformer => "154 kV grid transformer SGT-1",
@@ -408,7 +410,11 @@ impl Services {
         }
 
         self.p_elec = if powered {
-            1.5 + 0.35 * fans + 3.0 + if self.makeup_on { 0.4 } else { 0.0 } + if self.fire_pump_elec { 0.9 } else { 0.0 } + self.floods.iter().filter(|f| f.pumps_on).count() as f64 * 0.05
+            1.5 + 0.35 * fans
+                + 3.0
+                + if self.makeup_on { 0.4 } else { 0.0 }
+                + if self.fire_pump_elec { 0.9 } else { 0.0 }
+                + self.floods.iter().filter(|f| f.pumps_on).count() as f64 * 0.05
         } else {
             0.0
         };

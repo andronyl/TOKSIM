@@ -157,7 +157,12 @@ impl Smr {
         }
         // ---- alternative injection: fire protection cross-tie and fire engines
         let fp = if self.eccs.fp_crosstie && self.eccs.fire_main_bar > 5.0 { pump_curve(15.0, 0.8, p) } else { 0.0 };
-        let engines: f64 = self.portable.iter().filter(|x| x.kind == PortableKind::FireEngine && x.target == PortTarget::RpvInjection && x.state == PortState::Connected).map(|_| pump_curve(20.0, 1.0, p)).sum();
+        let engines: f64 = self
+            .portable
+            .iter()
+            .filter(|x| x.kind == PortableKind::FireEngine && x.target == PortTarget::RpvInjection && x.state == PortState::Connected)
+            .map(|_| pump_curve(20.0, 1.0, p))
+            .sum();
         self.eccs.w_alt = fp + engines;
         let _ = (t_sat(p), dt);
     }

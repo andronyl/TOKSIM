@@ -303,7 +303,10 @@ impl IsotopeLab {
                     x.moved = t;
                     self.delivered_gbq += cal;
                     self.revenue += cal * x.product.price();
-                    msgs.push((Severity::Info, format!("T{:04} {} shipped: {:.0} GBq at calibration (EOI {:.0} GBq)", x.id, x.product.label(), cal, x.eoi_gbq)));
+                    msgs.push((
+                        Severity::Info,
+                        format!("T{:04} {} shipped: {:.0} GBq at calibration (EOI {:.0} GBq)", x.id, x.product.label(), cal, x.eoi_gbq),
+                    ));
                 }
                 _ => {}
             }
@@ -322,8 +325,13 @@ impl IsotopeLab {
                     }
                 }
             }
-            let due: Vec<(usize, usize, Product)> =
-                self.schedule.iter().enumerate().filter(|(_, s)| !s.done && t >= s.at && t < s.at + 6.0 * 3600.0).map(|(i, s)| (i, s.slot, s.product)).collect();
+            let due: Vec<(usize, usize, Product)> = self
+                .schedule
+                .iter()
+                .enumerate()
+                .filter(|(_, s)| !s.done && t >= s.at && t < s.at + 6.0 * 3600.0)
+                .map(|(i, s)| (i, s.slot, s.product))
+                .collect();
             for (i, slot, product) in due {
                 if self.in_core(slot).is_none() {
                     if let Ok(m) = self.load(slot, product, t, smr_n) {

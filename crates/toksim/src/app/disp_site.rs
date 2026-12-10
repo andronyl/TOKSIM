@@ -202,7 +202,10 @@ pub fn overview(ui: &mut Ui, s: &Site, st: &mut St) {
             ("154 kV GRID LOST", Lvl::Emerg)
         };
         state_tag(ui, &p, txt, l, 190.0);
-        ui.label(RichText::new(tf!("{:.2} Hz   site load {:.0} MW   SBR-1 {:.1} MWe   import {:+.0} MW", e.f_filt, e.p_load, e.p_smr, e.p_import)).font(style::mono(12.0)));
+        ui.label(
+            RichText::new(tf!("{:.2} Hz   site load {:.0} MW   SBR-1 {:.1} MWe   import {:+.0} MW", e.f_filt, e.p_load, e.p_smr, e.p_import))
+                .font(style::mono(12.0)),
+        );
     });
     ui.add_space(4.0);
     let h = (ui.available_height() - 8.0).max(460.0);
@@ -222,7 +225,20 @@ pub fn overview(ui: &mut Ui, s: &Site, st: &mut St) {
     c.pipe(&[(80.0, 40.0), (920.0, 40.0)], grid);
     c.pipe(&[(920.0, 10.0), (920.0, 40.0)], grid);
     let g400 = s.u.elec.connected();
-    c.text(912.0, 12.0, if g400 { "154 kV GRID" } else if s.u.elec.island { "ISLAND (SBR-1)" } else { "GRID LOST" }, 10.0, if g400 { p.ink2 } else { style::EMERG }, Align2::RIGHT_TOP);
+    c.text(
+        912.0,
+        12.0,
+        if g400 {
+            "154 kV GRID"
+        } else if s.u.elec.island {
+            "ISLAND (SBR-1)"
+        } else {
+            "GRID LOST"
+        },
+        10.0,
+        if g400 { p.ink2 } else { style::EMERG },
+        Align2::RIGHT_TOP,
+    );
     let load_tok = s.u.elec.feeder(toksim_core::site::elec::FeederId::TokAux).load + s.u.elec.feeder(toksim_core::site::elec::FeederId::TokPulse).load;
     let load_col = s.u.elec.feeder(toksim_core::site::elec::FeederId::ColMagnets).load + s.u.elec.feeder(toksim_core::site::elec::FeederId::ColExp).load;
     let gen_smr = smr.p_e;
@@ -343,8 +359,14 @@ pub fn overview(ui: &mut Ui, s: &Site, st: &mut St) {
         200.0,
         "SITE UTILITIES",
         &[
-            (format!("cryo {}/4  {:.0}/{:.0} kW", cry.running(), cry.capacity, cry.demand_col + cry.demand_tok), if cry.capacity + cry.dewar_kw < cry.demand_col + cry.demand_tok { Lvl::High } else { Lvl::Normal }),
-            (format!("flywheel MG {}", if u.elec.flywheel.available() { "available" } else { "UNAVAILABLE" }), if u.elec.flywheel.available() { Lvl::Normal } else { Lvl::Med }),
+            (
+                format!("cryo {}/4  {:.0}/{:.0} kW", cry.running(), cry.capacity, cry.demand_col + cry.demand_tok),
+                if cry.capacity + cry.dewar_kw < cry.demand_col + cry.demand_tok { Lvl::High } else { Lvl::Normal },
+            ),
+            (
+                format!("flywheel MG {}", if u.elec.flywheel.available() { "available" } else { "UNAVAILABLE" }),
+                if u.elec.flywheel.available() { Lvl::Normal } else { Lvl::Med },
+            ),
             (format!("tritium MUF {:+.2} g  air {:.1} DAC", u.trit.muf_g, u.trit.room_dac()), g(u.trit.room_dac(), 1.0, 10.0, false)),
             (format!("cold water {:.1} C  amb {:.1} C", u.svc.cw_temp, u.svc.weather.temp), g(u.svc.cw_temp, 28.0, 36.0, false)),
             (format!("fires {}  floods {:.2} m", u.svc.active_fires(), u.v.flood_max), if u.svc.active_fires() > 0 { Lvl::High } else { Lvl::Normal }),

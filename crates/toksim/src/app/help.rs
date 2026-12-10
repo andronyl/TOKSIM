@@ -2,8 +2,8 @@
 //! README in English and Japanese, compiled into the program).
 use eframe::egui::{self, Align2, RichText, Ui, Vec2};
 
-use super::{Disp, St};
 use super::style;
+use super::{Disp, St};
 use crate::i18n::{Lang, lang, t, tr};
 
 /// The English manual (README.md).
@@ -15,43 +15,83 @@ pub const MANUAL_JA: &str = include_str!("../../../../README.ja.md");
 pub fn context(d: Disp) -> &'static str {
     use Disp::*;
     match d {
-        SiteOverview => "The whole site at a glance: each facility's state, the site electrical network, the emergency class and the environment. Click a block to open its facility.",
+        SiteOverview => {
+            "The whole site at a glance: each facility's state, the site electrical network, the emergency class and the environment. Click a block to open its facility."
+        }
         Comms => "Intercom and stations: messages to one desk, a team or everyone, and the site PA. In multiplayer the roster shows who is at which desk.",
-        Ecc => "Emergency control centre: the conditions call for a class (alert, site area emergency, general emergency); declare it, work through the notification checklist against its deadlines and order the site muster against the wind.",
-        Offsite => "Off-site response: PAZ (5 km) and UPZ (30 km) communities with their protective actions, monitoring posts and doses; answer the telephone, ask the prefecture for buses and stable iodine, the police for traffic control, the ferry operator for a charter, and report a provisional INES rating.",
-        Map3d => "3D map of Sado Island: terrain, roads (closed sections in red), the plume, evacuees' cars and buses, emergency vehicles and the ferries. Drag to orbit, right-drag to pan, scroll to zoom; FOLLOW locks the camera onto a vehicle.",
-        Ops => "Operations: maintenance plan (hold the KY danger prediction before releasing a job), experiment schedule, budget and the shift handover meeting.",
+        Ecc => {
+            "Emergency control centre: the conditions call for a class (alert, site area emergency, general emergency); declare it, work through the notification checklist against its deadlines and order the site muster against the wind."
+        }
+        Offsite => {
+            "Off-site response: PAZ (5 km) and UPZ (30 km) communities with their protective actions, monitoring posts and doses; answer the telephone, ask the prefecture for buses and stable iodine, the police for traffic control, the ferry operator for a charter, and report a provisional INES rating."
+        }
+        Map3d => {
+            "3D map of Sado Island: terrain, roads (closed sections in red), the plume, evacuees' cars and buses, emergency vehicles and the ferries. Drag to orbit, right-drag to pan, scroll to zoom; FOLLOW locks the camera onto a vehicle."
+        }
+        Ops => {
+            "Operations: maintenance plan (hold the KY danger prediction before releasing a job), experiment schedule, budget and the shift handover meeting."
+        }
         Training => "Training and scenarios: start a guided exercise or a scored challenge; steps, hints, objectives and the score appear here while it runs.",
-        Aar => "After-action review: every scenario run is recorded. Scrub the timeline, compare with the ideal response and export the shift report as Markdown in the display language.",
+        Aar => {
+            "After-action review: every scenario run is recorded. Scrub the timeline, compare with the ideal response and export the shift report as Markdown in the display language."
+        }
         Manual => "The manual: the README, in English or Japanese.",
-        UtilElectrical => "Site electrical network: the 154 kV incomer, SBR-1 as the site power station, the flywheel MG for tokamak pulses, feeders, island mode and under-frequency load shedding. 50 Hz.",
-        UtilCryo => "Central cryoplant: four compressors and cold boxes shared by the tokamak and the collider; allocation priority, dewar support and the hall oxygen.",
+        UtilElectrical => {
+            "Site electrical network: the 154 kV incomer, SBR-1 as the site power station, the flywheel MG for tokamak pulses, feeders, island mode and under-frequency load shedding. 50 Hz."
+        }
+        UtilCryo => {
+            "Central cryoplant: four compressors and cold boxes shared by the tokamak and the collider; allocation priority, dewar support and the hall oxygen."
+        }
         UtilTritium => "Tritium facility: storage beds, the isotope separation system, detritiation, accountancy (MUF) and the radioactive waste store.",
         UtilIsotopes => "Isotope laboratory: targets from SBR-1 and SRR-1, the hot cell, decay and dispatch to the hospitals.",
         UtilServices => "Water, fire and flood: cooling towers, makeup, fire brigade, sumps and flood barriers.",
         UtilEnvironment => "Environment: met mast (wind, stability), fence-line monitors, the plume map and environmental samples.",
-        UtilAlarms | ColAlarms | Alarms | RrAlarms => "Alarm list (ISA-18.2): priority, time, tag and text. Select an alarm for its cause, consequence and response. Acknowledge with ACK or Shift+F9.",
+        UtilAlarms | ColAlarms | Alarms | RrAlarms => {
+            "Alarm list (ISA-18.2): priority, time, tag and text. Select an alarm for its cause, consequence and response. Acknowledge with ACK or Shift+F9."
+        }
         UtilLog | ColLog | Logs | SmrLog | RrLog => "Event log of the facility, with a severity filter and shift log entries.",
         UtilHistorian | ColHistorian | Historian | SmrHistorian | RrHistorian => "Historian: choose up to eight tags and a time window to trend them.",
-        SmrOverview => "SBR-1 plant mimic (Japanese convention: red = running or open, green = stopped or closed): reactor, recirculation, steam to the turbine, feedwater, ECCS and containment.",
-        SmrAnnunciator => "SBR-1 hard-wired annunciator: red windows are major faults, amber minor, white status. SILENCE stops the bell, ACK steadies the windows, RESET clears those whose condition has gone. The first-out window shows the trip cause.",
-        SmrReactor => "SBR-1 reactor: control rods (RWM and RSCS sequence), SRM, IRM, APRM and LPRM monitoring with range switching, the power-flow map with rod lines and the instability exclusion region, OPRM and the thermal limits (MCPR, LHGR, MAPLHGR).",
+        SmrOverview => {
+            "SBR-1 plant mimic (Japanese convention: red = running or open, green = stopped or closed): reactor, recirculation, steam to the turbine, feedwater, ECCS and containment."
+        }
+        SmrAnnunciator => {
+            "SBR-1 hard-wired annunciator: red windows are major faults, amber minor, white status. SILENCE stops the bell, ACK steadies the windows, RESET clears those whose condition has gone. The first-out window shows the trip cause."
+        }
+        SmrReactor => {
+            "SBR-1 reactor: control rods (RWM and RSCS sequence), SRM, IRM, APRM and LPRM monitoring with range switching, the power-flow map with rod lines and the instability exclusion region, OPRM and the thermal limits (MCPR, LHGR, MAPLHGR)."
+        }
         SmrRcs => "RPV, recirculation and feedwater: level (L1 to L8) and pressure, recirculation pumps and jet pumps, 3-element feedwater control.",
         SmrSecondary => "Steam and turbine: MSIVs, turbine control and bypass valves, SRVs and ADS, condenser and generator.",
-        SmrEccs => "ECCS and containment: RCIC, HPCF, core spray, RHR (LPCI, shutdown cooling, pool cooling, sprays), SLC, the drywell and the nitrogen-inerted suppression pool, and the filtered vent.",
-        SmrElectrical => "SBR-1 electrical and RPS: off-site supply, the 1E divisions and their diesels, DC batteries, the reactor protection system logic and the mode switch.",
-        SmrSamg => "Severe accident management: SAMG status (SAG-1 to SAG-6, SCG-1), portable fire engines and power trucks, containment flooding, filtered venting and hydrogen control.",
+        SmrEccs => {
+            "ECCS and containment: RCIC, HPCF, core spray, RHR (LPCI, shutdown cooling, pool cooling, sprays), SLC, the drywell and the nitrogen-inerted suppression pool, and the filtered vent."
+        }
+        SmrElectrical => {
+            "SBR-1 electrical and RPS: off-site supply, the 1E divisions and their diesels, DC batteries, the reactor protection system logic and the mode switch."
+        }
+        SmrSamg => {
+            "Severe accident management: SAMG status (SAG-1 to SAG-6, SCG-1), portable fire engines and power trucks, containment flooding, filtered venting and hydrogen control."
+        }
         SmrFuel => "Fuel cycle and outage: burnup, cycle length, refuelling outage steps and shutdown cooling.",
         SmrProcedures => "SBR-1 operating and emergency procedures with their steps.",
         SmrReports | ColReports | Reports => "Event reports written automatically after trips and significant events.",
-        RrOverview => "SRR-1 research reactor: mode switch (shutdown, steady state, pulse), rods and the automatic power controller, the wide-range power meter and period, the pulse panel (fire from below 1 kW) and the pool cooling mimic.",
-        RrExperiments => "SRR-1 experiments: beam ports with their area interlock and shutters, the irradiation positions for I-131 and Sm-153 targets (sent to the isotope laboratory when unloaded) and the pneumatic rabbit.",
+        RrOverview => {
+            "SRR-1 research reactor: mode switch (shutdown, steady state, pulse), rods and the automatic power controller, the wide-range power meter and period, the pulse panel (fire from below 1 kW) and the pool cooling mimic."
+        }
+        RrExperiments => {
+            "SRR-1 experiments: beam ports with their area interlock and shutters, the irradiation positions for I-131 and Sm-153 targets (sent to the isotope laboratory when unloaded) and the pneumatic rabbit."
+        }
         Overview => "LSC tokamak plant overview: the machine, its supplies and the pulse cycle.",
-        Plasma | Profiles | Equilibrium | Stability | Pcs => "Tokamak plasma displays: current, shape, profiles, stability margins and the plasma control system.",
-        Hcd | Fuel | Magnets | Vacuum | Cooling | Electrical | Safety | Power => "Tokamak plant systems: heating and current drive, fuelling and exhaust, magnets and cryogenics, vacuum, cooling, electrical supplies, confinement and the power plant.",
+        Plasma | Profiles | Equilibrium | Stability | Pcs => {
+            "Tokamak plasma displays: current, shape, profiles, stability margins and the plasma control system."
+        }
+        Hcd | Fuel | Magnets | Vacuum | Cooling | Electrical | Safety | Power => {
+            "Tokamak plant systems: heating and current drive, fuelling and exhaust, magnets and cryogenics, vacuum, cooling, electrical supplies, confinement and the power plant."
+        }
         Protection | TechSpecs | Procedures | Maintenance => "Tokamak protection, technical specifications, procedures and maintenance work orders.",
         Settings => "Display, accessibility and audio settings.",
-        ColOverview | ColBeam | ColMagnets | ColProtection | ColExperiments | ColPhysics | ColSns => "HCR-18 collider displays: ring overview, beams, superconducting magnets, machine protection, the experiments and the HSN-1 neutron source.",
+        ColOverview | ColBeam | ColMagnets | ColProtection | ColExperiments | ColPhysics | ColSns => {
+            "HCR-18 collider displays: ring overview, beams, superconducting magnets, machine protection, the experiments and the HSN-1 neutron source."
+        }
     }
 }
 

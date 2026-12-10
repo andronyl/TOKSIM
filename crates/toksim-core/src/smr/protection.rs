@@ -84,7 +84,12 @@ impl Smr {
         let init = self.level < L1 || self.cont.p_dw > DW_HI_P;
         if init && !self.eccs.init {
             self.eccs.init = true;
-            self.log.add(self.t, Severity::Alarm, "ECCS", format!("ECCS INITIATION: {}", if self.level < L1 { "reactor water level L1" } else { "drywell pressure high" }));
+            self.log.add(
+                self.t,
+                Severity::Alarm,
+                "ECCS",
+                format!("ECCS INITIATION: {}", if self.level < L1 { "reactor water level L1" } else { "drywell pressure high" }),
+            );
             self.info.soe(self.t, "ECCS", "ECCS initiation", false);
             self.info.pa(crate::control::alarms::Priority::High, "Attention control room. S B R one emergency core cooling initiated.");
         }
@@ -125,7 +130,12 @@ impl Smr {
                 }
             }
             if tripped_any {
-                self.log.add(self.t, Severity::Alarm, "RPT", if self.p > 7.58 { "ATWS recirculation pump trip: reactor pressure high" } else { "recirculation pump trip: reactor water level L2" });
+                self.log.add(
+                    self.t,
+                    Severity::Alarm,
+                    "RPT",
+                    if self.p > 7.58 { "ATWS recirculation pump trip: reactor pressure high" } else { "recirculation pump trip: reactor water level L2" },
+                );
             }
             if !self.rods.ari && self.kin.n > 0.05 {
                 self.rods.ari = true;
@@ -174,7 +184,8 @@ impl Smr {
 
     fn ads_logic(&mut self, dt: f64) {
         let pw = self.elec.bus_1e;
-        let lp_running = (self.eccs.cs.running && pw[0]) || self.eccs.rhr.iter().any(|r| r.running && pw[r.div] && matches!(r.mode, RhrMode::Standby | RhrMode::Lpci));
+        let lp_running =
+            (self.eccs.cs.running && pw[0]) || self.eccs.rhr.iter().any(|r| r.running && pw[r.div] && matches!(r.mode, RhrMode::Standby | RhrMode::Lpci));
         if self.level < L1 {
             self.ads.low_level_s += dt;
         } else {
@@ -216,7 +227,11 @@ impl Smr {
             self.log.add(self.t, Severity::Alarm, "RPS", format!("SCRAM DEMAND ({why}) - CONTROL RODS DID NOT INSERT"));
             if !self.counters.contains_key("atws") {
                 self.count("atws");
-                self.info.queue_report(self.t, "Anticipated transient without scram", if elec { "RPS scram solenoids failed to de-energise" } else { "hydraulic lock in the scram discharge volume" });
+                self.info.queue_report(
+                    self.t,
+                    "Anticipated transient without scram",
+                    if elec { "RPS scram solenoids failed to de-energise" } else { "hydraulic lock in the scram discharge volume" },
+                );
                 self.info.note_cause(self.t, if elec { "RPS logic common-cause failure" } else { "scram discharge volume vent valve failure, SDV full" });
             }
         } else {

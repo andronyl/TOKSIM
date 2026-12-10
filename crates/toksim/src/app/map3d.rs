@@ -280,7 +280,13 @@ pub fn show(ui: &mut Ui, s: &Site, st: &mut St) {
         y += 16.0;
     }
     painter.text(Pos2::new(rect.left() + 16.0, y + 6.0), Align2::LEFT_CENTER, t!("rings: PAZ 5 km, UPZ 30 km"), style::prop(9.5), Color32::WHITE);
-    painter.text(rect.right_bottom() - Vec2::new(6.0, 4.0), Align2::RIGHT_BOTTOM, t!("terrain x2.5 vertical; map data © OpenStreetMap contributors (ODbL)"), style::prop(9.0), Color32::from_gray(200));
+    painter.text(
+        rect.right_bottom() - Vec2::new(6.0, 4.0),
+        Align2::RIGHT_BOTTOM,
+        t!("terrain x2.5 vertical; map data © OpenStreetMap contributors (ODbL)"),
+        style::prop(9.0),
+        Color32::from_gray(200),
+    );
 }
 
 fn draw(painter: &egui::Painter, rect: Rect, s: &Site, cam: &Cam) {
@@ -341,7 +347,8 @@ fn draw(painter: &egui::Painter, rect: Rect, s: &Site, cam: &Cam) {
                 if r < 0.1 {
                     continue;
                 }
-                let corners = [(x - cell / 2.0, y - cell / 2.0), (x + cell / 2.0, y - cell / 2.0), (x + cell / 2.0, y + cell / 2.0), (x - cell / 2.0, y + cell / 2.0)];
+                let corners =
+                    [(x - cell / 2.0, y - cell / 2.0), (x + cell / 2.0, y - cell / 2.0), (x + cell / 2.0, y + cell / 2.0), (x - cell / 2.0, y + cell / 2.0)];
                 let pts: Vec<Pos2> = corners.iter().filter_map(|(a, b)| view.ground(*a, *b, 60.0).map(|q| q.0)).collect();
                 if pts.len() == 4 {
                     let c = dose_color(r);
@@ -376,10 +383,12 @@ fn draw(painter: &egui::Painter, rect: Rect, s: &Site, cam: &Cam) {
     }
     // PAZ and UPZ rings
     for (r, c) in [(geo::PAZ, style::EMERG), (geo::UPZ, style::HIGH)] {
-        let pts: Vec<Pos2> = (0..=96).filter_map(|k| {
-            let a = f64::from(k) / 96.0 * std::f64::consts::TAU;
-            view.ground(geo::SITE.0 + r * a.sin(), geo::SITE.1 + r * a.cos(), 30.0).map(|q| q.0)
-        }).collect();
+        let pts: Vec<Pos2> = (0..=96)
+            .filter_map(|k| {
+                let a = f64::from(k) / 96.0 * std::f64::consts::TAU;
+                view.ground(geo::SITE.0 + r * a.sin(), geo::SITE.1 + r * a.cos(), 30.0).map(|q| q.0)
+            })
+            .collect();
         if pts.len() > 2 {
             painter.add(Shape::line(pts, Stroke::new(1.5, c)));
         }
@@ -412,7 +421,11 @@ fn draw(painter: &egui::Painter, rect: Rect, s: &Site, cam: &Cam) {
     // ferries
     for f in &s.off.ferries {
         if let Some((q, _)) = view.project(f.x, f.y, 10.0) {
-            painter.add(Shape::convex_polygon(vec![q + Vec2::new(-9.0, 0.0), q + Vec2::new(9.0, 0.0), q + Vec2::new(6.0, 5.0), q + Vec2::new(-6.0, 5.0)], if f.suspended { Color32::from_gray(140) } else { Color32::WHITE }, Stroke::new(1.0, Color32::BLACK)));
+            painter.add(Shape::convex_polygon(
+                vec![q + Vec2::new(-9.0, 0.0), q + Vec2::new(9.0, 0.0), q + Vec2::new(6.0, 5.0), q + Vec2::new(-6.0, 5.0)],
+                if f.suspended { Color32::from_gray(140) } else { Color32::WHITE },
+                Stroke::new(1.0, Color32::BLACK),
+            ));
             if cam.labels {
                 painter.text(q + Vec2::new(0.0, -4.0), Align2::CENTER_BOTTOM, if ja { &f.ja } else { &f.name }, style::prop(9.5), Color32::WHITE);
             }
@@ -426,6 +439,7 @@ fn draw(painter: &egui::Painter, rect: Rect, s: &Site, cam: &Cam) {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn box3(painter: &egui::Painter, view: &View, x: f64, y: f64, w: f64, d: f64, h: f64, c: Color32) {
     let g0 = geo::geo().dem.height(x, y).max(0.0);
     let corners = [(x - w / 2.0, y - d / 2.0), (x + w / 2.0, y - d / 2.0), (x + w / 2.0, y + d / 2.0), (x - w / 2.0, y + d / 2.0)];
@@ -450,12 +464,12 @@ fn site_buildings(painter: &egui::Painter, view: &View) {
     // site-local offsets [m] of the main buildings (same layout as the site map)
     let (sx, sy) = geo::SITE;
     let blocks = [
-        (-320.0, 180.0, 80.0, 80.0, 60.0, Color32::from_rgb(0xC8, 0xD0, 0xD8)),  // SBR-1 reactor building
+        (-320.0, 180.0, 80.0, 80.0, 60.0, Color32::from_rgb(0xC8, 0xD0, 0xD8)), // SBR-1 reactor building
         (-200.0, 180.0, 140.0, 60.0, 35.0, Color32::from_rgb(0xB0, 0xB8, 0xC0)), // turbine hall
         (160.0, -120.0, 160.0, 120.0, 50.0, Color32::from_rgb(0xD0, 0xC8, 0xB8)), // tokamak hall
-        (-560.0, -260.0, 60.0, 60.0, 30.0, Color32::from_rgb(0xD8, 0xD8, 0xE8)),  // SRR-1
-        (330.0, 60.0, 60.0, 50.0, 25.0, Color32::from_rgb(0xC0, 0xC0, 0xB0)),     // tritium facility
-        (470.0, -520.0, 120.0, 40.0, 20.0, Color32::from_rgb(0xB8, 0xC0, 0xB0)),  // HSN-1
+        (-560.0, -260.0, 60.0, 60.0, 30.0, Color32::from_rgb(0xD8, 0xD8, 0xE8)), // SRR-1
+        (330.0, 60.0, 60.0, 50.0, 25.0, Color32::from_rgb(0xC0, 0xC0, 0xB0)),   // tritium facility
+        (470.0, -520.0, 120.0, 40.0, 20.0, Color32::from_rgb(0xB8, 0xC0, 0xB0)), // HSN-1
     ];
     for (dx, dy, w, d, h, c) in blocks {
         let (x, y) = geo::site_to_geo(dx, dy);

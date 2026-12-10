@@ -20,7 +20,22 @@ pub struct Rendered {
 }
 
 fn full_plant() -> Ambient {
-    Ambient { hum: 1.0, cryo: 0.85, pumps: 1.0, turbine: 0.0, hv: 0.8, gas: 0.3, hvac: 0.9, ups: 0.15, smr: 0.3, smr_steam: 0.0, col: 0.3, util: 0.3, towers: 0.2, rr: 0.3 }
+    Ambient {
+        hum: 1.0,
+        cryo: 0.85,
+        pumps: 1.0,
+        turbine: 0.0,
+        hv: 0.8,
+        gas: 0.3,
+        hvac: 0.9,
+        ups: 0.15,
+        smr: 0.3,
+        smr_steam: 0.0,
+        col: 0.3,
+        util: 0.3,
+        towers: 0.2,
+        rr: 0.3,
+    }
 }
 
 /// Render the check sequence.  `pa` is pre-processed PA audio at `sr`.

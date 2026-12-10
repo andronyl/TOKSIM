@@ -499,7 +499,12 @@ impl OffsiteResponse {
                 if t - since > DATA_LINK_MIN * 60.0 {
                     self.known[k] = Some(t);
                     self.late_notifications += 1;
-                    self.log.add(t, Severity::Alarm, "OFFSITE", format!("regulator: {} identified on the plant data link without a report from the site", crate::site::ecc::CLASSES[k]));
+                    self.log.add(
+                        t,
+                        Severity::Alarm,
+                        "OFFSITE",
+                        format!("regulator: {} identified on the plant data link without a report from the site", crate::site::ecc::CLASSES[k]),
+                    );
                     calls::add(self, Agency::Regulator, CallKind::Query, true, t, "Why has this not been reported? Report immediately.".into());
                 }
             }
@@ -513,7 +518,17 @@ impl OffsiteResponse {
         if let Some(c) = self.calls.iter().find(|c| c.kind == CallKind::Marker && c.text == tag) {
             c.t
         } else {
-            self.calls.push(Call { id: 0, t, agency: Agency::Regulator, kind: CallKind::Marker, incoming: false, text: tag, reply: String::new(), answered: Some(t), missed: false });
+            self.calls.push(Call {
+                id: 0,
+                t,
+                agency: Agency::Regulator,
+                kind: CallKind::Marker,
+                incoming: false,
+                text: tag,
+                reply: String::new(),
+                answered: Some(t),
+                missed: false,
+            });
             t
         }
     }
@@ -714,8 +729,18 @@ impl OffsiteResponse {
             out.push(format!("{}: {} residents, {} left home, {} safe", z.label(), self.zone_pop(z), self.zone_left(z), self.zone_safe(z)));
         }
         out.push(format!("off the island by ferry: {}; waiting at Ryotsu {}, Ogi {}", self.off_island, self.port_waiting[0], self.port_waiting[1]));
-        out.push(format!("public collective dose {:.1} person-mSv; highest average {:.2} mSv; highest child thyroid {:.1} mSv", self.collective, self.max_dose(), self.max_thyroid()));
-        out.push(format!("orders issued: {}; road closures: {}; vehicles on the road: {}", self.orders.len(), self.closures.iter().filter(|c| c.until > self.last).count(), self.vehicles.len()));
+        out.push(format!(
+            "public collective dose {:.1} person-mSv; highest average {:.2} mSv; highest child thyroid {:.1} mSv",
+            self.collective,
+            self.max_dose(),
+            self.max_thyroid()
+        ));
+        out.push(format!(
+            "orders issued: {}; road closures: {}; vehicles on the road: {}",
+            self.orders.len(),
+            self.closures.iter().filter(|c| c.until > self.last).count(),
+            self.vehicles.len()
+        ));
         if let Some((l, _)) = self.ines_reported {
             out.push(format!("INES reported: level {l} (suggested {})", self.ines_max));
         } else {

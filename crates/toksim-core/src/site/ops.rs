@@ -221,7 +221,21 @@ impl Operations {
         }
         let id = self.next_job;
         self.next_job += 1;
-        self.jobs.push(PlannedJob { id, title: title.into(), facility, cond, hours, done_h: 0.0, state: WoState::Open, created: t, completed: None, effect, tok_wo: None, template: k, ky: None });
+        self.jobs.push(PlannedJob {
+            id,
+            title: title.into(),
+            facility,
+            cond,
+            hours,
+            done_h: 0.0,
+            state: WoState::Open,
+            created: t,
+            completed: None,
+            effect,
+            tok_wo: None,
+            template: k,
+            ky: None,
+        });
         Ok(format!("PJ-{id:04} planned: {title}"))
     }
 

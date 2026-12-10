@@ -18,9 +18,9 @@ use crate::Severity;
 use crate::collider::{BeamMode, Collider};
 use crate::control::alarms::AlarmManager;
 use crate::control::eventlog::EventLog;
+use crate::engine::Engine;
 use crate::engine::info::Role;
 use crate::engine::trend::Trend;
-use crate::engine::Engine;
 use crate::plant::fire::FireState;
 use crate::plant::maintenance::{WoState, WorkCondition, WorkTarget};
 use crate::rng::Rng;
@@ -117,10 +117,11 @@ impl UtilCommand {
     pub fn required_role(&self) -> Role {
         use UtilCommand::*;
         match self {
-            Event(_) | CryoFault(_) | TritFault(_) | IsoFault(_) | SnsFault(_) | FlywheelFail | TowerFail(_) | PumpFail(_) | MonitorFail(_) | SiteFire(_) | ClearSiteFaults => Role::Instructor,
+            Event(_) | CryoFault(_) | TritFault(_) | IsoFault(_) | SnsFault(_) | FlywheelFail | TowerFail(_) | PumpFail(_) | MonitorFail(_) | SiteFire(_)
+            | ClearSiteFaults => Role::Instructor,
             RocofSetting(_) | Governor(_) | ScadaRestore(_) | UflsStage(..) => Role::Engineer,
-            Declare(_) | IslandArm(_) | CloseGrid | OpenGrid | Dispatch(_) | ShedOnIsland(..) | CryoPriority(_) | FlywheelService(_) | ShipWaste | PlanJob(_) | ReleaseJob(_)
-            | CancelJob(_) | Muster(_) | OrderHelium | RegenerateColdBox | SnsHall(true) | SnsTargetExchange => Role::Supervisor,
+            Declare(_) | IslandArm(_) | CloseGrid | OpenGrid | Dispatch(_) | ShedOnIsland(..) | CryoPriority(_) | FlywheelService(_) | ShipWaste
+            | PlanJob(_) | ReleaseJob(_) | CancelJob(_) | Muster(_) | OrderHelium | RegenerateColdBox | SnsHall(true) | SnsTargetExchange => Role::Supervisor,
             _ => Role::Operator,
         }
     }
@@ -355,7 +356,10 @@ impl Utilities {
         b.staff += b.staff_rate * dt / 3600.0;
         let jobs_active = self.ops.jobs.iter().filter(|j| j.state == WoState::InProgress).count() as f64;
         b.maintenance += jobs_active * 6.0 * b.maintenance_rate * dt / 3600.0;
-        self.ops.update_blocks(t, [tok.pulses.len() as f64, col.exps[0].delivered, self.elec.energy_export_mwh + smr_mwh(self), self.iso.delivered_gbq, self.sns.delivered_mwh]);
+        self.ops.update_blocks(
+            t,
+            [tok.pulses.len() as f64, col.exps[0].delivered, self.elec.energy_export_mwh + smr_mwh(self), self.iso.delivered_gbq, self.sns.delivered_mwh],
+        );
     }
 
     fn apply_service_effects(&mut self, fx: ServiceEffects, tok: &mut Engine, col: &mut Collider, smr: &mut Smr, t: f64) {
@@ -465,7 +469,12 @@ impl Utilities {
                 self.events.repair_at = Some(t + 5400.0);
                 self.svc.weather.salt *= 0.3;
                 self.elec.disturb(0.4);
-                self.log.add(t, Severity::Alarm, "SITE ELEC", "salt-contamination flashover on the 154 kV insulators: line tripped, live-line washing about 90 min");
+                self.log.add(
+                    t,
+                    Severity::Alarm,
+                    "SITE ELEC",
+                    "salt-contamination flashover on the 154 kV insulators: line tripped, live-line washing about 90 min",
+                );
             }
         }
         // ---- tsunami
@@ -499,7 +508,12 @@ impl Utilities {
         use crate::geo::{SEAWALL, SITE_GRADE};
         self.events.history.push((t, format!("tsunami arrived: {h:.1} m run-up")));
         if h > SEAWALL {
-            self.log.add(t, Severity::Alarm, "TSUNAMI", format!("tsunami overtops the {SEAWALL:.0} m seawall: {:.1} m of water over the site grade", h - SITE_GRADE));
+            self.log.add(
+                t,
+                Severity::Alarm,
+                "TSUNAMI",
+                format!("tsunami overtops the {SEAWALL:.0} m seawall: {:.1} m of water over the site grade", h - SITE_GRADE),
+            );
             self.events.flood = true;
             for f in self.svc.floods.iter_mut() {
                 f.inflow = 4.0;
@@ -746,7 +760,13 @@ impl Site {
                 }
             }
             SiteEvent::Tsunami(height, arrive_min) => {
-                self.u.events.tsunami = Some(super::events::Tsunami { height, warned_at: t, arrive_at: t + arrive_min * 60.0, until: t + arrive_min * 60.0 + 1800.0, arrived: false });
+                self.u.events.tsunami = Some(super::events::Tsunami {
+                    height,
+                    warned_at: t,
+                    arrive_at: t + arrive_min * 60.0,
+                    until: t + arrive_min * 60.0 + 1800.0,
+                    arrived: false,
+                });
             }
         }
     }
@@ -804,7 +824,10 @@ impl Site {
         if !cmd.desk_ok(op.desk) {
             return Err(format!("{} is not available at the {}", cmd.describe(), op.desk.label()));
         }
-        if self.u.events.scada_lost(op.desk) && !matches!(cmd, ScadaRestore(_) | Handover(_) | HandoverStart | HandoverAck(_) | HandoverComplete | Ky(..)) && op.role != Role::Instructor {
+        if self.u.events.scada_lost(op.desk)
+            && !matches!(cmd, ScadaRestore(_) | Handover(_) | HandoverStart | HandoverAck(_) | HandoverComplete | Ky(..))
+            && op.role != Role::Instructor
+        {
             return Err("SCADA link lost at this desk: no remote control".into());
         }
         let t = self.t();
@@ -998,10 +1021,21 @@ impl Site {
                 let real = super::practice::job_hazards(j.template, snow);
                 let missed: Vec<_> = real.iter().copied().filter(|h| !named.contains(h)).collect();
                 let title = j.title.clone();
-                j.ky = Some(super::practice::KyRecord { t, leader: who.clone(), named: named.clone(), countermeasure: counter.trim().into(), missed: missed.clone() });
+                j.ky = Some(super::practice::KyRecord {
+                    t,
+                    leader: who.clone(),
+                    named: named.clone(),
+                    countermeasure: counter.trim().into(),
+                    missed: missed.clone(),
+                });
                 u.practice.ky_held += 1;
                 u.practice.ky_missed += missed.len() as u32;
-                log.add(t, Severity::Info, "KY", format!("PJ-{id:04} {title}: KY held by {who}: {} hazards named; \"{}, yoshi!\"", named.len(), counter.trim()));
+                log.add(
+                    t,
+                    Severity::Info,
+                    "KY",
+                    format!("PJ-{id:04} {title}: KY held by {who}: {} hazards named; \"{}, yoshi!\"", named.len(), counter.trim()),
+                );
                 Ok(if missed.is_empty() { "KY complete: all hazards identified".into() } else { format!("KY recorded ({} hazard(s) not named)", missed.len()) })
             }
             HandoverStart => Ok(String::new()),
@@ -1257,16 +1291,28 @@ impl Site {
         v.push(item(Topic::Abnormal, if abn.is_empty() { "no abnormal conditions".into() } else { abn.join("; ") }));
         v.push(item(
             Topic::Limits,
-            format!("SBR-1 MFLCPR {:.2}, pool {:.1} C, drywell {:.1} kPa; SRR-1 pool {:.2} m {:.1} C", self.smr.v.mflcpr, self.smr.cont.pool_t, self.smr.cont.p_dw, self.rr.level, self.rr.t_pool),
+            format!(
+                "SBR-1 MFLCPR {:.2}, pool {:.1} C, drywell {:.1} kPa; SRR-1 pool {:.2} m {:.1} C",
+                self.smr.v.mflcpr, self.smr.cont.pool_t, self.smr.cont.p_dw, self.rr.level, self.rr.t_pool
+            ),
         ));
-        let work: Vec<String> = u.ops.jobs.iter().filter(|j| matches!(j.state, WoState::Released | WoState::InProgress)).map(|j| format!("PJ-{:04} {} {:.0} %", j.id, j.title, j.progress() * 100.0)).collect();
+        let work: Vec<String> = u
+            .ops
+            .jobs
+            .iter()
+            .filter(|j| matches!(j.state, WoState::Released | WoState::InProgress))
+            .map(|j| format!("PJ-{:04} {} {:.0} %", j.id, j.title, j.progress() * 100.0))
+            .collect();
         v.push(item(Topic::Work, if work.is_empty() { "no work in progress".into() } else { work.join("; ") }));
         let n_util = u.alarms.alarms.values().filter(|a| a.active).count();
         let n_rr = self.rr.alarms.alarms.values().filter(|a| a.active).count();
         let n_col = self.col.alarms.alarms.values().filter(|a| a.active).count();
         let n_tok = self.tok.alarms.alarms.values().filter(|a| a.active).count();
         let n_smr = self.smr.ann.state.iter().filter(|w| !matches!(w, crate::smr::annunciator::WinState::Normal)).count();
-        v.push(item(Topic::Alarms, format!("utilities {}, LSC {}, HCR {}, SBR-1 annunciator {}, SRR-1 {}", active(n_util), active(n_tok), active(n_col), active(n_smr), active(n_rr))));
+        v.push(item(
+            Topic::Alarms,
+            format!("utilities {}, LSC {}, HCR {}, SBR-1 annunciator {}, SRR-1 {}", active(n_util), active(n_tok), active(n_col), active(n_smr), active(n_rr)),
+        ));
         let blocks: Vec<String> = u.ops.blocks.iter().filter(|b| !b.closed && b.start <= self.t() && b.end > self.t()).map(|b| b.title.clone()).collect();
         v.push(item(Topic::Schedule, if blocks.is_empty() { "nothing scheduled".into() } else { blocks.join("; ") }));
         let w = &u.svc.weather;
@@ -1291,8 +1337,18 @@ impl Site {
         let mut s = String::new();
         let u = &self.u;
         let _ = writeln!(s, "SHIFT HANDOVER  {}  by {author}{}", self.clock(), if team.is_empty() { String::new() } else { format!(" (team {team})") });
-        let _ = writeln!(s, "Emergency class: {} (conditions: {})", super::ecc::CLASSES[u.ecc.declared as usize], super::ecc::CLASSES[u.ecc.recommended as usize]);
-        let _ = writeln!(s, "\nELECTRICAL: {:.2} Hz, load {:.1} MW, SBR-1 {:.1} MWe, import {:.1} MW{}{}", u.elec.f_filt, u.elec.p_load, u.elec.p_smr, u.elec.p_import, if u.elec.island { ", ISLANDED" } else { "" }, if u.elec.dead { ", BUS DEAD" } else { "" });
+        let _ =
+            writeln!(s, "Emergency class: {} (conditions: {})", super::ecc::CLASSES[u.ecc.declared as usize], super::ecc::CLASSES[u.ecc.recommended as usize]);
+        let _ = writeln!(
+            s,
+            "\nELECTRICAL: {:.2} Hz, load {:.1} MW, SBR-1 {:.1} MWe, import {:.1} MW{}{}",
+            u.elec.f_filt,
+            u.elec.p_load,
+            u.elec.p_smr,
+            u.elec.p_import,
+            if u.elec.island { ", ISLANDED" } else { "" },
+            if u.elec.dead { ", BUS DEAD" } else { "" }
+        );
         let open: Vec<&str> = u.elec.feeders.iter().filter(|f| !f.closed).map(|f| f.id.tag()).collect();
         if !open.is_empty() {
             let _ = writeln!(s, "  feeders open: {}", open.join(" "));
@@ -1306,7 +1362,13 @@ impl Site {
             self.tok.pulses.len(),
             self.tok.work.open().count()
         );
-        let _ = writeln!(s, "HCR-18: {}, {:.1} pb-1 delivered to GPD-A, quenched sectors {}", self.col.mode.label(), self.col.exps[0].delivered, self.col.v.sectors_quench);
+        let _ = writeln!(
+            s,
+            "HCR-18: {}, {:.1} pb-1 delivered to GPD-A, quenched sectors {}",
+            self.col.mode.label(),
+            self.col.exps[0].delivered,
+            self.col.v.sectors_quench
+        );
         let _ = writeln!(
             s,
             "SBR-1: {} at {:.1} % APRM, {:.1} MWe, mode {}, cycle {} at {:.0} EFPD",
@@ -1326,15 +1388,35 @@ impl Site {
             u.cryo.priority.label(),
             u.cryo.dewar_l / super::cryo::DEWAR_MAX * 100.0
         );
-        let _ = writeln!(s, "TRITIUM: beds {:.0} g, MUF {:+.2} g, room {:.2} DAC; waste store {:.0} % full", u.trit.bed_total(), u.trit.muf_g, u.trit.room_dac(), u.trit.waste.fill() * 100.0);
+        let _ = writeln!(
+            s,
+            "TRITIUM: beds {:.0} g, MUF {:+.2} g, room {:.2} DAC; waste store {:.0} % full",
+            u.trit.bed_total(),
+            u.trit.muf_g,
+            u.trit.room_dac(),
+            u.trit.waste.fill() * 100.0
+        );
         let _ = writeln!(s, "ISOTOPES: {} targets in core, {:.0} GBq delivered", (0..4).filter(|k| u.iso.in_core(*k).is_some()).count(), u.iso.delivered_gbq);
         let _ = writeln!(s, "SERVICES: ambient {:.1} C, cold water {:.1} C, fires {}", u.svc.weather.temp, u.svc.cw_temp, u.svc.active_fires());
-        let _ = writeln!(s, "ENVIRONMENT: fence-line max {:.2} uSv/h, wind {:.0} deg {:.1} m/s class {}", u.env.max_gamma, u.env.met.dir, u.env.met.speed, super::env::STAB[u.env.met.stability]);
+        let _ = writeln!(
+            s,
+            "ENVIRONMENT: fence-line max {:.2} uSv/h, wind {:.0} deg {:.1} m/s class {}",
+            u.env.max_gamma,
+            u.env.met.dir,
+            u.env.met.speed,
+            super::env::STAB[u.env.met.stability]
+        );
         let alarms: Vec<String> = u.alarms.sorted().iter().take(8).map(|(d, _)| format!("{} {}", d.tag, d.text)).collect();
         if !alarms.is_empty() {
             let _ = writeln!(s, "\nSTANDING SITE ALARMS:\n  {}", alarms.join("\n  "));
         }
-        let jobs: Vec<String> = u.ops.jobs.iter().filter(|j| matches!(j.state, WoState::Released | WoState::InProgress)).map(|j| format!("PJ-{:04} {} {:.0} %", j.id, j.title, j.progress() * 100.0)).collect();
+        let jobs: Vec<String> = u
+            .ops
+            .jobs
+            .iter()
+            .filter(|j| matches!(j.state, WoState::Released | WoState::InProgress))
+            .map(|j| format!("PJ-{:04} {} {:.0} %", j.id, j.title, j.progress() * 100.0))
+            .collect();
         if !jobs.is_empty() {
             let _ = writeln!(s, "\nWORK IN PROGRESS:\n  {}", jobs.join("\n  "));
         }

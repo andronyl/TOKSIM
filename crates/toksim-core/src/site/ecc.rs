@@ -7,7 +7,8 @@ use crate::control::eventlog::EventLog;
 pub const CLASSES: [&str; 4] = ["NORMAL", "ALERT", "SITE AREA EMERGENCY", "GENERAL EMERGENCY"];
 
 /// Assembly points: name and position.
-pub const ASSEMBLY: [(&str, f64, f64); 3] = [("AP-A north gate", 80.0, 1150.0), ("AP-B east car park", 1180.0, -90.0), ("AP-C south-west field", -880.0, -820.0)];
+pub const ASSEMBLY: [(&str, f64, f64); 3] =
+    [("AP-A north gate", 80.0, 1150.0), ("AP-B east car park", 1180.0, -90.0), ("AP-C south-west field", -880.0, -820.0)];
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct CheckItem {

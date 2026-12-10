@@ -3,11 +3,11 @@
 // double-clicked); the command-line tools attach to the parent console.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 mod app;
+mod audio;
+mod cli;
 mod i18n;
 #[cfg(test)]
 mod i18n_keys;
-mod audio;
-mod cli;
 mod net;
 mod persist;
 
@@ -24,13 +24,15 @@ fn main() {
     let args = cli::Cli::parse();
     let code = match args.cmd {
         None => app::run_menu(false),
-        Some(cli::Cmd::Gui { scenario, fresh, mute, speed, host, port, password, name, desk, role, team }) => match cli::parse_operator(&name, &desk, &role, &team) {
-            Ok(op) => gui(scenario, fresh, mute, speed, if host { Some((format!("0.0.0.0:{port}"), password)) } else { None }, op),
-            Err(e) => {
-                eprintln!("toksim: {e}");
-                2
+        Some(cli::Cmd::Gui { scenario, fresh, mute, speed, host, port, password, name, desk, role, team }) => {
+            match cli::parse_operator(&name, &desk, &role, &team) {
+                Ok(op) => gui(scenario, fresh, mute, speed, if host { Some((format!("0.0.0.0:{port}"), password)) } else { None }, op),
+                Err(e) => {
+                    eprintln!("toksim: {e}");
+                    2
+                }
             }
-        },
+        }
         Some(cli::Cmd::Join { server, name, desk, role, team, password, mute }) => match cli::parse_operator(&name, &desk, &role, &team) {
             Ok(op) => app::run(app::Launch::Join { server, password }, op, mute),
             Err(e) => {

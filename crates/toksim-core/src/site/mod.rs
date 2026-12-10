@@ -31,9 +31,9 @@ use crate::collider::{ColCommand, Collider};
 use crate::control::alarms::Priority;
 use crate::engine::info::{PaCall, Role};
 use crate::engine::{Command, Engine};
-use crate::scenario::ScenarioRun;
 use crate::offsite::{OffCommand, OffsiteResponse};
 use crate::rr::{ResearchReactor, RrCommand};
+use crate::scenario::ScenarioRun;
 use crate::smr::{Smr, SmrCommand};
 pub use util::{UtilCommand, Utilities};
 
@@ -55,7 +55,8 @@ pub enum Desk {
 }
 
 impl Desk {
-    pub const ALL: [Desk; 8] = [Desk::Supervisor, Desk::Tokamak, Desk::Collider, Desk::Experiments, Desk::Smr, Desk::ResearchReactor, Desk::Utilities, Desk::Instructor];
+    pub const ALL: [Desk; 8] =
+        [Desk::Supervisor, Desk::Tokamak, Desk::Collider, Desk::Experiments, Desk::Smr, Desk::ResearchReactor, Desk::Utilities, Desk::Instructor];
     pub fn label(self) -> &'static str {
         match self {
             Desk::Supervisor => "SHIFT SUPERVISOR",
@@ -228,7 +229,17 @@ impl Site {
         col.plant_time = tok.plant_time;
         smr.plant_time = tok.plant_time;
         {
-            let mut s = Self { tok, col, smr, comms: Comms::default(), scenario: None, u: Utilities::default(), rr: ResearchReactor::new(seed ^ 0x7712), off: OffsiteResponse::new(), bc: Default::default() };
+            let mut s = Self {
+                tok,
+                col,
+                smr,
+                comms: Comms::default(),
+                scenario: None,
+                u: Utilities::default(),
+                rr: ResearchReactor::new(seed ^ 0x7712),
+                off: OffsiteResponse::new(),
+                bc: Default::default(),
+            };
             s.u.post_load();
             s
         }
@@ -396,9 +407,24 @@ impl Site {
         let s = &self.smr;
         if s.sa.vessel_failed || s.cont.failed || s.sa.core_damage > 0.05 || self.boundary_dose() > 10.0 {
             ("GENERAL EMERGENCY", 3)
-        } else if s.sa.core_damage > 0.01 || (!s.elec.bus_1e[0] && !s.elec.bus_1e[1]) || s.sa.uncovered > 0.01 || self.boundary_dose() > 1.0 || self.tok.v.offsite_dose > 0.5 {
+        } else if s.sa.core_damage > 0.01
+            || (!s.elec.bus_1e[0] && !s.elec.bus_1e[1])
+            || s.sa.uncovered > 0.01
+            || self.boundary_dose() > 1.0
+            || self.tok.v.offsite_dose > 0.5
+        {
             ("SITE AREA EMERGENCY", 2)
-        } else if self.rr.level < 6.0 || self.rr.pool_activity > 500.0 || s.eccs.init || s.sa.clad_failed > 0.0 || s.counters.contains_key("atws") || s.cont.p_dw > crate::smr::DW_HI_P || self.col.v.o2_min < 19.5 || self.col.v.breach || self.tok.v.vault_dac > 10.0 || self.tok.vessel.breached {
+        } else if self.rr.level < 6.0
+            || self.rr.pool_activity > 500.0
+            || s.eccs.init
+            || s.sa.clad_failed > 0.0
+            || s.counters.contains_key("atws")
+            || s.cont.p_dw > crate::smr::DW_HI_P
+            || self.col.v.o2_min < 19.5
+            || self.col.v.breach
+            || self.tok.v.vault_dac > 10.0
+            || self.tok.vessel.breached
+        {
             ("ALERT", 1)
         } else {
             ("NORMAL", 0)
@@ -474,7 +500,16 @@ impl Site {
                     return Err("empty message".into());
                 }
                 self.comms.chat_serial += 1;
-                self.comms.chat.push_back(ChatMsg { id: self.comms.chat_serial, t, from: op.name.clone(), desk: op.desk, to, text, team, from_team: op.team.clone() });
+                self.comms.chat.push_back(ChatMsg {
+                    id: self.comms.chat_serial,
+                    t,
+                    from: op.name.clone(),
+                    desk: op.desk,
+                    to,
+                    text,
+                    team,
+                    from_team: op.team.clone(),
+                });
                 while self.comms.chat.len() > 500 {
                     self.comms.chat.pop_front();
                 }

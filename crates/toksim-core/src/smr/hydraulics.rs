@@ -62,11 +62,7 @@ impl Smr {
 
     /// CRD hydraulic system flow into the vessel [kg/s].
     pub fn crd_flow(&self) -> f64 {
-        if self.rods.crd_pump && self.elec.bus_n {
-            if self.counters.contains_key("crd_max") { 6.0 } else { 2.0 }
-        } else {
-            0.0
-        }
+        if self.rods.crd_pump && self.elec.bus_n { if self.counters.contains_key("crd_max") { 6.0 } else { 2.0 } } else { 0.0 }
     }
 
     pub(super) fn hydraulics(&mut self, dt: f64) {
@@ -118,7 +114,13 @@ impl Smr {
             heat += 1.2e6 * r.speed.powi(3);
         }
         let q = (self.q_core() / P_RATED).max(0.0);
-        let nc = if self.level > 1.0 { 0.40 } else if self.level > 0.0 { 0.18 } else { 0.06 } * q.powf(0.33);
+        let nc = if self.level > 1.0 {
+            0.40
+        } else if self.level > 0.0 {
+            0.18
+        } else {
+            0.06
+        } * q.powf(0.33);
         let target = (s_sum / 2.0).max(nc);
         self.flow += (target - self.flow) * (dt / 1.5).min(1.0);
         let _ = heat;
@@ -180,8 +182,9 @@ impl Smr {
         let w_t = TCV_CAP * p * self.tv * msiv_f;
         // bypass takes what the turbine does not
         let bp_flow = (u - w_t / W_ST_NOM).max(0.0);
-        let bp_target = if self.cond_avail && !self.has(SmrMalfunction::BypassFail) { (bp_flow * W_ST_NOM / (BPV_CAP * p.max(0.3))).clamp(0.0, 1.0) } else { 0.0 };
-        self.bp_pos += (bp_target - self.bp_pos).clamp(-1.0 * dt, 2.0 * dt);
+        let bp_target =
+            if self.cond_avail && !self.has(SmrMalfunction::BypassFail) { (bp_flow * W_ST_NOM / (BPV_CAP * p.max(0.3))).clamp(0.0, 1.0) } else { 0.0 };
+        self.bp_pos += (bp_target - self.bp_pos).clamp(-dt, 2.0 * dt);
         let w_bp = BPV_CAP * p * self.bp_pos * msiv_f;
         // SRVs: relief mode on pressure, safety mode (no DC) 0.3 MPa higher
         let mut n_open = 0.0;
@@ -326,11 +329,7 @@ impl Smr {
         let dp = ((self.p - self.cont.p_dw) * 1e6).max(0.0);
         // the suction line is about 2 m below the top of the fuel
         let liquid = self.level > -2.0;
-        if liquid {
-            0.61 * area * (2.0 * rho_l(self.t_w) * dp).sqrt() * 0.6
-        } else {
-            0.0
-        }
+        if liquid { 0.61 * area * (2.0 * rho_l(self.t_w) * dp).sqrt() * 0.6 } else { 0.0 }
     }
 
     /// Steam leaving through a break above the liquid (uncovered break) [kg/s].

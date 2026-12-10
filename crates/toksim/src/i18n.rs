@@ -185,7 +185,9 @@ fn capture<'a>(s: &'a str, segs: &[String]) -> Option<Vec<&'a str>> {
             }
         } else {
             if seg.is_empty() {
-                return None;
+                // adjacent placeholders: the earlier one is empty, the later one takes the text
+                args.push("");
+                continue;
             }
             let j = rest.find(seg.as_str())?;
             args.push(&rest[..j]);

@@ -3,10 +3,10 @@
 use eframe::egui::{self, Align2, Color32, RichText, Sense, Stroke, Ui, Vec2};
 use toksim_core::smr::{ModeSwitch, N_GROUPS, NOTCH_MAX, Smr, SmrCommand};
 
+use super::super::St;
 use super::super::chart::{PenKind::*, StripOpts};
 use super::super::style;
 use super::super::widgets::{self, Lvl, grade};
-use super::super::St;
 use super::{btn, cols2, pc, trend};
 use crate::i18n::{t, tf};
 
@@ -84,11 +84,27 @@ fn rods(ui: &mut Ui, s: &Smr, st: &mut St) {
         let bar = egui::Rect::from_min_max(egui::pos2(x0 + 4.0, r.top() + 14.0 + (1.0 - frac) * 80.0), egui::pos2(x0 + bw - 4.0, r.top() + 94.0));
         let full_in = v.rods[g] <= 0.0;
         painter.rect_filled(bar, 0.0, if full_in { super::run_color(false) } else { style::HIGH.gamma_multiply(0.8) });
-        painter.rect_stroke(egui::Rect::from_min_max(egui::pos2(x0 + 4.0, r.top() + 14.0), egui::pos2(x0 + bw - 4.0, r.top() + 94.0)), 0.0, Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
+        painter.rect_stroke(
+            egui::Rect::from_min_max(egui::pos2(x0 + 4.0, r.top() + 14.0), egui::pos2(x0 + bw - 4.0, r.top() + 94.0)),
+            0.0,
+            Stroke::new(1.0, p.border),
+            egui::StrokeKind::Inside,
+        );
         painter.text(egui::pos2(x0 + bw / 2.0, r.top() + 2.0), Align2::CENTER_TOP, tf!("{:02.0}", v.rods[g]), style::mono(9.5), p.ink);
-        painter.text(egui::pos2(x0 + bw / 2.0, r.bottom() - 2.0), Align2::CENTER_BOTTOM, tf!("G{}", g + 1), style::mono(9.5), if g == v.rod_sel { p.select } else { p.ink2 });
+        painter.text(
+            egui::pos2(x0 + bw / 2.0, r.bottom() - 2.0),
+            Align2::CENTER_BOTTOM,
+            tf!("G{}", g + 1),
+            style::mono(9.5),
+            if g == v.rod_sel { p.select } else { p.ink2 },
+        );
         if g == v.rod_sel {
-            painter.rect_stroke(egui::Rect::from_min_max(egui::pos2(x0 + 1.0, r.top()), egui::pos2(x0 + bw - 1.0, r.bottom())), 0.0, Stroke::new(2.0, p.select), egui::StrokeKind::Inside);
+            painter.rect_stroke(
+                egui::Rect::from_min_max(egui::pos2(x0 + 1.0, r.top()), egui::pos2(x0 + bw - 1.0, r.bottom())),
+                0.0,
+                Stroke::new(2.0, p.select),
+                egui::StrokeKind::Inside,
+            );
         }
     }
     if resp.clicked()
@@ -150,8 +166,18 @@ fn nms(ui: &mut Ui, s: &Smr, st: &mut St) {
         }
         ui.horizontal(|ui| {
             let r = v.irm[ch];
-            let lvl = if r > 120.0 { Lvl::Emerg } else if r > 108.0 || r < 5.0 { Lvl::Med } else { Lvl::Normal };
-            ui.label(RichText::new(tf!("IRM {} range {:2}  {:6.1} /125", ["A", "B"][ch], v.irm_range[ch], r)).font(style::mono(11.5)).color(lvl.color().unwrap_or(p.ink)));
+            let lvl = if r > 120.0 {
+                Lvl::Emerg
+            } else if !(5.0..=108.0).contains(&r) {
+                Lvl::Med
+            } else {
+                Lvl::Normal
+            };
+            ui.label(
+                RichText::new(tf!("IRM {} range {:2}  {:6.1} /125", ["A", "B"][ch], v.irm_range[ch], r))
+                    .font(style::mono(11.5))
+                    .color(lvl.color().unwrap_or(p.ink)),
+            );
             if ui.small_button(t!("range down")).clicked() && v.irm_range[ch] > 1 {
                 st.smr(SmrCommand::IrmRange(ch, v.irm_range[ch] - 1));
             }
@@ -160,7 +186,11 @@ fn nms(ui: &mut Ui, s: &Smr, st: &mut St) {
             }
         });
     }
-    let sp = if s.mode == ModeSwitch::Run { tf!("scram {:5.1} %, rod block {:5.1} % (flow biased)", v.aprm_scram, v.aprm_block) } else { t!("set-down scram 15 %, rod block 12 %") };
+    let sp = if s.mode == ModeSwitch::Run {
+        tf!("scram {:5.1} %, rod block {:5.1} % (flow biased)", v.aprm_scram, v.aprm_block)
+    } else {
+        t!("set-down scram 15 %, rod block 12 %")
+    };
     ui.label(RichText::new(tf!("APRM {:6.2} %   {}", v.aprm, sp)).font(style::mono(11.5)).strong());
     // LPRM strings
     ui.horizontal(|ui| {
@@ -169,12 +199,22 @@ fn nms(ui: &mut Ui, s: &Smr, st: &mut St) {
                 ui.label(RichText::new(tf!("string {}", string + 1)).font(style::mono(9.5)).color(p.ink2));
                 for level in (0..4).rev() {
                     let x = v.lprm[string][level];
-                    ui.label(RichText::new(tf!("{}{:5.0}", ["A", "B", "C", "D"][level], x)).font(style::mono(10.0)).color(if x < 3.0 && v.aprm > 20.0 { style::MED } else { p.ink }));
+                    ui.label(RichText::new(tf!("{}{:5.0}", ["A", "B", "C", "D"][level], x)).font(style::mono(10.0)).color(if x < 3.0 && v.aprm > 20.0 {
+                        style::MED
+                    } else {
+                        p.ink
+                    }));
                 }
             });
         }
         ui.vertical(|ui| {
-            let lvl = if v.oprm_count >= 7 { Lvl::High } else if v.oprm_armed { Lvl::Med } else { Lvl::Normal };
+            let lvl = if v.oprm_count >= 7 {
+                Lvl::High
+            } else if v.oprm_armed {
+                Lvl::Med
+            } else {
+                Lvl::Normal
+            };
             ui.label(RichText::new(t!("OPRM")).font(style::mono(11.0)).strong());
             ui.label(RichText::new(t!(if v.oprm_armed { "ARMED" } else { "not armed" })).font(style::mono(10.5)).color(lvl.color().unwrap_or(p.ink)));
             ui.label(RichText::new(tf!("count {:2}/10", v.oprm_count)).font(style::mono(10.5)));

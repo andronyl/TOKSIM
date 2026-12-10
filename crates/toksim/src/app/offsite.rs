@@ -53,7 +53,19 @@ pub fn offsite(ui: &mut Ui, s: &Site, st: &mut St) {
     let p = st.pal;
     ui.horizontal(|ui| {
         let k = o.known_class();
-        state_tag(ui, &p, &tf!("AUTHORITIES KNOW: {}", t!(toksim_core::site::ecc::CLASSES[k as usize])), if k >= 3 { Lvl::Emerg } else if k > 0 { Lvl::High } else { Lvl::Normal }, 330.0);
+        state_tag(
+            ui,
+            &p,
+            &tf!("AUTHORITIES KNOW: {}", t!(toksim_core::site::ecc::CLASSES[k as usize])),
+            if k >= 3 {
+                Lvl::Emerg
+            } else if k > 0 {
+                Lvl::High
+            } else {
+                Lvl::Normal
+            },
+            330.0,
+        );
         if o.late_notifications > 0 {
             state_tag(ui, &p, &tf!("LATE NOTIFICATIONS {}", o.late_notifications), Lvl::High, 180.0);
         }
@@ -126,7 +138,13 @@ fn communities(ui: &mut Ui, s: &Site, st: &mut St) {
                 let failed = o.failed_posts.contains(&i);
                 let (rect, _) = ui.allocate_exact_size(Vec2::new(70.0, 16.0), Sense::hover());
                 ui.painter().rect_filled(rect, 2.0, if failed { p.raised } else { dose_color(c.post_usv_h) });
-                ui.painter().text(rect.center(), Align2::CENTER_CENTER, if failed { "FAIL".to_string() } else { format!("{:.2}", c.post_usv_h) }, style::mono(10.5), Color32::BLACK);
+                ui.painter().text(
+                    rect.center(),
+                    Align2::CENTER_CENTER,
+                    if failed { "FAIL".to_string() } else { format!("{:.2}", c.post_usv_h) },
+                    style::mono(10.5),
+                    Color32::BLACK,
+                );
                 ui.label(RichText::new(tf!("{:.3}", c.dose_msv)).font(style::mono(10.5)));
                 ui.label(RichText::new(tf!("{} / {} / {}", c.home, c.transit, c.safe)).font(style::mono(10.5)));
                 ui.label("");
@@ -145,7 +163,11 @@ fn communities(ui: &mut Ui, s: &Site, st: &mut St) {
             }
         });
         let pr = OffsiteResponse::projected_7d(&s.u.env, c.x, c.y);
-        ui.label(RichText::new(tf!("projected 7-day dose if nothing is done: {:.2} mSv  (thyroid, child: {:.1} mSv so far)", pr, c.thyroid_msv)).font(style::mono(10.5)).color(p.ink2));
+        ui.label(
+            RichText::new(tf!("projected 7-day dose if nothing is done: {:.2} mSv  (thyroid, child: {:.1} mSv so far)", pr, c.thyroid_msv))
+                .font(style::mono(10.5))
+                .color(p.ink2),
+        );
     }
 }
 
@@ -159,8 +181,16 @@ fn orders(ui: &mut Ui, s: &Site, st: &St) {
     for ord in o.orders.iter().rev().take(10) {
         let names: Vec<String> = ord.communities.iter().filter_map(|&i| o.communities.get(i)).map(|c| place_name(&c.name, &c.ja)).collect();
         ui.label(
-            RichText::new(tf!("{}  {}  {}{}  — {}  ({})", s.tok.plant_clock(ord.t).get(11..19).unwrap_or(""), tr(ord.by.label()), action_label(ord.action), if ord.iodine { t!(" + iodine") } else { String::new() }, names.join(", "), tr(&ord.why)))
-                .font(style::mono(10.5)),
+            RichText::new(tf!(
+                "{}  {}  {}{}  — {}  ({})",
+                s.tok.plant_clock(ord.t).get(11..19).unwrap_or(""),
+                tr(ord.by.label()),
+                action_label(ord.action),
+                if ord.iodine { t!(" + iodine") } else { String::new() },
+                names.join(", "),
+                tr(&ord.why)
+            ))
+            .font(style::mono(10.5)),
         );
     }
 }
@@ -183,7 +213,7 @@ fn phone(ui: &mut Ui, s: &Site, st: &mut St) {
     }
     ui.horizontal_wrapped(|ui| {
         for (a, k) in CallKind::OUTGOING {
-            let label = format!("{}: {}", if ja { a.label_ja().to_string() } else { a.label().to_string() }, tr(&k.label()));
+            let label = format!("{}: {}", if ja { a.label_ja().to_string() } else { a.label().to_string() }, tr(k.label()));
             if ui.button(RichText::new(t!(label)).font(style::prop(11.0))).clicked() {
                 off(st, OffCommand::Call(a, k));
             }
@@ -200,9 +230,17 @@ fn phone(ui: &mut Ui, s: &Site, st: &mut St) {
             };
             let who = if ja { c.agency.label_ja() } else { c.agency.label() };
             ui.label(
-                RichText::new(tf!("{} {} {}  {}  {} {}", s.tok.plant_clock(c.t).get(11..19).unwrap_or(""), if c.incoming { "←" } else { "→" }, who, tr(&c.text), tr(&c.reply), state))
-                    .font(style::mono(10.5))
-                    .color(if c.missed { style::HIGH } else { p.ink }),
+                RichText::new(tf!(
+                    "{} {} {}  {}  {} {}",
+                    s.tok.plant_clock(c.t).get(11..19).unwrap_or(""),
+                    if c.incoming { "←" } else { "→" },
+                    who,
+                    tr(&c.text),
+                    tr(&c.reply),
+                    state
+                ))
+                .font(style::mono(10.5))
+                .color(if c.missed { style::HIGH } else { p.ink }),
             );
         }
     });
@@ -260,19 +298,36 @@ fn transport(ui: &mut Ui, s: &Site, st: &St) {
             FerryState::Called(_) => t!("chartered, on its way"),
         };
         ui.label(
-            RichText::new(tf!("{}  {}  {} {}  {}", place_name(&f.name, &f.ja), state, f.aboard_n(), t!("aboard"), if f.suspended { t!("SUSPENDED") } else { String::new() }))
-                .font(style::mono(10.5))
-                .color(if f.suspended { style::HIGH } else { p.ink }),
+            RichText::new(tf!(
+                "{}  {}  {} {}  {}",
+                place_name(&f.name, &f.ja),
+                state,
+                f.aboard_n(),
+                t!("aboard"),
+                if f.suspended { t!("SUSPENDED") } else { String::new() }
+            ))
+            .font(style::mono(10.5))
+            .color(if f.suspended { style::HIGH } else { p.ink }),
         );
     }
     ui.label(RichText::new(tf!("waiting: Ryotsu {}  Ogi {}   off the island {}", o.port_waiting[0], o.port_waiting[1], o.off_island)).font(style::mono(10.5)));
     let buses_on_road = o.vehicles.iter().filter(|v| v.kind == toksim_core::offsite::VehicleKind::Bus).count();
-    ui.label(RichText::new(tf!("buses free {}  on the road {}  due {}", o.buses_free, buses_on_road, o.buses_due.iter().map(|b| b.1).sum::<u32>())).font(style::mono(10.5)));
+    ui.label(
+        RichText::new(tf!("buses free {}  on the road {}  due {}", o.buses_free, buses_on_road, o.buses_due.iter().map(|b| b.1).sum::<u32>()))
+            .font(style::mono(10.5)),
+    );
     let cars = o.vehicles.iter().filter(|v| v.kind == toksim_core::offsite::VehicleKind::Car).count();
     let slow = o.vehicles.iter().filter(|v| v.kmh < 10.0).count();
     ui.label(
-        RichText::new(tf!("evacuee car platoons {}  in queues {}  road sections closed {}  snow {:.0} cm{}", cars, slow, o.closures.len(), o.snow_cm, if o.traffic_control_at.is_some_and(|t0| s.t() >= t0) { t!("  police traffic control") } else { String::new() }))
-            .font(style::mono(10.5)),
+        RichText::new(tf!(
+            "evacuee car platoons {}  in queues {}  road sections closed {}  snow {:.0} cm{}",
+            cars,
+            slow,
+            o.closures.len(),
+            o.snow_cm,
+            if o.traffic_control_at.is_some_and(|t0| s.t() >= t0) { t!("  police traffic control") } else { String::new() }
+        ))
+        .font(style::mono(10.5)),
     );
 }
 
@@ -311,7 +366,11 @@ fn projection(ui: &mut Ui, s: &Site, st: &mut St) {
             } else {
                 Color32::from_rgba_unmultiplied(0x00, 0xCC, 0xBC, 90)
             };
-            pt.rect_filled(egui::Rect::from_min_size(egui::pos2(rect.left() + i as f32 * cw, rect.top() + j as f32 * chh), Vec2::new(cw + 0.5, chh + 0.5)), 0.0, c);
+            pt.rect_filled(
+                egui::Rect::from_min_size(egui::pos2(rect.left() + i as f32 * cw, rect.top() + j as f32 * chh), Vec2::new(cw + 0.5, chh + 0.5)),
+                0.0,
+                c,
+            );
         }
     }
     let site = to(geo::SITE.0, geo::SITE.1);
@@ -324,5 +383,9 @@ fn projection(ui: &mut Ui, s: &Site, st: &mut St) {
         pt.circle_filled(q, 3.0, dose_color(c.post_usv_h));
         pt.text(q + Vec2::new(4.0, 0.0), Align2::LEFT_CENTER, place_name(&c.name, &c.ja), style::prop(8.5), Color32::WHITE);
     }
-    ui.label(RichText::new(t!("cyan < 1 mSv, yellow 1-20 mSv, orange 20-100 mSv (relocation), red > 100 mSv; rings: PAZ 5 km, UPZ 30 km")).font(style::prop(10.0)).color(p.ink2));
+    ui.label(
+        RichText::new(t!("cyan < 1 mSv, yellow 1-20 mSv, orange 20-100 mSv (relocation), red > 100 mSv; rings: PAZ 5 km, UPZ 30 km"))
+            .font(style::prop(10.0))
+            .color(p.ink2),
+    );
 }

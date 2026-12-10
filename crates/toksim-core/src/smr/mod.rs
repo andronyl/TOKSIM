@@ -29,13 +29,13 @@ pub mod annunciator;
 pub mod commands;
 mod containment;
 mod eccs;
-mod reactor;
 mod electrical;
 pub mod fuel;
 mod hydraulics;
 pub mod procedures;
 pub mod props;
 mod protection;
+mod reactor;
 mod report;
 pub mod severe;
 pub mod types;
@@ -674,9 +674,19 @@ impl Smr {
         use fuel::OutageStep::*;
         let Some(o) = self.fuel.outage.as_ref() else { return (false, "no outage".into()) };
         match o.step {
-            Shutdown => (self.mode == ModeSwitch::Shutdown && self.turbine == TurbineState::Tripped, format!("mode switch {}, turbine {}", self.mode.label(), self.turbine.label())),
+            Shutdown => (
+                self.mode == ModeSwitch::Shutdown && self.turbine == TurbineState::Tripped,
+                format!("mode switch {}, turbine {}", self.mode.label(), self.turbine.label()),
+            ),
             Cooldown => (self.t_w < 150.0 && self.p < 0.9, format!("RPV {:.0} C (< 150), {:.2} MPa (< 0.9)", self.t_w, self.p)),
-            Rhr => (self.eccs.rhr.iter().any(|r| r.running && r.mode == RhrMode::Sdc) && self.t_w < 60.0, format!("shutdown cooling {}, RPV {:.0} C (< 60)", if self.eccs.rhr.iter().any(|r| r.running && r.mode == RhrMode::Sdc) { "in service" } else { "OFF" }, self.t_w)),
+            Rhr => (
+                self.eccs.rhr.iter().any(|r| r.running && r.mode == RhrMode::Sdc) && self.t_w < 60.0,
+                format!(
+                    "shutdown cooling {}, RPV {:.0} C (< 60)",
+                    if self.eccs.rhr.iter().any(|r| r.running && r.mode == RhrMode::Sdc) { "in service" } else { "OFF" },
+                    self.t_w
+                ),
+            ),
             Vent => (false, format!("head removal {:.0} %", ((self.t - o.step_started) / (4.0 * 3600.0) * 100.0).min(100.0))),
             Refuel => (false, format!("{} / {} fuel moves", o.moves, fuel::RELOAD_MOVES)),
             Reassemble => (false, format!("reassembly {:.0} %", ((self.t - o.step_started) / (6.0 * 3600.0) * 100.0).min(100.0))),

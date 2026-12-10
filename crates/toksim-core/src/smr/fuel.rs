@@ -27,7 +27,8 @@ pub enum OutageStep {
 
 impl OutageStep {
     /// Steps in order.
-    pub const ALL: [OutageStep; 6] = [OutageStep::Shutdown, OutageStep::Cooldown, OutageStep::Rhr, OutageStep::Vent, OutageStep::Refuel, OutageStep::Reassemble];
+    pub const ALL: [OutageStep; 6] =
+        [OutageStep::Shutdown, OutageStep::Cooldown, OutageStep::Rhr, OutageStep::Vent, OutageStep::Refuel, OutageStep::Reassemble];
     /// Description.
     pub fn label(self) -> &'static str {
         match self {

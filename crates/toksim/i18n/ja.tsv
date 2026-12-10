@@ -3253,3 +3253,30 @@ ORGANISATION	組織
 OUTSIDE	屋外
 PLANT INFO	プラント情報
 SYSTEMS	系統
+text	件
+texts	件
+translation diagnostics: {} untranslated on screen this session	翻訳診断：このセッションで画面上の未翻訳 {}
+ALL CIRCUITS OFF	全回路切
+ALTERNATE ROD INSERTION	代替制御棒挿入
+ARI	ARI
+BACK	戻る
+CLOSE FILTERED VENT	フィルタベント閉
+CONTINUE THE SITE	サイトを続ける
+DRIVE IN	挿入駆動
+HOST A MULTIPLAYER SESSION	マルチプレイをホスト
+INSERT 1 NOTCH	1ノッチ挿入
+JOIN	参加
+JOIN A SESSION	セッションに参加
+LATCH / ROLL	ラッチ／昇速
+LSC-1 tokamak   HCR-18 collider   SBR-1 reactor   SRR-1 research reactor   site utilities	LSC-1 トカマク   HCR-18 加速器   SBR-1 原子炉   SRR-1 研究炉   所内ユーティリティ
+NEW SITE (FRESH PLANT)	新しいサイト（初期状態）
+OPEN FILTERED VENT	フィルタベント開
+QUIT	終了
+SAVE AND BACK	保存して戻る
+SCRAM RESET	スクラムリセット
+START THE SITE	サイトを開始
+SYNCHRONISE	同期並列
+TRAINING AND SCENARIOS	訓練とシナリオ
+VENT BY HAND (30 min)	手動ベント（30分）
+WITHDRAW 1 NOTCH	1ノッチ引抜
+YES, NEW SITE	はい、新しいサイトで

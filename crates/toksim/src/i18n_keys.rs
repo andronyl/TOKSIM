@@ -74,7 +74,11 @@ fn span(s: &str, open: usize) -> &str {
 }
 
 fn wanted(s: &str) -> bool {
-    !s.contains("%Y") && !s.contains("%H") && s.chars().any(|c| c.is_ascii_alphabetic()) && !s.chars().any(|c| c >= '\u{3000}') && s.chars().filter(|c| c.is_ascii_alphabetic()).count() >= 2
+    !s.contains("%Y")
+        && !s.contains("%H")
+        && s.chars().any(|c| c.is_ascii_alphabetic())
+        && !s.chars().any(|c| c >= '\u{3000}')
+        && s.chars().filter(|c| c.is_ascii_alphabetic()).count() >= 2
 }
 
 /// Keys from the workstation sources: every literal inside t!(..), the
@@ -92,7 +96,9 @@ pub fn source_keys(dir: &Path, keys: &mut BTreeSet<String>) {
             continue;
         }
         let Ok(src) = std::fs::read_to_string(&p) else { continue };
-        for pat in ["t!(", "header(", "state_tag(", ".text(", ".label(", ".block(", "tr("] {
+        // unit tests are not user-visible
+        let src = src.split("#[cfg(test)]\nmod tests").next().unwrap_or("").to_string();
+        for pat in ["t!(", "header(", "state_tag(", ".text(", ".label(", ".block(", "tr(", "btn("] {
             let mut from = 0;
             while let Some(k) = src[from..].find(pat) {
                 let at = from + k + pat.len() - 1;
@@ -377,6 +383,12 @@ mod tests {
             let text: String = missing.iter().map(|k| format!("{}\n", k.replace('\n', "\\n").replace('\t', "\\t"))).collect();
             std::fs::write(path, text).expect("dump");
         }
-        assert!(missing.is_empty(), "{} of {} strings have no Japanese translation, e.g. {:?}", missing.len(), keys.len(), missing.iter().take(12).collect::<Vec<_>>());
+        assert!(
+            missing.is_empty(),
+            "{} of {} strings have no Japanese translation, e.g. {:?}",
+            missing.len(),
+            keys.len(),
+            missing.iter().take(12).collect::<Vec<_>>()
+        );
     }
 }

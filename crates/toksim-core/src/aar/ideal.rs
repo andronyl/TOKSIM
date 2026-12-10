@@ -52,10 +52,7 @@ pub fn ideal_for(id: &str) -> Vec<IdealAction> {
             a("SLC injecting", 600.0, |s| s.smr.eccs.slc.iter().any(|x| *x)),
             a("Reactor power below 5 %", 1230.0, |s| s.smr.aprm() < 5.0),
         ],
-        "C9-SBR-LOFW" => &[
-            a("RCIC started", 300.0, |s| s.smr.eccs.rcic.running),
-            a("Injection restored", 930.0, |s| s.smr.eccs_injection() > 5.0),
-        ],
+        "C9-SBR-LOFW" => &[a("RCIC started", 300.0, |s| s.smr.eccs.rcic.running), a("Injection restored", 930.0, |s| s.smr.eccs_injection() > 5.0)],
         "C10-SBR-MELT" => &[
             a("Reactor depressurised below 1 MPa (SAG-1)", 1200.0, |s| s.smr.p < 1.0),
             a("Water into the vessel (SAG-2)", 2700.0, |s| s.smr.eccs_injection() > 5.0),

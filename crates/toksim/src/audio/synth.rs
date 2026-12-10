@@ -307,7 +307,10 @@ impl Synth {
                 continue;
             }
             let env = (t / 0.004).min(1.0) * (-t / tau).exp();
-            v += env * ((TAU * f * t).sin() + 0.3 * (TAU * 2.0 * f * t).sin() * (-t / (tau * 0.4)).exp() + 0.08 * (TAU * 5.4 * f * t).sin() * (-t / (tau * 0.15)).exp());
+            v += env
+                * ((TAU * f * t).sin()
+                    + 0.3 * (TAU * 2.0 * f * t).sin() * (-t / (tau * 0.4)).exp()
+                    + 0.08 * (TAU * 5.4 * f * t).sin() * (-t / (tau * 0.15)).exp());
         }
         v
     }
@@ -416,7 +419,10 @@ impl Synth {
         let steam_n = self.steam_bq.run(self.noise.white());
         let smr = a.smr * (rcp + 0.4 * self.lp[4].lp(w, 0.03)) + a.smr_steam * 0.5 * steam_n;
         // collider: klystron modulators (300 Hz buzz) and the cryo compressors
-        let col = a.col * (0.05 * (self.osc(28, 300.0) + 0.25 * self.osc(39, 600.0)) * (0.6 + 0.4 * self.osc(29, 0.7)) + 0.18 * self.osc(30, 37.0) + 0.6 * self.lp[5].lp(w, 0.015));
+        let col = a.col
+            * (0.05 * (self.osc(28, 300.0) + 0.25 * self.osc(39, 600.0)) * (0.6 + 0.4 * self.osc(29, 0.7))
+                + 0.18 * self.osc(30, 37.0)
+                + 0.6 * self.lp[5].lp(w, 0.015));
         // central cryoplant: 2-pole motors (49.5 Hz) driving 6-lobe screws (297 Hz whine)
         let util = a.util * (0.22 * self.osc(40, 49.5) + 0.07 * self.osc(41, 297.0) * (0.7 + 0.3 * self.osc(42, 0.35)) + 0.9 * self.lp[5].lp(w, 0.02));
         // cooling towers: slow fan blade beat over falling water
@@ -569,7 +575,18 @@ impl Synth {
                 Signal::RLow => 0.45 * Self::chimes(&[(0.0, 987.77)], tv, 0.8),
                 // collider: dry marimba-like motif (fast decay, wooden partials)
                 Signal::CHigh => {
-                    let n = [(0.0, 523.25), (0.11, 659.25), (0.22, 783.99), (0.33, 1046.5), (0.44, 783.99), (0.9, 523.25), (1.01, 659.25), (1.12, 783.99), (1.23, 1046.5), (1.34, 1318.51)];
+                    let n = [
+                        (0.0, 523.25),
+                        (0.11, 659.25),
+                        (0.22, 783.99),
+                        (0.33, 1046.5),
+                        (0.44, 783.99),
+                        (0.9, 523.25),
+                        (1.01, 659.25),
+                        (1.12, 783.99),
+                        (1.23, 1046.5),
+                        (1.34, 1318.51),
+                    ];
                     0.6 * Self::chimes(&n, tv, 0.12)
                 }
                 Signal::CMedium => 0.6 * Self::chimes(&[(0.0, 783.99), (0.14, 1046.5), (0.28, 783.99)], tv, 0.14),

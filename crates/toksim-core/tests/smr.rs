@@ -38,7 +38,18 @@ fn status(s: &Smr) -> String {
 }
 
 fn finite(s: &Smr) {
-    for (k, v) in [("n", s.kin.n), ("p", s.p), ("level", s.level), ("t_w", s.t_w), ("t_fuel", s.t_fuel), ("t_clad", s.t_clad), ("pool", s.cont.pool_t), ("p_dw", s.cont.p_dw), ("m_w", s.m_w), ("m_s", s.m_s)] {
+    for (k, v) in [
+        ("n", s.kin.n),
+        ("p", s.p),
+        ("level", s.level),
+        ("t_w", s.t_w),
+        ("t_fuel", s.t_fuel),
+        ("t_clad", s.t_clad),
+        ("pool", s.cont.pool_t),
+        ("p_dw", s.cont.p_dw),
+        ("m_w", s.m_w),
+        ("m_s", s.m_s),
+    ] {
         assert!(v.is_finite(), "{k} not finite: {}", status(s));
     }
 }

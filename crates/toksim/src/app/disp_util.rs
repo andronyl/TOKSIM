@@ -44,7 +44,10 @@ pub fn electrical(ui: &mut Ui, s: &Site, st: &mut St) {
         let fl = if e.dead { Lvl::Emerg } else { grade((e.f_filt - 50.0).abs(), 0.2, 0.5, false) };
         state_tag(ui, &p, &format!("{:.3} Hz", e.f_filt), fl, 100.0);
         state_tag(ui, &p, &format!("RoCoF {:+.2} Hz/s", e.rocof), grade(e.rocof.abs(), 0.25, e.rocof_set, false), 140.0);
-        ui.label(RichText::new(tf!("load {:.1} MW   SBR-1 {:.1} MWe   import {:+.1} MW   price {:.0} EUR/MWh", e.p_load, e.p_smr, e.p_import, e.price)).font(style::mono(12.0)));
+        ui.label(
+            RichText::new(tf!("load {:.1} MW   SBR-1 {:.1} MWe   import {:+.1} MW   price {:.0} EUR/MWh", e.p_load, e.p_smr, e.p_import, e.price))
+                .font(style::mono(12.0)),
+        );
     });
     ui.add_space(4.0);
     let h = (ui.available_height() * 0.58).max(330.0);
@@ -61,13 +64,41 @@ pub fn electrical(ui: &mut Ui, s: &Site, st: &mut St) {
     c.pipe(&[(860.0, 70.0), (860.0, 104.0)], gen_on);
     c.breaker(860.0, 82.0, gen_on, "GCB SBR-1");
     c.text(860.0, 40.0, &format!("SBR-1 G  {:.1} MWe", s.smr.p_e), 11.0, p.ink, Align2::CENTER_CENTER);
-    c.text(860.0, 56.0, &format!("gov {}  {}", if e.gov == GovMode::Droop { "DROOP" } else { "BLOCKED" }, if e.dispatch == Dispatch::LoadFollow { "LOAD-FOLLOW" } else { "MANUAL" }), 9.5, p.ink2, Align2::CENTER_CENTER);
+    c.text(
+        860.0,
+        56.0,
+        &format!(
+            "gov {}  {}",
+            if e.gov == GovMode::Droop { "DROOP" } else { "BLOCKED" },
+            if e.dispatch == Dispatch::LoadFollow { "LOAD-FOLLOW" } else { "MANUAL" }
+        ),
+        9.5,
+        p.ink2,
+        Align2::CENTER_CENTER,
+    );
     // flywheel MG
     let fw = &e.flywheel;
     c.pipe(&[(560.0, 70.0), (560.0, 104.0)], fw.available() && live);
     c.breaker(560.0, 82.0, fw.available(), "MG-1");
     c.text(560.0, 40.0, &format!("FLYWHEEL MG  {:+.0} MW", fw.p_out), 11.0, if fw.available() { p.ink } else { style::HIGH }, Align2::CENTER_CENTER);
-    c.text(560.0, 56.0, &format!("{:.0} % speed{}", fw.speed() * 100.0, if fw.failed { "  FAILED" } else if !fw.in_service { "  OUT OF SERVICE" } else { "" }), 9.5, p.ink2, Align2::CENTER_CENTER);
+    c.text(
+        560.0,
+        56.0,
+        &format!(
+            "{:.0} % speed{}",
+            fw.speed() * 100.0,
+            if fw.failed {
+                "  FAILED"
+            } else if !fw.in_service {
+                "  OUT OF SERVICE"
+            } else {
+                ""
+            }
+        ),
+        9.5,
+        p.ink2,
+        Align2::CENTER_CENTER,
+    );
     // 33 kV bus
     c.pipe(&[(40.0, 104.0), (960.0, 104.0)], live);
     c.pipe(&[(130.0, 88.0), (130.0, 104.0)], e.grid_cb && e.grid_avail);
@@ -157,13 +188,16 @@ pub fn electrical(ui: &mut Ui, s: &Site, st: &mut St) {
                     u(st, UtilCommand::ShedOnIsland(f.id, shed));
                 }
                 let mut stage = f.ufls_stage;
-                egui::ComboBox::from_id_salt(("ufls", f.id.tag())).width(48.0).selected_text(if stage == 0 { "-".into() } else { stage.to_string() }).show_ui(ui, |ui| {
-                    for k in 0..=3u8 {
-                        if ui.selectable_value(&mut stage, k, if k == 0 { "never".to_string() } else { format!("stage {k}") }).changed() {
-                            u(st, UtilCommand::UflsStage(f.id, k));
+                egui::ComboBox::from_id_salt(("ufls", f.id.tag())).width(48.0).selected_text(if stage == 0 { "-".into() } else { stage.to_string() }).show_ui(
+                    ui,
+                    |ui| {
+                        for k in 0..=3u8 {
+                            if ui.selectable_value(&mut stage, k, if k == 0 { "never".to_string() } else { format!("stage {k}") }).changed() {
+                                u(st, UtilCommand::UflsStage(f.id, k));
+                            }
                         }
-                    }
-                });
+                    },
+                );
                 ui.end_row();
             }
         });
@@ -339,7 +373,11 @@ pub fn cryo(ui: &mut Ui, s: &Site, st: &mut St) {
         egui::Grid::new("comps").num_columns(5).striped(true).show(a, |ui| {
             for (i, k) in c.comps.iter().enumerate() {
                 ui.label(RichText::new(&k.tag).font(style::mono(11.5)));
-                ui.label(RichText::new(tf!("{:?}", k.state).to_uppercase()).font(style::mono(11.0)).color(if k.state == CompState::Tripped { style::HIGH } else { p.ink }));
+                ui.label(RichText::new(tf!("{:?}", k.state).to_uppercase()).font(style::mono(11.0)).color(if k.state == CompState::Tripped {
+                    style::HIGH
+                } else {
+                    p.ink
+                }));
                 ui.label(RichText::new(tf!("{:.0} h", k.hours)).font(style::mono(10.5)).color(p.ink2));
                 ui.horizontal(|ui| {
                     if ui.small_button(t!("START")).clicked() {
@@ -476,7 +514,16 @@ pub fn tritium(ui: &mut Ui, s: &Site, st: &mut St) {
         }
         egui::ScrollArea::vertical().id_salt("bal").max_height(120.0).show(b, |ui| {
             for (t, book, meas) in tr.balances.iter().rev().take(20) {
-                ui.label(RichText::new(tf!("{}  book {:8.2}  measured {:8.2}  MUF {:+6.2}", s.tok.plant_clock(*t).get(5..16).unwrap_or(""), book, meas, book - meas)).font(style::mono(10.5)));
+                ui.label(
+                    RichText::new(tf!(
+                        "{}  book {:8.2}  measured {:8.2}  MUF {:+6.2}",
+                        s.tok.plant_clock(*t).get(5..16).unwrap_or(""),
+                        book,
+                        meas,
+                        book - meas
+                    ))
+                    .font(style::mono(10.5)),
+                );
             }
         });
         widgets::header(b, &p, "RADIOACTIVE WASTE STORE");
@@ -511,7 +558,10 @@ pub fn isotopes(ui: &mut Ui, s: &Site, st: &mut St) {
         if ui.checkbox(&mut a, t!("automatic programme")).changed() {
             u(st, UtilCommand::IsoAuto(a));
         }
-        ui.label(RichText::new(tf!("SBR-1 flux {:.0} %   delivered {:.0} GBq   revenue EUR {:.0}", s.smr.kin.n * 100.0, iso.delivered_gbq, iso.revenue)).font(style::mono(12.0)));
+        ui.label(
+            RichText::new(tf!("SBR-1 flux {:.0} %   delivered {:.0} GBq   revenue EUR {:.0}", s.smr.kin.n * 100.0, iso.delivered_gbq, iso.revenue))
+                .font(style::mono(12.0)),
+        );
         if iso.hotcell_decon > 0.0 {
             state_tag(ui, &p, &format!("HOT CELL DECON {:.1} h", iso.hotcell_decon / 3600.0), Lvl::High, 180.0);
         }
@@ -560,16 +610,27 @@ pub fn isotopes(ui: &mut Ui, s: &Site, st: &mut St) {
                     Position::Failed => "FAILED".into(),
                 };
                 ui.label(
-                    RichText::new(tf!("T{:04} {:7} {:9} {:9.0} GBq  EOI {:8.0}  delivered {:8.0}", x.id, t!(x.product.label()), pos, x.gbq, x.eoi_gbq, x.delivered_gbq))
-                        .font(style::mono(10.5))
-                        .color(if x.pos == Position::Failed { style::HIGH } else { p.ink }),
+                    RichText::new(tf!(
+                        "T{:04} {:7} {:9} {:9.0} GBq  EOI {:8.0}  delivered {:8.0}",
+                        x.id,
+                        t!(x.product.label()),
+                        pos,
+                        x.gbq,
+                        x.eoi_gbq,
+                        x.delivered_gbq
+                    ))
+                    .font(style::mono(10.5))
+                    .color(if x.pos == Position::Failed { style::HIGH } else { p.ink }),
                 );
             }
         });
         widgets::header(b, &p, "SCHEDULE");
         egui::ScrollArea::vertical().id_salt("sch").max_height(260.0).show(b, |ui| {
             for e in iso.schedule.iter().filter(|e| !e.done) {
-                ui.label(RichText::new(tf!("{}  {:7} -> R{}", s.tok.plant_clock(e.at).get(5..16).unwrap_or(""), t!(e.product.label()), e.slot + 1)).font(style::mono(10.5)));
+                ui.label(
+                    RichText::new(tf!("{}  {:7} -> R{}", s.tok.plant_clock(e.at).get(5..16).unwrap_or(""), t!(e.product.label()), e.slot + 1))
+                        .font(style::mono(10.5)),
+                );
             }
         });
     });
@@ -582,7 +643,10 @@ pub fn services(ui: &mut Ui, s: &Site, st: &mut St) {
     let sv = &s.u.svc;
     let w = &sv.weather;
     ui.horizontal(|ui| {
-        ui.label(RichText::new(tf!("ambient {:.1} C  RH {:.0} %  wet bulb {:.1} C  rain {:.0} mm/h", w.temp, w.humidity, w.wet_bulb(), w.rain)).font(style::mono(12.0)));
+        ui.label(
+            RichText::new(tf!("ambient {:.1} C  RH {:.0} %  wet bulb {:.1} C  rain {:.0} mm/h", w.temp, w.humidity, w.wet_bulb(), w.rain))
+                .font(style::mono(12.0)),
+        );
         if s.u.events.heatwave {
             state_tag(ui, &p, "HEATWAVE", Lvl::Med, 100.0);
         }
@@ -596,7 +660,19 @@ pub fn services(ui: &mut Ui, s: &Site, st: &mut St) {
         egui::Grid::new("ct").num_columns(3).show(a, |ui| {
             for (i, cell) in sv.towers.iter().enumerate() {
                 ui.label(RichText::new(&cell.tag).font(style::mono(11.5)));
-                state_tag(ui, &p, if cell.failed { "FAILED" } else if cell.fans { "FANS ON" } else { "FANS OFF" }, lvl_of(cell.failed, Lvl::High), 80.0);
+                state_tag(
+                    ui,
+                    &p,
+                    if cell.failed {
+                        "FAILED"
+                    } else if cell.fans {
+                        "FANS ON"
+                    } else {
+                        "FANS OFF"
+                    },
+                    lvl_of(cell.failed, Lvl::High),
+                    80.0,
+                );
                 if !cell.failed && ui.small_button(if cell.fans { "STOP" } else { "START" }).clicked() {
                     u(st, UtilCommand::TowerFans(i, !cell.fans));
                 }
@@ -604,7 +680,17 @@ pub fn services(ui: &mut Ui, s: &Site, st: &mut St) {
             }
         });
         widgets::analog(a, &p, "Cold water", Some(sv.cw_temp), "C", (10.0, 45.0), (15.0, 26.0), (Some(28.0), Some(36.0)), false);
-        widgets::analog(a, &p, "Heat load / capacity", Some(sv.heat_load / sv.capacity.max(1.0) * 100.0), "%", (0.0, 150.0), (30.0, 85.0), (Some(90.0), Some(100.0)), false);
+        widgets::analog(
+            a,
+            &p,
+            "Heat load / capacity",
+            Some(sv.heat_load / sv.capacity.max(1.0) * 100.0),
+            "%",
+            (0.0, 150.0),
+            (30.0, 85.0),
+            (Some(90.0), Some(100.0)),
+            false,
+        );
         widgets::analog(a, &p, "Basin level", Some(sv.basin * 100.0), "%", (0.0, 100.0), (60.0, 95.0), (Some(40.0), Some(30.0)), true);
         widgets::header(a, &p, "WATER TREATMENT");
         widgets::kv_table(
@@ -654,7 +740,11 @@ pub fn services(ui: &mut Ui, s: &Site, st: &mut St) {
             u(st, UtilCommand::CallBrigade);
         }
         for f in sv.fires.iter() {
-            b.label(RichText::new(tf!("{} {}  size {:.0} %", if f.out { "OUT " } else { "FIRE" }, t!(f.loc.label()), f.size * 100.0)).font(style::mono(11.0)).color(if f.out { p.ink2 } else { style::HIGH }));
+            b.label(
+                RichText::new(tf!("{} {}  size {:.0} %", if f.out { "OUT " } else { "FIRE" }, t!(f.loc.label()), f.size * 100.0))
+                    .font(style::mono(11.0))
+                    .color(if f.out { p.ink2 } else { style::HIGH }),
+            );
         }
         for z in s.tok.fire.zones.iter().filter(|z| z.state != toksim_core::plant::fire::FireState::None) {
             b.label(RichText::new(tf!("LSC {}  {}", t!(z.zone.label()), t!(z.state.label()))).font(style::mono(11.0)));
@@ -698,7 +788,10 @@ pub fn environment(ui: &mut Ui, s: &Site, st: &mut St) {
     let en = &s.u.env;
     let m = &en.met;
     ui.horizontal(|ui| {
-        ui.label(RichText::new(tf!("wind {:.0} deg  {:.1} m/s   stability {}   {:.1} C   rain {:.0} mm/h", m.dir, m.speed, STAB[m.stability], m.temp, m.rain)).font(style::mono(12.0)));
+        ui.label(
+            RichText::new(tf!("wind {:.0} deg  {:.1} m/s   stability {}   {:.1} C   rain {:.0} mm/h", m.dir, m.speed, STAB[m.stability], m.temp, m.rain))
+                .font(style::mono(12.0)),
+        );
         state_tag(ui, &p, &format!("FENCE MAX {:.2} uSv/h", en.max_gamma), grade(en.max_gamma, 0.5, 1.0, false), 170.0);
         state_tag(ui, &p, &format!("DOSE {:.4} mSv", en.max_dose), grade(en.max_dose, 0.01, 0.1, false), 140.0);
     });
@@ -723,7 +816,11 @@ pub fn environment(ui: &mut Ui, s: &Site, st: &mut St) {
                 for i in 0..n {
                     let c = dose_color(map[j * n + i]);
                     if c != Color32::TRANSPARENT {
-                        pa.rect_filled(egui::Rect::from_min_size(egui::pos2(rect.left() + i as f32 * cs, rect.top() + j as f32 * cs), Vec2::splat(cs + 0.5)), 0.0, c);
+                        pa.rect_filled(
+                            egui::Rect::from_min_size(egui::pos2(rect.left() + i as f32 * cs, rect.top() + j as f32 * cs), Vec2::splat(cs + 0.5)),
+                            0.0,
+                            c,
+                        );
                     }
                 }
             }
@@ -734,7 +831,14 @@ pub fn environment(ui: &mut Ui, s: &Site, st: &mut St) {
         }
         pa.text(to(0.0, 950.0), Align2::CENTER_BOTTOM, t!("site fence"), style::mono(9.0), p.ink2);
         // facilities
-        for (lab, x, y) in [("LSC", 160.0, -120.0), ("HCR-18 ring", 0.0, -450.0), ("SBR-1", -320.0, 180.0), ("TRITIUM", 330.0, 60.0), ("HOT CELLS", -220.0, 330.0), ("CRYO", 120.0, 250.0)] {
+        for (lab, x, y) in [
+            ("LSC", 160.0, -120.0),
+            ("HCR-18 ring", 0.0, -450.0),
+            ("SBR-1", -320.0, 180.0),
+            ("TRITIUM", 330.0, 60.0),
+            ("HOT CELLS", -220.0, 330.0),
+            ("CRYO", 120.0, 250.0),
+        ] {
             pa.rect_filled(egui::Rect::from_center_size(to(x, y), Vec2::splat(7.0)), 0.0, p.equip);
             pa.text(to(x, y) + Vec2::new(6.0, 0.0), Align2::LEFT_CENTER, t!(lab), style::mono(9.5), p.ink);
         }
@@ -756,7 +860,12 @@ pub fn environment(ui: &mut Ui, s: &Site, st: &mut St) {
         // assembly points
         for (k, (name, x, y)) in ASSEMBLY.iter().enumerate() {
             let chosen = s.u.ecc.muster.ordered.is_some() && s.u.ecc.muster.point == k;
-            pa.rect_stroke(egui::Rect::from_center_size(to(*x, *y), Vec2::splat(10.0)), 0.0, Stroke::new(if chosen { 3.0 } else { 1.5 }, style::LOW), egui::StrokeKind::Inside);
+            pa.rect_stroke(
+                egui::Rect::from_center_size(to(*x, *y), Vec2::splat(10.0)),
+                0.0,
+                Stroke::new(if chosen { 3.0 } else { 1.5 }, style::LOW),
+                egui::StrokeKind::Inside,
+            );
             pa.text(to(*x, *y) + Vec2::new(0.0, 8.0), Align2::CENTER_TOP, name.split_whitespace().next().unwrap_or(""), style::mono(9.0), p.ink2);
         }
         // wind arrow (towards)
@@ -766,7 +875,13 @@ pub fn environment(ui: &mut Ui, s: &Site, st: &mut St) {
         pa.circle_stroke(c0, 34.0, Stroke::new(1.0, p.axis));
         pa.arrow(c0 - d, d * 2.0, Stroke::new(2.5, p.ink));
         pa.text(c0 + Vec2::new(0.0, 38.0), Align2::CENTER_TOP, tf!("{:.0} deg {:.1} m/s", m.dir, m.speed), style::mono(9.5), p.ink2);
-        pa.text(rect.left_bottom() + Vec2::new(6.0, -6.0), Align2::LEFT_BOTTOM, t!("dose rate uSv/h (cloud + inhalation)  0.02 .. 200, log scale"), style::mono(9.0), p.ink2);
+        pa.text(
+            rect.left_bottom() + Vec2::new(6.0, -6.0),
+            Align2::LEFT_BOTTOM,
+            t!("dose rate uSv/h (cloud + inhalation)  0.02 .. 200, log scale"),
+            style::mono(9.0),
+            p.ink2,
+        );
         ui.vertical(|ui| {
             widgets::header(ui, &p, "FENCE-LINE AND OFF-SITE MONITORS");
             egui::ScrollArea::vertical().id_salt("mon").max_height(side * 0.5).show(ui, |ui| {
@@ -777,7 +892,11 @@ pub fn environment(ui: &mut Ui, s: &Site, st: &mut St) {
                     ui.end_row();
                     for mo in &en.monitors {
                         ui.label(RichText::new(&mo.tag).font(style::mono(10.5)));
-                        ui.label(RichText::new(if mo.failed { "FAILED".into() } else { format!("{:.3}", mo.gamma) }).font(style::mono(10.5)).color(if mo.gamma > 1.0 { style::HIGH } else { p.ink }));
+                        ui.label(
+                            RichText::new(if mo.failed { "FAILED".into() } else { format!("{:.3}", mo.gamma) })
+                                .font(style::mono(10.5))
+                                .color(if mo.gamma > 1.0 { style::HIGH } else { p.ink }),
+                        );
                         ui.label(RichText::new(fmt(mo.air_t)).font(style::mono(10.5)));
                         ui.label(RichText::new(fmt(mo.air_i)).font(style::mono(10.5)));
                         ui.label(RichText::new(tf!("{:.5}", mo.dose)).font(style::mono(10.5)));
@@ -811,7 +930,11 @@ pub fn environment(ui: &mut Ui, s: &Site, st: &mut St) {
                         None => format!("lab, {:.1} h", ((x.ready - s.t()) / 3600.0).max(0.0)),
                     };
                     let hi = x.value.is_some_and(|v| v > x.kind.action_level());
-                    ui.label(RichText::new(tf!("S{:04} {:12} {:7} {}", x.id, t!(x.kind.label()), mo.tag, v)).font(style::mono(10.5)).color(if hi { style::HIGH } else { p.ink }));
+                    ui.label(RichText::new(tf!("S{:04} {:12} {:7} {}", x.id, t!(x.kind.label()), mo.tag, v)).font(style::mono(10.5)).color(if hi {
+                        style::HIGH
+                    } else {
+                        p.ink
+                    }));
                 }
             });
             widgets::kv_table(
@@ -905,7 +1028,14 @@ pub fn sns(ui: &mut Ui, s: &Site, st: &mut St) {
             None,
         );
     }
-    c.text(40.0, 380.0, &format!("hall {}  dose {:.2} uSv/h", if n.hall_open { "OPEN" } else { "locked" }, n.hall_dose), 11.0, if n.hall_dose > 25.0 { style::EMERG } else { p.ink }, Align2::LEFT_CENTER);
+    c.text(
+        40.0,
+        380.0,
+        &format!("hall {}  dose {:.2} uSv/h", if n.hall_open { "OPEN" } else { "locked" }, n.hall_dose),
+        11.0,
+        if n.hall_dose > 25.0 { style::EMERG } else { p.ink },
+        Align2::LEFT_CENTER,
+    );
     c.finish(st);
     ui.columns(2, |cols| {
         let (a, b) = cols.split_at_mut(1);

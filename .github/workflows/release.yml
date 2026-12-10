@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  bundles:
+    name: Linux and Windows bundles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchains (zig for an old-glibc Linux build, mingw for Windows)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev pkg-config mingw-w64 zip
+          pip install ziglang
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install cargo-zigbuild --locked
+      - name: Tests
+        run: cargo test --workspace --release
+      - name: Build the bundles (Piper, both voices, the Japanese font, MANUAL.md and MANUAL.ja.md)
+        run: packaging/make-release.sh
+      - name: Attach to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/toksim-*-linux-x86_64.tar.gz
+            dist/toksim-*-windows-x86_64.zip
+            dist/toksim-*-SHA256SUMS.txt

@@ -310,13 +310,23 @@ impl Audio {
             },
             smr_steam: w_smr * {
                 let r = &site.smr;
-                let relief = (r.w_steam.srv / 20.0).min(1.0) as f32 + (r.w_steam.brk / 20.0).min(1.0) as f32 + (r.bp_pos as f32) * 0.3 + (r.cont.fcvs_flow / 10.0).min(1.0) as f32;
+                let relief = (r.w_steam.srv / 20.0).min(1.0) as f32
+                    + (r.w_steam.brk / 20.0).min(1.0) as f32
+                    + (r.bp_pos as f32) * 0.3
+                    + (r.cont.fcvs_flow / 10.0).min(1.0) as f32;
                 relief.min(1.5)
             },
             col: w_col * if site.col.grid { 0.4 + 0.6 * site.col.rf_on as u8 as f32 } else { 0.0 },
             util: w_util * (site.u.cryo.running() as f32 / 4.0),
             towers: w_util * 0.6 * (site.u.svc.towers.iter().filter(|c| c.fans && !c.failed).count() as f32 / 4.0) * if site.u.svc.powered { 1.0 } else { 0.0 },
-            rr: w_rr * if site.rr.powered { 0.5 * f32::from(u8::from(site.rr.pump)) + 0.3 * f32::from(u8::from(site.rr.diffuser)) + 0.2 * (site.rr.power_mw() / 2.0).clamp(0.0, 1.0) as f32 } else { 0.0 },
+            rr: w_rr
+                * if site.rr.powered {
+                    0.5 * f32::from(u8::from(site.rr.pump))
+                        + 0.3 * f32::from(u8::from(site.rr.diffuser))
+                        + 0.2 * (site.rr.power_mw() / 2.0).clamp(0.0, 1.0) as f32
+                } else {
+                    0.0
+                },
         };
         let amb = Ambient {
             hum: amb.hum * w_tok,
@@ -564,7 +574,12 @@ impl Audio {
         } else {
             self.cont_horn = None;
         }
-        for (calls, seen) in [(&site.col.info.pa_queue, &mut self.col_pa), (&site.smr.info.pa_queue, &mut self.smr_pa), (&site.rr.info.pa_queue, &mut self.rr_pa), (&site.comms.pa, &mut self.site_pa)] {
+        for (calls, seen) in [
+            (&site.col.info.pa_queue, &mut self.col_pa),
+            (&site.smr.info.pa_queue, &mut self.smr_pa),
+            (&site.rr.info.pa_queue, &mut self.rr_pa),
+            (&site.comms.pa, &mut self.site_pa),
+        ] {
             let since = *seen;
             for call in calls.iter().filter(|c| c.id > since) {
                 if call.priority == Priority::Emergency {

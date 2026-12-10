@@ -147,7 +147,13 @@ impl<'a> Canvas<'a> {
             None => Stroke::new(1.0, self.p.border),
         };
         self.painter.rect(r, 0.0, self.p.panel, stroke, egui::StrokeKind::Inside);
-        self.painter.text(r.left_top() + Vec2::new(5.0, 3.0), Align2::LEFT_TOP, crate::i18n::tr(title), style::prop(11.5 * self.s().clamp(0.8, 1.2)), self.p.ink2);
+        self.painter.text(
+            r.left_top() + Vec2::new(5.0, 3.0),
+            Align2::LEFT_TOP,
+            crate::i18n::tr(title),
+            style::prop(11.5 * self.s().clamp(0.8, 1.2)),
+            self.p.ink2,
+        );
         let lh = 14.0 * self.s().clamp(0.8, 1.2);
         for (i, (t, l)) in lines.iter().enumerate() {
             let pos = r.left_top() + Vec2::new(6.0, 18.0 * self.s().clamp(0.8, 1.2) + i as f32 * lh);

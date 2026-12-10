@@ -41,7 +41,8 @@ pub enum SourceId {
 }
 
 impl SourceId {
-    pub const ALL: [SourceId; 6] = [SourceId::SmrStack, SourceId::LscStack, SourceId::TritiumStack, SourceId::HotCellStack, SourceId::SnsStack, SourceId::RrStack];
+    pub const ALL: [SourceId; 6] =
+        [SourceId::SmrStack, SourceId::LscStack, SourceId::TritiumStack, SourceId::HotCellStack, SourceId::SnsStack, SourceId::RrStack];
     pub fn label(self) -> &'static str {
         match self {
             SourceId::SmrStack => "SBR-1 vent stack",
@@ -184,7 +185,19 @@ impl Default for Environment {
             })
             .collect();
         for (tag, x, y) in [("VIL-N", 600.0, 2600.0), ("VIL-SE", 2400.0, -1900.0), ("FARM-W", -3100.0, -400.0)] {
-            monitors.push(Monitor { tag: tag.into(), x, y, gamma: BACKGROUND_USV_H, air_t: 0.0, air_i: 0.0, ground: 0.0, dose: 0.0, int_t: 0.0, int_i: 0.0, failed: false });
+            monitors.push(Monitor {
+                tag: tag.into(),
+                x,
+                y,
+                gamma: BACKGROUND_USV_H,
+                air_t: 0.0,
+                air_i: 0.0,
+                ground: 0.0,
+                dose: 0.0,
+                int_t: 0.0,
+                int_i: 0.0,
+                failed: false,
+            });
         }
         Self {
             met: MetMast { speed: 8.0, dir: 310.0, dir_target: 310.0, stability: 3, temp: 3.0, rain: 0.0, storm: false, gale: 0.0 },
@@ -336,7 +349,13 @@ impl Environment {
         } else {
             pspeed * if day { 1.1 } else { 0.8 }
         };
-        let gust = if m.gale > 0.0 { 2.0 } else if m.storm { 1.2 } else { 0.15 };
+        let gust = if m.gale > 0.0 {
+            2.0
+        } else if m.storm {
+            1.2
+        } else {
+            0.15
+        };
         m.speed += (mean - m.speed) * (dt / 1800.0) + self.rng.gauss(0.0, gust) * (dt / 10.0).sqrt();
         m.speed = m.speed.clamp(0.5, 50.0);
         if self.rng.chance(1.0 / 7200.0, dt) {
@@ -351,7 +370,13 @@ impl Environment {
         let target = if m.speed > 6.0 || rain > 0.5 || m.storm {
             3
         } else if day {
-            if m.speed < 2.0 { 0 } else if m.speed < 4.0 { 1 } else { 2 }
+            if m.speed < 2.0 {
+                0
+            } else if m.speed < 4.0 {
+                1
+            } else {
+                2
+            }
         } else if m.speed < 3.0 {
             5
         } else {
@@ -423,11 +448,12 @@ impl Environment {
     pub fn downwind_monitor(&self, src: SourceId) -> usize {
         let (sx, sy, h) = src.pos();
         let m = &self.met;
-        (0..12).max_by(|a, b| {
-            let ka = chi_q(self.monitors[*a].x, self.monitors[*a].y, sx, sy, h, m.speed, m.dir, m.stability);
-            let kb = chi_q(self.monitors[*b].x, self.monitors[*b].y, sx, sy, h, m.speed, m.dir, m.stability);
-            ka.total_cmp(&kb)
-        })
-        .unwrap_or(0)
+        (0..12)
+            .max_by(|a, b| {
+                let ka = chi_q(self.monitors[*a].x, self.monitors[*a].y, sx, sy, h, m.speed, m.dir, m.stability);
+                let kb = chi_q(self.monitors[*b].x, self.monitors[*b].y, sx, sy, h, m.speed, m.dir, m.stability);
+                ka.total_cmp(&kb)
+            })
+            .unwrap_or(0)
     }
 }

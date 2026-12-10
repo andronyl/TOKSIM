@@ -99,7 +99,13 @@ pub fn bar(ui: &mut Ui, s: &Site, st: &mut BarState) {
         pt.text(badge.center_top() + Vec2::new(0.0, 26.0), Align2::CENTER_TOP, t!("TSB"), style::prop(26.0), Color32::WHITE);
         pt.text(badge.center_top() + Vec2::new(0.0, 60.0), Align2::CENTER_TOP, "緊急放送", style::prop(15.0), Color32::from_rgb(0xFF, 0xF0, 0xA0));
         pt.text(badge.center_top() + Vec2::new(0.0, 80.0), Align2::CENTER_TOP, t!("EMERGENCY"), style::prop(11.0), Color32::from_rgb(0xFF, 0xF0, 0xA0));
-        pt.text(badge.center_bottom() - Vec2::new(0.0, 6.0), Align2::CENTER_BOTTOM, crate::i18n::datetime(s.tok.plant_time).get(11..16).unwrap_or(""), style::mono(18.0), Color32::WHITE);
+        pt.text(
+            badge.center_bottom() - Vec2::new(0.0, 6.0),
+            Align2::CENTER_BOTTOM,
+            crate::i18n::datetime(s.tok.plant_time).get(11..16).unwrap_or(""),
+            style::mono(18.0),
+            Color32::WHITE,
+        );
     }
     // map
     let map_w = if st.small { 0.0 } else { (rect.height() * 1.9).min(330.0) };
@@ -209,7 +215,11 @@ fn map(pt: &egui::Painter, rect: Rect, s: &Site, st: &BarState) {
                 if r > 0.5 {
                     let (la, lo) = geo::to_latlon(x, y);
                     let c = dose_color(r);
-                    pt.circle_filled(to(lo as f32, la as f32), (60.0 / f64::from(n) * f64::from(km) * 0.6) as f32, Color32::from_rgba_unmultiplied(c.r(), c.g(), c.b(), 110));
+                    pt.circle_filled(
+                        to(lo as f32, la as f32),
+                        (60.0 / f64::from(n) * f64::from(km) * 0.6) as f32,
+                        Color32::from_rgba_unmultiplied(c.r(), c.g(), c.b(), 110),
+                    );
                 }
             }
         }

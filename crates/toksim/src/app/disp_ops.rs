@@ -81,9 +81,19 @@ pub fn ecc(ui: &mut Ui, s: &Site, st: &mut St) {
         let base = s.emergency_base();
         a.label(RichText::new(tf!("plants: {}", base.0)).font(style::mono(11.0)));
         a.label(RichText::new(tf!("fence-line gamma {:.2} uSv/h, max dose {:.4} mSv", s.u.env.max_gamma, s.u.env.max_dose)).font(style::mono(11.0)));
-        a.label(RichText::new(tf!("tritium facility {:.1} DAC, site fires {}, cryo hall O2 {:.1} %", s.u.trit.room_dac(), s.u.svc.active_fires(), s.u.cryo.hall_o2)).font(style::mono(11.0)));
+        a.label(
+            RichText::new(tf!(
+                "tritium facility {:.1} DAC, site fires {}, cryo hall O2 {:.1} %",
+                s.u.trit.room_dac(),
+                s.u.svc.active_fires(),
+                s.u.cryo.hall_o2
+            ))
+            .font(style::mono(11.0)),
+        );
         if let Some((t0, g)) = s.u.events.seismic {
-            a.label(RichText::new(tf!("seismic event {:.2} g at {}", g, s.tok.plant_clock(t0).get(11..).unwrap_or(""))).font(style::mono(11.0)).color(style::HIGH));
+            a.label(
+                RichText::new(tf!("seismic event {:.2} g at {}", g, s.tok.plant_clock(t0).get(11..).unwrap_or(""))).font(style::mono(11.0)).color(style::HIGH),
+            );
         }
         widgets::header(b, &p, "SITE MUSTER");
         let m = &e.muster;
@@ -112,7 +122,8 @@ pub fn ecc(ui: &mut Ui, s: &Site, st: &mut St) {
         }
         widgets::header(b, &p, "SITE EVENT LOG");
         egui::ScrollArea::vertical().id_salt("ecclog").max_height(200.0).stick_to_bottom(true).show(b, |ui| {
-            for l in s.u.log.entries.iter().rev().filter(|l| matches!(l.source.as_str(), "ECC" | "SITE EVENT" | "FIRE" | "ENVIRONMENT" | "SITE ELEC")).take(60) {
+            for l in s.u.log.entries.iter().rev().filter(|l| matches!(l.source.as_str(), "ECC" | "SITE EVENT" | "FIRE" | "ENVIRONMENT" | "SITE ELEC")).take(60)
+            {
                 ui.label(RichText::new(tf!("{} {:10} {}", s.tok.plant_clock(l.t).get(11..).unwrap_or(""), l.source, t!(l.text))).font(style::mono(10.5)));
             }
         });
@@ -141,7 +152,11 @@ pub fn operations(ui: &mut Ui, s: &Site, st: &mut St) {
                     ui.horizontal(|ui| match j.state {
                         WoState::Open => {
                             if j.ky.is_none() {
-                                if ui.small_button(crate::i18n::t!("KY")).on_hover_text(crate::i18n::t!("hold the KY (danger prediction) check first")).clicked() {
+                                if ui
+                                    .small_button(crate::i18n::t!("KY"))
+                                    .on_hover_text(crate::i18n::t!("hold the KY (danger prediction) check first"))
+                                    .clicked()
+                                {
                                     st.ky_job = Some(j.id);
                                 }
                             } else if ui.small_button(t!("RELEASE")).clicked() {
@@ -234,11 +249,14 @@ pub fn operations(ui: &mut Ui, s: &Site, st: &mut St) {
         }
         egui::ScrollArea::vertical().id_salt("ho").max_height(220.0).show(b, |ui| {
             for h in o.handovers.iter().rev().take(5) {
-                egui::CollapsingHeader::new(RichText::new(tf!("{} {}{}", h.clock, h.author, if h.team.is_empty() { String::new() } else { format!(" [{}]", h.team) })).font(style::mono(11.0)))
-                    .id_salt(h.t.to_bits())
-                    .show(ui, |ui| {
-                        ui.label(RichText::new(t!(h.text)).font(style::mono(10.5)));
-                    });
+                egui::CollapsingHeader::new(
+                    RichText::new(tf!("{} {}{}", h.clock, h.author, if h.team.is_empty() { String::new() } else { format!(" [{}]", h.team) }))
+                        .font(style::mono(11.0)),
+                )
+                .id_salt(h.t.to_bits())
+                .show(ui, |ui| {
+                    ui.label(RichText::new(t!(h.text)).font(style::mono(10.5)));
+                });
             }
         });
     });
@@ -341,7 +359,16 @@ pub fn training(ui: &mut Ui, s: &Site, st: &mut St) {
         ui.horizontal(|ui| {
             state_tag(ui, &p, d.kind.label(), Lvl::Normal, 100.0);
             ui.label(RichText::new(t!(d.title)).font(style::prop(15.0)).strong());
-            ui.label(RichText::new(tf!("{:02}:{:02} / {:02}:{:02}", (e / 60.0) as u32, (e % 60.0) as u32, (d.time_limit / 60.0) as u32, (d.time_limit % 60.0) as u32)).font(style::mono(13.0)));
+            ui.label(
+                RichText::new(tf!(
+                    "{:02}:{:02} / {:02}:{:02}",
+                    (e / 60.0) as u32,
+                    (e % 60.0) as u32,
+                    (d.time_limit / 60.0) as u32,
+                    (d.time_limit % 60.0) as u32
+                ))
+                .font(style::mono(13.0)),
+            );
             if r.is_finished() {
                 state_tag(ui, &p, &format!("SCORE {} / {}  GRADE {}", sc.points, sc.max, sc.grade), if sc.grade <= 'B' { Lvl::Low } else { Lvl::Med }, 220.0);
             }
@@ -357,7 +384,19 @@ pub fn training(ui: &mut Ui, s: &Site, st: &mut St) {
                     let done = i < r.step;
                     let cur = i == r.step && !r.is_finished();
                     a.horizontal(|ui| {
-                        state_tag(ui, &p, if done { "DONE" } else if cur { "NOW" } else { "" }, if cur { Lvl::Low } else { Lvl::Normal }, 50.0);
+                        state_tag(
+                            ui,
+                            &p,
+                            if done {
+                                "DONE"
+                            } else if cur {
+                                "NOW"
+                            } else {
+                                ""
+                            },
+                            if cur { Lvl::Low } else { Lvl::Normal },
+                            50.0,
+                        );
                         ui.label(RichText::new(tf!("{}. {}", i + 1, t!(stp.text))).font(style::prop(12.0)).strong());
                     });
                     if cur {
@@ -413,7 +452,11 @@ pub fn training(ui: &mut Ui, s: &Site, st: &mut St) {
             for d in scenario::scenarios() {
                 state_tag(ui, &p, d.kind.label(), if d.kind == Kind::Training { Lvl::Normal } else { Lvl::Low }, 90.0);
                 ui.label(RichText::new(t!(d.title)).font(style::prop(12.0)).strong()).on_hover_text(t!(d.brief));
-                ui.label(RichText::new(tf!("{}  {:.0} min  {}", "*".repeat(d.difficulty as usize), d.time_limit / 60.0, t!(d.desk.label()))).font(style::mono(10.5)).color(p.ink2));
+                ui.label(
+                    RichText::new(tf!("{}  {:.0} min  {}", "*".repeat(d.difficulty as usize), d.time_limit / 60.0, t!(d.desk.label())))
+                        .font(style::mono(10.5))
+                        .color(p.ink2),
+                );
                 let best = st.best_scores.get(d.id).cloned().unwrap_or_default();
                 ui.label(RichText::new(if best.is_empty() { "-".into() } else { format!("best {best}") }).font(style::mono(10.5)));
                 if st.local && ui.button(t!("START")).clicked() {

@@ -1,18 +1,18 @@
 # TOKSIM from the prebuilt release tarball: nothing is compiled.
 #
-#   nix-build nix/bin.nix --arg tarball ./dist/toksim-2.1.1-linux-x86_64.tar.gz
+#   nix-build nix/bin.nix --arg tarball ./dist/toksim-2.2.0-linux-x86_64.tar.gz
 #   ./result/bin/toksim
 #
 # or install it into your profile:
 #
-#   nix-env -f nix/bin.nix --arg tarball ./dist/toksim-2.1.1-linux-x86_64.tar.gz -i
+#   nix-env -f nix/bin.nix --arg tarball ./dist/toksim-2.2.0-linux-x86_64.tar.gz -i
 { pkgs ? import <nixpkgs> { }
 , tarball
 }:
 
 pkgs.stdenv.mkDerivation {
   pname = "toksim-bin";
-  version = "2.1.1";
+  version = "2.2.0";
   src = tarball;
 
   nativeBuildInputs = [ pkgs.autoPatchelfHook pkgs.makeWrapper ];

@@ -527,8 +527,7 @@ pub fn experiments(ui: &mut Ui, c: &Collider, st: &mut St) {
                 }
             });
             ui.label(
-                RichText::new(tf!("{:.3}e34{}", x.lumi, if x.level > 0.0 { format!(" (lev {:.2})", x.level) } else { String::new() }))
-                    .font(style::mono(11.0)),
+                RichText::new(tf!("{:.3}e34{}", x.lumi, if x.level > 0.0 { format!(" (lev {:.2})", x.level) } else { String::new() })).font(style::mono(11.0)),
             );
             ui.label(RichText::new(tf!("{:.2} pb-1", x.delivered)).font(style::mono(11.0)));
             ui.label(
@@ -564,8 +563,7 @@ pub fn physics(ui: &mut Ui, c: &Collider, st: &mut St) {
     let names = ["Z -> l l", "W -> l nu", "t tbar", "Higgs"];
     ui.horizontal(|ui| {
         ui.label(
-            RichText::new(tf!("recorded {:.2} fb-1   sqrt(s) = {:.1} TeV", x.recorded / 1000.0, 2.0 * c.energy.max(E_TOP) / 1000.0))
-                .font(style::mono(12.0)),
+            RichText::new(tf!("recorded {:.2} fb-1   sqrt(s) = {:.1} TeV", x.recorded / 1000.0, 2.0 * c.energy.max(E_TOP) / 1000.0)).font(style::mono(12.0)),
         );
         for (n, e) in names.iter().zip(x.events) {
             ui.label(RichText::new(tf!("   {n}: {}", widgets::fmt(e))).font(style::mono(12.0)));

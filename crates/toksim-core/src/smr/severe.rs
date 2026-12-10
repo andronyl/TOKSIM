@@ -149,7 +149,13 @@ impl Smr {
         for k in 0..3 {
             let a = self.source.rcs[k];
             // pool scrubbing: aerosols and iodine retained (DF 100), noble gases pass
-            let df_pool = if k == 1 { 1.0 } else if self.cont.pool_t < 95.0 { 100.0 } else { 10.0 };
+            let df_pool = if k == 1 {
+                1.0
+            } else if self.cont.pool_t < 95.0 {
+                100.0
+            } else {
+                10.0
+            };
             let t_pool = a * to_pool * dt;
             let t_dw = a * to_dw * dt;
             // steam to the turbine and condenser: the condenser holds most of it
@@ -190,7 +196,10 @@ impl Smr {
         self.source.dose_rate = self.source.dose_rate * (1.0 - dt / 60.0) + dose_sv * 1e3 / dt * (dt / 60.0) * 3600.0;
         if self.source.dose_msv > 1.0 && !self.counters.contains_key("dose_pa") {
             self.count("dose_pa");
-            self.info.pa(crate::control::alarms::Priority::Emergency, "Attention all personnel. Radiological release from S B R one. Site boundary dose above one millisievert.");
+            self.info.pa(
+                crate::control::alarms::Priority::Emergency,
+                "Attention all personnel. Radiological release from S B R one. Site boundary dose above one millisievert.",
+            );
         }
     }
 
@@ -207,7 +216,12 @@ impl Smr {
             return Err("all connection points in use".into());
         }
         self.portable.push(Portable { kind, target, state: PortState::EnRoute(self.t + travel_s.max(0.0)), from: from.into(), flow: 0.0 });
-        self.log.add(self.t, Severity::Info, "PORTABLE", format!("{} from {} dispatched to {} (arrival in {:.0} min)", kind.label(), from, target.label(), travel_s / 60.0));
+        self.log.add(
+            self.t,
+            Severity::Info,
+            "PORTABLE",
+            format!("{} from {} dispatched to {} (arrival in {:.0} min)", kind.label(), from, target.label(), travel_s / 60.0),
+        );
         Ok(format!("{} on the way", kind.label()))
     }
 
@@ -258,13 +272,55 @@ impl Smr {
         let dw_spray = self.cont_spray.0 > 0.0 || self.portable.iter().any(|p| p.target == PortTarget::DwSpray && p.state == PortState::Connected);
         let ((h_dw, _), (h_ww, _)) = self.gas_fractions();
         vec![
-            SamgItem { id: "SAG-1", title: "Depressurise the reactor", needed: self.sa.samg && self.p > 1.0, in_hand: dep || self.ads.actuated || self.srv.iter().any(|s| s.open), action: "Open SRVs (ADS) to get below 1 MPa so low-pressure and fire engine injection can reach the core; prevents high-pressure melt ejection." },
-            SamgItem { id: "SAG-2", title: "Inject into the reactor vessel", needed: self.sa.samg && !self.sa.vessel_failed, in_hand: inj, action: "Any source: LPCI, core spray, fire protection cross-tie, fire engines on the LPCI connection. Aim for the vessel level above TAF." },
-            SamgItem { id: "SAG-3", title: "Flood the drywell (pedestal)", needed: self.sa.relocated || self.sa.vessel_failed, in_hand: self.cont.dw_floor > 0.5, action: "Drywell spray or fire engines on the spray header until the pedestal water is above 0.5 m: quench debris, stop core-concrete interaction." },
-            SamgItem { id: "SAG-4", title: "Control containment pressure", needed: self.cont.p_dw > 0.41, in_hand: dw_spray || self.cont.fcvs_flow > 0.0, action: "Containment spray if available; otherwise vent through the filtered vent before 2 Pd (0.62 MPa). Prefer the wetwell path for pool scrubbing." },
-            SamgItem { id: "SAG-5", title: "Control containment hydrogen", needed: h_dw > 0.04 || h_ww > 0.04 || self.rb_h2_frac() > 0.02, in_hand: self.cont.fcvs_flow > 0.0 || self.cont.rb_vent, action: "Keep the containment inerted; vent containment gas through the filter; open the reactor building top vent if building hydrogen rises (PARs work passively)." },
-            SamgItem { id: "SAG-6", title: "Restore power", needed: !self.elec.bus_1e[0] && !self.elec.bus_1e[1], in_hand: self.portable.iter().any(|p| p.target == PortTarget::Bus1e), action: "Power supply trucks to the division I bus; shed DC loads to stretch the battery." },
-            SamgItem { id: "SCG-1", title: "Mitigate fission product release", needed: self.source.env[0] > 1e12 || self.cont.failed, in_hand: self.cont_spray.0 > 0.0 || self.cont.fcvs_flow > 0.0, action: "Sprays scrub the drywell; vent only through the filter; notify off-site authorities." },
+            SamgItem {
+                id: "SAG-1",
+                title: "Depressurise the reactor",
+                needed: self.sa.samg && self.p > 1.0,
+                in_hand: dep || self.ads.actuated || self.srv.iter().any(|s| s.open),
+                action: "Open SRVs (ADS) to get below 1 MPa so low-pressure and fire engine injection can reach the core; prevents high-pressure melt ejection.",
+            },
+            SamgItem {
+                id: "SAG-2",
+                title: "Inject into the reactor vessel",
+                needed: self.sa.samg && !self.sa.vessel_failed,
+                in_hand: inj,
+                action: "Any source: LPCI, core spray, fire protection cross-tie, fire engines on the LPCI connection. Aim for the vessel level above TAF.",
+            },
+            SamgItem {
+                id: "SAG-3",
+                title: "Flood the drywell (pedestal)",
+                needed: self.sa.relocated || self.sa.vessel_failed,
+                in_hand: self.cont.dw_floor > 0.5,
+                action: "Drywell spray or fire engines on the spray header until the pedestal water is above 0.5 m: quench debris, stop core-concrete interaction.",
+            },
+            SamgItem {
+                id: "SAG-4",
+                title: "Control containment pressure",
+                needed: self.cont.p_dw > 0.41,
+                in_hand: dw_spray || self.cont.fcvs_flow > 0.0,
+                action: "Containment spray if available; otherwise vent through the filtered vent before 2 Pd (0.62 MPa). Prefer the wetwell path for pool scrubbing.",
+            },
+            SamgItem {
+                id: "SAG-5",
+                title: "Control containment hydrogen",
+                needed: h_dw > 0.04 || h_ww > 0.04 || self.rb_h2_frac() > 0.02,
+                in_hand: self.cont.fcvs_flow > 0.0 || self.cont.rb_vent,
+                action: "Keep the containment inerted; vent containment gas through the filter; open the reactor building top vent if building hydrogen rises (PARs work passively).",
+            },
+            SamgItem {
+                id: "SAG-6",
+                title: "Restore power",
+                needed: !self.elec.bus_1e[0] && !self.elec.bus_1e[1],
+                in_hand: self.portable.iter().any(|p| p.target == PortTarget::Bus1e),
+                action: "Power supply trucks to the division I bus; shed DC loads to stretch the battery.",
+            },
+            SamgItem {
+                id: "SCG-1",
+                title: "Mitigate fission product release",
+                needed: self.source.env[0] > 1e12 || self.cont.failed,
+                in_hand: self.cont_spray.0 > 0.0 || self.cont.fcvs_flow > 0.0,
+                action: "Sprays scrub the drywell; vent only through the filter; notify off-site authorities.",
+            },
         ]
     }
 

@@ -12,10 +12,10 @@ use super::link::Link;
 use super::sim::{Sim, SimControl};
 use super::style::{self, Theme};
 use super::{TokApp, widgets};
-use crate::net::Client;
-use crate::persist;
 #[allow(unused_imports)]
 use crate::i18n::{t, tf};
+use crate::net::Client;
+use crate::persist;
 
 /// The local site the signal handler saves on SIGINT / SIGTERM.
 pub static CURRENT_SITE: Mutex<Option<Arc<Mutex<Site>>>> = Mutex::new(None);
@@ -164,10 +164,14 @@ impl Shell {
                 return Ok(());
             }
             Go::Join => {
-                let c = Client::connect(&st.last_server, &op, &match &self.screen {
-                    Screen::Menu(m) => m.password.clone(),
-                    _ => String::new(),
-                })?;
+                let c = Client::connect(
+                    &st.last_server,
+                    &op,
+                    &match &self.screen {
+                        Screen::Menu(m) => m.password.clone(),
+                        _ => String::new(),
+                    },
+                )?;
                 let m = format!("joined the site at {} as {} ({})", c.server, op.desk.label(), op.role.label());
                 (Link::Remote { client: c }, m)
             }
@@ -210,7 +214,7 @@ impl Shell {
             ui.vertical_centered(|ui| {
                 ui.label(RichText::new(t!("TOKSIM")).font(style::prop(40.0)).strong());
                 ui.label(RichText::new(t!("RESEARCH SITE SIMULATOR")).font(style::prop(15.0)).color(p.ink2));
-                ui.label(RichText::new(t!("LSC-1 tokamak   HCR-18 collider   SBR-1 reactor   site utilities")).font(style::mono(12.0)).color(p.ink2));
+                ui.label(RichText::new(t!("LSC-1 tokamak   HCR-18 collider   SBR-1 reactor   SRR-1 research reactor   site utilities")).font(style::mono(12.0)).color(p.ink2));
                 ui.label(RichText::new(tf!("version {}", toksim_core::VERSION)).font(style::mono(10.5)).color(p.ink2));
                 ui.add_space(20.0);
             });
@@ -249,9 +253,15 @@ impl Shell {
                         }
                         ui.add_space(14.0);
                         ui.label(
-                            RichText::new(tf!("{} at the {} as {}{}", set.name, t!(set.desk.label()), t!(set.role.label()), if set.team.is_empty() { String::new() } else { format!(", team {}", set.team) }))
-                                .font(style::mono(11.0))
-                                .color(p.ink2),
+                            RichText::new(tf!(
+                                "{} at the {} as {}{}",
+                                set.name,
+                                t!(set.desk.label()),
+                                t!(set.role.label()),
+                                if set.team.is_empty() { String::new() } else { format!(", team {}", set.team) }
+                            ))
+                            .font(style::mono(11.0))
+                            .color(p.ink2),
                         );
                         ui.label(RichText::new(tf!("data: {}", toksim_core::engine::archive::data_dir().display())).font(style::mono(10.0)).color(p.ink2));
                     });
@@ -280,9 +290,19 @@ impl Shell {
                             egui::Frame::group(ui.style()).show(ui, |ui| {
                                 ui.set_width(ui.available_width());
                                 ui.horizontal(|ui| {
-                                    widgets::state_tag(ui, &p, d.kind.label(), if d.kind == Kind::Training { widgets::Lvl::Normal } else { widgets::Lvl::Low }, 90.0);
+                                    widgets::state_tag(
+                                        ui,
+                                        &p,
+                                        d.kind.label(),
+                                        if d.kind == Kind::Training { widgets::Lvl::Normal } else { widgets::Lvl::Low },
+                                        90.0,
+                                    );
                                     ui.label(RichText::new(t!(d.title)).font(style::prop(15.0)).strong());
-                                    ui.label(RichText::new(tf!("{}  {:.0} min  {}", "*".repeat(d.difficulty as usize), d.time_limit / 60.0, t!(d.desk.label()))).font(style::mono(11.0)).color(p.ink2));
+                                    ui.label(
+                                        RichText::new(tf!("{}  {:.0} min  {}", "*".repeat(d.difficulty as usize), d.time_limit / 60.0, t!(d.desk.label())))
+                                            .font(style::mono(11.0))
+                                            .color(p.ink2),
+                                    );
                                     if let Some(b) = m.best.get(d.id) {
                                         ui.label(RichText::new(tf!("best {b}")).font(style::mono(11.0)));
                                     }

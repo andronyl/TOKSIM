@@ -9,9 +9,9 @@ use toksim_core::smr::{SmrCommand, SmrMalfunction};
 use super::St;
 use super::sim::SimControl;
 use super::style;
-use crate::persist::{self, Facility};
 #[allow(unused_imports)]
 use crate::i18n::{t, tf};
+use crate::persist::{self, Facility};
 
 pub enum Action {
     Sim(SimControl),
@@ -76,7 +76,13 @@ fn simulation(ui: &mut Ui, s: &Site, st: &mut St, out: &mut Vec<Action>) {
     super::widgets::header(ui, &p, "INITIAL CONDITIONS");
     ui.horizontal(|ui| {
         ui.label(t!("IC-0 (as built):"));
-        for (lab, f) in [("TOKAMAK", Facility::Tokamak), ("COLLIDER", Facility::Collider), ("SBR-1", Facility::Smr), ("UTILITIES", Facility::Utilities), ("WHOLE SITE", Facility::All)] {
+        for (lab, f) in [
+            ("TOKAMAK", Facility::Tokamak),
+            ("COLLIDER", Facility::Collider),
+            ("SBR-1", Facility::Smr),
+            ("UTILITIES", Facility::Utilities),
+            ("WHOLE SITE", Facility::All),
+        ] {
             if ui.button(t!(lab)).on_hover_text(t!("factory-fresh; the current state is kept as a backup")).clicked() {
                 out.push(Action::Sim(SimControl::Reset(f)));
             }

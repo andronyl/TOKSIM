@@ -39,7 +39,9 @@ pub fn prompt(ctx: &egui::Context, what: &str, phrase: &str) -> Option<bool> {
             ui.label(RichText::new(tf!("「{phrase}」")).font(style::prop(16.0)));
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                let ok = ui.add(egui::Button::new(RichText::new(t!("YOSHI! (CONFIRM)")).strong()).stroke(Stroke::new(1.5, style::HIGH)).min_size(Vec2::new(150.0, 28.0)));
+                let ok = ui.add(
+                    egui::Button::new(RichText::new(t!("YOSHI! (CONFIRM)")).strong()).stroke(Stroke::new(1.5, style::HIGH)).min_size(Vec2::new(150.0, 28.0)),
+                );
                 ok.request_focus();
                 if ok.clicked() || ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                     out = Some(true);
@@ -63,17 +65,23 @@ pub fn ky_panel(ui: &mut Ui, s: &Site, st: &mut St) {
     }
     let sel = st.ky_job.filter(|id| open.iter().any(|j| j.id == *id)).unwrap_or(open[0].id);
     st.ky_job = Some(sel);
-    egui::ComboBox::from_id_salt("ky_job").selected_text(open.iter().find(|j| j.id == sel).map_or(String::new(), |j| format!("PJ-{:04} {}", j.id, t!(&j.title)))).show_ui(ui, |ui| {
-        for j in &open {
-            if ui.selectable_label(sel == j.id, tf!("PJ-{:04} {}", j.id, t!(&j.title))).clicked() {
-                st.ky_job = Some(j.id);
-                st.ky_hazards.clear();
+    egui::ComboBox::from_id_salt("ky_job")
+        .selected_text(open.iter().find(|j| j.id == sel).map_or(String::new(), |j| format!("PJ-{:04} {}", j.id, t!(&j.title))))
+        .show_ui(ui, |ui| {
+            for j in &open {
+                if ui.selectable_label(sel == j.id, tf!("PJ-{:04} {}", j.id, t!(&j.title))).clicked() {
+                    st.ky_job = Some(j.id);
+                    st.ky_hazards.clear();
+                }
             }
-        }
-    });
+        });
     let Some(job) = open.iter().find(|j| j.id == sel) else { return };
     if let Some(ky) = &job.ky {
-        ui.label(RichText::new(tf!("KY held by {}: {} hazards named, {} missed", ky.leader, ky.named.len(), ky.missed.len())).color(if ky.missed.is_empty() { p.ink } else { style::HIGH }));
+        ui.label(RichText::new(tf!("KY held by {}: {} hazards named, {} missed", ky.leader, ky.named.len(), ky.missed.len())).color(if ky.missed.is_empty() {
+            p.ink
+        } else {
+            style::HIGH
+        }));
         ui.label(RichText::new(tf!("「{}、ヨシ！」", ky.countermeasure)).font(style::prop(12.0)));
         if ui.button(t!("RELEASE JOB")).clicked() {
             st.site(SiteCommand::Util(UtilCommand::ReleaseJob(job.id)));
@@ -117,7 +125,10 @@ pub fn handover_panel(ui: &mut Ui, s: &Site, st: &mut St) {
     widgets::header(ui, &p, &t!("SHIFT HANDOVER MEETING (引継ぎ)"));
     let pr = &s.u.practice;
     let since = s.t() - pr.last_handover.max(s.u.ops.last_handover);
-    ui.label(RichText::new(tf!("last handover {:.1} h ago (shift length {:.0} h)", since / 3600.0, s.u.ops.shift_len / 3600.0)).color(if since > s.u.ops.shift_len + 1800.0 { style::HIGH } else { p.ink2 }));
+    ui.label(
+        RichText::new(tf!("last handover {:.1} h ago (shift length {:.0} h)", since / 3600.0, s.u.ops.shift_len / 3600.0))
+            .color(if since > s.u.ops.shift_len + 1800.0 { style::HIGH } else { p.ink2 }),
+    );
     match &pr.meeting {
         None => {
             if ui.button(t!("OPEN HANDOVER MEETING")).clicked() {
@@ -153,7 +164,12 @@ pub fn handover_panel(ui: &mut Ui, s: &Site, st: &mut St) {
     ui.label(
         RichText::new(tf!(
             "point-and-call: {} confirmed, {} skipped  |  KY: {} held, {} hazards missed  |  near misses {}, injuries {}",
-            pr.pc_done, pr.pc_skipped, pr.ky_held, pr.ky_missed, pr.near_misses, pr.injuries
+            pr.pc_done,
+            pr.pc_skipped,
+            pr.ky_held,
+            pr.ky_missed,
+            pr.near_misses,
+            pr.injuries
         ))
         .font(style::mono(10.5))
         .color(p.ink2),

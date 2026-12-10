@@ -37,7 +37,9 @@ pub const CHANNELS: [ChannelDef; 17] = [
     ("site_mw", "site load", "MW", |s| s.u.elec.p_load),
     ("class", "emergency class declared", "", |s| f64::from(s.u.ecc.declared)),
     ("post_max", "highest off-site post", "uSv/h", |s| s.off.communities.iter().map(|c| c.post_usv_h).fold(0.0, f64::max)),
-    ("paz_left", "PAZ residents left", "%", |s| f64::from(s.off.zone_left(crate::offsite::Zone::Paz)) * 100.0 / f64::from(s.off.zone_pop(crate::offsite::Zone::Paz).max(1))),
+    ("paz_left", "PAZ residents left", "%", |s| {
+        f64::from(s.off.zone_left(crate::offsite::Zone::Paz)) * 100.0 / f64::from(s.off.zone_pop(crate::offsite::Zone::Paz).max(1))
+    }),
     ("public_dose", "public collective dose", "person-mSv", |s| s.off.collective),
 ];
 
@@ -256,7 +258,14 @@ impl Recorder {
     }
 
     fn collect_logs(&mut self, site: &Site) {
-        let logs = [("LSC", &site.tok.log), ("HCR-18", &site.col.log), ("SBR-1", &site.smr.log), ("SRR-1", &site.rr.log), ("SITE", &site.u.log), ("OFF-SITE", &site.off.log)];
+        let logs = [
+            ("LSC", &site.tok.log),
+            ("HCR-18", &site.col.log),
+            ("SBR-1", &site.smr.log),
+            ("SRR-1", &site.rr.log),
+            ("SITE", &site.u.log),
+            ("OFF-SITE", &site.off.log),
+        ];
         for (k, (fac, log)) in logs.iter().enumerate() {
             for e in log.since(self.logs[k]) {
                 let src = if e.source.is_empty() { (*fac).to_string() } else { format!("{fac}/{}", e.source) };
@@ -281,7 +290,13 @@ impl Recorder {
                         continue;
                     }
                 }
-                self.rec.marks.push(Mark { t: e.t, kind: MarkKind::Command, severity: Severity::Info, source: format!("{fac}/{}", e.user), text: e.action.clone() });
+                self.rec.marks.push(Mark {
+                    t: e.t,
+                    kind: MarkKind::Command,
+                    severity: Severity::Info,
+                    source: format!("{fac}/{}", e.user),
+                    text: e.action.clone(),
+                });
             }
             if let Some(last) = a.last() {
                 c.t = last.t;
@@ -297,7 +312,10 @@ impl Recorder {
         let mut sum = Vec::new();
         sum.push(format!("emergency class declared: {}", crate::site::ecc::CLASSES[site.u.ecc.max_declared.min(3) as usize]));
         sum.push(format!("point-and-call: {} confirmed, {} skipped", site.u.practice.pc_done, site.u.practice.pc_skipped));
-        sum.push(format!("KY checks: {} held, {} hazards missed; near misses {}, injuries {}", site.u.practice.ky_held, site.u.practice.ky_missed, site.u.practice.near_misses, site.u.practice.injuries));
+        sum.push(format!(
+            "KY checks: {} held, {} hazards missed; near misses {}, injuries {}",
+            site.u.practice.ky_held, site.u.practice.ky_missed, site.u.practice.near_misses, site.u.practice.injuries
+        ));
         if site.off.active() {
             sum.extend(site.off.summary());
         }

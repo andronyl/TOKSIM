@@ -47,11 +47,12 @@ fn bundled_piper() -> Option<PathBuf> {
 /// The plant PA voice (preferred model name).
 pub const PA_VOICE: &str = "northern_english_male";
 /// The broadcaster's newsreader (preferred model name).
-pub const NEWS_VOICE: &str = "alan";
+pub const NEWS_VOICE: &str = "cori";
 
 /// The `.onnx` model whose name contains `prefer`, else the first one.
 fn pick_onnx(d: PathBuf, prefer: &str) -> Option<PathBuf> {
-    let mut v: Vec<PathBuf> = std::fs::read_dir(d).ok()?.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "onnx")).collect();
+    let mut v: Vec<PathBuf> =
+        std::fs::read_dir(d).ok()?.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "onnx")).collect();
     v.sort();
     let hit = v.iter().position(|p| p.file_name().is_some_and(|n| n.to_string_lossy().contains(prefer)));
     match hit {

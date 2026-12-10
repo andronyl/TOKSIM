@@ -335,7 +335,8 @@ mod demo {
             if s.command(SiteCommand::Col(ColCommand::Inject), &inst).is_err() {
                 break;
             }
-            for (m, c) in [(BeamMode::PrepareRamp, None), (BeamMode::FlatTop, Some(ColCommand::StartRamp)), (BeamMode::Adjust, Some(ColCommand::StartSqueeze))] {
+            for (m, c) in [(BeamMode::PrepareRamp, None), (BeamMode::FlatTop, Some(ColCommand::StartRamp)), (BeamMode::Adjust, Some(ColCommand::StartSqueeze))]
+            {
                 if let Some(c) = c {
                     let _ = s.command(SiteCommand::Col(c), &inst);
                 }

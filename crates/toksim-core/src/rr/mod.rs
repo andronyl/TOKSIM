@@ -277,7 +277,8 @@ impl Default for ResearchReactor {
 impl ResearchReactor {
     /// Shut down, rods in, pool at 25 C.
     pub fn new(seed: u64) -> Self {
-        let port = |tag: &str, inst: &str| BeamPort { tag: tag.into(), instrument: inst.into(), open: false, area_clear: true, flux: 0.0, fluence: 0.0, runs: 0 };
+        let port =
+            |tag: &str, inst: &str| BeamPort { tag: tag.into(), instrument: inst.into(), open: false, area_clear: true, flux: 0.0, fluence: 0.0, runs: 0 };
         let pos = |tag: &str, f: f64| IrrPosition { tag: tag.into(), flux_rel: f, product: None, gbq: 0.0, since: 0.0 };
         let mut r = Self {
             t: 0.0,
@@ -305,7 +306,12 @@ impl ResearchReactor {
             q_hx: 0.0,
             pool_activity: 5.0,
             ar41_bq_s: 0.0,
-            ports: vec![port("BP-1", "neutron radiography"), port("BP-2", "small-angle scattering"), port("BP-3", "prompt gamma analysis"), port("BP-4", "powder diffraction")],
+            ports: vec![
+                port("BP-1", "neutron radiography"),
+                port("BP-2", "small-angle scattering"),
+                port("BP-3", "prompt gamma analysis"),
+                port("BP-4", "powder diffraction"),
+            ],
             positions: vec![pos("CT central thimble", 1.0), pos("RSR-A rotary rack", 0.35), pos("RSR-B rotary rack", 0.35), pos("PTS rabbit", 0.6)],
             to_lab: Vec::new(),
             naa_samples: 0,
@@ -415,7 +421,7 @@ impl ResearchReactor {
         [
             ("rods", rods),
             ("fuel temperature", -ALPHA_FUEL * (self.t_fuel - 25.0) / (BETA_T * 1e5)),
-            ("pool temperature", -1.0 * (self.t_pool - 25.0) / (BETA_T * 1e5)),
+            ("pool temperature", -(self.t_pool - 25.0) / (BETA_T * 1e5)),
             ("xenon", -0.9 * self.kin.xenon_rel()),
             ("experiments", if self.positions.iter().any(|p| p.product.is_some()) { -0.12 } else { 0.0 }),
         ]
@@ -595,7 +601,10 @@ impl ResearchReactor {
             self.t,
             Severity::Info,
             "PULSE",
-            format!("pulse {}: ${:.2}, peak {:.0} MW, FWHM {:.1} ms, {:.1} MJ, peak fuel {:.0} C", self.pulses, self.last_pulse.dollars, self.last_pulse.peak_mw, self.last_pulse.fwhm_ms, self.last_pulse.energy_mj, self.last_pulse.peak_fuel),
+            format!(
+                "pulse {}: ${:.2}, peak {:.0} MW, FWHM {:.1} ms, {:.1} MJ, peak fuel {:.0} C",
+                self.pulses, self.last_pulse.dollars, self.last_pulse.peak_mw, self.last_pulse.fwhm_ms, self.last_pulse.energy_mj, self.last_pulse.peak_fuel
+            ),
         );
     }
 

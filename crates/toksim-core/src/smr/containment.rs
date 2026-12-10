@@ -61,7 +61,10 @@ impl Smr {
         }
         // ---- ECCS suction from the pool, LPCI and sprays return it
         let e = &self.eccs;
-        let suction = e.cs.flow + e.rhr.iter().filter(|r| r.mode == RhrMode::Lpci).map(|r| r.flow).sum::<f64>() + if e.hpcf.suction_pool { e.hpcf.flow } else { 0.0 } + if e.rcic.suction_pool { e.rcic.flow } else { 0.0 };
+        let suction = e.cs.flow
+            + e.rhr.iter().filter(|r| r.mode == RhrMode::Lpci).map(|r| r.flow).sum::<f64>()
+            + if e.hpcf.suction_pool { e.hpcf.flow } else { 0.0 }
+            + if e.rcic.suction_pool { e.rcic.flow } else { 0.0 };
         let (spray_dw, spray_ww, q_hx) = self.cont_spray;
         self.cont.pool_m = (self.cont.pool_m - (suction + spray_dw) * dt).max(1e5);
         self.pool_heat(-q_hx * dt);
@@ -80,7 +83,10 @@ impl Smr {
         if coolers {
             cond += (0.5 * c.dw_steam / 60.0).min(1.0);
         }
-        let fire_spray: f64 = self.portable.iter().filter(|x| x.kind == PortableKind::FireEngine && x.target == PortTarget::DwSpray && x.state == PortState::Connected).count() as f64 * 20.0;
+        let fire_spray: f64 =
+            self.portable.iter().filter(|x| x.kind == PortableKind::FireEngine && x.target == PortTarget::DwSpray && x.state == PortState::Connected).count()
+                as f64
+                * 20.0;
         let spray = spray_dw + fire_spray;
         if spray > 0.0 {
             cond += c.dw_steam * (spray / 60.0) / 30.0;

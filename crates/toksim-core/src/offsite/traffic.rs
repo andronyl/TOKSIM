@@ -13,6 +13,9 @@ use crate::Severity;
 use crate::geo::{self, Geo};
 use crate::site::env::Environment;
 
+/// A route: (edge, from node) legs.
+type Route = Vec<(usize, usize)>;
+
 /// Most vehicles shown on the roads at once.
 pub const MAX_VEHICLES: usize = 600;
 /// Ferry capacity [people].
@@ -218,7 +221,7 @@ pub fn ferries() -> Vec<Ferry> {
 
 /// A chartered ferry on the Ryotsu route.
 pub fn charter(o: &mut OffsiteResponse, t: f64) {
-    let mut f = ferries().into_iter().next().unwrap_or_else(|| ferries_fallback());
+    let mut f = ferries().into_iter().next().unwrap_or_else(ferries_fallback);
     f.name = format!("{} (charter)", f.name);
     f.state = FerryState::Called(t + 4.0 * 3600.0 - f.crossing);
     f.since = t;
@@ -226,7 +229,21 @@ pub fn charter(o: &mut OffsiteResponse, t: f64) {
 }
 
 fn ferries_fallback() -> Ferry {
-    Ferry { name: "charter".into(), ja: "臨時便".into(), port: 0, route: 0, from_island: true, state: FerryState::Loading, since: 0.0, crossing: 9000.0, aboard: Vec::new(), carried: 0, suspended: false, x: 0.0, y: 0.0 }
+    Ferry {
+        name: "charter".into(),
+        ja: "臨時便".into(),
+        port: 0,
+        route: 0,
+        from_island: true,
+        state: FerryState::Loading,
+        since: 0.0,
+        crossing: 9000.0,
+        aboard: Vec::new(),
+        carried: 0,
+        suspended: false,
+        x: 0.0,
+        y: 0.0,
+    }
 }
 
 fn place_node(g: &Geo, name: &str) -> Option<usize> {
@@ -289,7 +306,7 @@ pub fn spawn_evacuees(o: &mut OffsiteResponse, i: usize, kind: VehicleKind, peop
         }
     }
     let f = |e: usize| edge_factor(o, &occ, e, false);
-    let mut best: Option<(f64, Dest, usize, Vec<(usize, usize)>)> = None;
+    let mut best: Option<(f64, Dest, usize, Route)> = None;
     for (d, nd) in cands {
         let Some(r) = (if nd == from { Some(Vec::new()) } else { g.route(from, nd, &f) }) else { continue };
         let time: f64 = r.iter().map(|(e, _)| g.edges[*e].len / (g.edges[*e].class.speed() / 3.6 * f(*e).max(0.01))).sum();
@@ -302,7 +319,23 @@ pub fn spawn_evacuees(o: &mut OffsiteResponse, i: usize, kind: VehicleKind, peop
     let Some((_, dest, dest_node, route)) = best else { return false };
     o.vehicle_serial += 1;
     let (x, y) = g.nodes[from];
-    o.vehicles.push(Vehicle { id: o.vehicle_serial, kind, people, from: i, dest, dest_node, route, leg: 0, s: 0.0, x, y, kmh: 0.0, stuck: 0.0, dose_msv: 0.0, done: false });
+    o.vehicles.push(Vehicle {
+        id: o.vehicle_serial,
+        kind,
+        people,
+        from: i,
+        dest,
+        dest_node,
+        route,
+        leg: 0,
+        s: 0.0,
+        x,
+        y,
+        kmh: 0.0,
+        stuck: 0.0,
+        dose_msv: 0.0,
+        done: false,
+    });
     let _ = t;
     true
 }
@@ -314,7 +347,23 @@ fn spawn_to(o: &mut OffsiteResponse, kind: VehicleKind, from: usize, dest: Dest,
     let Some(route) = g.route(from, dest_node, &f) else { return };
     o.vehicle_serial += 1;
     let (x, y) = g.nodes[from];
-    o.vehicles.push(Vehicle { id: o.vehicle_serial, kind, people: 0, from: usize::MAX, dest, dest_node, route, leg: 0, s: 0.0, x, y, kmh: 0.0, stuck: 0.0, dose_msv: 0.0, done: false });
+    o.vehicles.push(Vehicle {
+        id: o.vehicle_serial,
+        kind,
+        people: 0,
+        from: usize::MAX,
+        dest,
+        dest_node,
+        route,
+        leg: 0,
+        s: 0.0,
+        x,
+        y,
+        kmh: 0.0,
+        stuck: 0.0,
+        dose_msv: 0.0,
+        done: false,
+    });
 }
 
 /// An ambulance from the fire headquarters to the site (then the hospital).

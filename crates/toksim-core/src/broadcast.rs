@@ -243,15 +243,27 @@ impl Broadcast {
             if off.communities.iter().any(|c| c.zone == Zone::Paz && c.action == Action::Evacuate) {
                 let pop = off.zone_pop(Zone::Paz);
                 let left = off.zone_left(Zone::Paz);
-                add(8, format!("5km圏（PAZ）に避難指示　安定ヨウ素剤を服用してください　避難済み{left}人／{pop}人"), format!("Evacuation order within 5 km (PAZ); take stable iodine. {left} of {pop} residents have left"));
+                add(
+                    8,
+                    format!("5km圏（PAZ）に避難指示　安定ヨウ素剤を服用してください　避難済み{left}人／{pop}人"),
+                    format!("Evacuation order within 5 km (PAZ); take stable iodine. {left} of {pop} residents have left"),
+                );
             }
             if off.communities.iter().any(|c| c.zone == Zone::Upz && c.action == Action::Shelter) {
-                add(7, "5〜30km圏（UPZ）は屋内退避　窓を閉め換気を止めてください".into(), "5-30 km (UPZ): shelter indoors, close windows, turn off ventilation".into());
+                add(
+                    7,
+                    "5〜30km圏（UPZ）は屋内退避　窓を閉め換気を止めてください".into(),
+                    "5-30 km (UPZ): shelter indoors, close windows, turn off ventilation".into(),
+                );
             }
             for o in off.orders.iter().filter(|o| o.why.contains("OIL")).rev().take(2) {
                 let names: Vec<&str> = o.communities.iter().filter_map(|&i| off.communities.get(i)).map(|c| c.ja.as_str()).collect();
                 let names_en: Vec<&str> = o.communities.iter().filter_map(|&i| off.communities.get(i)).map(|c| c.name.as_str()).collect();
-                add(8, format!("{}に{}の指示（モニタリングポスト基準超過）", names.join("・"), o.action.label_ja()), format!("{}: {} ordered (monitoring post above the intervention level)", names_en.join(", "), o.action.label()));
+                add(
+                    8,
+                    format!("{}に{}の指示（モニタリングポスト基準超過）", names.join("・"), o.action.label_ja()),
+                    format!("{}: {} ordered (monitoring post above the intervention level)", names_en.join(", "), o.action.label()),
+                );
             }
         }
         // monitoring posts
@@ -273,7 +285,7 @@ impl Broadcast {
         if closed > 0 {
             add(4, format!("道路{closed}区間で通行止め"), format!("{closed} road sections closed"));
         }
-        h.sort_by(|a, b| b.prio.cmp(&a.prio));
+        h.sort_by_key(|x| std::cmp::Reverse(x.prio));
         self.headlines = h;
     }
 

@@ -266,7 +266,9 @@ impl ScenarioRun {
     }
 }
 
-static ALL: std::sync::LazyLock<Vec<&'static ScenarioDef>> = std::sync::LazyLock::new(|| defs::SCENARIOS.iter().take(2).chain(sbr::SCENARIOS.iter()).chain(rr::SCENARIOS.iter()).chain(defs::SCENARIOS.iter().skip(2)).collect());
+static ALL: std::sync::LazyLock<Vec<&'static ScenarioDef>> = std::sync::LazyLock::new(|| {
+    defs::SCENARIOS.iter().take(2).chain(sbr::SCENARIOS.iter()).chain(rr::SCENARIOS.iter()).chain(defs::SCENARIOS.iter().skip(2)).collect()
+});
 
 /// Every scenario, in menu order.
 pub fn scenarios() -> &'static [&'static ScenarioDef] {
@@ -383,4 +385,3 @@ pub(super) fn downwind_sampled(s: &Site) -> bool {
 pub(super) fn smr_core_damaged(s: &Site) -> bool {
     s.smr.sa.core_damage > 0.05
 }
-

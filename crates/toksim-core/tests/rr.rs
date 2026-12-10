@@ -108,7 +108,7 @@ fn two_dollar_pulse() {
     op(&mut r, RrCommand::PulsePreset(2.0)).unwrap();
     op(&mut r, RrCommand::Fire).unwrap();
     run(&mut r, 20.0);
-    let p = r.last_pulse.clone();
+    let p = r.last_pulse;
     assert!(p.peak_mw > 500.0 && p.peak_mw < 3000.0, "peak {:.0} MW", p.peak_mw);
     assert!(p.fwhm_ms > 5.0 && p.fwhm_ms < 30.0, "FWHM {:.1} ms", p.fwhm_ms);
     assert!(p.energy_mj > 5.0 && p.energy_mj < 40.0, "energy {:.1} MJ", p.energy_mj);

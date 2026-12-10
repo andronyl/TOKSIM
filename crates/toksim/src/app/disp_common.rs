@@ -18,8 +18,7 @@ pub fn alarm_page<S>(ui: &mut Ui, m: &AlarmManager<S>, clock: &dyn Fn(f64) -> St
     let p = st.pal;
     ui.horizontal(|ui| {
         ui.label(
-            RichText::new(tf!("alarms raised in the last 10 min: {}{}", m.rate_10min(), if m.flood { "   ALARM FLOOD" } else { "" }))
-                .font(style::mono(11.5)),
+            RichText::new(tf!("alarms raised in the last 10 min: {}{}", m.rate_10min(), if m.flood { "   ALARM FLOOD" } else { "" })).font(style::mono(11.5)),
         );
         if ui.button(t!("ACKNOWLEDGE ALL")).clicked() {
             st.site(ack_all.clone());

@@ -144,7 +144,14 @@ pub struct Cryoplant {
 
 impl Default for Cryoplant {
     fn default() -> Self {
-        let comp = |i: usize| Compressor { tag: format!("CC-{}", i + 1), state: CompState::Running, timer: 0.0, hours: 12000.0 + 3100.0 * i as f64, trip_reason: String::new(), t_dis: 85.0 };
+        let comp = |i: usize| Compressor {
+            tag: format!("CC-{}", i + 1),
+            state: CompState::Running,
+            timer: 0.0,
+            hours: 12000.0 + 3100.0 * i as f64,
+            trip_reason: String::new(),
+            t_dis: 85.0,
+        };
         Self {
             comps: (0..N_COMP).map(comp).collect(),
             priority: CryoPriority::Balanced,

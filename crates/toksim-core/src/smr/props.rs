@@ -10,11 +10,7 @@ const CC_K: f64 = 4845.0;
 /// 1 MPa, a power law above (good to a few kelvin up to 18 MPa).
 pub fn t_sat(p_mpa: f64) -> f64 {
     let p = p_mpa.max(0.005);
-    if p >= 1.0 {
-        179.9 * p.powf(0.24)
-    } else {
-        1.0 / (1.0 / 373.15 - (p / 0.101_325).ln() / CC_K) - 273.15
-    }
+    if p >= 1.0 { 179.9 * p.powf(0.24) } else { 1.0 / (1.0 / 373.15 - (p / 0.101_325).ln() / CC_K) - 273.15 }
 }
 
 /// Saturation pressure [MPa] at temperature [C] (inverse of `t_sat`).

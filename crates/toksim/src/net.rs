@@ -57,8 +57,14 @@ pub enum ClientMsg {
         #[serde(default)]
         team: String,
     },
-    Cmd { id: u64, cmd: SiteCommand },
-    Sim { id: u64, ctl: SimControl },
+    Cmd {
+        id: u64,
+        cmd: SiteCommand,
+    },
+    Sim {
+        id: u64,
+        ctl: SimControl,
+    },
     Bye,
 }
 
@@ -285,7 +291,15 @@ fn serve_client(sh: Arc<Shared>, stream: TcpStream) {
             }
         }
     }
-    sh.roster.lock().unwrap_or_else(|p| p.into_inner()).push(Peer { id, name: op.name.clone(), role, desk, addr: addr.clone(), host: false, team: op.team.clone() });
+    sh.roster.lock().unwrap_or_else(|p| p.into_inner()).push(Peer {
+        id,
+        name: op.name.clone(),
+        role,
+        desk,
+        addr: addr.clone(),
+        host: false,
+        team: op.team.clone(),
+    });
     sh.note(format!("{} joined as {} ({}) from {addr}", op.name, desk.label(), role.label()));
     announce(&sh, &format!("{} joined at the {}", op.name, desk.label()));
     let _ = version;
@@ -370,7 +384,16 @@ fn announce(sh: &Shared, text: &str) {
     let t = s.t();
     s.comms.chat_serial += 1;
     let id = s.comms.chat_serial;
-    s.comms.chat.push_back(toksim_core::site::ChatMsg { id, t, from: "SYSTEM".into(), desk: Desk::Supervisor, to: None, team: None, from_team: String::new(), text: text.into() });
+    s.comms.chat.push_back(toksim_core::site::ChatMsg {
+        id,
+        t,
+        from: "SYSTEM".into(),
+        desk: Desk::Supervisor,
+        to: None,
+        team: None,
+        from_team: String::new(),
+        text: text.into(),
+    });
 }
 
 // =================================================================== client

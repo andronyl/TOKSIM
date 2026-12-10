@@ -39,7 +39,12 @@ pub fn key_params(s: &Site) -> Vec<(String, String, &'static str, Lvl)> {
         (t!("Mode"), t!(r.mode.label()), "", Lvl::Normal),
         (t!("State"), t!(if r.scrammed { "SCRAMMED" } else { "OPERABLE" }), "", if r.scrammed { Lvl::Med } else { Lvl::Normal }),
         (t!("Power"), format!("{:.1}", v.power_kw), "kW", grade(v.power_kw, 2100.0, 2200.0, false)),
-        (t!("Period"), if v.period == 0.0 { "∞".into() } else { format!("{:.1}", v.period) }, "s", if v.period > 0.0 { grade(-v.period, -10.0, -3.0, false) } else { Lvl::Normal }),
+        (
+            t!("Period"),
+            if v.period == 0.0 { "∞".into() } else { format!("{:.1}", v.period) },
+            "s",
+            if v.period > 0.0 { grade(-v.period, -10.0, -3.0, false) } else { Lvl::Normal },
+        ),
         (t!("Reactivity"), format!("{:+.3}", v.rho), "$", Lvl::Normal),
         (t!("Fuel temperature"), format!("{:.0}", v.t_fuel), "C", grade(v.t_fuel, 500.0, 600.0, false)),
         (t!("POOL"), String::new(), "", Lvl::Normal),
@@ -100,7 +105,11 @@ fn rod_column(ui: &mut Ui, st: &mut St, r: &ResearchReactor, rod: Rod) {
         pt.rect_stroke(rect, 0.0, Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
         let h = rect.height() * pos as f32;
         // rod withdrawn = bar from the bottom; Japanese convention: red when withdrawn (energised magnet)
-        pt.rect_filled(egui::Rect::from_min_max(egui::pos2(rect.left() + 10.0, rect.bottom() - h), egui::pos2(rect.right() - 10.0, rect.bottom())), 0.0, run_color(pos > 0.01));
+        pt.rect_filled(
+            egui::Rect::from_min_max(egui::pos2(rect.left() + 10.0, rect.bottom() - h), egui::pos2(rect.right() - 10.0, rect.bottom())),
+            0.0,
+            run_color(pos > 0.01),
+        );
         pt.text(rect.center_top() + Vec2::new(0.0, 3.0), Align2::CENTER_TOP, tf!("{:.0}%", pos * 100.0), style::mono(11.0), p.ink);
         ui.label(RichText::new(tf!("worth ${:.1}", rod.worth())).font(style::mono(9.5)).color(p.ink2));
         if rod == Rod::Transient {
@@ -210,8 +219,16 @@ pub fn overview(ui: &mut Ui, s: &Site, st: &mut St) {
         let lp = &r.last_pulse;
         if r.pulses > 0 {
             a.label(
-                RichText::new(tf!("pulse {}: ${:.2}  peak {:.0} MW  FWHM {:.1} ms  {:.1} MJ  peak fuel {:.0} C", r.pulses, lp.dollars, lp.peak_mw, lp.fwhm_ms, lp.energy_mj, lp.peak_fuel))
-                    .font(style::mono(11.0)),
+                RichText::new(tf!(
+                    "pulse {}: ${:.2}  peak {:.0} MW  FWHM {:.1} ms  {:.1} MJ  peak fuel {:.0} C",
+                    r.pulses,
+                    lp.dollars,
+                    lp.peak_mw,
+                    lp.fwhm_ms,
+                    lp.energy_mj,
+                    lp.peak_fuel
+                ))
+                .font(style::mono(11.0)),
             );
         } else {
             a.label(RichText::new(t!("no pulse fired this session")).color(p.ink2));
@@ -276,7 +293,14 @@ fn pool_mimic(ui: &mut Ui, s: &Site, st: &mut St) {
     c.text(212.0, 330.0, &t!("N-16 diffuser"), 9.0, p.ink, Align2::LEFT_CENTER);
     c.painter.circle_filled(c.at(60.0, 20.0), 8.0 * c.s(), run_color(r.makeup));
     c.text(72.0, 20.0, &t!("makeup"), 9.0, p.ink, Align2::LEFT_CENTER);
-    c.text(x0, bottom + 8.0, &tf!("bridge {:.0} uSv/h   pool water {:.0} Bq/L   stack Ar-41 {:.1e} Bq/s", v.pool_dose, v.pool_activity, v.ar41), 9.5, p.ink2, Align2::LEFT_TOP);
+    c.text(
+        x0,
+        bottom + 8.0,
+        &tf!("bridge {:.0} uSv/h   pool water {:.0} Bq/L   stack Ar-41 {:.1e} Bq/s", v.pool_dose, v.pool_activity, v.ar41),
+        9.5,
+        p.ink2,
+        Align2::LEFT_TOP,
+    );
     c.finish(st);
     ui.horizontal_wrapped(|ui| {
         for (lab, on, cmd) in [
@@ -313,7 +337,19 @@ pub fn experiments(ui: &mut Ui, s: &Site, st: &mut St) {
             if ui.checkbox(&mut clear, t!("searched and clear")).changed() {
                 rr(st, RrCommand::AreaClear(i, clear));
             }
-            state_tag(ui, &p, &t!(if bp.open { "OPEN" } else { "CLOSED" }), if bp.open && !bp.area_clear { Lvl::Emerg } else if bp.open { Lvl::Med } else { Lvl::Normal }, 70.0);
+            state_tag(
+                ui,
+                &p,
+                &t!(if bp.open { "OPEN" } else { "CLOSED" }),
+                if bp.open && !bp.area_clear {
+                    Lvl::Emerg
+                } else if bp.open {
+                    Lvl::Med
+                } else {
+                    Lvl::Normal
+                },
+                70.0,
+            );
             ui.label(RichText::new(tf!("{:.2e}", bp.flux)).font(style::mono(11.0)));
             ui.label(tf!("{}", bp.runs));
             if ui.button(if bp.open { t!("CLOSE") } else { t!("OPEN") }).clicked() {

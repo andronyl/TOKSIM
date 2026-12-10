@@ -33,7 +33,17 @@ pub enum Agency {
 
 impl Agency {
     /// Every agency, in directory order.
-    pub const ALL: [Agency; 9] = [Agency::Regulator, Agency::Government, Agency::Prefecture, Agency::CityOffice, Agency::Police, Agency::FireHq, Agency::CoastGuard, Agency::Ferry, Agency::Press];
+    pub const ALL: [Agency; 9] = [
+        Agency::Regulator,
+        Agency::Government,
+        Agency::Prefecture,
+        Agency::CityOffice,
+        Agency::Police,
+        Agency::FireHq,
+        Agency::CoastGuard,
+        Agency::Ferry,
+        Agency::Press,
+    ];
     /// Name.
     pub fn label(self) -> &'static str {
         match self {
@@ -144,7 +154,12 @@ pub struct Call {
 pub fn add(o: &mut OffsiteResponse, agency: Agency, kind: CallKind, incoming: bool, t: f64, text: String) -> u64 {
     o.call_serial += 1;
     let id = o.call_serial;
-    o.log.add(t, if incoming { Severity::Warn } else { Severity::Info }, "CALL", format!("{} {}: {text}", if incoming { "from" } else { "to" }, agency.label()));
+    o.log.add(
+        t,
+        if incoming { Severity::Warn } else { Severity::Info },
+        "CALL",
+        format!("{} {}: {text}", if incoming { "from" } else { "to" }, agency.label()),
+    );
     o.calls.push(Call { id, t, agency, kind, incoming, text, reply: String::new(), answered: if incoming { None } else { Some(t) }, missed: false });
     id
 }

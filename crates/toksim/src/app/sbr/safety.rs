@@ -2,10 +2,10 @@
 use eframe::egui::{RichText, Ui};
 use toksim_core::smr::{EdgState, PortState, PortTarget, PortableKind, RhrMode, Smr, SmrCommand};
 
+use super::super::St;
 use super::super::chart::{PenKind::*, StripOpts};
 use super::super::style;
 use super::super::widgets::{self, Lvl, grade};
-use super::super::St;
 use super::{btn, cols2, lamp, pc, trend};
 use crate::i18n::{t, tf};
 
@@ -128,7 +128,13 @@ pub fn eccs(ui: &mut Ui, s: &Smr, st: &mut St) {
             b.label(RichText::new(t!("REACTOR BUILDING DAMAGED BY A HYDROGEN EXPLOSION")).font(style::mono(12.0)).color(style::EMERG).strong());
         }
     });
-    trend(ui, s, st, &[pc("p_dw", "drywell MPa", Series(0)), pc("pool_t", "pool C", Series(1)), pc("rcic", "RCIC kg/s", Series(2)), pc("lpci", "LPCI kg/s", Series(3))], &StripOpts { height: 160.0, ..Default::default() });
+    trend(
+        ui,
+        s,
+        st,
+        &[pc("p_dw", "drywell MPa", Series(0)), pc("pool_t", "pool C", Series(1)), pc("rcic", "RCIC kg/s", Series(2)), pc("lpci", "LPCI kg/s", Series(3))],
+        &StripOpts { height: 160.0, ..Default::default() },
+    );
 }
 
 /// Electrical supplies of the unit.
@@ -158,7 +164,9 @@ pub fn electrical(ui: &mut Ui, s: &Smr, st: &mut St) {
             });
         }
         a.horizontal(|ui| {
-            ui.label(RichText::new(tf!("125 V DC {}   battery {:3.0} %", t!(if v.dc { "available" } else { "LOST" }), v.battery * 100.0)).font(style::mono(11.5)));
+            ui.label(
+                RichText::new(tf!("125 V DC {}   battery {:3.0} %", t!(if v.dc { "available" } else { "LOST" }), v.battery * 100.0)).font(style::mono(11.5)),
+            );
             let ls = s.elec.load_shed;
             if ui.selectable_label(ls, t!("DC load shed (8 h)")).clicked() {
                 st.smr(SmrCommand::LoadShed(!ls));
@@ -203,7 +211,16 @@ pub fn samg(ui: &mut Ui, s: &Smr, st: &mut St) {
         let txt = if v.samg { tf!("SAMG ENTERED at {}", s.clock(s.sa.samg_t)) } else { t!("EOP domain: SAMG entry at core exit temperature above 650 C") };
         ui.label(RichText::new(t!(txt)).font(style::mono(12.5)).strong().color(if v.samg { style::EMERG } else { p.ink2 }));
         ui.separator();
-        ui.label(RichText::new(tf!("CET {:5.0} C   uncovered {:3.0} %   core damage {:4.1} %   Zr oxidised {:4.1} %", v.t_cet, v.uncovered * 100.0, v.core_damage * 100.0, v.ox * 100.0)).font(style::mono(11.5)));
+        ui.label(
+            RichText::new(tf!(
+                "CET {:5.0} C   uncovered {:3.0} %   core damage {:4.1} %   Zr oxidised {:4.1} %",
+                v.t_cet,
+                v.uncovered * 100.0,
+                v.core_damage * 100.0,
+                v.ox * 100.0
+            ))
+            .font(style::mono(11.5)),
+        );
     });
     cols2(ui, |a, b| {
         widgets::header(a, &p, &t!("SEVERE ACCIDENT MANAGEMENT GUIDELINES"));
@@ -222,7 +239,11 @@ pub fn samg(ui: &mut Ui, s: &Smr, st: &mut St) {
             a.label(RichText::new(t!(g.action)).font(style::prop(10.5)).color(p.ink2));
         }
         if v.vessel_failed {
-            a.label(RichText::new(tf!("VESSEL FAILED: debris {:3.0} % of the core in the pedestal, concrete eroded {:4.2} m", v.debris * 100.0, v.mcci)).font(style::mono(11.5)).color(style::EMERG));
+            a.label(
+                RichText::new(tf!("VESSEL FAILED: debris {:3.0} % of the core in the pedestal, concrete eroded {:4.2} m", v.debris * 100.0, v.mcci))
+                    .font(style::mono(11.5))
+                    .color(style::EMERG),
+            );
         }
         widgets::header(b, &p, &t!("PORTABLE EQUIPMENT (emergency equipment yard, high ground)"));
         for (k, tg) in [
@@ -247,7 +268,27 @@ pub fn samg(ui: &mut Ui, s: &Smr, st: &mut St) {
             b.label(RichText::new(tf!("{} -> {}: {}  (from {})", t!(x.kind.label()), t!(x.target.label()), state, t!(&x.from))).font(style::mono(10.5)));
         }
         widgets::header(b, &p, &t!("RELEASE"));
-        b.label(RichText::new(tf!("iodine-131 eq released {:9.2e} Bq   boundary dose {:7.3} mSv ({:7.3} mSv/h)   INES estimate {}", v.release_i, v.dose_msv, v.dose_rate, v.ines)).font(style::mono(10.5)));
+        b.label(
+            RichText::new(tf!(
+                "iodine-131 eq released {:9.2e} Bq   boundary dose {:7.3} mSv ({:7.3} mSv/h)   INES estimate {}",
+                v.release_i,
+                v.dose_msv,
+                v.dose_rate,
+                v.ines
+            ))
+            .font(style::mono(10.5)),
+        );
     });
-    trend(ui, s, st, &[pc("t_cet", "CET C", Series(0)), pc("level_fz", "fuel zone m", Series(1)), pc("alt_inj", "alt injection kg/s", Series(2)), pc("core_damage", "core damage %", Series(3))], &StripOpts { height: 160.0, ..Default::default() });
+    trend(
+        ui,
+        s,
+        st,
+        &[
+            pc("t_cet", "CET C", Series(0)),
+            pc("level_fz", "fuel zone m", Series(1)),
+            pc("alt_inj", "alt injection kg/s", Series(2)),
+            pc("core_damage", "core damage %", Series(3)),
+        ],
+        &StripOpts { height: 160.0, ..Default::default() },
+    );
 }

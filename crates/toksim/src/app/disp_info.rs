@@ -272,9 +272,11 @@ pub fn maintenance(ui: &mut Ui, e: &Engine, st: &mut St) {
     });
     for (t, n, ok) in e.techspec.surveillance.iter().rev().take(8) {
         ui.label(
-            RichText::new(tf!("{}  {}  {}", e.plant_clock(*t), n, if *ok { "SATISFACTORY" } else { "UNSATISFACTORY" }))
-                .font(style::mono(11.0))
-                .color(if *ok { p.ink } else { style::HIGH }),
+            RichText::new(tf!("{}  {}  {}", e.plant_clock(*t), n, if *ok { "SATISFACTORY" } else { "UNSATISFACTORY" })).font(style::mono(11.0)).color(if *ok {
+                p.ink
+            } else {
+                style::HIGH
+            }),
         );
     }
     widgets::header(ui, &p, "EQUIPMENT RELIABILITY");
@@ -547,6 +549,17 @@ pub fn settings(ui: &mut Ui, e: &Engine, st: &mut St) {
         st.pal = style::pal(st.theme);
     }
     ui.checkbox(&mut st.pc_prompts, t!("point-and-call (指差呼称) prompts before critical operations"));
+    let miss = crate::i18n::missing();
+    if crate::i18n::lang() != crate::i18n::Lang::En {
+        ui.label(
+            RichText::new(tf!("translation diagnostics: {} untranslated on screen this session", crate::i18n::plural(miss.len() as u64, "text", "texts")))
+                .font(style::mono(10.5))
+                .color(p.ink2),
+        );
+        for m in miss.iter().take(8) {
+            ui.label(RichText::new(m).font(style::mono(10.0)).color(p.ink2));
+        }
+    }
     widgets::header(ui, &p, "AUDIO");
     ui.checkbox(&mut st.audio_mute, t!("mute all audio"));
     for (i, n) in ["plant ambience", "alarms and sirens", "plant announcer"].iter().enumerate() {

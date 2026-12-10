@@ -206,7 +206,9 @@ fn tritium_release_with_wind_shift_can_be_passed() {
     let mut sampled = 0.0;
     while !run(&s).is_finished() {
         // muster point: the one with the least plume on it (from the plume model)
-        let best = (0..ASSEMBLY.len()).min_by(|a, b| s.u.env.dose_rate_at(ASSEMBLY[*a].1, ASSEMBLY[*a].2).total_cmp(&s.u.env.dose_rate_at(ASSEMBLY[*b].1, ASSEMBLY[*b].2))).unwrap();
+        let best = (0..ASSEMBLY.len())
+            .min_by(|a, b| s.u.env.dose_rate_at(ASSEMBLY[*a].1, ASSEMBLY[*a].2).total_cmp(&s.u.env.dose_rate_at(ASSEMBLY[*b].1, ASSEMBLY[*b].2)))
+            .unwrap();
         if best != point {
             util(&mut s, U::Muster(best)).unwrap();
             point = best;
@@ -232,7 +234,9 @@ fn earthquake_can_be_managed() {
     s.advance(70.0);
     assert!(s.u.events.seismic.is_some());
     util(&mut s, U::Declare(1)).unwrap();
-    let best = (0..ASSEMBLY.len()).min_by(|a, b| s.u.env.dose_rate_at(ASSEMBLY[*a].1, ASSEMBLY[*a].2).total_cmp(&s.u.env.dose_rate_at(ASSEMBLY[*b].1, ASSEMBLY[*b].2))).unwrap();
+    let best = (0..ASSEMBLY.len())
+        .min_by(|a, b| s.u.env.dose_rate_at(ASSEMBLY[*a].1, ASSEMBLY[*a].2).total_cmp(&s.u.env.dose_rate_at(ASSEMBLY[*b].1, ASSEMBLY[*b].2)))
+        .unwrap();
     util(&mut s, U::Muster(best)).unwrap();
     let _ = s.command(SiteCommand::Util(U::IsolateBed(1)), &eng());
     for k in ["pa", "ecc", "regulator", "followup"] {
@@ -552,10 +556,8 @@ fn melt_in_progress_can_be_recovered() {
             let ok = (0..3).all(|i| smr_try(&mut s, SmrCommand::Srv(i, ValveMode::Open)).is_ok());
             opened = ok;
         }
-        if s.smr.cont.p_dw > 0.45 && !s.smr.cont.fcvs_open {
-            if smr_try(&mut s, SmrCommand::Fcvs(true)).is_err() {
-                let _ = smr_try(&mut s, SmrCommand::FcvsManual);
-            }
+        if s.smr.cont.p_dw > 0.45 && !s.smr.cont.fcvs_open && smr_try(&mut s, SmrCommand::Fcvs(true)).is_err() {
+            let _ = smr_try(&mut s, SmrCommand::FcvsManual);
         }
         if s.smr.rb_h2_frac() > 0.02 && !s.smr.cont.rb_vent {
             let _ = smr_try(&mut s, SmrCommand::RbVent(true));

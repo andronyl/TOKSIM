@@ -1,5 +1,7 @@
 //! TOKSIM site workstation (egui): the tokamak, the collider and the SMR on
 //! one research site, run locally or shared between several stations.
+mod aar;
+mod bcast;
 pub mod chart;
 mod disp_col;
 mod disp_common;
@@ -8,22 +10,20 @@ mod disp_ops;
 mod disp_plant;
 mod disp_plasma;
 mod disp_site;
-mod sbr;
 mod disp_util;
-mod aar;
-mod bcast;
 mod help;
+mod sbr;
 #[cfg(test)]
 pub use help::context as help_context;
+mod faceplate;
+mod instructor;
+pub mod link;
 mod map3d;
+pub mod menu;
+pub mod mimic;
 mod offsite;
 mod practice;
 mod rr;
-mod faceplate;
-mod instructor;
-pub mod menu;
-pub mod link;
-pub mod mimic;
 pub mod sim;
 pub mod style;
 pub mod widgets;
@@ -39,15 +39,15 @@ use toksim_core::site::{Desk, Operator, Site, SiteCommand};
 use toksim_core::smr::SmrCommand;
 
 use crate::audio::{Audio, Place};
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 use crate::net::{Client, Peer};
 use crate::persist;
-use link::Link;
 use instructor::Action;
+use link::Link;
 use sim::{Sim, SimControl, SimCtrl};
 use style::{Pal, Theme};
 use widgets::{Lvl, fmt, grade, state_tag};
-#[allow(unused_imports)]
-use crate::i18n::{t, tf};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Fac {
@@ -258,6 +258,7 @@ impl Disp {
     }
 
     /// Every display reachable from the facility menus.
+    #[cfg(test)]
     pub fn all() -> Vec<Disp> {
         let mut v = Vec::new();
         for f in Fac::ALL {
@@ -274,8 +275,11 @@ impl Disp {
             SiteOverview | Comms | Ecc | Ops | Training | Offsite | Map3d | Aar | Manual => Fac::Site,
             RrOverview | RrExperiments | RrAlarms | RrLog | RrHistorian => Fac::Rr,
             UtilElectrical | UtilCryo | UtilTritium | UtilIsotopes | UtilServices | UtilEnvironment | UtilAlarms | UtilLog | UtilHistorian => Fac::Util,
-            ColSns | ColOverview | ColBeam | ColMagnets | ColProtection | ColExperiments | ColPhysics | ColAlarms | ColLog | ColReports | ColHistorian => Fac::Col,
-            SmrFuel | SmrProcedures | SmrOverview | SmrAnnunciator | SmrReactor | SmrRcs | SmrSecondary | SmrEccs | SmrElectrical | SmrSamg | SmrLog | SmrReports | SmrHistorian => Fac::Smr,
+            ColSns | ColOverview | ColBeam | ColMagnets | ColProtection | ColExperiments | ColPhysics | ColAlarms | ColLog | ColReports | ColHistorian => {
+                Fac::Col
+            }
+            SmrFuel | SmrProcedures | SmrOverview | SmrAnnunciator | SmrReactor | SmrRcs | SmrSecondary | SmrEccs | SmrElectrical | SmrSamg | SmrLog
+            | SmrReports | SmrHistorian => Fac::Smr,
             _ => Fac::Tok,
         }
     }
@@ -661,6 +665,14 @@ impl TokApp {
         if let Some(a) = audio.as_ref() {
             st.voice = a.voice_status();
         }
+        // developer aid: TOKSIM_AAR_LOAD=<recording.json> opens it in the after-action review
+        if let Ok(path) = std::env::var("TOKSIM_AAR_LOAD")
+            && let Ok(text) = std::fs::read_to_string(path)
+            && let Ok(r) = toksim_core::aar::Recording::from_json(&text)
+        {
+            st.aar.scrub = r.duration() * 0.3;
+            st.aar.loaded = Some(r);
+        }
         // SIGINT / SIGTERM / SIGHUP: the shell's handler saves this site
         if let Link::Local { sim, .. } = &link {
             *menu::CURRENT_SITE.lock().unwrap_or_else(|p| p.into_inner()) = Some(sim.site.clone());
@@ -800,7 +812,13 @@ impl TokApp {
             None => {
                 painter.rect_filled(rect, 0.0, p.surface);
                 painter.rect_stroke(rect, 0.0, Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
-                painter.text(rect.left_center() + Vec2::new(6.0, 0.0), Align2::LEFT_CENTER, t!("NO UNACKNOWLEDGED ALARMS ON THE SITE"), style::mono(12.0), p.ink2);
+                painter.text(
+                    rect.left_center() + Vec2::new(6.0, 0.0),
+                    Align2::LEFT_CENTER,
+                    t!("NO UNACKNOWLEDGED ALARMS ON THE SITE"),
+                    style::mono(12.0),
+                    p.ink2,
+                );
             }
         }
         painter.text(
@@ -901,7 +919,10 @@ impl TokApp {
                     ui.separator();
                 }
                 Fac::Smr => {
-                    if ui.add(egui::Button::new(RichText::new(crate::i18n::t!("MANUAL SCRAM")).font(style::prop(12.0))).stroke(Stroke::new(1.5, style::EMERG))).clicked() {
+                    if ui
+                        .add(egui::Button::new(RichText::new(crate::i18n::t!("MANUAL SCRAM")).font(style::prop(12.0))).stroke(Stroke::new(1.5, style::EMERG)))
+                        .clicked()
+                    {
                         self.st.smr(SmrCommand::ManualScram);
                     }
                     for (txt, c) in [("ANN SILENCE", SmrCommand::AnnSilence), ("ANN ACK", SmrCommand::AnnAck), ("ANN RESET", SmrCommand::AnnReset)] {
@@ -913,14 +934,25 @@ impl TokApp {
                 }
                 Fac::Util => {
                     let e = &s.u.elec;
-                    ui.label(RichText::new(tf!("{:.2} Hz  load {:.0} MW  SBR-1 {:.1} MWe  import {:+.0} MW", e.f_filt, e.p_load, e.p_smr, e.p_import)).font(style::mono(12.0)).strong());
+                    ui.label(
+                        RichText::new(tf!("{:.2} Hz  load {:.0} MW  SBR-1 {:.1} MWe  import {:+.0} MW", e.f_filt, e.p_load, e.p_smr, e.p_import))
+                            .font(style::mono(12.0))
+                            .strong(),
+                    );
                     ui.separator();
                 }
                 Fac::Rr => {
-                    if ui.add(egui::Button::new(RichText::new(crate::i18n::t!("SCRAM")).font(style::prop(12.0))).stroke(Stroke::new(1.5, style::EMERG))).clicked() {
+                    if ui
+                        .add(egui::Button::new(RichText::new(crate::i18n::t!("SCRAM")).font(style::prop(12.0))).stroke(Stroke::new(1.5, style::EMERG)))
+                        .clicked()
+                    {
                         self.st.site(SiteCommand::Rr(toksim_core::rr::RrCommand::Scram));
                     }
-                    ui.label(RichText::new(crate::i18n::tf!("{}  {:.1} kW", crate::i18n::t!(s.rr.mode.label()), s.rr.indicated_kw())).font(style::mono(12.0)).strong());
+                    ui.label(
+                        RichText::new(crate::i18n::tf!("{}  {:.1} kW", crate::i18n::t!(s.rr.mode.label()), s.rr.indicated_kw()))
+                            .font(style::mono(12.0))
+                            .strong(),
+                    );
                     ui.separator();
                 }
                 Fac::Site => {
@@ -995,7 +1027,12 @@ impl TokApp {
                     ("APRM".into(), format!("{:.1}", v.aprm), "%", grade(v.aprm, 100.5, 118.0, false)),
                     ("Core flow".into(), format!("{:.0}", v.flow * 100.0), "%", Lvl::Normal),
                     ("MFLCPR".into(), format!("{:.3}", v.mflcpr), "", grade(v.mflcpr, 0.95, 1.0, false)),
-                    ("Stability".into(), if v.stability >= 1.0 { "EXCLUSION REGION".into() } else { format!("{:.2}", v.stability) }, "", grade(v.stability, 0.8, 1.0, false)),
+                    (
+                        "Stability".into(),
+                        if v.stability >= 1.0 { "EXCLUSION REGION".into() } else { format!("{:.2}", v.stability) },
+                        "",
+                        grade(v.stability, 0.8, 1.0, false),
+                    ),
                     ("RPV".into(), "".into(), "", Lvl::Normal),
                     ("Pressure".into(), format!("{:.2}", v.p), "MPa", grade(v.p, 7.3, 7.48, false)),
                     ("Level (fuel zone)".into(), format!("{:+.2}", v.level_fz), "m", grade(v.level_fz, 4.15, 2.9, true)),
@@ -1023,15 +1060,48 @@ impl TokApp {
                 vec![
                     ("ELECTRICAL".into(), "".into(), "", Lvl::Normal),
                     ("Frequency".into(), format!("{:.3}", e.f_filt), "Hz", if e.dead { Lvl::Emerg } else { grade((e.f_filt - 50.0).abs(), 0.2, 0.5, false) }),
-                    ("Mode".into(), (if e.dead { "DEAD BUS" } else if e.island { "ISLAND" } else { "GRID" }).into(), "", if e.dead { Lvl::Emerg } else if e.island { Lvl::Med } else { Lvl::Normal }),
+                    (
+                        "Mode".into(),
+                        (if e.dead {
+                            "DEAD BUS"
+                        } else if e.island {
+                            "ISLAND"
+                        } else {
+                            "GRID"
+                        })
+                        .into(),
+                        "",
+                        if e.dead {
+                            Lvl::Emerg
+                        } else if e.island {
+                            Lvl::Med
+                        } else {
+                            Lvl::Normal
+                        },
+                    ),
                     ("Site load".into(), format!("{:.1}", e.p_load), "MW", Lvl::Normal),
                     ("SBR-1".into(), format!("{:.1}", e.p_smr), "MWe", Lvl::Normal),
                     ("Import".into(), format!("{:+.1}", e.p_import), "MW", Lvl::Normal),
-                    ("Flywheel".into(), format!("{:.0} %", e.flywheel.energy / e.flywheel.e_max * 100.0), "", if e.flywheel.available() { Lvl::Normal } else { Lvl::Med }),
+                    (
+                        "Flywheel".into(),
+                        format!("{:.0} %", e.flywheel.energy / e.flywheel.e_max * 100.0),
+                        "",
+                        if e.flywheel.available() { Lvl::Normal } else { Lvl::Med },
+                    ),
                     ("CRYOPLANT".into(), "".into(), "", Lvl::Normal),
                     ("Compressors".into(), format!("{} / 4", c.running()), "", grade(c.running() as f64, 2.5, 1.5, true)),
-                    ("Capacity / demand".into(), format!("{:.0} / {:.0}", c.capacity, c.demand_col + c.demand_tok), "kW", if c.capacity + c.dewar_kw < c.demand_col + c.demand_tok { Lvl::High } else { Lvl::Normal }),
-                    ("Dewar".into(), format!("{:.0}", c.dewar_l / toksim_core::site::cryo::DEWAR_MAX * 100.0), "%", grade(c.dewar_l / toksim_core::site::cryo::DEWAR_MAX, 0.2, 0.05, true)),
+                    (
+                        "Capacity / demand".into(),
+                        format!("{:.0} / {:.0}", c.capacity, c.demand_col + c.demand_tok),
+                        "kW",
+                        if c.capacity + c.dewar_kw < c.demand_col + c.demand_tok { Lvl::High } else { Lvl::Normal },
+                    ),
+                    (
+                        "Dewar".into(),
+                        format!("{:.0}", c.dewar_l / toksim_core::site::cryo::DEWAR_MAX * 100.0),
+                        "%",
+                        grade(c.dewar_l / toksim_core::site::cryo::DEWAR_MAX, 0.2, 0.05, true),
+                    ),
                     ("Hall oxygen".into(), format!("{:.1}", c.hall_o2), "%", grade(c.hall_o2, 19.5, 18.0, true)),
                     ("TRITIUM".into(), "".into(), "", Lvl::Normal),
                     ("Site inventory (beds)".into(), format!("{:.0}", u.trit.bed_total()), "g", Lvl::Normal),
@@ -1042,7 +1112,12 @@ impl TokApp {
                     ("Cold water".into(), format!("{:.1}", u.svc.cw_temp), "C", grade(u.svc.cw_temp, 28.0, 36.0, false)),
                     ("Fires".into(), format!("{}", u.svc.active_fires()), "", if u.svc.active_fires() > 0 { Lvl::High } else { Lvl::Normal }),
                     ("ENVIRONMENT".into(), "".into(), "", Lvl::Normal),
-                    ("Wind".into(), format!("{:.0} deg {:.1} m/s {}", u.env.met.dir, u.env.met.speed, toksim_core::site::env::STAB[u.env.met.stability]), "", Lvl::Normal),
+                    (
+                        "Wind".into(),
+                        format!("{:.0} deg {:.1} m/s {}", u.env.met.dir, u.env.met.speed, toksim_core::site::env::STAB[u.env.met.stability]),
+                        "",
+                        Lvl::Normal,
+                    ),
                     ("Fence-line max".into(), format!("{:.3}", u.env.max_gamma), "uSv/h", grade(u.env.max_gamma, 0.5, 1.0, false)),
                     ("Isotopes delivered".into(), format!("{:.0}", u.iso.delivered_gbq), "GBq", Lvl::Normal),
                 ]
@@ -1182,7 +1257,8 @@ impl TokApp {
                             .desired_width(ui.available_width() - 70.0)
                             .hint_text(t!("intercom message to all desks")),
                     );
-                    if (ui.button(t!("SEND")).clicked() || (r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)))) && !self.st.chat_text.trim().is_empty() {
+                    if (ui.button(t!("SEND")).clicked() || (r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)))) && !self.st.chat_text.trim().is_empty()
+                    {
                         let text = std::mem::take(&mut self.st.chat_text);
                         self.st.site(SiteCommand::Chat { to: None, text, team: None });
                     }
@@ -1255,7 +1331,9 @@ impl TokApp {
             ui.label(RichText::new(describe(&c)).font(style::mono(15.0)).strong());
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                if ui.add(egui::Button::new(RichText::new(t!("EXECUTE")).strong()).stroke(Stroke::new(1.5, style::HIGH)).min_size(Vec2::new(110.0, 26.0))).clicked()
+                if ui
+                    .add(egui::Button::new(RichText::new(t!("EXECUTE")).strong()).stroke(Stroke::new(1.5, style::HIGH)).min_size(Vec2::new(110.0, 26.0)))
+                    .clicked()
                 {
                     run = true;
                 }
@@ -1307,8 +1385,14 @@ impl TokApp {
             ui.add_space(40.0);
             ui.vertical_centered(|ui| {
                 ui.label(RichText::new(t!("SCADA LINK LOST")).font(style::prop(28.0)).color(style::EMERG).strong());
-                ui.label(RichText::new(t!("No data from the process network at this desk. Use hard-wired indications and the intercom.")).font(style::prop(13.0)));
-                ui.label(RichText::new(t!("An engineer can restore the link from the Site Utilities desk after network forensics (10 min).")).font(style::prop(12.0)).color(p.ink2));
+                ui.label(
+                    RichText::new(t!("No data from the process network at this desk. Use hard-wired indications and the intercom.")).font(style::prop(13.0)),
+                );
+                ui.label(
+                    RichText::new(t!("An engineer can restore the link from the Site Utilities desk after network forensics (10 min)."))
+                        .font(style::prop(12.0))
+                        .color(p.ink2),
+                );
                 if ui.button(t!("REQUEST SCADA RESTORE")).clicked() {
                     let d = st.op.desk;
                     st.site(SiteCommand::Util(toksim_core::site::UtilCommand::ScadaRestore(d)));
@@ -1701,7 +1785,13 @@ impl eframe::App for TokApp {
             if self.st.scored.as_deref() != Some(&key) {
                 self.st.scored = Some(key);
                 let sc = r.score();
-                let cur = self.st.best_scores.get(&r.id).and_then(|v| v.split_whitespace().nth(1)).and_then(|v| v.split('/').next()).and_then(|v| v.parse::<u32>().ok());
+                let cur = self
+                    .st
+                    .best_scores
+                    .get(&r.id)
+                    .and_then(|v| v.split_whitespace().nth(1))
+                    .and_then(|v| v.split('/').next())
+                    .and_then(|v| v.parse::<u32>().ok());
                 if cur.is_none_or(|c| sc.points > c) {
                     self.st.best_scores.insert(r.id.clone(), format!("{} {}/{}", sc.grade, sc.points, sc.max));
                     persist::save_scores(&self.st.best_scores);
@@ -1800,7 +1890,11 @@ fn install_signal_handler() {
 
 fn native_options(title: String) -> eframe::NativeOptions {
     eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_title(title).with_inner_size([1680.0, 1020.0]).with_min_inner_size([960.0, 640.0]).with_app_id("toksim"),
+        viewport: egui::ViewportBuilder::default()
+            .with_title(title)
+            .with_inner_size([1680.0, 1020.0])
+            .with_min_inner_size([960.0, 640.0])
+            .with_app_id("toksim"),
         ..Default::default()
     }
 }
