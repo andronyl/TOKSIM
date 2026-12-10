@@ -104,6 +104,12 @@ pub struct PlannedJob {
     pub effect: JobEffect,
     /// the LSC work order raised for it, if any
     pub tok_wo: Option<u32>,
+    /// template it was planned from (index into `TEMPLATES`)
+    #[serde(default)]
+    pub template: usize,
+    /// KY (danger prediction) check
+    #[serde(default)]
+    pub ky: Option<super::practice::KyRecord>,
 }
 
 impl PlannedJob {
@@ -215,7 +221,7 @@ impl Operations {
         }
         let id = self.next_job;
         self.next_job += 1;
-        self.jobs.push(PlannedJob { id, title: title.into(), facility, cond, hours, done_h: 0.0, state: WoState::Open, created: t, completed: None, effect, tok_wo: None });
+        self.jobs.push(PlannedJob { id, title: title.into(), facility, cond, hours, done_h: 0.0, state: WoState::Open, created: t, completed: None, effect, tok_wo: None, template: k, ky: None });
         Ok(format!("PJ-{id:04} planned: {title}"))
     }
 

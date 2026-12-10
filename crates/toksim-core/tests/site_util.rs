@@ -413,6 +413,9 @@ fn maintenance_plan_handover_and_schedule() {
     s.advance(10.0);
     s.command(SiteCommand::Util(UtilCommand::PlanJob(0)), &ss).unwrap();
     let id = s.u.ops.jobs[0].id;
+    assert!(s.command(SiteCommand::Util(UtilCommand::ReleaseJob(id)), &ss).is_err(), "KY first");
+    use toksim_core::site::practice::Hazard;
+    s.command(SiteCommand::Util(UtilCommand::Ky(id, vec![Hazard::Pinch, Hazard::HeavyLift, Hazard::Electrical], "lock out the MG, sling checked".into())), &ss).unwrap();
     s.command(SiteCommand::Util(UtilCommand::ReleaseJob(id)), &ss).unwrap();
     s.advance(600.0);
     assert_eq!(s.u.ops.jobs[0].state, toksim_core::plant::maintenance::WoState::Released, "waits for the flywheel to be released");

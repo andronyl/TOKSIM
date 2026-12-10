@@ -85,6 +85,14 @@ pub enum UtilCommand {
     HoldJob(u32),
     CancelJob(u32),
     Handover(String),
+    /// KY (danger prediction) check for a job: hazards named, countermeasure
+    Ky(u32, Vec<super::practice::Hazard>, String),
+    /// open the shift handover meeting
+    HandoverStart,
+    /// confirm one handover item
+    HandoverAck(usize),
+    /// close the meeting: the incoming shift takes the watch
+    HandoverComplete,
     // ---- alarms and log
     AckAlarm(String),
     AckAll,
@@ -126,7 +134,8 @@ impl UtilCommand {
         match self {
             Declare(_) | Check(_) | Muster(_) => false,
             IsoAuto(_) | IsoLoad(..) | IsoUnload(_) => matches!(desk, Desk::Smr | Desk::Utilities),
-            Handover(_) | Note(_) => true,
+            Handover(_) | Note(_) | HandoverStart | HandoverAck(_) | HandoverComplete => true,
+            Ky(..) => matches!(desk, Desk::Utilities | Desk::Smr | Desk::Tokamak | Desk::Collider | Desk::ResearchReactor),
             SnsBeam(_) | SnsPower(_) | SnsHall(_) | SnsTargetExchange => matches!(desk, Desk::Collider | Desk::Utilities),
             SnsShutter(..) => matches!(desk, Desk::Collider | Desk::Experiments | Desk::Utilities),
             AckAlarm(_) | AckAll => matches!(desk, Desk::Utilities),
@@ -179,6 +188,9 @@ pub struct Utilities {
     pub ops: Operations,
     #[serde(default)]
     pub sns: Sns,
+    /// operating practice: KY, handover meetings, point-and-call
+    #[serde(default)]
+    pub practice: super::practice::Practice,
     pub log: EventLog,
     pub alarms: AlarmManager<UtilView>,
     pub v: UtilView,
@@ -204,6 +216,7 @@ impl Default for Utilities {
             events: SiteEvents::default(),
             ops: Operations::default(),
             sns: Sns::default(),
+            practice: Default::default(),
             log: EventLog::default(),
             alarms: AlarmManager::with_defs(util_alarms()),
             v: UtilView::default(),
@@ -791,11 +804,20 @@ impl Site {
         if !cmd.desk_ok(op.desk) {
             return Err(format!("{} is not available at the {}", cmd.describe(), op.desk.label()));
         }
-        if self.u.events.scada_lost(op.desk) && !matches!(cmd, ScadaRestore(_) | Handover(_)) && op.role != Role::Instructor {
+        if self.u.events.scada_lost(op.desk) && !matches!(cmd, ScadaRestore(_) | Handover(_) | HandoverStart | HandoverAck(_) | HandoverComplete | Ky(..)) && op.role != Role::Instructor {
             return Err("SCADA link lost at this desk: no remote control".into());
         }
         let t = self.t();
         let who = op.name.clone();
+        if matches!(cmd, HandoverStart) {
+            if self.u.practice.meeting.is_some() {
+                return Err("a handover meeting is already open".into());
+            }
+            let items = self.handover_items();
+            self.u.practice.meeting = Some(super::practice::HandoverMeeting { started: t, outgoing: who.clone(), incoming: None, items, completed: None });
+            self.u.log.add(t, Severity::Info, "HANDOVER", format!("handover meeting opened by {who}"));
+            return Ok("handover meeting opened".into());
+        }
         let u = &mut self.u;
         let log = &mut u.log;
         let audit = |log: &mut EventLog, s: &str| log.add(t, Severity::Info, "SITE OPS", format!("{who}: {s}"));
@@ -941,6 +963,9 @@ impl Site {
                 if !matches!(j.state, WoState::Open) {
                     return Err("job not open".into());
                 }
+                if j.ky.is_none() {
+                    return Err(format!("PJ-{id:04}: hold the KY (danger prediction) check before release"));
+                }
                 j.state = WoState::Released;
                 if j.facility == super::ops::JobFacility::Lsc && j.tok_wo.is_none() {
                     let wo = self.tok.work.create(t, j.title.clone(), WorkTarget::Vessel, WorkCondition::TfOff, j.hours, 2);
@@ -960,6 +985,51 @@ impl Site {
                 let j = u.ops.job_mut(id)?;
                 j.state = WoState::Cancelled;
                 Ok(String::new())
+            }
+            Ky(id, named, counter) => {
+                let snow = u.svc.weather.snow_cm;
+                let j = u.ops.job_mut(id)?;
+                if !matches!(j.state, WoState::Open) {
+                    return Err("KY is held before the job is released".into());
+                }
+                if named.is_empty() || counter.trim().is_empty() {
+                    return Err("name at least one hazard and the countermeasure".into());
+                }
+                let real = super::practice::job_hazards(j.template, snow);
+                let missed: Vec<_> = real.iter().copied().filter(|h| !named.contains(h)).collect();
+                let title = j.title.clone();
+                j.ky = Some(super::practice::KyRecord { t, leader: who.clone(), named: named.clone(), countermeasure: counter.trim().into(), missed: missed.clone() });
+                u.practice.ky_held += 1;
+                u.practice.ky_missed += missed.len() as u32;
+                log.add(t, Severity::Info, "KY", format!("PJ-{id:04} {title}: KY held by {who}: {} hazards named; \"{}, yoshi!\"", named.len(), counter.trim()));
+                Ok(if missed.is_empty() { "KY complete: all hazards identified".into() } else { format!("KY recorded ({} hazard(s) not named)", missed.len()) })
+            }
+            HandoverStart => Ok(String::new()),
+            HandoverAck(i) => {
+                let m = u.practice.meeting.as_mut().ok_or("no handover meeting open")?;
+                let item = m.items.get_mut(i).ok_or("no such item")?;
+                item.ack = Some(who.clone());
+                Ok(format!("{} confirmed", item.topic.label()))
+            }
+            HandoverComplete => {
+                let m = u.practice.meeting.as_ref().ok_or("no handover meeting open")?;
+                if !m.all_acked() {
+                    return Err("confirm every item first".into());
+                }
+                if m.outgoing == who && op.role != Role::Instructor {
+                    return Err("the incoming supervisor completes the handover".into());
+                }
+                let mut m = u.practice.meeting.take().ok_or("no handover meeting open")?;
+                m.incoming = Some(who.clone());
+                m.completed = Some(t);
+                u.practice.meetings.push(m);
+                if u.practice.meetings.len() > 30 {
+                    u.practice.meetings.remove(0);
+                }
+                u.practice.last_handover = t;
+                u.ops.last_handover = t;
+                log.add(t, Severity::Info, "HANDOVER", format!("handover complete: {who} has the watch"));
+                Ok("handover complete".into())
             }
             Handover(note) => {
                 let text = self.handover_report(&op.name, &op.team, &note);
@@ -1070,6 +1140,7 @@ impl Site {
         let t = self.t();
         let conds: Vec<(usize, bool)> = self.u.ops.jobs.iter().enumerate().map(|(i, j)| (i, self.job_cond(j.cond))).collect();
         let mut done = Vec::new();
+        let mut hits = Vec::new();
         for (i, ok) in conds {
             let j = &mut self.u.ops.jobs[i];
             match j.state {
@@ -1087,6 +1158,17 @@ impl Site {
                         // work is accelerated by the planning factor: crews work in parallel
                         j.done_h += dt / 3600.0 * 6.0;
                     }
+                    // hazards nobody named in the KY bite
+                    let missed = j.ky.as_ref().map_or(0, |k| k.missed.len());
+                    if missed > 0 && self.u.rng.chance(0.15 * missed as f64 / 3600.0, dt) {
+                        let injury = self.u.rng.random() < 0.2;
+                        if injury {
+                            self.u.practice.injuries += 1;
+                        } else {
+                            self.u.practice.near_misses += 1;
+                        }
+                        hits.push((j.id, j.title.clone(), injury));
+                    }
                     if j.done_h >= j.hours {
                         j.state = WoState::Completed;
                         j.completed = Some(t);
@@ -1094,6 +1176,13 @@ impl Site {
                     }
                 }
                 _ => {}
+            }
+        }
+        for (id, title, injury) in hits {
+            if injury {
+                self.u.log.add(t, Severity::Alarm, "SAFETY", format!("PJ-{id:04} {title}: worker injured (lost-time accident)"));
+            } else {
+                self.u.log.add(t, Severity::Warn, "SAFETY", format!("PJ-{id:04} {title}: near miss (hiyari-hatto) reported"));
             }
         }
         for (eff, title, id) in done {
@@ -1135,6 +1224,68 @@ impl Site {
     }
 
     /// The written shift handover.
+    /// The items of a handover meeting, from the present plant state.
+    pub fn handover_items(&self) -> Vec<super::practice::HandoverItem> {
+        use super::practice::{HandoverItem, Topic};
+        let u = &self.u;
+        let item = |topic, text: String| HandoverItem { topic, text, ack: None };
+        let active = |n: usize| if n == 0 { "none".to_string() } else { n.to_string() };
+        let mut v = Vec::new();
+        v.push(item(
+            Topic::PlantStatus,
+            format!(
+                "LSC {}; HCR-18 {}; SBR-1 {} {:.1} % APRM {:.1} MWe mode {}; SRR-1 {} {:.0} kW; site {:.2} Hz{}",
+                self.tok.phase.label(),
+                self.col.mode.label(),
+                if self.smr.tripped { "SCRAMMED" } else { "on line" },
+                self.smr.aprm(),
+                self.smr.p_e,
+                self.smr.mode.label(),
+                self.rr.mode.label(),
+                self.rr.indicated_kw(),
+                u.elec.f_filt,
+                if u.elec.island { ", ISLANDED" } else { "" }
+            ),
+        ));
+        let mut abn: Vec<String> = Vec::new();
+        abn.extend(self.smr.faults.iter().map(|f| format!("SBR-1: {}", f.description())));
+        abn.extend(self.rr.faults.iter().map(|f| format!("SRR-1: {}", f.description())));
+        abn.extend(self.tok.faults.iter().map(|f| format!("LSC: {f:?}")));
+        if u.elec.dead {
+            abn.push("site bus dead".into());
+        }
+        v.push(item(Topic::Abnormal, if abn.is_empty() { "no abnormal conditions".into() } else { abn.join("; ") }));
+        v.push(item(
+            Topic::Limits,
+            format!("SBR-1 MFLCPR {:.2}, pool {:.1} C, drywell {:.1} kPa; SRR-1 pool {:.2} m {:.1} C", self.smr.v.mflcpr, self.smr.cont.pool_t, self.smr.cont.p_dw, self.rr.level, self.rr.t_pool),
+        ));
+        let work: Vec<String> = u.ops.jobs.iter().filter(|j| matches!(j.state, WoState::Released | WoState::InProgress)).map(|j| format!("PJ-{:04} {} {:.0} %", j.id, j.title, j.progress() * 100.0)).collect();
+        v.push(item(Topic::Work, if work.is_empty() { "no work in progress".into() } else { work.join("; ") }));
+        let n_util = u.alarms.alarms.values().filter(|a| a.active).count();
+        let n_rr = self.rr.alarms.alarms.values().filter(|a| a.active).count();
+        let n_col = self.col.alarms.alarms.values().filter(|a| a.active).count();
+        let n_tok = self.tok.alarms.alarms.values().filter(|a| a.active).count();
+        let n_smr = self.smr.ann.state.iter().filter(|w| !matches!(w, crate::smr::annunciator::WinState::Normal)).count();
+        v.push(item(Topic::Alarms, format!("utilities {}, LSC {}, HCR {}, SBR-1 annunciator {}, SRR-1 {}", active(n_util), active(n_tok), active(n_col), active(n_smr), active(n_rr))));
+        let blocks: Vec<String> = u.ops.blocks.iter().filter(|b| !b.closed && b.start <= self.t() && b.end > self.t()).map(|b| b.title.clone()).collect();
+        v.push(item(Topic::Schedule, if blocks.is_empty() { "nothing scheduled".into() } else { blocks.join("; ") }));
+        let w = &u.svc.weather;
+        v.push(item(
+            Topic::Safety,
+            format!(
+                "emergency class {}; snow {:.0} cm, waves {:.1} m{}; near misses {}, injuries {}; KY held {}",
+                super::ecc::CLASSES[u.ecc.declared as usize],
+                w.snow_cm,
+                w.wave_m,
+                if u.events.typhoon > 0.0 { ", TYPHOON" } else { "" },
+                u.practice.near_misses,
+                u.practice.injuries,
+                u.practice.ky_held
+            ),
+        ));
+        v
+    }
+
     pub fn handover_report(&self, author: &str, team: &str, note: &str) -> String {
         use std::fmt::Write;
         let mut s = String::new();

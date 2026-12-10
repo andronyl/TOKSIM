@@ -15,6 +15,7 @@ pub mod env;
 pub mod events;
 pub mod isotopes;
 pub mod ops;
+pub mod practice;
 pub mod services;
 pub mod sns;
 pub mod tritium;
@@ -131,6 +132,8 @@ pub enum SiteCommand {
     },
     /// typed announcement read by the site PA (supervisor)
     Announce(String),
+    /// point-and-call confirmation (shisa kanko) before an important operation
+    PointCall(String),
     /// site-wide loss of off-site power (instructor)
     SiteGridLoss,
     SiteGridRestore,
@@ -145,6 +148,7 @@ impl SiteCommand {
             SiteCommand::Util(c) => c.describe(),
             SiteCommand::Rr(c) => c.describe(),
             SiteCommand::Off(c) => c.describe(),
+            SiteCommand::PointCall(p) => format!("point and call: {p}"),
             SiteCommand::Chat { .. } => "intercom".into(),
             SiteCommand::Announce(t) => format!("PA: {t}"),
             SiteCommand::SiteGridLoss => "SITE LOSS OF OFF-SITE POWER".into(),
@@ -409,7 +413,7 @@ impl Site {
                     all || op.desk == Desk::Utilities
                 }
             }
-            SiteCommand::Chat { .. } => true,
+            SiteCommand::Chat { .. } | SiteCommand::PointCall(_) => true,
             SiteCommand::Announce(_) => op.desk == Desk::Supervisor || op.desk == Desk::Instructor || op.role.rank() >= Role::Supervisor.rank(),
             SiteCommand::SiteGridLoss | SiteCommand::SiteGridRestore => op.role == Role::Instructor,
         };
@@ -428,9 +432,25 @@ impl Site {
                 self.tok.command(c)
             }
             SiteCommand::Col(c) => self.col.command(c, &op.name, op.role),
-            SiteCommand::Smr(c) => self.smr.command(c, &op.name, op.role),
+            SiteCommand::Smr(c) => {
+                if let Some(p) = c.point_and_call() {
+                    self.u.practice.consume(t, &op.name, &p);
+                }
+                self.smr.command(c, &op.name, op.role)
+            }
+            SiteCommand::PointCall(p) => {
+                let p = p.trim().chars().take(120).collect::<String>();
+                self.u.practice.point_call(t, &op.name, op.desk, &p);
+                self.u.log.add(t, Severity::Info, "SHISA KANKO", format!("{} ({}): \"{p}, yoshi!\"", op.name, op.desk.short()));
+                Ok(String::new())
+            }
             SiteCommand::Util(c) => self.util_command(c, op),
-            SiteCommand::Rr(c) => self.rr.command(c, &op.name, op.role),
+            SiteCommand::Rr(c) => {
+                if let Some(p) = c.point_and_call() {
+                    self.u.practice.consume(t, &op.name, &p);
+                }
+                self.rr.command(c, &op.name, op.role)
+            }
             SiteCommand::Off(c) => {
                 if let OffCommand::Call(_, crate::offsite::CallKind::Notify(k)) = c
                     && k > self.u.ecc.declared
