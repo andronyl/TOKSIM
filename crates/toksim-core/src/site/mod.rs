@@ -31,6 +31,7 @@ use crate::control::alarms::Priority;
 use crate::engine::info::{PaCall, Role};
 use crate::engine::{Command, Engine};
 use crate::scenario::ScenarioRun;
+use crate::offsite::{OffCommand, OffsiteResponse};
 use crate::rr::{ResearchReactor, RrCommand};
 use crate::smr::{Smr, SmrCommand};
 pub use util::{UtilCommand, Utilities};
@@ -119,6 +120,8 @@ pub enum SiteCommand {
     Util(UtilCommand),
     /// research reactor
     Rr(RrCommand),
+    /// off-site emergency response (calls, recommendations, INES)
+    Off(OffCommand),
     /// intercom message; `to` = None for all desks; `team` restricts it to one team
     Chat {
         to: Option<Desk>,
@@ -141,6 +144,7 @@ impl SiteCommand {
             SiteCommand::Smr(c) => c.describe(),
             SiteCommand::Util(c) => c.describe(),
             SiteCommand::Rr(c) => c.describe(),
+            SiteCommand::Off(c) => c.describe(),
             SiteCommand::Chat { .. } => "intercom".into(),
             SiteCommand::Announce(t) => format!("PA: {t}"),
             SiteCommand::SiteGridLoss => "SITE LOSS OF OFF-SITE POWER".into(),
@@ -186,6 +190,9 @@ pub struct Site {
     /// SRR-1 research reactor
     #[serde(default)]
     pub rr: ResearchReactor,
+    /// off-site emergency response
+    #[serde(default)]
+    pub off: OffsiteResponse,
 }
 
 /// The parts of the site saved in `site.toksim` (the tokamak keeps its own
@@ -201,6 +208,8 @@ pub struct SiteRest {
     pub u: Utilities,
     #[serde(default)]
     pub rr: ResearchReactor,
+    #[serde(default)]
+    pub off: OffsiteResponse,
 }
 
 impl Site {
@@ -210,14 +219,14 @@ impl Site {
         col.plant_time = tok.plant_time;
         smr.plant_time = tok.plant_time;
         {
-            let mut s = Self { tok, col, smr, comms: Comms::default(), scenario: None, u: Utilities::default(), rr: ResearchReactor::new(seed ^ 0x7712) };
+            let mut s = Self { tok, col, smr, comms: Comms::default(), scenario: None, u: Utilities::default(), rr: ResearchReactor::new(seed ^ 0x7712), off: OffsiteResponse::new() };
             s.u.post_load();
             s
         }
     }
 
     pub fn from_parts(tok: Engine, rest: SiteRest) -> Self {
-        let mut s = Self { tok, col: rest.col, smr: rest.smr, comms: rest.comms, scenario: rest.scenario, u: rest.u, rr: rest.rr };
+        let mut s = Self { tok, col: rest.col, smr: rest.smr, comms: rest.comms, scenario: rest.scenario, u: rest.u, rr: rest.rr, off: rest.off };
         s.rr.post_load();
         s.u.post_load();
         s.col.post_load();
@@ -226,7 +235,7 @@ impl Site {
     }
 
     pub fn split(self) -> (Engine, SiteRest) {
-        (self.tok, SiteRest { col: self.col, smr: self.smr, comms: self.comms, scenario: self.scenario, u: self.u, rr: self.rr })
+        (self.tok, SiteRest { col: self.col, smr: self.smr, comms: self.comms, scenario: self.scenario, u: self.u, rr: self.rr, off: self.off })
     }
 
     pub fn t(&self) -> f64 {
@@ -255,6 +264,9 @@ impl Site {
             smr.step(smr_grid);
         });
         self.rr_step();
+        if (self.tok.t * 100.0).round() as u64 % 100 == 0 {
+            self.off_step();
+        }
         // scenario evaluation once per simulated second
         if self.scenario.as_ref().is_some_and(|r| r.finished.is_none() && self.tok.t - r.t0 - r.last_eval >= 1.0) {
             let mut run = self.scenario.take().unwrap();
@@ -317,6 +329,56 @@ impl Site {
         }
     }
 
+    /// Provisional INES rating from the plants alone.
+    pub fn ines_plants(&self) -> u8 {
+        let rr = if self.rr.has(crate::rr::RrMalfunction::FuelFailure) {
+            2
+        } else if self.rr.level < 6.0 {
+            1
+        } else {
+            0
+        };
+        let tok = if self.tok.v.offsite_dose > 1.0 {
+            4
+        } else if self.tok.v.offsite_dose > 0.1 || self.tok.vessel.breached {
+            2
+        } else {
+            0
+        };
+        self.smr.ines().max(rr).max(tok)
+    }
+
+    /// Gather the inputs of the off-site response and step it.
+    fn off_step(&mut self) {
+        use crate::offsite::{Inputs, VehicleKind};
+        use crate::smr::PortableKind;
+        let t = self.tok.t;
+        let ecc = &self.u.ecc;
+        let done = |k: &str| ecc.checklist.iter().find(|i| i.key == k).and_then(|i| i.done.as_ref().map(|d| d.0));
+        let ev = &self.u.events;
+        let inp = Inputs {
+            t,
+            hour: crate::clock::hour(self.tok.plant_time),
+            recommended: self.emergency().1,
+            declared: ecc.declared,
+            told: [Some(0.0), done("regulator"), done("art10"), done("art15")],
+            snow_cm: self.u.svc.weather.snow_cm,
+            wave_m: self.u.svc.weather.wave_m,
+            typhoon: ev.typhoon > 0.0,
+            quake: ev.seismic.filter(|(t0, _)| t >= *t0 && t - t0 < 1.0).map(|(_, g)| climate::jma_intensity(g)),
+            tsunami: ev.tsunami.map(|ts| (ts.height, ts.arrived)),
+            ines_plants: self.ines_plants(),
+            responders: self
+                .smr
+                .portable
+                .iter()
+                .map(|p| (if p.kind == PortableKind::FireEngine { VehicleKind::FireEngine } else { VehicleKind::PowerTruck }, p.from.clone()))
+                .collect(),
+            injured: ecc.muster.injured,
+        };
+        self.off.step(&inp, &self.u.env);
+    }
+
     /// Emergency classification from the three plants alone.
     pub fn emergency_base(&self) -> (&'static str, u8) {
         let s = &self.smr;
@@ -340,6 +402,13 @@ impl Site {
             SiteCommand::Smr(_) => all || op.desk == Desk::Smr,
             SiteCommand::Util(c) => c.desk_ok(op.desk),
             SiteCommand::Rr(_) => all || op.desk == Desk::ResearchReactor,
+            SiteCommand::Off(c) => {
+                if matches!(c, OffCommand::FailPost(_)) {
+                    op.role == Role::Instructor
+                } else {
+                    all || op.desk == Desk::Utilities
+                }
+            }
             SiteCommand::Chat { .. } => true,
             SiteCommand::Announce(_) => op.desk == Desk::Supervisor || op.desk == Desk::Instructor || op.role.rank() >= Role::Supervisor.rank(),
             SiteCommand::SiteGridLoss | SiteCommand::SiteGridRestore => op.role == Role::Instructor,
@@ -362,6 +431,15 @@ impl Site {
             SiteCommand::Smr(c) => self.smr.command(c, &op.name, op.role),
             SiteCommand::Util(c) => self.util_command(c, op),
             SiteCommand::Rr(c) => self.rr.command(c, &op.name, op.role),
+            SiteCommand::Off(c) => {
+                if let OffCommand::Call(_, crate::offsite::CallKind::Notify(k)) = c
+                    && k > self.u.ecc.declared
+                {
+                    return Err(format!("{} has not been declared", ecc::CLASSES[(k as usize).min(3)]));
+                }
+                let ines = self.off.ines_suggested(self.ines_plants(), &self.u.env);
+                self.off.command(c, &op.name, t, ines)
+            }
             SiteCommand::Chat { to, text, team } => {
                 let text = text.trim().chars().take(400).collect::<String>();
                 if text.is_empty() {

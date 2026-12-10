@@ -637,3 +637,52 @@ fn srr_pool_leak_ignored_scrams_on_low_level() {
     assert!(s.rr.scrammed && s.rr.scram_why.contains("pool level"), "{}", s.rr.scram_why);
     assert!(run(&s).score().grade >= 'D', "{:?}", run(&s).score());
 }
+
+#[test]
+fn offsite_response_challenge_can_be_passed() {
+    use toksim_core::offsite::{Agency, CallKind, OffCommand};
+    use toksim_core::site::UtilCommand as U;
+    let mut s = scenario::start("C12-SBR-OFFSITE", 41).unwrap();
+    let off = |s: &mut Site, c: OffCommand| s.command(SiteCommand::Off(c.clone()), &op()).unwrap_or_else(|e| panic!("{c:?}: {e}"));
+    let mut declared = 0;
+    let mut requested = false;
+    while !run(&s).is_finished() {
+        s.advance(10.0);
+        let cls = s.emergency().1;
+        if cls > declared {
+            util(&mut s, U::Declare(cls)).unwrap();
+            declared = cls;
+            for k in ["regulator", "art10", "art15", "ecc", "pa"] {
+                let _ = util(&mut s, U::Check(k.into()));
+            }
+        }
+        if !requested && declared >= 2 {
+            off(&mut s, OffCommand::Call(Agency::Prefecture, CallKind::RequestBuses));
+            off(&mut s, OffCommand::Call(Agency::Prefecture, CallKind::RequestIodine));
+            off(&mut s, OffCommand::Call(Agency::Police, CallKind::RequestTrafficControl));
+            requested = true;
+        }
+        let ring: Vec<u64> = s.off.ringing().map(|c| c.id).collect();
+        for id in ring {
+            off(&mut s, OffCommand::Answer(id));
+        }
+        if s.off.ines_reported.map(|x| x.0) != Some(s.off.ines_max) && s.off.ines_max > 0 {
+            let l = s.off.ines_max;
+            off(&mut s, OffCommand::ReportInes(l));
+        }
+    }
+    report(&s);
+    for l in s.off.summary() {
+        println!("   {l}");
+    }
+    let r = run(&s);
+    assert!(r.score().grade <= 'B', "{:?}", r.score());
+}
+
+#[test]
+fn offsite_response_ignored_is_found_by_the_regulator() {
+    let mut s = scenario::start("C12-SBR-OFFSITE", 42).unwrap();
+    s.advance(3600.0);
+    assert!(s.off.late_notifications > 0);
+    assert!(s.off.known_class() >= 2);
+}

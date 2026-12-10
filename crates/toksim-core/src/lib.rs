@@ -11,6 +11,7 @@ pub mod geo;
 pub mod physics;
 pub mod plant;
 pub mod rng;
+pub mod offsite;
 pub mod rr;
 pub mod scenario;
 pub mod site;

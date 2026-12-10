@@ -153,6 +153,7 @@ impl Edge {
 #[derive(Clone, Debug)]
 pub struct FerryRoute {
     pub name: String,
+    pub ja: String,
     pub pts: Vec<(f64, f64)>,
 }
 
@@ -263,7 +264,7 @@ impl Geo {
                     let reference = if f[4] == "-" { String::new() } else { f[4].into() };
                     g.edges.push(Edge { a, b, class, reference, name: f.get(6).unwrap_or(&"").to_string(), pts, len, min_elev: 0.0, max_elev: 0.0 });
                 }
-                "F" if f.len() >= 3 => g.ferries.push(FerryRoute { name: f[1].into(), pts: f[2].split(' ').filter_map(pt).collect() }),
+                "F" if f.len() >= 3 => g.ferries.push(FerryRoute { name: f[1].split('|').next().unwrap_or("").into(), ja: f[1].split('|').nth(1).unwrap_or("").into(), pts: f[2].split(' ').filter_map(pt).collect() }),
                 _ => {}
             }
         }

@@ -242,9 +242,10 @@ const DCF_INH_I: f64 = 7.4e-9;
 /// HTO inhalation plus skin absorption [Sv/Bq]
 const DCF_HTO: f64 = 2.7e-11;
 /// ground shine [Sv/s per Bq/m2]
-const DCF_GROUND: f64 = 1.5e-16;
+pub const DCF_GROUND: f64 = 1.5e-16;
 const BREATHING: f64 = 3.3e-4;
-const V_DEP: f64 = 0.003;
+/// dry deposition velocity [m/s]
+pub const V_DEP: f64 = 0.003;
 
 impl Environment {
     pub fn set_release(&mut self, src: SourceId, r: Release) {
@@ -277,8 +278,14 @@ impl Environment {
 
     /// Dose rate to a person at (x, y) [uSv/h] (cloud gamma, inhalation, HTO).
     pub fn dose_rate_at(&self, x: f64, y: f64) -> f64 {
+        let (a, b, c) = self.dose_parts_at(x, y);
+        a + b + c
+    }
+
+    /// Dose rate parts at (x, y) [uSv/h]: cloud gamma, iodine inhalation, HTO.
+    pub fn dose_parts_at(&self, x: f64, y: f64) -> (f64, f64, f64) {
         let (ng, i, t) = self.conc_at(x, y);
-        (ng * DCF_CLOUD + i * DCF_INH_I * BREATHING + t * DCF_HTO * BREATHING) * 3.6e9
+        (ng * DCF_CLOUD * 3.6e9, i * DCF_INH_I * BREATHING * 3.6e9, t * DCF_HTO * BREATHING * 3.6e9)
     }
 
     /// Dose-rate map for the display: n x n cells over [-extent, extent] m [uSv/h].

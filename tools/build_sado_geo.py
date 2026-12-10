@@ -178,8 +178,16 @@ print('road nodes', len(npts), 'edges', len(edges), 'shape pts', sum(len(e[5]) f
 for w in ways:
     t = w.get('tags', {})
     if t.get('route') == 'ferry':
+        # only the two island crossings, under generic route names (no operator branding)
+        nm = t.get('name', '')
+        if '両津' in nm:
+            nm = 'Niigata-Ryotsu|新潟－両津航路'
+        elif '小木' in nm:
+            nm = 'Naoetsu-Ogi|直江津－小木航路'
+        else:
+            continue
         pts = dp([xy(*nodes[n]) for n in w['nodes'] if n in nodes], 60.0)
-        lines.append(f'F\t{t.get("name", "").replace(chr(9), " ")}\t' + ' '.join(f'{x:.0f},{y:.0f}' for x, y in pts))
+        lines.append(f'F\t{nm}\t' + ' '.join(f'{x:.0f},{y:.0f}' for x, y in pts))
     if t.get('natural') == 'water' and t.get('name'):
         pts = dp([xy(*nodes[n]) for n in w['nodes'] if n in nodes], 15.0)
         if len(pts) > 3:

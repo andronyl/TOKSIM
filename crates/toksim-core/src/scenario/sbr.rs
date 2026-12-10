@@ -243,6 +243,36 @@ protect the containment with the filtered vent. Every minute counts.",
         timeline: &[],
         failures: &[Failure { text: "primary containment failure", cond: |s| s.smr.cont.failed }],
     },
+    ScenarioDef {
+        id: "C12-SBR-OFFSITE",
+        title: "Off-site response: snow, a melt and the island's people",
+        kind: Kind::Challenge,
+        desk: Desk::Supervisor,
+        difficulty: 4,
+        brief: "A January night. SBR-1 lost all AC power and its core is melting; the plant team is working the SAMGs. \
+You run the emergency control centre. Classify and declare, make the Article 10 and Article 15 notifications on \
+time (the regulator watches the plant data link), get buses, stable iodine and police traffic control moving for \
+the PAZ and UPZ, keep the callers informed and report a provisional INES rating. 30 cm of snow on the roads; the \
+mountain passes are closing.",
+        time_limit: 3.0 * 3600.0,
+        setup: |s| {
+            melt_in_progress(s);
+            s.u.svc.weather.snow_cm = 30.0;
+            s.site_event(crate::site::events::SiteEvent::SnowStorm(3.0));
+        },
+        steps: &[],
+        objectives: &[
+            Objective { text: "Emergency class declared within 15 minutes", points: 15, kind: ObjKind::Achieve, check: |s, e| e < 900.0 && s.u.ecc.declared >= 2 },
+            Objective { text: "No emergency found by the regulator before the site reported it", points: 20, kind: ObjKind::Avoid, check: |s, _| s.off.late_notifications > 0 },
+            Objective { text: "Buses requested within 30 minutes", points: 10, kind: ObjKind::Achieve, check: |s, e| e < 1800.0 && s.off.calls.iter().any(|c| c.kind == crate::offsite::CallKind::RequestBuses) },
+            Objective { text: "UPZ stable iodine distribution requested within 30 minutes", points: 10, kind: ObjKind::Achieve, check: |s, e| e < 1800.0 && s.off.iodine_upz_at.is_some() },
+            Objective { text: "No call left ringing out", points: 10, kind: ObjKind::Avoid, check: |s, _| s.off.calls.iter().any(|c| c.missed) },
+            Objective { text: "Provisional INES reported within one level", points: 15, kind: ObjKind::AtEnd, check: |s, _| s.off.ines_reported.is_some_and(|(l, _)| l.abs_diff(s.off.ines_max) <= 1) },
+            Objective { text: "PAZ residents on their way out by the end", points: 20, kind: ObjKind::AtEnd, check: |s, _| s.off.zone_left(crate::offsite::Zone::Paz) as f64 >= 0.9 * s.off.zone_pop(crate::offsite::Zone::Paz) as f64 },
+        ],
+        timeline: &[],
+        failures: &[],
+    },
 ];
 
 #[allow(dead_code)]
