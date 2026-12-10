@@ -90,10 +90,10 @@ pub enum Command {
     SetAutoCycle(bool),
     ResetProtection,
     // alarms
-    AckAlarm(String),
+    AckAlarm(crate::control::alarms::AlarmTag),
     AckAll,
-    Shelve { tag: String, minutes: f64, reason: String },
-    Unshelve(String),
+    Shelve { tag: crate::control::alarms::AlarmTag, minutes: f64, reason: String },
+    Unshelve(crate::control::alarms::AlarmTag),
     // pulse programme and PCS
     SetProgram(ProgParam, f64),
     SetFuelMode(FuelMode),
@@ -131,7 +131,7 @@ pub enum Command {
     WorkRelease(u32),
     WorkHold(u32),
     WorkCancel(u32),
-    Surveillance(String),
+    Surveillance(crate::engine::safety::SurvTest),
     // engineering
     Bypass(ProtFn, bool),
     // information
@@ -164,12 +164,12 @@ impl Command {
 
 impl Engine {
     /// Execute a command.  Ok(message) on success, Err(reason) when refused.
-    pub fn command(&mut self, cmd: Command) -> Result<String, String> {
+    pub fn command(&mut self, cmd: Command) -> Result<String, crate::error::Refused> {
         let need = cmd.required_role();
         if self.info.role.rank() < need.rank() {
             let msg = format!("{:?} refused: requires {} (logged in as {})", cmd, need.label(), self.info.role.label());
             self.log.add(self.t, Severity::Warn, "ACCESS", msg.clone());
-            return Err(msg);
+            return Err(msg.into());
         }
         let desc = format!("{cmd:?}");
         let r = self.exec(cmd);
@@ -187,7 +187,7 @@ impl Engine {
         r
     }
 
-    fn exec(&mut self, cmd: Command) -> Result<String, String> {
+    fn exec(&mut self, cmd: Command) -> Result<String, crate::error::Refused> {
         use Command::{
             AckAlarm, AckAll, Bypass, ClearMalfunctions, CompleteAllWork, DieselStart, DieselStop, DmsArm, DmsFire, DsTrainStart, DsTrainStop, EcrhRho,
             FastShutdown, HcdEnable, HcdManual, HcdManualPower, HcdResetTrip, InjectMalfunction, Login, LoopGains, LoopIsolate, LoopManOut, LoopMode,
@@ -218,7 +218,7 @@ impl Engine {
                     self.info.pa(crate::control::alarms::Priority::Low, "Toroidal field coils energising.");
                     Ok(String::new())
                 } else {
-                    Err(format!("TF energise refused in state {}", self.mag.tf_state.label()))
+                    Err(format!("TF energise refused in state {}", self.mag.tf_state.label()).into())
                 }
             }
             TfDeenergise => {
@@ -288,13 +288,13 @@ impl Engine {
             SetProgram(p, v) => {
                 let (label, unit, lo, hi, _) = p.meta();
                 if !v.is_finite() || v < lo || v > hi {
-                    return Err(format!("{label}: {v} outside {lo}..{hi} {unit}"));
+                    return Err(format!("{label}: {v} outside {lo}..{hi} {unit}").into());
                 }
                 let pu = &mut self.cfg.pulse;
                 match p {
                     ProgParam::IpFlattop => {
                         if v > self.cfg.machine.ip_max {
-                            return Err(format!("flat-top current above machine limit {:.1} MA", self.cfg.machine.ip_max));
+                            return Err(format!("flat-top current above machine limit {:.1} MA", self.cfg.machine.ip_max).into());
                         }
                         if v <= pu.ip_breakdown {
                             return Err("flat-top current must exceed the breakdown current".into());
@@ -335,7 +335,7 @@ impl Engine {
             }
             SetSeedSpecies(s) => {
                 if !crate::physics::radiation::SEED_SPECIES.contains(&s) {
-                    return Err(format!("{} is not a seeding species", s.name()));
+                    return Err(format!("{} is not a seeding species", s.name()).into());
                 }
                 self.cfg.pulse.seed_species = s;
                 self.fuel.seed_species = s;
@@ -431,13 +431,13 @@ impl Engine {
                 let l = self.loop_mut(lp);
                 let Some(p) = l.pumps.get_mut(i) else { return Err("no such pump".into()) };
                 match p.state {
-                    PumpState::Failed => Err(format!("{} is failed - work order required", p.tag)),
-                    PumpState::TaggedOut => Err(format!("{} is tagged out", p.tag)),
-                    PumpState::Running => Err(format!("{} already running", p.tag)),
+                    PumpState::Failed => Err(format!("{} is failed - work order required", p.tag).into()),
+                    PumpState::TaggedOut => Err(format!("{} is tagged out", p.tag).into()),
+                    PumpState::Running => Err(format!("{} already running", p.tag).into()),
                     _ => {
                         let powered = if p.essential { bus4 || ess } else { bus4 };
                         if !powered {
-                            return Err(format!("{} start refused: no supply", p.tag));
+                            return Err(format!("{} start refused: no supply", p.tag).into());
                         }
                         p.state = PumpState::Running;
                         let tag = p.tag.clone();
@@ -479,8 +479,8 @@ impl Engine {
                         d.timer = 12.0;
                         Ok(String::new())
                     }
-                    DieselState::Failed => Err(format!("{} failed - work order required", d.tag)),
-                    _ => Err(format!("{} is {}", d.tag, d.state.label())),
+                    DieselState::Failed => Err(format!("{} failed - work order required", d.tag).into()),
+                    _ => Err(format!("{} is {}", d.tag, d.state.label()).into()),
                 }
             }
             DieselStop(i) => {
@@ -514,7 +514,7 @@ impl Engine {
                             Ok(String::new())
                         }
                     }
-                    s => Err(format!("train is {}", s.label())),
+                    s => Err(format!("train is {}", s.label()).into()),
                 }
             }
             DsTrainStop(i) => {
@@ -589,7 +589,7 @@ impl Engine {
                     self.log.add(t, Severity::Info, "MAINTENANCE", s);
                     Ok(String::new())
                 } else {
-                    Err(format!("work order is {}", o.state.label()))
+                    Err(format!("work order is {}", o.state.label()).into())
                 }
             }
             WorkHold(id) => {
@@ -599,7 +599,7 @@ impl Engine {
                     o.isolation = false;
                     Ok(String::new())
                 } else {
-                    Err(format!("work order is {}", o.state.label()))
+                    Err(format!("work order is {}", o.state.label()).into())
                 }
             }
             WorkCancel(id) => {
@@ -612,11 +612,11 @@ impl Engine {
                     Ok(String::new())
                 }
             }
-            Surveillance(which) => self.surveillance(&which).map(|(n, ok)| format!("{n}: {}", if ok { "SAT" } else { "UNSAT" })),
+            Surveillance(which) => self.surveillance(which).map(|(n, ok)| format!("{n}: {}", if ok { "SAT" } else { "UNSAT" })),
             Bypass(f, on) => {
                 let (tag, what, _, bypassable) = f.data();
                 if on && !bypassable {
-                    return Err(format!("{tag} cannot be bypassed"));
+                    return Err(format!("{tag} cannot be bypassed").into());
                 }
                 self.protection.bypass.insert(f, on);
                 self.log.add(t, Severity::Warn, "PROTECTION", format!("{tag} ({what}) {}", if on { "BYPASSED" } else { "bypass removed" }));

@@ -206,12 +206,12 @@ impl IsotopeLab {
         self.schedule.retain(|s| !s.done || s.at > t - 14.0 * day);
     }
 
-    pub fn load(&mut self, slot: usize, product: Product, t: f64, smr_n: f64) -> Result<String, String> {
+    pub fn load(&mut self, slot: usize, product: Product, t: f64, smr_n: f64) -> Result<String, crate::error::Refused> {
         if slot >= SLOTS {
             return Err("no such irradiation position".into());
         }
         if self.in_core(slot).is_some() {
-            return Err(format!("position R{} occupied", slot + 1));
+            return Err(format!("position R{} occupied", slot + 1).into());
         }
         if smr_n > 1.15 {
             return Err("no target movements above rated power".into());
@@ -232,7 +232,7 @@ impl IsotopeLab {
         Ok(format!("target T{id:04} ({}) loaded into R{}", product.label(), slot + 1))
     }
 
-    pub fn unload(&mut self, slot: usize, t: f64) -> Result<String, String> {
+    pub fn unload(&mut self, slot: usize, t: f64) -> Result<String, crate::error::Refused> {
         let x = self.targets.iter_mut().find(|x| x.pos == Position::Core(slot)).ok_or("position empty")?;
         x.pos = Position::Pool;
         x.eoi_gbq = x.gbq;

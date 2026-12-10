@@ -12,7 +12,7 @@ pub const ASSEMBLY: [(&str, f64, f64); 3] =
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct CheckItem {
-    pub key: String,
+    pub key: EccTask,
     pub text: String,
     /// lowest class this item applies to
     pub class: u8,
@@ -33,6 +33,74 @@ pub struct Muster {
     pub dose_person_msv: f64,
     /// dose to one person at the assembly point [mSv]
     pub dose_msv: f64,
+}
+
+/// A task on the emergency response checklist. Serialised as its short key
+/// (`"pa"`, `"art10"`, ...), which is also how saves and the protocol name it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum EccTask {
+    /// Site PA announcement and site alarm.
+    Pa,
+    /// Emergency response centre staffed.
+    Ecc,
+    /// Initial notification to the regulator.
+    Regulator,
+    /// Site muster ordered.
+    Muster,
+    /// Article 10 notification.
+    Art10,
+    /// Off-site monitoring teams deployed.
+    Teams,
+    /// Article 15 report.
+    Art15,
+    /// Protective action recommendation.
+    Shelter,
+    /// Stable iodine distribution requested.
+    Iodine,
+    /// Holding statement to the press.
+    Press,
+    /// Follow-up report to the regulator.
+    Followup,
+}
+
+impl EccTask {
+    /// Every task, in checklist order.
+    pub const ALL: [EccTask; 11] = [
+        EccTask::Pa,
+        EccTask::Ecc,
+        EccTask::Regulator,
+        EccTask::Muster,
+        EccTask::Art10,
+        EccTask::Teams,
+        EccTask::Art15,
+        EccTask::Shelter,
+        EccTask::Iodine,
+        EccTask::Press,
+        EccTask::Followup,
+    ];
+
+    /// The short key used in saves, the protocol and the command line.
+    pub fn key(self) -> &'static str {
+        match self {
+            EccTask::Pa => "pa",
+            EccTask::Ecc => "ecc",
+            EccTask::Regulator => "regulator",
+            EccTask::Muster => "muster",
+            EccTask::Art10 => "art10",
+            EccTask::Teams => "teams",
+            EccTask::Art15 => "art15",
+            EccTask::Shelter => "shelter",
+            EccTask::Iodine => "iodine",
+            EccTask::Press => "press",
+            EccTask::Followup => "followup",
+        }
+    }
+
+    /// Parse a short key.
+    pub fn from_key(k: &str) -> Option<EccTask> {
+        EccTask::ALL.into_iter().find(|t| t.key() == k)
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -66,25 +134,25 @@ impl Default for Ecc {
     }
 }
 
-const ITEMS: [(&str, &str, u8, f64); 11] = [
-    ("pa", "Site PA announcement and site alarm sounded", 1, 5.0),
-    ("ecc", "Emergency response centre staffed and activated", 1, 15.0),
-    ("regulator", "Initial notification to the national nuclear regulator", 1, 15.0),
-    ("muster", "Site muster ordered (assembly point chosen against the wind)", 2, 15.0),
-    ("art10", "Article 10 notification: regulator, prefectural government and town offices", 2, 15.0),
-    ("teams", "Off-site monitoring teams deployed", 2, 30.0),
-    ("art15", "Article 15 report: general emergency reported to the national government", 3, 15.0),
-    ("shelter", "Protective action recommendation: PAZ evacuation, UPZ sheltering", 3, 30.0),
-    ("iodine", "Stable iodine distribution in the PAZ requested", 3, 30.0),
-    ("press", "Holding statement to the press", 2, 60.0),
-    ("followup", "Follow-up report to the regulator", 1, 60.0),
+const ITEMS: [(EccTask, &str, u8, f64); 11] = [
+    (EccTask::Pa, "Site PA announcement and site alarm sounded", 1, 5.0),
+    (EccTask::Ecc, "Emergency response centre staffed and activated", 1, 15.0),
+    (EccTask::Regulator, "Initial notification to the national nuclear regulator", 1, 15.0),
+    (EccTask::Muster, "Site muster ordered (assembly point chosen against the wind)", 2, 15.0),
+    (EccTask::Art10, "Article 10 notification: regulator, prefectural government and town offices", 2, 15.0),
+    (EccTask::Teams, "Off-site monitoring teams deployed", 2, 30.0),
+    (EccTask::Art15, "Article 15 report: general emergency reported to the national government", 3, 15.0),
+    (EccTask::Shelter, "Protective action recommendation: PAZ evacuation, UPZ sheltering", 3, 30.0),
+    (EccTask::Iodine, "Stable iodine distribution in the PAZ requested", 3, 30.0),
+    (EccTask::Press, "Holding statement to the press", 2, 60.0),
+    (EccTask::Followup, "Follow-up report to the regulator", 1, 60.0),
 ];
 
 impl Ecc {
-    pub fn declare(&mut self, class: u8, who: &str, t: f64, log: &mut EventLog) -> Result<String, String> {
+    pub fn declare(&mut self, class: u8, who: &str, t: f64, log: &mut EventLog) -> Result<String, crate::error::Refused> {
         let class = class.min(3);
         if class == self.declared {
-            return Err(format!("{} already declared", CLASSES[class as usize]));
+            return Err(format!("{} already declared", CLASSES[class as usize]).into());
         }
         let up = class > self.declared;
         self.declared = class;
@@ -97,14 +165,14 @@ impl Ecc {
         }
         for (key, text, c, dl) in ITEMS {
             if c <= class && !self.checklist.iter().any(|i| i.key == key) {
-                self.checklist.push(CheckItem { key: key.into(), text: text.into(), class: c, deadline_min: dl, done: None });
+                self.checklist.push(CheckItem { key, text: text.into(), class: c, deadline_min: dl, done: None });
             }
         }
         log.add(t, Severity::Alarm, "ECC", format!("{} {} by {who}", CLASSES[class as usize], if up { "DECLARED" } else { "(downgraded)" }));
         Ok(CLASSES[class as usize].into())
     }
 
-    pub fn check(&mut self, key: &str, who: &str, t: f64, log: &mut EventLog) -> Result<String, String> {
+    pub fn check(&mut self, key: EccTask, who: &str, t: f64, log: &mut EventLog) -> Result<String, crate::error::Refused> {
         let item = self.checklist.iter_mut().find(|i| i.key == key).ok_or("no such checklist item")?;
         if item.done.is_some() {
             return Err("already done".into());
@@ -112,15 +180,15 @@ impl Ecc {
         item.done = Some((t, who.into()));
         let text = item.text.clone();
         match key {
-            "ecc" => self.activated = true,
-            "shelter" => self.shelter = true,
+            EccTask::Ecc => self.activated = true,
+            EccTask::Shelter => self.shelter = true,
             _ => {}
         }
         log.add(t, Severity::Info, "ECC", format!("checklist: {text} ({who})"));
         Ok(text)
     }
 
-    pub fn order_muster(&mut self, point: usize, t: f64, log: &mut EventLog) -> Result<String, String> {
+    pub fn order_muster(&mut self, point: usize, t: f64, log: &mut EventLog) -> Result<String, crate::error::Refused> {
         if point >= ASSEMBLY.len() {
             return Err("no such assembly point".into());
         }
@@ -131,7 +199,7 @@ impl Ecc {
             m.ordered = Some(t);
             m.accounted = 0;
         }
-        if let Some(i) = self.checklist.iter_mut().find(|i| i.key == "muster" && i.done.is_none()) {
+        if let Some(i) = self.checklist.iter_mut().find(|i| i.key == EccTask::Muster && i.done.is_none()) {
             i.done = Some((t, "ECC".into()));
         }
         log.add(t, Severity::Alarm, "ECC", format!("SITE MUSTER {}: assemble at {}", if first { "ORDERED" } else { "REDIRECTED" }, ASSEMBLY[point].0));

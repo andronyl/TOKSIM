@@ -2,6 +2,7 @@
 use eframe::egui::{self, RichText, Ui};
 use toksim_core::control::pid::LoopMode;
 use toksim_core::engine::commands::Hcd;
+use toksim_core::engine::safety::SurvTest;
 use toksim_core::engine::{Command, Engine};
 use toksim_core::plant::cooling::PumpState;
 use toksim_core::plant::electrical::DieselState;
@@ -117,7 +118,7 @@ pub fn show(ui: &mut Ui, e: &Engine, st: &mut St, f: Faceplate) {
                     st.cmd(Command::DieselStop(i));
                 }
                 if ui.button(t!("SURVEILLANCE TEST")).clicked() {
-                    st.cmd(Command::Surveillance(if i == 0 { "edg_a".into() } else { "edg_b".into() }));
+                    st.cmd(Command::Surveillance(if i == 0 { SurvTest::EdgA } else { SurvTest::EdgB }));
                 }
             });
             wo_line(ui, e, WorkTarget::Component(if i == 0 { Comp::DieselA } else { Comp::DieselB }));
@@ -134,7 +135,7 @@ pub fn show(ui: &mut Ui, e: &Engine, st: &mut St, f: Faceplate) {
                     st.cmd(Command::DsTrainStop(i));
                 }
                 if ui.button(t!("SURVEILLANCE TEST")).clicked() {
-                    st.cmd(Command::Surveillance(if i == 0 { "ds_a".into() } else { "ds_b".into() }));
+                    st.cmd(Command::Surveillance(if i == 0 { SurvTest::DsA } else { SurvTest::DsB }));
                 }
             });
             wo_line(ui, e, WorkTarget::Component(if i == 0 { Comp::DetritiationA } else { Comp::DetritiationB }));
@@ -290,7 +291,7 @@ pub fn show(ui: &mut Ui, e: &Engine, st: &mut St, f: Faceplate) {
                     st.cmd(Command::TfDeenergise);
                 }
                 if ui.button(t!("QDS SURVEILLANCE")).clicked() {
-                    st.cmd(Command::Surveillance("qds".into()));
+                    st.cmd(Command::Surveillance(SurvTest::Qds));
                 }
             });
         }

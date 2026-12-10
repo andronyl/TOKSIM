@@ -300,21 +300,21 @@ impl Smr {
     }
 
     /// Rod worth minimiser / rod sequence control check for moving group `g` to `new`.
-    pub fn rwm_check(&self, g: usize, new: f64) -> Result<(), String> {
+    pub fn rwm_check(&self, g: usize, new: f64) -> Result<(), crate::error::Refused> {
         if !self.rwm_active() || new <= self.rods.pos[g] {
             return Ok(());
         }
         // groups 1-6 are withdrawn fully one at a time
         for h in 0..g.min(6) {
             if self.rods.pos[h] < NOTCH_MAX {
-                return Err(format!("RWM withdraw block: group {} must be fully out before group {}", h + 1, g + 1));
+                return Err(format!("RWM withdraw block: group {} must be fully out before group {}", h + 1, g + 1).into());
             }
         }
         // groups 7-12 are withdrawn in banks of 12 notches (rod sequence control)
         if g >= 6 {
             for h in 6..g {
                 if self.rods.pos[h] < new.min(NOTCH_MAX) {
-                    return Err(format!("RSCS: group {} must reach notch {:02.0} before group {} moves past it", h + 1, new, g + 1));
+                    return Err(format!("RSCS: group {} must reach notch {:02.0} before group {} moves past it", h + 1, new, g + 1).into());
                 }
             }
             let bank = ((self.rods.pos[g] / 12.0).floor() + 1.0) * 12.0;

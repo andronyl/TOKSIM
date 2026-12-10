@@ -275,7 +275,7 @@ impl Smr {
 
     /// Reset the scram once rods are in and signals clear (engineers may
     /// bypass the RPS reset for ATWS recovery).
-    pub fn scram_reset(&mut self, engineer: bool) -> Result<String, String> {
+    pub fn scram_reset(&mut self, engineer: bool) -> Result<String, crate::error::Refused> {
         if !self.tripped {
             return Err("no scram to reset".into());
         }

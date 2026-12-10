@@ -256,7 +256,7 @@ impl Cryoplant {
         }
     }
 
-    pub fn start(&mut self, i: usize) -> Result<String, String> {
+    pub fn start(&mut self, i: usize) -> Result<String, crate::error::Refused> {
         if !self.powered {
             return Err("cryoplant feeder de-energised".into());
         }
@@ -267,31 +267,31 @@ impl Cryoplant {
                 c.timer = 120.0;
                 Ok(format!("{} starting (2 min to load)", c.tag))
             }
-            CompState::Tripped => Err(format!("{} tripped: reset first", c.tag)),
-            _ => Err(format!("{} already running", c.tag)),
+            CompState::Tripped => Err(format!("{} tripped: reset first", c.tag).into()),
+            _ => Err(format!("{} already running", c.tag).into()),
         }
     }
 
-    pub fn stop(&mut self, i: usize) -> Result<String, String> {
+    pub fn stop(&mut self, i: usize) -> Result<String, crate::error::Refused> {
         let c = self.comps.get_mut(i).ok_or("no such compressor")?;
         if matches!(c.state, CompState::Running | CompState::Starting) {
             c.state = CompState::Stopped;
             Ok(format!("{} stopped", c.tag))
         } else {
-            Err(format!("{} not running", c.tag))
+            Err(format!("{} not running", c.tag).into())
         }
     }
 
-    pub fn reset(&mut self, i: usize) -> Result<String, String> {
+    pub fn reset(&mut self, i: usize) -> Result<String, crate::error::Refused> {
         let c = self.comps.get_mut(i).ok_or("no such compressor")?;
         if c.state != CompState::Tripped {
-            return Err(format!("{} not tripped", c.tag));
+            return Err(format!("{} not tripped", c.tag).into());
         }
         if c.trip_reason.contains("unavailable") {
-            return Err(format!("{}: {} - needs a work order", c.tag, c.trip_reason));
+            return Err(format!("{}: {} - needs a work order", c.tag, c.trip_reason).into());
         }
         if c.t_dis > 105.0 {
-            return Err(format!("{} discharge still {:.0} C: wait for it to cool", c.tag, c.t_dis));
+            return Err(format!("{} discharge still {:.0} C: wait for it to cool", c.tag, c.t_dis).into());
         }
         c.state = CompState::Stopped;
         c.trip_reason.clear();
@@ -304,7 +304,7 @@ impl Cryoplant {
         format!("purifier bed {} on line, bed {} to regeneration", self.purifier_online + 1, 2 - self.purifier_online)
     }
 
-    pub fn regenerate(&mut self) -> Result<String, String> {
+    pub fn regenerate(&mut self) -> Result<String, crate::error::Refused> {
         if self.regen > 0.0 {
             return Err("cold box regeneration already in progress".into());
         }

@@ -385,7 +385,7 @@ mod demo {
             s.command(SiteCommand::Util(U::CryoFault(toksim_core::site::cryo::CryoFault::CompressorTrip)), &inst).unwrap();
             s.advance(1500.0);
             s.command(SiteCommand::Util(U::Declare(1)), &ss).unwrap();
-            s.command(SiteCommand::Util(U::Check("pa".into())), &ss).unwrap();
+            s.command(SiteCommand::Util(U::Check(toksim_core::site::ecc::EccTask::Pa)), &ss).unwrap();
             s.command(SiteCommand::Util(U::Muster(2)), &ss).unwrap();
             s.command(SiteCommand::Util(U::TakeSample(toksim_core::site::env::SampleKind::AirFilter, 2)), &ss).unwrap();
             s.command(SiteCommand::Util(U::PlanJob(0)), &ss).unwrap();

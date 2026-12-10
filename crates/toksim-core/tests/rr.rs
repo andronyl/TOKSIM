@@ -16,7 +16,7 @@ fn run(r: &mut ResearchReactor, secs: f64) {
     }
 }
 
-fn op(r: &mut ResearchReactor, c: RrCommand) -> Result<String, String> {
+fn op(r: &mut ResearchReactor, c: RrCommand) -> toksim_core::error::CmdResult {
     r.command(c, "op", Role::Instructor)
 }
 

@@ -316,7 +316,7 @@ impl Environment {
         out
     }
 
-    pub fn take_sample(&mut self, kind: SampleKind, monitor: usize, t: f64) -> Result<String, String> {
+    pub fn take_sample(&mut self, kind: SampleKind, monitor: usize, t: f64) -> Result<String, crate::error::Refused> {
         if monitor >= self.monitors.len() {
             return Err("no such location".into());
         }

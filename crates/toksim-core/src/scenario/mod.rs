@@ -285,9 +285,9 @@ pub const SCENARIO_TOKAMAK: &str = "large-sc-tokamak";
 
 /// Build the prepared site for a scenario: a fresh plant, set up and stepped
 /// to the start condition. Takes a second or two for the longer setups.
-pub fn start(id: &str, seed: u64) -> Result<Site, String> {
-    let def = find(id).ok_or_else(|| format!("no scenario {id}"))?;
-    let cfg = crate::config::resolve(SCENARIO_TOKAMAK).map_err(|e| e.to_string())?;
+pub fn start(id: &str, seed: u64) -> Result<Site, crate::error::ScenarioError> {
+    let def = find(id).ok_or_else(|| crate::error::ScenarioError::Unknown(id.to_string()))?;
+    let cfg = crate::config::resolve(SCENARIO_TOKAMAK)?;
     let tok = Engine::new(cfg, seed, false);
     let mut site = Site::new(tok, seed);
     (def.setup)(&mut site);

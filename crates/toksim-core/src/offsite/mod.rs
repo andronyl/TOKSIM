@@ -689,7 +689,7 @@ impl OffsiteResponse {
     }
 
     /// Execute a command from the emergency control centre.
-    pub fn command(&mut self, cmd: OffCommand, who: &str, t: f64, ines_now: u8) -> Result<String, String> {
+    pub fn command(&mut self, cmd: OffCommand, who: &str, t: f64, ines_now: u8) -> Result<String, crate::error::Refused> {
         match cmd {
             OffCommand::Call(a, k) => calls::place(self, a, k, who, t),
             OffCommand::Answer(id) => calls::answer(self, id, t),

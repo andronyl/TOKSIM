@@ -38,7 +38,7 @@ pub enum RrCommand {
     /// unload an irradiation position
     Unload(usize),
     /// acknowledge one alarm
-    AckAlarm(String),
+    AckAlarm(crate::control::alarms::AlarmTag),
     /// acknowledge all alarms
     AckAll,
     /// instructor: insert a malfunction
@@ -139,9 +139,9 @@ impl RrCommand {
 
 impl ResearchReactor {
     /// Execute a command.
-    pub fn command(&mut self, cmd: RrCommand, user: &str, role: Role) -> Result<String, String> {
+    pub fn command(&mut self, cmd: RrCommand, user: &str, role: Role) -> Result<String, crate::error::Refused> {
         if role.rank() < cmd.required_role().rank() {
-            return Err(format!("{} refused: requires {}", cmd.describe(), cmd.required_role().label()));
+            return Err(format!("{} refused: requires {}", cmd.describe(), cmd.required_role().label()).into());
         }
         self.info.user = user.into();
         self.info.role = role;
@@ -154,7 +154,7 @@ impl ResearchReactor {
         r
     }
 
-    fn exec(&mut self, cmd: RrCommand) -> Result<String, String> {
+    fn exec(&mut self, cmd: RrCommand) -> Result<String, crate::error::Refused> {
         use RrCommand::{
             AckAlarm, AckAll, AreaClear, Auto, Clear, Demand, Diffuser, Fire, Inject, Load, Makeup, Mode, PulsePreset, Pump, RodStep, Scram, ScramReset,
             Shutter, Unload,

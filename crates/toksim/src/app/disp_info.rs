@@ -48,7 +48,7 @@ pub fn alarm_table(ui: &mut Ui, e: &Engine, st: &mut St, max_rows: usize) {
                 ui.label(RichText::new(t!(a.state().label())).font(style::mono(10.5)).color(if a.active { p.ink } else { p.ink2 }));
                 ui.horizontal(|ui| {
                     if !a.acked && ui.small_button(t!("ACK")).clicked() {
-                        st.cmd(Command::AckAlarm(d.tag.to_string()));
+                        st.cmd(Command::AckAlarm(d.tag.into()));
                     }
                 });
                 ui.end_row();
@@ -105,14 +105,14 @@ pub fn alarms(ui: &mut Ui, e: &Engine, st: &mut St) {
             }
             b.horizontal(|ui| {
                 if ui.button(t!("ACK")).clicked() {
-                    st.cmd(Command::AckAlarm(tag.clone()));
+                    st.cmd(Command::AckAlarm(tag.as_str().into()));
                 }
                 if ui.button(t!("OPEN PROCEDURE")).clicked() && procedures::find(d.procedure).is_some() {
                     st.proc_sel = d.procedure.into();
                     st.disp = super::Disp::Procedures;
                 }
                 if a.is_some_and(|x| x.shelved) && ui.button(t!("UNSHELVE")).clicked() {
-                    st.cmd(Command::Unshelve(tag.clone()));
+                    st.cmd(Command::Unshelve(tag.as_str().into()));
                 }
             });
             if a.is_some_and(|x| !x.shelved) {
@@ -129,7 +129,7 @@ pub fn alarms(ui: &mut Ui, e: &Engine, st: &mut St) {
                     go = ui.button(t!("SHELVE")).clicked();
                 });
                 if go {
-                    st.cmd(Command::Shelve { tag: sh.0.clone(), minutes: sh.2, reason: sh.1.clone() });
+                    st.cmd(Command::Shelve { tag: sh.0.as_str().into(), minutes: sh.2, reason: sh.1.clone() });
                 }
                 st.shelve = Some(sh);
             }
@@ -257,16 +257,9 @@ pub fn maintenance(ui: &mut Ui, e: &Engine, st: &mut St) {
     });
     widgets::header(ui, &p, "SURVEILLANCE TESTS");
     ui.horizontal_wrapped(|ui| {
-        for (k, n) in [
-            ("edg_a", "EDG-A start"),
-            ("edg_b", "EDG-B start"),
-            ("qds", "TF quench detection"),
-            ("ds_a", "DS-A start"),
-            ("ds_b", "DS-B start"),
-            ("quench_line", "quench line relief"),
-        ] {
-            if ui.button(t!(n)).clicked() {
-                st.cmd(Command::Surveillance(k.into()));
+        for k in toksim_core::engine::safety::SurvTest::ALL {
+            if ui.button(t!(k.label())).clicked() {
+                st.cmd(Command::Surveillance(k));
             }
         }
     });

@@ -369,10 +369,11 @@ impl Engine {
         std::fs::rename(&tmp, path)
     }
 
-    pub fn load_json(path: &Path) -> Result<Engine, String> {
-        let f = std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    pub fn load_json(path: &Path) -> Result<Engine, crate::error::LoadError> {
+        let f = std::fs::File::open(path).map_err(|source| crate::error::LoadError::Io { path: path.to_path_buf(), source })?;
         let r = std::io::BufReader::new(f);
-        let mut e: Engine = serde_json::from_reader(r).map_err(|e| format!("{}: not a valid plant state file ({e})", path.display()))?;
+        let mut e: Engine = serde_json::from_reader(r)
+            .map_err(|e| crate::error::LoadError::Format { path: path.to_path_buf(), reason: format!("not a valid plant state file ({e})") })?;
         e.post_load();
         Ok(e)
     }

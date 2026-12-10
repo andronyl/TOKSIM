@@ -72,7 +72,7 @@ pub fn ecc(ui: &mut Ui, s: &Site, st: &mut St) {
                 ui.label(RichText::new(CLASSES[i.class as usize]).font(style::mono(9.5)).color(p.ink2));
                 state_tag(ui, &p, &txt, lvl, 150.0);
                 if i.done.is_none() && ui.small_button(t!("DONE")).clicked() {
-                    u(st, UtilCommand::Check(i.key.clone()));
+                    u(st, UtilCommand::Check(i.key));
                 }
                 ui.end_row();
             }

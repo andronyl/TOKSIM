@@ -77,7 +77,7 @@ pub enum UtilCommand {
     TakeSample(SampleKind, usize),
     // ---- emergency control centre
     Declare(u8),
-    Check(String),
+    Check(crate::site::ecc::EccTask),
     Muster(usize),
     // ---- operations
     PlanJob(usize),
@@ -94,7 +94,7 @@ pub enum UtilCommand {
     /// close the meeting: the incoming shift takes the watch
     HandoverComplete,
     // ---- alarms and log
-    AckAlarm(String),
+    AckAlarm(crate::control::alarms::AlarmTag),
     AckAll,
     Note(String),
     // ---- engineer
@@ -826,7 +826,7 @@ impl Site {
         }
     }
 
-    pub fn util_command(&mut self, cmd: UtilCommand, op: &Operator) -> Result<String, String> {
+    pub fn util_command(&mut self, cmd: UtilCommand, op: &Operator) -> Result<String, crate::error::Refused> {
         use UtilCommand::{
             AckAlarm, AckAll, Ads, Biocide, CallBrigade, CancelJob, Check, ClearSiteFaults, CloseGrid, CompReset, CompStart, CompStop, CryoFault, CryoPriority,
             Declare, DewarSupport, Dispatch, Event, Feeder, FloodBarrier, FlywheelFail, FlywheelService, Governor, Handover, HandoverAck, HandoverComplete,
@@ -837,10 +837,10 @@ impl Site {
         };
         let need = cmd.required_role();
         if op.role.rank() < need.rank() {
-            return Err(format!("{} refused: requires {}", cmd.describe(), need.label()));
+            return Err(format!("{} refused: requires {}", cmd.describe(), need.label()).into());
         }
         if !cmd.desk_ok(op.desk) {
-            return Err(format!("{} is not available at the {}", cmd.describe(), op.desk.label()));
+            return Err(format!("{} is not available at the {}", cmd.describe(), op.desk.label()).into());
         }
         if self.u.events.scada_lost(op.desk)
             && !matches!(cmd, ScadaRestore(_) | Handover(_) | HandoverStart | HandoverAck(_) | HandoverComplete | Ky(..))
@@ -862,7 +862,7 @@ impl Site {
         let u = &mut self.u;
         let log = &mut u.log;
         let audit = |log: &mut EventLog, s: &str| log.add(t, Severity::Info, "SITE OPS", format!("{who}: {s}"));
-        let r: Result<String, String> = match cmd.clone() {
+        let r: Result<String, crate::error::Refused> = match cmd.clone() {
             Feeder(f, c) => u.elec.set_feeder(f, c, log, t),
             ShedOnIsland(f, s) => {
                 u.elec.feeder_mut(f).shed_on_island = s;
@@ -996,7 +996,7 @@ impl Site {
                 Ok(f.label().into())
             }
             Declare(c) => u.ecc.declare(c, &who, t, log),
-            Check(k) => u.ecc.check(&k, &who, t, log),
+            Check(k) => u.ecc.check(k, &who, t, log),
             Muster(p) => u.ecc.order_muster(p, t, log),
             PlanJob(k) => u.ops.plan_job(k, t),
             ReleaseJob(id) => {
@@ -1005,7 +1005,7 @@ impl Site {
                     return Err("job not open".into());
                 }
                 if j.ky.is_none() {
-                    return Err(format!("PJ-{id:04}: hold the KY (danger prediction) check before release"));
+                    return Err(format!("PJ-{id:04}: hold the KY (danger prediction) check before release").into());
                 }
                 j.state = WoState::Released;
                 if j.facility == super::ops::JobFacility::Lsc && j.tok_wo.is_none() {
@@ -1113,7 +1113,7 @@ impl Site {
             ScadaRestore(d) => {
                 let since = u.events.scada_out.iter().find(|(x, _)| *x == d).map(|x| x.1).ok_or("SCADA not lost at that desk")?;
                 if t - since < 600.0 && op.role != Role::Instructor {
-                    Err(format!("network forensics still running ({:.0} min left)", (600.0 - (t - since)) / 60.0))
+                    Err(format!("network forensics still running ({:.0} min left)", (600.0 - (t - since)) / 60.0).into())
                 } else {
                     u.events.scada_out.retain(|(x, _)| *x != d);
                     Ok(format!("SCADA restored at the {} desk", d.label()))

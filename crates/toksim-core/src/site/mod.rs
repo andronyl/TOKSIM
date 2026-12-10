@@ -367,14 +367,14 @@ impl Site {
         use crate::smr::PortableKind;
         let t = self.tok.t;
         let ecc = &self.u.ecc;
-        let done = |k: &str| ecc.checklist.iter().find(|i| i.key == k).and_then(|i| i.done.as_ref().map(|d| d.0));
+        let done = |k: ecc::EccTask| ecc.checklist.iter().find(|i| i.key == k).and_then(|i| i.done.as_ref().map(|d| d.0));
         let ev = &self.u.events;
         let inp = Inputs {
             t,
             hour: crate::clock::hour(self.tok.plant_time),
             recommended: self.emergency().1,
             declared: ecc.declared,
-            told: [Some(0.0), done("regulator"), done("art10"), done("art15")],
+            told: [Some(0.0), done(ecc::EccTask::Regulator), done(ecc::EccTask::Art10), done(ecc::EccTask::Art15)],
             snow_cm: self.u.svc.weather.snow_cm,
             wave_m: self.u.svc.weather.wave_m,
             typhoon: ev.typhoon > 0.0,
@@ -425,7 +425,7 @@ impl Site {
     }
 
     /// May this operator issue this command?
-    pub fn permitted(op: &Operator, cmd: &SiteCommand) -> Result<(), String> {
+    pub fn permitted(op: &Operator, cmd: &SiteCommand) -> Result<(), crate::error::Refused> {
         let all = matches!(op.desk, Desk::Supervisor | Desk::Instructor);
         let ok = match cmd {
             SiteCommand::Tok(_) => all || op.desk == Desk::Tokamak,
@@ -444,10 +444,10 @@ impl Site {
             SiteCommand::Announce(_) => op.desk == Desk::Supervisor || op.desk == Desk::Instructor || op.role.rank() >= Role::Supervisor.rank(),
             SiteCommand::SiteGridLoss | SiteCommand::SiteGridRestore => op.role == Role::Instructor,
         };
-        if ok { Ok(()) } else { Err(format!("{} is not available at the {}", cmd.describe(), op.desk.label())) }
+        if ok { Ok(()) } else { Err(format!("{} is not available at the {}", cmd.describe(), op.desk.label()).into()) }
     }
 
-    pub fn command(&mut self, cmd: SiteCommand, op: &Operator) -> Result<String, String> {
+    pub fn command(&mut self, cmd: SiteCommand, op: &Operator) -> Result<String, crate::error::Refused> {
         Self::permitted(op, &cmd)?;
         let t = self.t();
         match cmd {
@@ -482,7 +482,7 @@ impl Site {
                 if let OffCommand::Call(_, crate::offsite::CallKind::Notify(k)) = c
                     && k > self.u.ecc.declared
                 {
-                    return Err(format!("{} has not been declared", ecc::CLASSES[(k as usize).min(3)]));
+                    return Err(format!("{} has not been declared", ecc::CLASSES[(k as usize).min(3)]).into());
                 }
                 let ines = self.off.ines_suggested(self.ines_plants(), &self.u.env);
                 self.off.command(c, &op.name, t, ines)

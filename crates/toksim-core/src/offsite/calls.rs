@@ -165,7 +165,7 @@ pub fn add(o: &mut OffsiteResponse, agency: Agency, kind: CallKind, incoming: bo
 }
 
 /// Place a call from the emergency control centre.
-pub fn place(o: &mut OffsiteResponse, a: Agency, k: CallKind, who: &str, t: f64) -> Result<String, String> {
+pub fn place(o: &mut OffsiteResponse, a: Agency, k: CallKind, who: &str, t: f64) -> Result<String, crate::error::Refused> {
     let recent = |o: &OffsiteResponse, k: CallKind| o.calls.iter().any(|c| c.kind == k && !c.incoming && t - c.t < 1800.0);
     let reply: String = match (a, k) {
         (_, CallKind::Notify(cls)) => {
@@ -208,7 +208,7 @@ pub fn place(o: &mut OffsiteResponse, a: Agency, k: CallKind, who: &str, t: f64)
             super::traffic::spawn_ambulance(o, t);
             "fire HQ: ambulance dispatched from Kanai".into()
         }
-        _ => return Err(format!("{} does not handle {}", a.label(), k.label())),
+        _ => return Err(format!("{} does not handle {}", a.label(), k.label()).into()),
     };
     let id = add(o, a, k, false, t, format!("{} ({who})", k.label()));
     if let Some(c) = o.calls.iter_mut().find(|c| c.id == id) {
@@ -218,7 +218,7 @@ pub fn place(o: &mut OffsiteResponse, a: Agency, k: CallKind, who: &str, t: f64)
 }
 
 /// Answer a ringing call.
-pub fn answer(o: &mut OffsiteResponse, id: u64, t: f64) -> Result<String, String> {
+pub fn answer(o: &mut OffsiteResponse, id: u64, t: f64) -> Result<String, crate::error::Refused> {
     let c = o.calls.iter_mut().find(|c| c.id == id).ok_or("no such call")?;
     if !c.incoming || c.answered.is_some() {
         return Err("not ringing".into());

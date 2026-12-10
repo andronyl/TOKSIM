@@ -362,7 +362,7 @@ fn emergency_control_centre() {
     s.command(SiteCommand::Util(UtilCommand::Declare(2)), &ss).unwrap();
     assert!(s.u.ecc.checklist.len() >= 6);
     s.command(SiteCommand::Util(UtilCommand::Muster(1)), &ss).unwrap();
-    s.command(SiteCommand::Util(UtilCommand::Check("regulator".into())), &ss).unwrap();
+    s.command(SiteCommand::Util(UtilCommand::Check(toksim_core::site::ecc::EccTask::Regulator)), &ss).unwrap();
     s.advance(20.0 * 60.0);
     assert!(s.u.ecc.muster.accounted > 0);
     assert!(s.u.ecc.overdue(s.t()) > 0, "the items not done are overdue");

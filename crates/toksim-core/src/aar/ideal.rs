@@ -17,7 +17,7 @@ const fn a(label: &'static str, by: f64, check: fn(&Site) -> bool) -> IdealActio
     IdealAction { label, by: Some(by), check }
 }
 
-fn checked(s: &Site, key: &str) -> bool {
+fn checked(s: &Site, key: crate::site::ecc::EccTask) -> bool {
     s.u.ecc.checklist.iter().any(|i| i.key == key && i.done.is_some())
 }
 
@@ -65,7 +65,7 @@ pub fn ideal_for(id: &str) -> Vec<IdealAction> {
         ],
         "C12-SBR-OFFSITE" => &[
             a("Emergency class declared", 900.0, |s| s.u.ecc.declared >= 2),
-            a("Article 10 notification", 1800.0, |s| checked(s, "art10")),
+            a("Article 10 notification", 1800.0, |s| checked(s, crate::site::ecc::EccTask::Art10)),
             a("Buses requested from the prefecture", 1800.0, |s| called(s, CallKind::RequestBuses)),
             a("UPZ stable iodine requested", 1800.0, |s| called(s, CallKind::RequestIodine)),
             a("Police traffic control requested", 2700.0, |s| called(s, CallKind::RequestTrafficControl)),

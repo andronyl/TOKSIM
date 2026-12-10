@@ -632,7 +632,7 @@ impl SiteGrid {
 
     /// Operator: close the 154 kV incomer. Dead-bus charging is always
     /// allowed; closing onto a live island needs synchronism.
-    pub fn close_grid(&mut self, smr: &mut Smr, log: &mut EventLog, t: f64) -> Result<String, String> {
+    pub fn close_grid(&mut self, smr: &mut Smr, log: &mut EventLog, t: f64) -> Result<String, crate::error::Refused> {
         if self.grid_cb {
             return Err("154 kV incomer already closed".into());
         }
@@ -641,7 +641,7 @@ impl SiteGrid {
         }
         if self.island && !self.dead {
             if (self.f_filt - F_NOM).abs() > 0.15 {
-                return Err(format!("synchro-check: island at {:.2} Hz, must be within 0.15 Hz of the grid", self.f_filt));
+                return Err(format!("synchro-check: island at {:.2} Hz, must be within 0.15 Hz of the grid", self.f_filt).into());
             }
             self.island = false;
             smr.island = false;
@@ -653,13 +653,13 @@ impl SiteGrid {
         Ok("154 kV incomer closed".into())
     }
 
-    pub fn set_feeder(&mut self, id: FeederId, closed: bool, log: &mut EventLog, t: f64) -> Result<String, String> {
+    pub fn set_feeder(&mut self, id: FeederId, closed: bool, log: &mut EventLog, t: f64) -> Result<String, crate::error::Refused> {
         if self.dead && closed {
             return Err("site bus dead".into());
         }
         let f = self.feeder_mut(id);
         if f.closed == closed {
-            return Err(format!("{} already {}", id.tag(), if closed { "closed" } else { "open" }));
+            return Err(format!("{} already {}", id.tag(), if closed { "closed" } else { "open" }).into());
         }
         f.closed = closed;
         if closed {

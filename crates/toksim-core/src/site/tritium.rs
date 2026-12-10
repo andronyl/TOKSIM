@@ -97,7 +97,7 @@ impl WasteStore {
         self.trit_drums += trit;
         self.activity_gbq += gbq;
     }
-    pub fn ship(&mut self, t: f64) -> Result<String, String> {
+    pub fn ship(&mut self, t: f64) -> Result<String, crate::error::Refused> {
         if t - self.last_ship < 24.0 * 3600.0 && self.shipments > 0 {
             return Err("one consignment per 24 h (transport licence)".into());
         }
@@ -231,7 +231,7 @@ impl TritiumFacility {
     }
 
     /// Isolate a leaking bed: the leak stops, the bed is out of service.
-    pub fn isolate_bed(&mut self, i: usize) -> Result<String, String> {
+    pub fn isolate_bed(&mut self, i: usize) -> Result<String, crate::error::Refused> {
         let b = self.beds.get_mut(i).ok_or("no such bed")?;
         let was = b.state;
         b.state = BedState::Idle;

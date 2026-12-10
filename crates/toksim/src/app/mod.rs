@@ -1436,7 +1436,7 @@ impl TokApp {
                     &s.u.alarms,
                     &clock,
                     st,
-                    &|t| SiteCommand::Util(toksim_core::site::UtilCommand::AckAlarm(t)),
+                    &|t| SiteCommand::Util(toksim_core::site::UtilCommand::AckAlarm(t.into())),
                     SiteCommand::Util(toksim_core::site::UtilCommand::AckAll),
                 );
             }
@@ -1485,7 +1485,14 @@ impl TokApp {
             Disp::ColPhysics => disp_col::physics(ui, &s.col, st),
             Disp::ColAlarms => {
                 let clock = |t: f64| s.col.clock(t);
-                disp_common::alarm_page(ui, &s.col.alarms, &clock, st, &|t| SiteCommand::Col(ColCommand::AckAlarm(t)), SiteCommand::Col(ColCommand::AckAll));
+                disp_common::alarm_page(
+                    ui,
+                    &s.col.alarms,
+                    &clock,
+                    st,
+                    &|t| SiteCommand::Col(ColCommand::AckAlarm(t.into())),
+                    SiteCommand::Col(ColCommand::AckAll),
+                );
             }
             Disp::ColLog => {
                 let clock = |t: f64| s.col.clock(t);
@@ -1511,7 +1518,7 @@ impl TokApp {
                     &s.rr.alarms,
                     &clock,
                     st,
-                    &|t| SiteCommand::Rr(toksim_core::rr::RrCommand::AckAlarm(t)),
+                    &|t| SiteCommand::Rr(toksim_core::rr::RrCommand::AckAlarm(t.into())),
                     SiteCommand::Rr(toksim_core::rr::RrCommand::AckAll),
                 );
             }

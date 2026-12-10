@@ -378,10 +378,10 @@ impl SmrCommand {
 
 impl Smr {
     /// Execute a command as `user` with `role`.
-    pub fn command(&mut self, cmd: SmrCommand, user: &str, role: Role) -> Result<String, String> {
+    pub fn command(&mut self, cmd: SmrCommand, user: &str, role: Role) -> Result<String, crate::error::Refused> {
         let need = cmd.required_role();
         if role.rank() < need.rank() {
-            return Err(format!("{} refused: requires {}", cmd.describe(), need.label()));
+            return Err(format!("{} refused: requires {}", cmd.describe(), need.label()).into());
         }
         self.info.user = user.to_string();
         self.info.role = role;
@@ -399,7 +399,7 @@ impl Smr {
         r
     }
 
-    fn exec(&mut self, cmd: SmrCommand, engineer: bool) -> Result<String, String> {
+    fn exec(&mut self, cmd: SmrCommand, engineer: bool) -> Result<String, crate::error::Refused> {
         use SmrCommand::{
             AdsInhibit, AdvanceFuel, AnnAck, AnnReset, AnnSilence, AnnTest, Ari, Bypass, ClearMalfunctions, Cooldown, CoreSpray, CrdMax, CrdPump, Deploy,
             DwCoolers, EccsReset, EdgStart, EdgStop, Fcvs, FcvsLine, FcvsManual, FlowAuto, FlowDemand, FpCrosstie, FwAuto, FwManual, FwPump, FwReset,
@@ -426,7 +426,7 @@ impl Smr {
             RodWithdraw => {
                 let blocks = self.rod_blocks();
                 if !blocks.is_empty() {
-                    return Err(format!("ROD BLOCK: {}", blocks.join(", ")));
+                    return Err(format!("ROD BLOCK: {}", blocks.join(", ")).into());
                 }
                 let g = self.rods.selected;
                 let new = (self.rods.pos[g] + 2.0).min(NOTCH_MAX);
@@ -721,7 +721,7 @@ impl Smr {
                     return Err("no such train".into());
                 }
                 if m == RhrMode::Sdc && (self.p > 0.9 || self.t_w > 180.0) {
-                    return Err(format!("shutdown cooling permissive: {:.2} MPa, {:.0} C (need < 0.9 MPa, < 180 C)", self.p, self.t_w));
+                    return Err(format!("shutdown cooling permissive: {:.2} MPa, {:.0} C (need < 0.9 MPa, < 180 C)", self.p, self.t_w).into());
                 }
                 if m == RhrMode::DwSpray && self.cont.p_dw < 0.11 && !self.sa.samg {
                     return Err("drywell spray permissive: drywell pressure above 0.11 MPa".into());
@@ -875,7 +875,7 @@ impl Smr {
                 let (ok, why) = self.outage_condition();
                 let step = self.fuel.outage.as_ref().map(|o| o.step).ok_or("no outage in progress")?;
                 if !ok {
-                    return Err(format!("{}: condition not met ({why})", step.label()));
+                    return Err(format!("{}: condition not met ({why})", step.label()).into());
                 }
                 match step.next() {
                     Some(n) => {
@@ -932,7 +932,7 @@ impl Smr {
         }
     }
 
-    fn mode_switch(&mut self, m: ModeSwitch) -> Result<String, String> {
+    fn mode_switch(&mut self, m: ModeSwitch) -> Result<String, crate::error::Refused> {
         if m == self.mode {
             return Ok(String::new());
         }

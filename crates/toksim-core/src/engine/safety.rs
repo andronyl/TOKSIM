@@ -1251,12 +1251,12 @@ impl Engine {
     }
 
     // ================================================================= surveillance tests
-    /// Returns (test name, passed)
-    pub fn surveillance(&mut self, which: &str) -> Result<(String, bool), String> {
+    /// Run a surveillance test. Returns (test name, passed).
+    pub fn surveillance(&mut self, which: SurvTest) -> Result<(String, bool), crate::error::Refused> {
         let t = self.t;
         let (name, ok) = match which {
-            "edg_a" | "edg_b" => {
-                let i = usize::from(which != "edg_a");
+            SurvTest::EdgA | SurvTest::EdgB => {
+                let i = usize::from(which != SurvTest::EdgA);
                 if !self.elec.class4 {
                     return Err("diesel surveillance not permitted with class IV de-energised".into());
                 }
@@ -1268,7 +1268,7 @@ impl Engine {
                 }
                 (format!("EDG-{} monthly start test", if i == 0 { "A" } else { "B" }), ok)
             }
-            "qds" => {
+            SurvTest::Qds => {
                 let ok = self.mag.qds_ok;
                 if !ok {
                     self.techspec.qds_known_bad = true;
@@ -1276,8 +1276,8 @@ impl Engine {
                 }
                 ("TF quench detection channel test".to_string(), ok)
             }
-            "ds_a" | "ds_b" => {
-                let i = usize::from(which != "ds_a");
+            SurvTest::DsA | SurvTest::DsB => {
+                let i = usize::from(which != SurvTest::DsA);
                 let ok = !self.conf.ds_fail_to_start[i];
                 if !ok {
                     self.conf.ds_trains[i] = TrainState::Failed;
@@ -1286,17 +1286,52 @@ impl Engine {
                 }
                 (format!("detritiation train {} start test", if i == 0 { "A" } else { "B" }), ok)
             }
-            "quench_line" => {
+            SurvTest::QuenchLine => {
                 let ok = self.cryostat.quench_line_ok;
                 if !ok {
                     self.apply_failure(Comp::QuenchLineRelief, Some("revealed by surveillance test"));
                 }
                 ("quench line relief valve stroke test".to_string(), ok)
             }
-            _ => return Err(format!("unknown surveillance test '{which}'")),
         };
         self.techspec.surveillance.push((t, name.clone(), ok));
         self.log.add(t, if ok { Severity::Info } else { Severity::Alarm }, "SURVEILLANCE", format!("{name}: {}", if ok { "SATISFACTORY" } else { "FAILED" }));
         Ok((name, ok))
+    }
+}
+
+/// A periodic surveillance test of a standby safety system. Serialised as its
+/// short key (`"edg_a"`, `"qds"`, ...).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SurvTest {
+    /// Emergency diesel generator A monthly start.
+    EdgA,
+    /// Emergency diesel generator B monthly start.
+    EdgB,
+    /// TF quench detection channel test.
+    Qds,
+    /// Detritiation train A start.
+    DsA,
+    /// Detritiation train B start.
+    DsB,
+    /// Quench line relief valve stroke.
+    QuenchLine,
+}
+
+impl SurvTest {
+    /// Every test, in the order the surveillance display lists them.
+    pub const ALL: [SurvTest; 6] = [SurvTest::EdgA, SurvTest::EdgB, SurvTest::Qds, SurvTest::DsA, SurvTest::DsB, SurvTest::QuenchLine];
+
+    /// Short label for buttons.
+    pub fn label(self) -> &'static str {
+        match self {
+            SurvTest::EdgA => "EDG-A start",
+            SurvTest::EdgB => "EDG-B start",
+            SurvTest::Qds => "TF quench detection",
+            SurvTest::DsA => "DS-A start",
+            SurvTest::DsB => "DS-B start",
+            SurvTest::QuenchLine => "quench line relief",
+        }
     }
 }

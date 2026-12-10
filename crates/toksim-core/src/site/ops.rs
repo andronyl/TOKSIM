@@ -214,10 +214,10 @@ impl Default for Operations {
 }
 
 impl Operations {
-    pub fn plan_job(&mut self, k: usize, t: f64) -> Result<String, String> {
+    pub fn plan_job(&mut self, k: usize, t: f64) -> Result<String, crate::error::Refused> {
         let (title, facility, cond, hours, effect) = *TEMPLATES.get(k).ok_or("no such job template")?;
         if self.jobs.iter().any(|j| j.title == title && !matches!(j.state, WoState::Completed | WoState::Cancelled)) {
-            return Err(format!("'{title}' is already planned"));
+            return Err(format!("'{title}' is already planned").into());
         }
         let id = self.next_job;
         self.next_job += 1;
@@ -239,8 +239,8 @@ impl Operations {
         Ok(format!("PJ-{id:04} planned: {title}"))
     }
 
-    pub fn job_mut(&mut self, id: u32) -> Result<&mut PlannedJob, String> {
-        self.jobs.iter_mut().find(|j| j.id == id).ok_or_else(|| format!("no job PJ-{id:04}"))
+    pub fn job_mut(&mut self, id: u32) -> Result<&mut PlannedJob, crate::error::Refused> {
+        self.jobs.iter_mut().find(|j| j.id == id).ok_or_else(|| format!("no job PJ-{id:04}").into())
     }
 
     /// A week of experiment blocks starting at `t`.

@@ -138,7 +138,7 @@ pub fn apply(site: &Mutex<Site>, ctrl: &Mutex<SimCtrl>, c: SimControl) -> Result
             }
             let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64);
             // build the scenario site outside the lock (setups can take seconds)
-            let new = toksim_core::scenario::start(&id, seed)?;
+            let new = toksim_core::scenario::start(&id, seed).map_err(|e| e.to_string())?;
             let title = new.scenario.as_ref().and_then(toksim_core::scenario::ScenarioRun::def).map_or("", |d| d.title);
             let msg = format!("scenario started: {title}");
             *lock() = new;

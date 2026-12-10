@@ -9,6 +9,7 @@ pub mod collider;
 pub mod config;
 pub mod control;
 pub mod engine;
+pub mod error;
 pub mod geo;
 mod keyed;
 pub mod offsite;

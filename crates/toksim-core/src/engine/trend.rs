@@ -228,8 +228,8 @@ impl Trend {
     }
 
     /// Load a historian file written by `save_bin`.
-    pub fn load_bin(path: &std::path::Path, nch: usize) -> Result<Trend, String> {
-        let b = std::fs::read(path).map_err(|e| e.to_string())?;
-        Self::from_bytes(&b, nch).map_err(|e| format!("{}: {e}", path.display()))
+    pub fn load_bin(path: &std::path::Path, nch: usize) -> Result<Trend, crate::error::LoadError> {
+        let b = std::fs::read(path).map_err(|source| crate::error::LoadError::Io { path: path.to_path_buf(), source })?;
+        Self::from_bytes(&b, nch).map_err(|reason| crate::error::LoadError::Format { path: path.to_path_buf(), reason })
     }
 }

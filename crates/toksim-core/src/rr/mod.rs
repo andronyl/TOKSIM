@@ -664,7 +664,7 @@ impl ResearchReactor {
     }
 
     /// Fire the transient rod (pulse mode, from below 1 kW).
-    pub fn fire(&mut self) -> Result<String, String> {
+    pub fn fire(&mut self) -> Result<String, crate::error::Refused> {
         if self.mode != RrMode::Pulse {
             return Err("not in PULSE mode".into());
         }
@@ -701,7 +701,7 @@ impl ResearchReactor {
     }
 
     /// Take a target out of a position and send it to the isotope laboratory.
-    pub fn unload(&mut self, i: usize) -> Result<String, String> {
+    pub fn unload(&mut self, i: usize) -> Result<String, crate::error::Refused> {
         if self.has(RrMalfunction::RabbitStuck) && i == 3 {
             return Err("rabbit capsule stuck in the transfer tube".into());
         }

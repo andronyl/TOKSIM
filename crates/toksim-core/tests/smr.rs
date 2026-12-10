@@ -13,7 +13,7 @@ fn run(s: &mut Smr, secs: f64, grid: bool) {
     }
 }
 
-fn op(s: &mut Smr, c: SmrCommand) -> Result<String, String> {
+fn op(s: &mut Smr, c: SmrCommand) -> toksim_core::error::CmdResult {
     s.command(c, "op", Role::Engineer)
 }
 

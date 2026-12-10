@@ -36,7 +36,7 @@ pub enum ColCommand {
     ExpReady(usize, bool),
     ExpAuto(usize, bool),
     ExpLevel(usize, f64),
-    AckAlarm(String),
+    AckAlarm(crate::control::alarms::AlarmTag),
     AckAll,
     Shelve(String, f64, String),
     ShiftNote(String),
@@ -167,10 +167,10 @@ impl ColCommand {
 }
 
 impl Collider {
-    pub fn command(&mut self, cmd: ColCommand, user: &str, role: Role) -> Result<String, String> {
+    pub fn command(&mut self, cmd: ColCommand, user: &str, role: Role) -> Result<String, crate::error::Refused> {
         let need = cmd.required_role();
         if role.rank() < need.rank() {
-            return Err(format!("{} refused: requires {}", cmd.describe(), need.label()));
+            return Err(format!("{} refused: requires {}", cmd.describe(), need.label()).into());
         }
         self.info.user = user.to_string();
         self.info.role = role;
@@ -190,7 +190,7 @@ impl Collider {
         self.sectors.iter().all(|s| matches!(s.state, SectorState::On | SectorState::Ramping))
     }
 
-    fn exec(&mut self, cmd: ColCommand) -> Result<String, String> {
+    fn exec(&mut self, cmd: ColCommand) -> Result<String, crate::error::Refused> {
         use ColCommand::{
             AccessMode, AckAlarm, AckAll, ArmLbds, AutoFill, BlmFactor, ClearMalfunctions, Collide, CryoRestart, DeclareStableBeams, Dump, ExpAuto, ExpHv,
             ExpLevel, ExpReady, ExpResync, ExpRun, ExpSolenoid, Inject, Inject_, Mask, OrbitFb, Patrol, PowerAll, PowerSector, Precycle, RepairSector, Rf,
@@ -214,10 +214,10 @@ impl Collider {
                 let s = &mut self.sectors[i.min(7)];
                 if on {
                     if s.state == SectorState::Damaged {
-                        return Err(format!("{} damaged", s.tag));
+                        return Err(format!("{} damaged", s.tag).into());
                     }
                     if s.temp > 2.1 {
-                        return Err(format!("{}: cryo conditions not met ({:.1} K)", s.tag, s.temp));
+                        return Err(format!("{}: cryo conditions not met ({:.1} K)", s.tag, s.temp).into());
                     }
                     if !self.grid {
                         return Err("no supply".into());
@@ -232,10 +232,10 @@ impl Collider {
                 let mut refused = Vec::new();
                 for i in 0..8 {
                     if let Err(e) = self.exec(PowerSector(i, on)) {
-                        refused.push(e);
+                        refused.push(e.0);
                     }
                 }
-                if refused.is_empty() { Ok(String::new()) } else { Err(refused.join("; ")) }
+                if refused.is_empty() { Ok(String::new()) } else { Err(refused.join("; ").into()) }
             }
             CryoRestart(i) => {
                 if self.faults.contains(&ColMalfunction::CryoTrip) && i == 6 {
@@ -265,7 +265,7 @@ impl Collider {
             }
             Inject => {
                 if !matches!(self.mode, BeamMode::NoBeam | BeamMode::Setup | BeamMode::Recovery) {
-                    return Err(format!("injection not possible in {}", self.mode.label()));
+                    return Err(format!("injection not possible in {}", self.mode.label()).into());
                 }
                 if self.energy > E_INJ + 1.0 {
                     return Err("magnets not at injection current".into());
@@ -274,12 +274,12 @@ impl Collider {
                     return Err("precycle required".into());
                 }
                 if !self.permit {
-                    return Err(format!("beam permit FALSE: {}", self.bis_reason));
+                    return Err(format!("beam permit FALSE: {}", self.bis_reason).into());
                 }
                 if !self.masked.contains("EXPERIMENTS")
                     && let Some(x) = self.exps.iter().find(|x| !x.inj_ready)
                 {
-                    return Err(format!("injection handshake: {} not ready for injection", x.tag));
+                    return Err(format!("injection handshake: {} not ready for injection", x.tag).into());
                 }
                 if self.faults.contains(&ColMalfunction::InjectorFault) {
                     return Err("injectors: no beam".into());
@@ -308,7 +308,7 @@ impl Collider {
                     return Err("ramp requires both beams injected (PREPARE RAMP)".into());
                 }
                 if !self.permit {
-                    return Err(format!("beam permit FALSE: {}", self.bis_reason));
+                    return Err(format!("beam permit FALSE: {}", self.bis_reason).into());
                 }
                 self.set_mode(BeamMode::Ramp);
                 Ok(String::new())
@@ -365,7 +365,7 @@ impl Collider {
             }
             Mask(k, on) => {
                 if !BIS_INPUTS.contains(&k.as_str()) {
-                    return Err(format!("unknown BIS input {k}"));
+                    return Err(format!("unknown BIS input {k}").into());
                 }
                 if on {
                     self.masked.insert(k.clone());
@@ -404,7 +404,7 @@ impl Collider {
             RepairSector(i) => {
                 let s = &mut self.sectors[i.min(7)];
                 if s.state != SectorState::Damaged {
-                    return Err(format!("{} is not damaged", s.tag));
+                    return Err(format!("{} is not damaged", s.tag).into());
                 }
                 if !self.access_mode {
                     return Err("tunnel must be in access mode".into());

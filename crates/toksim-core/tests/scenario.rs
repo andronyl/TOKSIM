@@ -120,7 +120,7 @@ fn first_pulse_training_completes() {
 
 // ============================================================ site-wide scenarios
 
-fn util(s: &mut Site, c: toksim_core::site::UtilCommand) -> Result<String, String> {
+fn util(s: &mut Site, c: toksim_core::site::UtilCommand) -> toksim_core::error::CmdResult {
     s.command(SiteCommand::Util(c), &op())
 }
 
@@ -203,7 +203,7 @@ fn tritium_release_with_wind_shift_can_be_passed() {
     s.command(SiteCommand::Util(U::IsolateBed(1)), &eng()).unwrap();
     util(&mut s, U::Declare(1)).unwrap();
     for k in ["pa", "ecc", "regulator"] {
-        util(&mut s, U::Check(k.into())).unwrap();
+        util(&mut s, U::Check(toksim_core::site::ecc::EccTask::from_key(k).unwrap())).unwrap();
     }
     let mut point = usize::MAX;
     let mut sampled = 0.0;
@@ -221,7 +221,7 @@ fn tritium_release_with_wind_shift_can_be_passed() {
             util(&mut s, U::TakeSample(toksim_core::site::env::SampleKind::AirFilter, k)).unwrap();
             sampled = s.t();
         }
-        let _ = util(&mut s, U::Check("followup".into()));
+        let _ = util(&mut s, U::Check(toksim_core::site::ecc::EccTask::Followup));
         s.advance(20.0);
     }
     report(&s);
@@ -243,7 +243,7 @@ fn earthquake_can_be_managed() {
     util(&mut s, U::Muster(best)).unwrap();
     let _ = s.command(SiteCommand::Util(U::IsolateBed(1)), &eng());
     for k in ["pa", "ecc", "regulator", "followup"] {
-        let _ = util(&mut s, U::Check(k.into()));
+        let _ = util(&mut s, U::Check(toksim_core::site::ecc::EccTask::from_key(k).unwrap()));
     }
     // SBR-1: mode switch to SHUTDOWN after the seismic scram; RCIC and the diesels look after the core
     let _ = s.command(SiteCommand::Smr(SmrCommand::Mode(ModeSwitch::Shutdown)), &op());
@@ -336,7 +336,7 @@ fn smr_eng() -> Operator {
     Operator { name: "sbr-engineer".into(), role: Role::Engineer, desk: Desk::Smr, team: String::new() }
 }
 
-fn smr_try(s: &mut Site, c: SmrCommand) -> Result<String, String> {
+fn smr_try(s: &mut Site, c: SmrCommand) -> toksim_core::error::CmdResult {
     s.command(SiteCommand::Smr(c), &smr_eng())
 }
 
@@ -658,7 +658,7 @@ fn offsite_response_challenge_can_be_passed() {
             util(&mut s, U::Declare(cls)).unwrap();
             declared = cls;
             for k in ["regulator", "art10", "art15", "ecc", "pa"] {
-                let _ = util(&mut s, U::Check(k.into()));
+                let _ = util(&mut s, U::Check(toksim_core::site::ecc::EccTask::from_key(k).unwrap()));
             }
         }
         if !requested && declared >= 2 {

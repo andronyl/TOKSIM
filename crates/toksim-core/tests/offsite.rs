@@ -253,7 +253,7 @@ fn site_wires_the_ecc_to_the_authorities() {
     assert!(s.command(SiteCommand::Off(OffCommand::ReportInes(2)), &smr).is_err(), "desk check");
     assert!(s.command(SiteCommand::Off(OffCommand::Call(Agency::Regulator, CallKind::Notify(3))), &ecc).is_err(), "not declared");
     s.command(SiteCommand::Util(UtilCommand::Declare(3)), &ecc).unwrap();
-    s.command(SiteCommand::Util(UtilCommand::Check("art15".into())), &ecc).unwrap();
+    s.command(SiteCommand::Util(UtilCommand::Check(toksim_core::site::ecc::EccTask::Art15)), &ecc).unwrap();
     s.advance(700.0);
     assert_eq!(s.off.known_class(), 3);
     assert!(s.off.communities.iter().filter(|c| c.zone == Zone::Paz).all(|c| c.action == Action::Evacuate));

@@ -155,7 +155,7 @@ impl Sns {
         }
     }
 
-    pub fn beam(&mut self, on: bool) -> Result<String, String> {
+    pub fn beam(&mut self, on: bool) -> Result<String, crate::error::Refused> {
         if on {
             if !self.powered {
                 return Err("HSN-1 feeder de-energised".into());
@@ -167,7 +167,7 @@ impl Sns {
                 return Err("target cooling flow low".into());
             }
             if self.moderator_t > 26.0 {
-                return Err(format!("cold moderator at {:.0} K", self.moderator_t));
+                return Err(format!("cold moderator at {:.0} K", self.moderator_t).into());
             }
             self.trip_reason.clear();
         }
@@ -175,7 +175,7 @@ impl Sns {
         Ok(format!("HSN-1 beam {}", if on { "ON (ramping)" } else { "OFF" }))
     }
 
-    pub fn set_hall(&mut self, open: bool) -> Result<String, String> {
+    pub fn set_hall(&mut self, open: bool) -> Result<String, crate::error::Refused> {
         if open && self.beam_on {
             return Err("beam on: the hall cannot be opened".into());
         }
@@ -183,11 +183,11 @@ impl Sns {
         Ok(format!("instrument hall {}", if open { "OPEN for access" } else { "searched and locked" }))
     }
 
-    pub fn shutter(&mut self, i: usize, open: bool) -> Result<String, String> {
+    pub fn shutter(&mut self, i: usize, open: bool) -> Result<String, crate::error::Refused> {
         let stuck = self.has(SnsFault::ShutterStuck) && i == 2;
         let b = self.beamlines.get_mut(i).ok_or("no such beamline")?;
         if stuck && !open {
-            return Err(format!("{} shutter does not move (stuck open)", b.tag));
+            return Err(format!("{} shutter does not move (stuck open)", b.tag).into());
         }
         b.shutter = open;
         Ok(format!("{} shutter {}", b.tag, if open { "open" } else { "closed" }))
@@ -257,7 +257,7 @@ impl Sns {
         self.p_elec = if self.powered { 2.0 + 5.5 * self.p_beam } else { 0.0 };
     }
 
-    pub fn exchange_target(&mut self, log: &mut EventLog, t: f64) -> Result<String, String> {
+    pub fn exchange_target(&mut self, log: &mut EventLog, t: f64) -> Result<String, crate::error::Refused> {
         if self.beam_on || self.p_beam > 0.0 {
             return Err("beam must be off".into());
         }

@@ -372,13 +372,13 @@ impl Engine {
         Ok(stem.display().to_string())
     }
 
-    pub fn start_pulse(&mut self) -> Result<(), String> {
+    pub fn start_pulse(&mut self) -> Result<(), crate::error::Refused> {
         if self.phase != Phase::Idle {
-            return Err(format!("start refused: sequencer in {}", self.phase.label()));
+            return Err(format!("start refused: sequencer in {}", self.phase.label()).into());
         }
         let failed: Vec<&str> = self.precheck().into_iter().filter(|c| !c.1).map(|c| c.0).collect();
         if !failed.is_empty() {
-            return Err(format!("pre-pulse check failed: {}", failed.join("; ")));
+            return Err(format!("pre-pulse check failed: {}", failed.join("; ")).into());
         }
         self.pulse_no += 1;
         self.set_phase(Phase::PrePulseCheck);
@@ -394,7 +394,7 @@ impl Engine {
         Ok(())
     }
 
-    pub fn soft_stop(&mut self, reason: &str) -> Result<(), String> {
+    pub fn soft_stop(&mut self, reason: &str) -> Result<(), crate::error::Refused> {
         match self.phase {
             Phase::RampUp | Phase::FlatTop => {
                 self.stop_reason = reason.into();
@@ -406,11 +406,11 @@ impl Engine {
                 self.abort_no_plasma(&format!("pulse aborted before plasma: {reason}"));
                 Ok(())
             }
-            _ => Err(format!("soft stop not applicable in {}", self.phase.label())),
+            _ => Err(format!("soft stop not applicable in {}", self.phase.label()).into()),
         }
     }
 
-    pub fn fast_shutdown(&mut self, reason: &str) -> Result<(), String> {
+    pub fn fast_shutdown(&mut self, reason: &str) -> Result<(), crate::error::Refused> {
         if self.plasma_alive() && matches!(self.phase, Phase::RampUp | Phase::FlatTop | Phase::RampDown) {
             if self.x.fast {
                 return Ok(());

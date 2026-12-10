@@ -204,13 +204,13 @@ impl Smr {
     }
 
     /// Send portable equipment to the unit: arrives after `travel_s`, then connects.
-    pub fn deploy(&mut self, kind: PortableKind, target: PortTarget, from: &str, travel_s: f64) -> Result<String, String> {
+    pub fn deploy(&mut self, kind: PortableKind, target: PortTarget, from: &str, travel_s: f64) -> Result<String, crate::error::Refused> {
         let ok = match kind {
             PortableKind::FireEngine => target != PortTarget::Bus1e,
             _ => target == PortTarget::Bus1e,
         };
         if !ok {
-            return Err(format!("a {} cannot connect to {}", kind.label(), target.label()));
+            return Err(format!("a {} cannot connect to {}", kind.label(), target.label()).into());
         }
         if self.portable.len() >= 8 {
             return Err("all connection points in use".into());

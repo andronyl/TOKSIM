@@ -28,7 +28,7 @@ impl Link {
     /// immediately; remote results arrive later through `notices`.
     pub fn send(&self, cmd: SiteCommand, op: &Operator) -> Option<Result<String, String>> {
         match self {
-            Link::Local { sim, .. } => Some(sim.lock().command(cmd, op)),
+            Link::Local { sim, .. } => Some(sim.lock().command(cmd, op).map_err(String::from)),
             Link::Remote { client } => {
                 client.send(cmd);
                 None

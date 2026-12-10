@@ -297,7 +297,7 @@ impl Services {
         log.add(t, Severity::Alarm, "FIRE", format!("FIRE ALARM: {}", loc.label()));
     }
 
-    pub fn call_brigade(&mut self, target: &str, t: f64, log: &mut EventLog) -> Result<String, String> {
+    pub fn call_brigade(&mut self, target: &str, t: f64, log: &mut EventLog) -> Result<String, crate::error::Refused> {
         match self.brigade {
             BrigadeState::Station | BrigadeState::Returning => {
                 self.brigade = BrigadeState::Responding;
@@ -307,7 +307,7 @@ impl Services {
                 log.add(t, Severity::Warn, "FIRE", format!("site fire brigade turned out to {target} (ETA 6 min)"));
                 Ok("fire brigade responding".into())
             }
-            _ => Err(format!("brigade already committed to {}", self.brigade_target)),
+            _ => Err(format!("brigade already committed to {}", self.brigade_target).into()),
         }
     }
 

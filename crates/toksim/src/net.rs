@@ -360,7 +360,7 @@ fn serve_client(sh: Arc<Shared>, stream: TcpStream) {
                 };
                 let (ok, text) = match r {
                     Ok(t) => (true, t),
-                    Err(e) => (false, e),
+                    Err(e) => (false, e.0),
                 };
                 let _ = tx.send(ServerMsg::Result { id: cid, ok, text });
             }

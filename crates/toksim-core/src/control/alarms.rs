@@ -574,3 +574,43 @@ pub fn default_alarms(cfg: &Config) -> Vec<AlarmDef> {
             resp: "Place plant in safe state.", proc: "TS"),
     ]
 }
+
+/// The tag of an alarm (`"FW-FLOW-LO"`, `"HCR-POWER"`), as carried by operator
+/// commands. Serialised as a plain string, so saves and the protocol are unchanged.
+///
+/// It dereferences to `str` so the alarm manager's lookups take it directly.
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct AlarmTag(String);
+
+impl AlarmTag {
+    /// The tag text.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::ops::Deref for AlarmTag {
+    type Target = str;
+    fn deref(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::fmt::Display for AlarmTag {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl From<&str> for AlarmTag {
+    fn from(s: &str) -> Self {
+        AlarmTag(s.to_string())
+    }
+}
+
+impl From<String> for AlarmTag {
+    fn from(s: String) -> Self {
+        AlarmTag(s)
+    }
+}
