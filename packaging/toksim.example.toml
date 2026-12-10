@@ -1,0 +1,28 @@
+# TOKSIM configuration (toksim.toml). Every key is optional; these are the
+# defaults. Environment variables override the file: TOKSIM_<SECTION>_<KEY>,
+# e.g. TOKSIM_SERVER_PORT=47100. Validate with `toksim config check`.
+# Editors can use the JSON Schema in docs/toksim.schema.json.
+
+[server]
+scenario = "large-sc-tokamak"   # tokamak scenario (built-in name or .toml path)
+bind = "0.0.0.0"                 # address workstations connect to
+port = 47031
+password = ""                    # prefer password_file
+# password_file = "/run/secrets/toksim_password"
+health_port = 47032              # HTTP /health and /ready; 0 = off
+health_bind = "127.0.0.1"
+speed = 1.0                      # 1 = real time, 0 = as fast as possible
+autosave_secs = 120
+status_secs = 60
+
+[limits]
+max_clients = 32
+max_failures = 5                 # failed logins per address ...
+lockout_secs = 60                # ... before it is locked out this long
+cmd_rate = 20.0                  # commands per second per station
+cmd_burst = 40.0
+idle_timeout_secs = 30
+
+[logging]
+level = "info"                   # error, warn, info, debug, trace or a filter
+files = true                     # daily rotating files in <data dir>/logs

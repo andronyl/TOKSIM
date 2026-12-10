@@ -1,0 +1,48 @@
+# TOKSIM site server as a systemd service.
+#
+#   sudo useradd --system --home /var/lib/toksim --create-home toksim
+#   sudo install -m 0755 toksim /usr/local/bin/toksim
+#   sudo install -D -m 0640 -o root -g toksim packaging/toksim.example.toml /etc/toksim/toksim.toml
+#   sudo install -m 0644 packaging/systemd/toksim.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now toksim
+#
+# Logs: journalctl -u toksim (and daily files in /var/lib/toksim/logs).
+# Health: toksim health 127.0.0.1:47032
+[Unit]
+Description=TOKSIM research site server
+Documentation=https://github.com/andronyl/TOKSIM
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=toksim
+Group=toksim
+Environment=TOKSIM_DATA=/var/lib/toksim
+ExecStart=/usr/local/bin/toksim server --config /etc/toksim/toksim.toml
+# SIGTERM saves the site and stops cleanly; allow time for the save
+KillSignal=SIGTERM
+TimeoutStopSec=60
+Restart=on-failure
+RestartSec=5
+
+# hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+ReadWritePaths=/var/lib/toksim
+StateDirectory=toksim
+
+[Install]
+WantedBy=multi-user.target

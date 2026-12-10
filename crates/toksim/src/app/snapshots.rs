@@ -65,8 +65,8 @@ fn display_snapshots() {
     let update = std::env::var_os("UPDATE_SNAPSHOTS").is_some();
     let mut changed = Vec::new();
     for d in Disp::all() {
-        // the manual and the 3D map have no stable text layout worth pinning
-        if matches!(d, Disp::Manual | Disp::Map3d) {
+        // the manual, the 3D map and diagnostics (paths, timings) are not stable
+        if matches!(d, Disp::Manual | Disp::Map3d | Disp::Diagnostics) {
             continue;
         }
         let got = render(&mut app, &ctx, &s, d);

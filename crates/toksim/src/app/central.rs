@@ -259,6 +259,7 @@ impl TokApp {
             Disp::Map3d => map3d::show(ui, s, st),
             Disp::Aar => aar::show(ui, s, st),
             Disp::Manual => help::manual(ui, st),
+            Disp::Diagnostics => diag::show(ui, s, st, &self.link),
             Disp::SmrOverview => sbr::overview(ui, &s.smr, st),
             Disp::SmrAnnunciator => sbr::annunciator(ui, &s.smr, st),
             Disp::SmrReactor => sbr::reactor(ui, &s.smr, st),

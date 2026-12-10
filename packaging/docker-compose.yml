@@ -1,0 +1,25 @@
+# A TOKSIM site server with a persistent volume and a password from a secret.
+#   echo 'choose-a-password' > toksim_password.txt
+#   docker compose -f packaging/docker-compose.yml up -d
+services:
+  toksim:
+    build: ..
+    image: toksim:latest
+    restart: unless-stopped
+    ports:
+      - "47031:47031"
+    volumes:
+      - toksim-data:/data
+    environment:
+      TOKSIM_SERVER_PASSWORD_FILE: /run/secrets/toksim_password
+      TOKSIM_SERVER_SPEED: "1.0"
+    secrets:
+      - toksim_password
+    stop_grace_period: 60s
+
+secrets:
+  toksim_password:
+    file: ./toksim_password.txt
+
+volumes:
+  toksim-data:

@@ -3450,3 +3450,33 @@ reconnected to {}	{} に再接続しました
 connection to {} lost; reconnecting	{} との接続が切れました。再接続中
 ; site file unreadable, restored {}	；サイトファイルが読めないため {} から復元
 ; could not read and restarted: {}	；読み込めず初期化：{}
+Address	アドレス
+BUILD	ビルド
+Connected	接続
+Crash reports	クラッシュレポート
+DIAGNOSTICS	診断
+Data directory	データフォルダ
+Diagnostics: build, data files and their backups, simulation timing, network health and the recent log. Include this page in a bug report.	診断：ビルド、データファイルとバックアップ、シミュレーションの処理時間、ネットワークの状態、最近のログ。不具合報告にはこのページを添えてください。
+FILES	ファイル
+Frozen	一時停止
+Host	ホスト
+Log directory	ログフォルダ
+NETWORK	ネットワーク
+Plant time	プラント時刻
+Platform	プラットフォーム
+Protocol	プロトコル
+RECENT LOG	最近のログ
+Real-time factor	実時間比
+Reconnects	再接続回数
+Save format	保存形式
+State age	状態の経過時間
+Stations	端末数
+Step cost	1ステップの処理時間
+standalone	単独
+hosting	ホスト中
+joined	参加中
+reconnecting	再接続中
+not saved yet	未保存
+Tokamak plant	トカマクプラント
+ tripped	 トリップ
+password_file	password_file

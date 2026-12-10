@@ -53,6 +53,7 @@ impl Sim {
     /// Start the simulation thread. Fails only if the OS refuses a new thread.
     pub fn start(site: Site) -> std::io::Result<Self> {
         let site = Arc::new(Mutex::new(site));
+        crate::crash::watch(&site);
         let ctrl = Arc::new(Mutex::new(SimCtrl { speed: 1.0, ..Default::default() }));
         let quit = Arc::new(AtomicBool::new(false));
         let (s2, c2, q2) = (site.clone(), ctrl.clone(), quit.clone());

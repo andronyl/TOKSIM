@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AppConfig",
+  "description": "The whole configuration.",
+  "type": "object",
+  "properties": {
+    "limits": {
+      "description": "Protection of the server against misbehaving stations.",
+      "$ref": "#/$defs/LimitsConfig",
+      "default": {
+        "cmd_burst": 40.0,
+        "cmd_rate": 20.0,
+        "idle_timeout_secs": 30,
+        "lockout_secs": 60,
+        "max_clients": 32,
+        "max_failures": 5
+      }
+    },
+    "logging": {
+      "description": "Logging.",
+      "$ref": "#/$defs/LoggingConfig",
+      "default": {
+        "files": true,
+        "level": "info"
+      }
+    },
+    "server": {
+      "description": "The dedicated site server (`toksim server`).",
+      "$ref": "#/$defs/ServerConfig",
+      "default": {
+        "autosave_secs": 120,
+        "bind": "0.0.0.0",
+        "health_bind": "127.0.0.1",
+        "health_port": 47032,
+        "password": "",
+        "password_file": null,
+        "port": 47031,
+        "scenario": "large-sc-tokamak",
+        "speed": 1.0,
+        "status_secs": 60
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "LimitsConfig": {
+      "description": "Limits the server enforces on stations.",
+      "type": "object",
+      "properties": {
+        "cmd_burst": {
+          "description": "Command burst per station.",
+          "type": "number",
+          "format": "double",
+          "default": 40.0
+        },
+        "cmd_rate": {
+          "description": "Commands per second per station.",
+          "type": "number",
+          "format": "double",
+          "default": 20.0
+        },
+        "idle_timeout_secs": {
+          "description": "Disconnect a silent station after this long [s].",
+          "type": "integer",
+          "format": "uint64",
+          "default": 30,
+          "minimum": 0
+        },
+        "lockout_secs": {
+          "description": "Lock-out after too many failed logins [s].",
+          "type": "integer",
+          "format": "uint64",
+          "default": 60,
+          "minimum": 0
+        },
+        "max_clients": {
+          "description": "Most stations connected at once.",
+          "type": "integer",
+          "format": "uint",
+          "default": 32,
+          "minimum": 0
+        },
+        "max_failures": {
+          "description": "Failed logins from one address before it is locked out.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 5,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "LoggingConfig": {
+      "description": "Logging.",
+      "type": "object",
+      "properties": {
+        "files": {
+          "description": "Also write rotating daily log files to the data directory.",
+          "type": "boolean",
+          "default": true
+        },
+        "level": {
+          "description": "error, warn, info, debug, trace, or a tracing filter.",
+          "type": "string",
+          "default": "info"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ServerConfig": {
+      "description": "The dedicated site server.",
+      "type": "object",
+      "properties": {
+        "autosave_secs": {
+          "description": "Seconds between automatic saves.",
+          "type": "integer",
+          "format": "uint64",
+          "default": 120,
+          "minimum": 0
+        },
+        "bind": {
+          "description": "Address to listen on.",
+          "type": "string",
+          "default": "0.0.0.0"
+        },
+        "health_bind": {
+          "description": "Address the health endpoint listens on.",
+          "type": "string",
+          "default": "127.0.0.1"
+        },
+        "health_port": {
+          "description": "Port of the HTTP health endpoint (`/health`, `/ready`); 0 turns it off.",
+          "type": "integer",
+          "format": "uint16",
+          "default": 47032,
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "password": {
+          "description": "Session password; empty admits anyone. Prefer `password_file`.",
+          "type": "string",
+          "default": ""
+        },
+        "password_file": {
+          "description": "File holding the session password (first line), e.g. a secret mount.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "port": {
+          "description": "TCP port for workstations.",
+          "type": "integer",
+          "format": "uint16",
+          "default": 47031,
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "scenario": {
+          "description": "Tokamak scenario of the site (built-in name or a .toml path).",
+          "type": "string",
+          "default": "large-sc-tokamak"
+        },
+        "speed": {
+          "description": "Simulation speed (1 = real time).",
+          "type": "number",
+          "format": "double",
+          "default": 1.0
+        },
+        "status_secs": {
+          "description": "Seconds between status lines in the log.",
+          "type": "integer",
+          "format": "uint64",
+          "default": 60,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

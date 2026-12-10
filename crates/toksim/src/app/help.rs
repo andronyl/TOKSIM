@@ -15,10 +15,11 @@ pub const MANUAL_JA: &str = include_str!("../../../../README.ja.md");
 pub fn context(d: Disp) -> &'static str {
     use Disp::{
         Aar, Alarms, ColAlarms, ColBeam, ColExperiments, ColHistorian, ColLog, ColMagnets, ColOverview, ColPhysics, ColProtection, ColReports, ColSns, Comms,
-        Cooling, Ecc, Electrical, Equilibrium, Fuel, Hcd, Historian, Logs, Magnets, Maintenance, Manual, Map3d, Offsite, Ops, Overview, Pcs, Plasma, Power,
-        Procedures, Profiles, Protection, Reports, RrAlarms, RrExperiments, RrHistorian, RrLog, RrOverview, Safety, Settings, SiteOverview, SmrAnnunciator,
-        SmrEccs, SmrElectrical, SmrFuel, SmrHistorian, SmrLog, SmrOverview, SmrProcedures, SmrRcs, SmrReactor, SmrReports, SmrSamg, SmrSecondary, Stability,
-        TechSpecs, Training, UtilAlarms, UtilCryo, UtilElectrical, UtilEnvironment, UtilHistorian, UtilIsotopes, UtilLog, UtilServices, UtilTritium, Vacuum,
+        Cooling, Diagnostics, Ecc, Electrical, Equilibrium, Fuel, Hcd, Historian, Logs, Magnets, Maintenance, Manual, Map3d, Offsite, Ops, Overview, Pcs,
+        Plasma, Power, Procedures, Profiles, Protection, Reports, RrAlarms, RrExperiments, RrHistorian, RrLog, RrOverview, Safety, Settings, SiteOverview,
+        SmrAnnunciator, SmrEccs, SmrElectrical, SmrFuel, SmrHistorian, SmrLog, SmrOverview, SmrProcedures, SmrRcs, SmrReactor, SmrReports, SmrSamg,
+        SmrSecondary, Stability, TechSpecs, Training, UtilAlarms, UtilCryo, UtilElectrical, UtilEnvironment, UtilHistorian, UtilIsotopes, UtilLog,
+        UtilServices, UtilTritium, Vacuum,
     };
     match d {
         SiteOverview => {
@@ -42,6 +43,9 @@ pub fn context(d: Disp) -> &'static str {
             "After-action review: every scenario run is recorded. Scrub the timeline, compare with the ideal response and export the shift report as Markdown in the display language."
         }
         Manual => "The manual: the README, in English or Japanese.",
+        Diagnostics => {
+            "Diagnostics: build, data files and their backups, simulation timing, network health and the recent log. Include this page in a bug report."
+        }
         UtilElectrical => {
             "Site electrical network: the 154 kV incomer, SBR-1 as the site power station, the flywheel MG for tokamak pulses, feeders, island mode and under-frequency load shedding. 50 Hz."
         }

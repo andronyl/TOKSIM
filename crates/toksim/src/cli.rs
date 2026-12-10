@@ -7,10 +7,39 @@ use toksim_core::engine::{Command, Engine, Phase};
 use toksim_core::plant::magnets::TfState;
 
 #[derive(Parser)]
-#[command(name = "toksim", version = toksim_core::VERSION, about = "TOKSIM research site simulator: tokamak, hadron collider and small PWR")]
+#[command(name = "toksim", version = toksim_core::VERSION, about = "TOKSIM research site simulator: tokamak, hadron collider, SBR-1 and SRR-1 reactors")]
 pub struct Cli {
     #[command(subcommand)]
     pub cmd: Option<Cmd>,
+    /// Log detail: error, warn, info, debug or trace (or a tracing filter such
+    /// as "toksim_app::net=debug"). TOKSIM_LOG overrides it.
+    #[arg(long, global = true)]
+    pub log_level: Option<String>,
+    /// Configuration file (default: toksim.toml in the data directory)
+    #[arg(long, global = true)]
+    pub config: Option<std::path::PathBuf>,
+}
+
+#[derive(Subcommand)]
+pub enum ConfigCmd {
+    /// Validate the configuration (file and environment) and report problems
+    Check,
+    /// Print the effective configuration (password hidden)
+    Show,
+    /// Print the JSON Schema of the configuration file
+    Schema,
+    /// Print where the configuration file is looked for
+    Path,
+}
+
+#[derive(Subcommand)]
+pub enum ServiceCmd {
+    /// Register `toksim server` as a Windows service (run as administrator)
+    Install,
+    /// Remove the Windows service
+    Uninstall,
+    /// Run under the Windows service manager (not for interactive use)
+    Run,
 }
 
 #[derive(Subcommand)]
@@ -70,21 +99,40 @@ pub enum Cmd {
         #[arg(long)]
         mute: bool,
     },
-    /// Run the site headless and serve it to workstations (dedicated server)
+    /// Run the site headless and serve it to workstations (dedicated server).
+    /// Settings come from the configuration file (see `toksim config`); these
+    /// options override it.
     Server {
-        /// Tokamak scenario (the collider and the SMR are always part of the site)
+        /// Tokamak scenario (the collider and the reactors are always part of the site)
         scenario: Option<String>,
-        #[arg(long, default_value_t = crate::net::DEFAULT_PORT)]
-        port: u16,
+        #[arg(long)]
+        port: Option<u16>,
         /// Address to listen on
-        #[arg(long, default_value = "0.0.0.0")]
-        bind: String,
-        #[arg(long, default_value = "")]
-        password: String,
+        #[arg(long)]
+        bind: Option<String>,
+        #[arg(long)]
+        password: Option<String>,
+        /// Start a new site instead of the saved one (the old one is kept as a backup)
         #[arg(long)]
         fresh: bool,
-        #[arg(long, default_value_t = 1.0)]
-        speed: f64,
+        #[arg(long)]
+        speed: Option<f64>,
+    },
+    /// Check, show or describe the configuration file
+    Config {
+        #[command(subcommand)]
+        what: ConfigCmd,
+    },
+    /// Query a server's health endpoint (exit 0 = healthy); for container health checks
+    Health {
+        /// host:port of the health endpoint
+        #[arg(default_value = "127.0.0.1:47032")]
+        addr: String,
+    },
+    /// Windows service control (install, uninstall; `run` is what the service manager starts)
+    Service {
+        #[command(subcommand)]
+        what: ServiceCmd,
     },
     /// List built-in scenarios
     List,
@@ -345,74 +393,71 @@ pub fn parse_operator(name: &str, desk: &str, role: &str, team: &str) -> Result<
 }
 
 /// Dedicated server: the site runs here, workstations join it.
-pub fn server(scenario: Option<String>, bind: &str, port: u16, password: &str, fresh: bool, speed: f64) -> i32 {
-    let name = scenario.unwrap_or_else(|| "large-sc-tokamak".into());
-    let cfg = match resolve(&name) {
+/// `toksim server`: the configuration file, then the command-line overrides.
+pub fn server(
+    config: Option<&std::path::Path>,
+    scenario: Option<String>,
+    bind: Option<String>,
+    port: Option<u16>,
+    password: Option<String>,
+    fresh: bool,
+    speed: Option<f64>,
+) -> i32 {
+    let mut cfg = match crate::appconfig::AppConfig::load(config) {
         Ok(c) => c,
         Err(e) => {
             eprintln!("toksim: {e}");
             return 2;
         }
     };
-    let (site, msg) = crate::persist::load_site(cfg, fresh);
-    println!("{msg}");
-    let sim = match crate::app::sim::Sim::start(site) {
-        Ok(s) => s,
-        Err(e) => {
-            eprintln!("toksim: cannot start the simulation thread: {e}");
-            return 2;
+    if let Some(v) = scenario {
+        cfg.server.scenario = v;
+    }
+    if let Some(v) = bind {
+        cfg.server.bind = v;
+    }
+    if let Some(v) = port {
+        cfg.server.port = v;
+    }
+    if let Some(v) = password {
+        cfg.server.password = v;
+        cfg.server.password_file = None;
+    }
+    if let Some(v) = speed {
+        cfg.server.speed = v;
+    }
+    if let Err(e) = cfg.validate() {
+        eprintln!("toksim: {e}");
+        return 2;
+    }
+    let quit = crate::service::quit_on_signal();
+    crate::service::run(&cfg, fresh, &quit)
+}
+
+/// `toksim config ...`
+pub fn config(path: Option<&std::path::Path>, what: &ConfigCmd) -> i32 {
+    match what {
+        ConfigCmd::Schema => {
+            println!("{}", crate::appconfig::schema());
+            0
         }
-    };
-    sim.ctrl().speed = speed;
-    let addr = format!("{bind}:{port}");
-    let server = match crate::net::Server::start(sim.site.clone(), sim.ctrl.clone(), &addr, password, None) {
-        Ok(s) => s,
-        Err(e) => {
-            eprintln!("toksim: {e}");
-            return 1;
+        ConfigCmd::Path => {
+            println!("{}", path.map_or_else(crate::appconfig::default_path, std::path::Path::to_path_buf).display());
+            0
         }
-    };
-    println!("TOKSIM site server {} on {}{}", toksim_core::VERSION, server.addr, if password.is_empty() { " (no password)" } else { " (password set)" });
-    println!("workstations: toksim join <this-machine>:{port} --desk <desk> --name <name>");
-    let site = sim.site.clone();
-    let _ = ctrlc::set_handler(move || {
-        let s = site.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        match crate::persist::save_site(&s) {
-            Ok(p) => eprintln!("toksim: site saved ({})", p.display()),
-            Err(e) => eprintln!("toksim: {e}"),
-        }
-        std::process::exit(0);
-    });
-    let mut last_save = Instant::now();
-    let mut last_status = Instant::now().checked_sub(std::time::Duration::from_mins(1)).unwrap_or_else(Instant::now);
-    loop {
-        std::thread::sleep(std::time::Duration::from_millis(500));
-        for m in server.drain_log() {
-            println!("{m}");
-        }
-        if last_status.elapsed().as_secs() >= 60 {
-            last_status = Instant::now();
-            let s = sim.lock();
-            let (class, _) = s.emergency();
-            let c = sim.ctrl().clone();
-            println!(
-                "{}  {:.1}x  stations {}  TOK {}  HCR {}  SMR {:.0} % {}  {}",
-                s.clock(),
-                c.rtf,
-                server.roster().len(),
-                s.tok.phase.label(),
-                s.col.mode.label(),
-                s.smr.v.n * 100.0,
-                if s.smr.tripped { "TRIPPED" } else { "" },
-                class
-            );
-        }
-        if last_save.elapsed().as_secs() >= 120 {
-            last_save = Instant::now();
-            let s = sim.lock();
-            if let Err(e) = crate::persist::save_site(&s) {
-                eprintln!("toksim: {e}");
+        ConfigCmd::Check | ConfigCmd::Show => match crate::appconfig::AppConfig::load(path) {
+            Ok(c) => {
+                if matches!(what, ConfigCmd::Show) {
+                    print!("{}", c.to_toml_redacted());
+                } else {
+                    println!("configuration OK");
+                }
+                0
             }
-        }
+            Err(e) => {
+                eprintln!("toksim: {e}");
+                2
+            }
+        },
     }
 }

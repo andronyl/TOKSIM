@@ -134,16 +134,17 @@ pub enum Disp {
     Map3d,
     Aar,
     Manual,
+    Diagnostics,
 }
 
 impl Disp {
     pub fn title(self) -> &'static str {
         use Disp::{
             Aar, Alarms, ColAlarms, ColBeam, ColExperiments, ColHistorian, ColLog, ColMagnets, ColOverview, ColPhysics, ColProtection, ColReports, ColSns,
-            Comms, Cooling, Ecc, Electrical, Equilibrium, Fuel, Hcd, Historian, Logs, Magnets, Maintenance, Manual, Map3d, Offsite, Ops, Overview, Pcs, Plasma,
-            Power, Procedures, Profiles, Protection, Reports, RrAlarms, RrExperiments, RrHistorian, RrLog, RrOverview, Safety, Settings, SiteOverview,
-            SmrAnnunciator, SmrEccs, SmrElectrical, SmrFuel, SmrHistorian, SmrLog, SmrOverview, SmrProcedures, SmrRcs, SmrReactor, SmrReports, SmrSamg,
-            SmrSecondary, Stability, TechSpecs, Training, UtilAlarms, UtilCryo, UtilElectrical, UtilEnvironment, UtilHistorian, UtilIsotopes, UtilLog,
+            Comms, Cooling, Diagnostics, Ecc, Electrical, Equilibrium, Fuel, Hcd, Historian, Logs, Magnets, Maintenance, Manual, Map3d, Offsite, Ops, Overview,
+            Pcs, Plasma, Power, Procedures, Profiles, Protection, Reports, RrAlarms, RrExperiments, RrHistorian, RrLog, RrOverview, Safety, Settings,
+            SiteOverview, SmrAnnunciator, SmrEccs, SmrElectrical, SmrFuel, SmrHistorian, SmrLog, SmrOverview, SmrProcedures, SmrRcs, SmrReactor, SmrReports,
+            SmrSamg, SmrSecondary, Stability, TechSpecs, Training, UtilAlarms, UtilCryo, UtilElectrical, UtilEnvironment, UtilHistorian, UtilIsotopes, UtilLog,
             UtilServices, UtilTritium, Vacuum,
         };
         match self {
@@ -217,6 +218,7 @@ impl Disp {
             Map3d => "ISLAND MAP 3D",
             Aar => "AFTER-ACTION REVIEW",
             Manual => "MANUAL",
+            Diagnostics => "DIAGNOSTICS",
         }
     }
 
@@ -234,13 +236,13 @@ impl Disp {
 
     pub fn fac(self) -> Fac {
         use Disp::{
-            Aar, ColAlarms, ColBeam, ColExperiments, ColHistorian, ColLog, ColMagnets, ColOverview, ColPhysics, ColProtection, ColReports, ColSns, Comms, Ecc,
-            Manual, Map3d, Offsite, Ops, RrAlarms, RrExperiments, RrHistorian, RrLog, RrOverview, SiteOverview, SmrAnnunciator, SmrEccs, SmrElectrical,
-            SmrFuel, SmrHistorian, SmrLog, SmrOverview, SmrProcedures, SmrRcs, SmrReactor, SmrReports, SmrSamg, SmrSecondary, Training, UtilAlarms, UtilCryo,
-            UtilElectrical, UtilEnvironment, UtilHistorian, UtilIsotopes, UtilLog, UtilServices, UtilTritium,
+            Aar, ColAlarms, ColBeam, ColExperiments, ColHistorian, ColLog, ColMagnets, ColOverview, ColPhysics, ColProtection, ColReports, ColSns, Comms,
+            Diagnostics, Ecc, Manual, Map3d, Offsite, Ops, RrAlarms, RrExperiments, RrHistorian, RrLog, RrOverview, SiteOverview, SmrAnnunciator, SmrEccs,
+            SmrElectrical, SmrFuel, SmrHistorian, SmrLog, SmrOverview, SmrProcedures, SmrRcs, SmrReactor, SmrReports, SmrSamg, SmrSecondary, Training,
+            UtilAlarms, UtilCryo, UtilElectrical, UtilEnvironment, UtilHistorian, UtilIsotopes, UtilLog, UtilServices, UtilTritium,
         };
         match self {
-            SiteOverview | Comms | Ecc | Ops | Training | Offsite | Map3d | Aar | Manual => Fac::Site,
+            SiteOverview | Comms | Ecc | Ops | Training | Offsite | Map3d | Aar | Manual | Diagnostics => Fac::Site,
             RrOverview | RrExperiments | RrAlarms | RrLog | RrHistorian => Fac::Rr,
             UtilElectrical | UtilCryo | UtilTritium | UtilIsotopes | UtilServices | UtilEnvironment | UtilAlarms | UtilLog | UtilHistorian => Fac::Util,
             ColSns | ColOverview | ColBeam | ColMagnets | ColProtection | ColExperiments | ColPhysics | ColAlarms | ColLog | ColReports | ColHistorian => {
@@ -255,14 +257,16 @@ impl Disp {
     pub(crate) fn groups(f: Fac) -> &'static [(&'static str, &'static [Disp])] {
         use Disp::{
             Aar, Alarms, ColAlarms, ColBeam, ColExperiments, ColHistorian, ColLog, ColMagnets, ColOverview, ColPhysics, ColProtection, ColReports, ColSns,
-            Comms, Cooling, Ecc, Electrical, Equilibrium, Fuel, Hcd, Historian, Logs, Magnets, Maintenance, Manual, Map3d, Offsite, Ops, Overview, Pcs, Plasma,
-            Power, Procedures, Profiles, Protection, Reports, RrAlarms, RrExperiments, RrHistorian, RrLog, RrOverview, Safety, Settings, SiteOverview,
-            SmrAnnunciator, SmrEccs, SmrElectrical, SmrFuel, SmrHistorian, SmrLog, SmrOverview, SmrProcedures, SmrRcs, SmrReactor, SmrReports, SmrSamg,
-            SmrSecondary, Stability, TechSpecs, Training, UtilAlarms, UtilCryo, UtilElectrical, UtilEnvironment, UtilHistorian, UtilIsotopes, UtilLog,
+            Comms, Cooling, Diagnostics, Ecc, Electrical, Equilibrium, Fuel, Hcd, Historian, Logs, Magnets, Maintenance, Manual, Map3d, Offsite, Ops, Overview,
+            Pcs, Plasma, Power, Procedures, Profiles, Protection, Reports, RrAlarms, RrExperiments, RrHistorian, RrLog, RrOverview, Safety, Settings,
+            SiteOverview, SmrAnnunciator, SmrEccs, SmrElectrical, SmrFuel, SmrHistorian, SmrLog, SmrOverview, SmrProcedures, SmrRcs, SmrReactor, SmrReports,
+            SmrSamg, SmrSecondary, Stability, TechSpecs, Training, UtilAlarms, UtilCryo, UtilElectrical, UtilEnvironment, UtilHistorian, UtilIsotopes, UtilLog,
             UtilServices, UtilTritium, Vacuum,
         };
         match f {
-            Fac::Site => &[("SITE", &[SiteOverview, Comms]), ("EMERGENCY", &[Ecc, Offsite, Map3d]), ("ORGANISATION", &[Ops, Training, Aar, Manual])],
+            Fac::Site => {
+                &[("SITE", &[SiteOverview, Comms]), ("EMERGENCY", &[Ecc, Offsite, Map3d]), ("ORGANISATION", &[Ops, Training, Aar, Manual, Diagnostics])]
+            }
             Fac::Rr => &[("BOARD", &[RrOverview]), ("EXPERIMENTS", &[RrExperiments]), ("INFO", &[RrAlarms, RrLog, RrHistorian])],
             Fac::Util => &[
                 ("POWER", &[UtilElectrical]),

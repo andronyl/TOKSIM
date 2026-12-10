@@ -1,0 +1,6 @@
+target
+fuzz/target
+dist
+result
+legacy
+.git

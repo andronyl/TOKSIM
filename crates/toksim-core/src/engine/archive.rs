@@ -5,10 +5,21 @@ use std::path::{Path, PathBuf};
 use super::snapshot::CHANNELS;
 use super::trend::Trend;
 
+static DATA_DIR_OVERRIDE: std::sync::RwLock<Option<PathBuf>> = std::sync::RwLock::new(None);
+
+/// Point every file TOKSIM writes at `dir` for the rest of the process (tests,
+/// sandboxes). Takes precedence over `TOKSIM_DATA`.
+pub fn set_data_dir(dir: PathBuf) {
+    *DATA_DIR_OVERRIDE.write().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(dir);
+}
+
 /// Where the plant state, archives, settings and voices live:
-/// `TOKSIM_DATA` if set; on Windows `%APPDATA%\toksim`; otherwise
+/// the [`set_data_dir`] override, else `TOKSIM_DATA` if set; on Windows `%APPDATA%\toksim`; otherwise
 /// `$XDG_DATA_HOME/toksim` or `~/.local/share/toksim`.
 pub fn data_dir() -> PathBuf {
+    if let Some(d) = DATA_DIR_OVERRIDE.read().unwrap_or_else(std::sync::PoisonError::into_inner).clone() {
+        return d;
+    }
     if let Ok(x) = std::env::var("TOKSIM_DATA")
         && !x.is_empty()
     {

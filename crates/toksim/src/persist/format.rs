@@ -108,6 +108,47 @@ fn v1_to_v2(_format: &str, data: Value) -> Value {
     data
 }
 
+/// Deserialize, repairing numbers saved as `null`.
+///
+/// JSON has no NaN or infinity, so serde_json writes a non-finite float as
+/// `null`, which then does not read back as a number. Each such field is found
+/// by its path and set to 0 (the models recompute derived values on their next
+/// step); anything else that does not fit is an error. Returns the value and
+/// how many fields were repaired.
+pub fn from_value_repairing<T: serde::de::DeserializeOwned>(mut v: Value) -> Result<(T, usize), SaveError> {
+    for repaired in 0..10_000 {
+        match serde_path_to_error::deserialize::<_, T>(v.clone()) {
+            Ok(t) => return Ok((t, repaired)),
+            Err(e) => {
+                let msg = e.inner().to_string();
+                let is_null_number = msg.starts_with("invalid type: null, expected f")
+                    || msg.starts_with("invalid type: null, expected i")
+                    || msg.starts_with("invalid type: null, expected u");
+                let slot = if is_null_number { pointer_mut(&mut v, e.path()) } else { None };
+                match slot {
+                    Some(x) if x.is_null() => *x = Value::from(0.0),
+                    _ => return Err(SaveError::Damaged(format!("{}: {msg}", e.path()))),
+                }
+            }
+        }
+    }
+    Err(SaveError::Damaged("too many unreadable numbers".into()))
+}
+
+fn pointer_mut<'a>(v: &'a mut Value, path: &serde_path_to_error::Path) -> Option<&'a mut Value> {
+    use serde_path_to_error::Segment;
+    let mut cur = v;
+    for seg in path {
+        cur = match seg {
+            Segment::Seq { index } => cur.get_mut(*index)?,
+            Segment::Map { key } => cur.get_mut(key.as_str())?,
+            Segment::Enum { variant } => cur.get_mut(variant.as_str())?,
+            Segment::Unknown => return None,
+        };
+    }
+    Some(cur)
+}
+
 fn object(v: Value) -> Result<Map<String, Value>, SaveError> {
     match v {
         Value::Object(o) => Ok(o),
@@ -118,7 +159,7 @@ fn object(v: Value) -> Result<Map<String, Value>, SaveError> {
 /// Decode the rest of the site. Parts that cannot be read start fresh; their
 /// names are returned so the operator can be told.
 pub fn decode_site_rest(data: Value, seed: u64) -> Result<(SiteRest, Vec<&'static str>), SaveError> {
-    if let Ok(rest) = serde_json::from_value::<SiteRest>(data.clone()) {
+    if let Ok((rest, _)) = from_value_repairing::<SiteRest>(data.clone()) {
         return Ok((rest, Vec::new()));
     }
     // salvage: replace each unreadable part with a fresh one
@@ -128,7 +169,17 @@ pub fn decode_site_rest(data: Value, seed: u64) -> Result<(SiteRest, Vec<&'stati
     let mut reset = Vec::new();
     for (key, name) in SiteRest::PARTS {
         let ok = o.get(*key).is_some_and(|v| SiteRest::part_ok(key, v));
-        if !ok && let Some(f) = fresh.get(*key) {
+        if ok {
+            continue;
+        }
+        // a part that only needs its nulls repaired is kept
+        if let Some(v) = o.get(*key).cloned()
+            && let Some(fixed) = repair_part(key, v)
+        {
+            o.insert((*key).to_string(), fixed);
+            continue;
+        }
+        if let Some(f) = fresh.get(*key) {
             o.insert((*key).to_string(), f.clone());
             reset.push(*name);
         }
@@ -137,9 +188,26 @@ pub fn decode_site_rest(data: Value, seed: u64) -> Result<(SiteRest, Vec<&'stati
     Ok((rest, reset))
 }
 
+/// Repair the numbers of one part of a site, if that is all it needs.
+fn repair_part(key: &str, v: Value) -> Option<Value> {
+    use toksim_core::{collider::Collider, offsite::OffsiteResponse, rr::ResearchReactor, site::Utilities, smr::Smr};
+    fn again<T: serde::de::DeserializeOwned + Serialize>(v: Value) -> Option<Value> {
+        let (t, _) = from_value_repairing::<T>(v).ok()?;
+        serde_json::to_value(t).ok()
+    }
+    match key {
+        "col" => again::<Collider>(v),
+        "smr" => again::<Smr>(v),
+        "u" => again::<Utilities>(v),
+        "rr" => again::<ResearchReactor>(v),
+        "off" => again::<OffsiteResponse>(v),
+        _ => None,
+    }
+}
+
 /// Decode a tokamak plant.
 pub fn decode_plant(data: Value) -> Result<Engine, SaveError> {
-    let mut e: Engine = serde_json::from_value(data).map_err(|e| SaveError::Damaged(e.to_string()))?;
+    let (mut e, _): (Engine, usize) = from_value_repairing(data)?;
     e.post_load();
     Ok(e)
 }
@@ -205,6 +273,21 @@ mod tests {
         let (rest, reset) = decode_site_rest(v, 1).unwrap();
         assert_eq!(reset, vec!["SBR-1"]);
         assert_eq!(rest.col.t, s.col.t);
+    }
+
+    #[test]
+    fn numbers_saved_as_null_are_repaired() {
+        let mut s = site();
+        s.smr.v.level = f64::NAN;
+        s.tok.v.p_fus = f64::INFINITY;
+        let plant = encode(kind::PLANT, &s.tok).unwrap();
+        let rest = encode(kind::SITE, &super::super::SiteRestRef::of(&s)).unwrap();
+        let (back, reset) = decode_site(&plant, &rest).unwrap();
+        assert!(reset.is_empty(), "{reset:?}");
+        // repaired, then recomputed by post_load where the value is derived
+        assert!(back.smr.v.level.is_finite());
+        assert!(back.tok.v.p_fus.is_finite());
+        assert_eq!(back.smr.t, s.smr.t);
     }
 
     proptest! {

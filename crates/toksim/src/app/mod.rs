@@ -3,6 +3,7 @@
 mod aar;
 mod bcast;
 pub mod chart;
+mod diag;
 mod disp_col;
 mod disp_common;
 mod disp_info;
