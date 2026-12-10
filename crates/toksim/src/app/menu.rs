@@ -44,6 +44,8 @@ pub struct Settings {
     pub cvd: bool,
     /// high-contrast theme
     pub contrast: bool,
+    /// compact controls (smaller than the WCAG minimum target size)
+    pub compact: bool,
 }
 
 impl Default for Settings {
@@ -65,6 +67,7 @@ impl Default for Settings {
             lang: "en".into(),
             pc_prompts: true,
             cvd: false,
+            compact: false,
             contrast: false,
         }
     }
@@ -108,6 +111,7 @@ impl Settings {
     }
     pub fn theme(&self) -> Theme {
         style::set_cvd(self.cvd);
+        style::set_compact(self.compact);
         if self.contrast {
             Theme::Contrast
         } else if self.night {
@@ -424,6 +428,9 @@ impl Shell {
                             }
                             if ui.checkbox(&mut set.cvd, t!("colour-blind-safe alarm and trend colours")).changed() {
                                 style::set_cvd(set.cvd);
+                            }
+                            if ui.checkbox(&mut set.compact, t!("compact controls (smaller than the accessible minimum)")).changed() {
+                                style::apply(ui.ctx(), set.theme());
                             }
                             ui.checkbox(&mut set.pc_prompts, t!("point-and-call prompts before critical operations"));
                         });

@@ -302,7 +302,7 @@ impl Broadcast {
             ja.push('。');
         }
         en.push_str("The time is ");
-        en.push_str(&crate::clock::wall(site.tok.plant_time).format("%H:%M").to_string());
+        en.push_str(&crate::clock::wall(site.tok.plant_time).strftime("%H:%M").to_string());
         en.push_str(" Japan time. Stay tuned for further information.");
         ja.push_str("引き続き最新の情報にご注意ください。");
         (en, ja)

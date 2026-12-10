@@ -1,54 +1,54 @@
 # SAMG / PORTABLE
-    0     1  SBR-1 REACTOR  /  SAMG / PORTABLE
-    0    32  EOP domain: SAMG entry at core exit temperature above 650 C
-  462    32  CET   290 C   uncovered   0 %   core damage  0.0 %   Zr oxidised  0.0 %
-    0    55  SEVERE ACCIDENT MANAGEMENT GUIDELINES
-    0    76  SAG-1  Depressurise the reactor
-  221    76  not needed
-    0    94  Open SRVs (ADS) to get below 1 MPa so low-pressure and fire engine injection can reach the core; prevents high-pressure melt ejection.
-    0   112  SAG-2  Inject into the reactor vessel
-  262   112  not needed
-    0   130  Any source: LPCI, core spray, fire protection cross-tie, fire engines on the LPCI connection. Aim for the vessel level above TAF.
-    0   148  SAG-3  Flood the drywell (pedestal)
-  248   148  not needed
-    0   166  Drywell spray or fire engines on the spray header until the pedestal water is above 0.5 m: quench debris, stop core-concrete interaction.
-    0   184  SAG-4  Control containment pressure
-  248   184  not needed
-    0   202  Containment spray if available; otherwise vent through the filtered vent before 2 Pd (0.62 MPa). Prefer the wetwell path for pool scrubbing.
-    0   220  SAG-5  Control containment hydrogen
-  248   220  not needed
-    0   238  Keep the containment inerted; vent containment gas through the filter; open the reactor building top vent if building hydrogen rises (PARs work passively).
-    0   268  SAG-6  Restore power
-  144   268  not needed
-    0   286  Power supply trucks to the division I bus; shed DC loads to stretch the battery.
-    0   304  SCG-1  Mitigate fission product release
-  276   304  not needed
-    0   322  Sprays scrub the drywell; vent only through the filter; notify off-site authorities.
-  703    55  PORTABLE EQUIPMENT (emergency equipment yard, high ground)
-  709    75  send fire engine to vessel injection (LPCI line)
-  709    96  send fire engine to drywell spray / containment flooding
-  709   117  send fire engine to CST / pool makeup
-  709   138  send power supply truck 500 kVA to division I emergency bus
-  709   159  send power supply truck 4000 kVA to division I emergency bus
-  703   182  RELEASE
-  703   200  iodine-131 eq released    0.00e0 Bq   boundary dose   0.000 mSv (  0.000 mSv/h)   INES estimate 0
-   38   468  0
-   26   429  100
-   26   391  200
-   26   352  300
-   42   483  -0
-  154   483  10
-  266   483  20
-  378   483  30
-  490   483  40
-  602   483  50
-  714   483  60
-  826   483  70
-  938   483  80
- 1050   483  90
- 1159   483  100
- 1271   483  110
-   34   339  CET C 290.0
-  129   339  fuel zone m 4.622
-  262   339  alt injection kg/s 0
-  414   339  core damage % 0
+    0     4  SBR-1 REACTOR  /  SAMG / PORTABLE
+    0    40  EOP domain: SAMG entry at core exit temperature above 650 C
+  462    42  CET   290 C   uncovered   0 %   core damage  0.0 %   Zr oxidised  0.0 %
+    0    67  SEVERE ACCIDENT MANAGEMENT GUIDELINES
+    0    90  SAG-1  Depressurise the reactor
+  221    90  not needed
+    0   112  Open SRVs (ADS) to get below 1 MPa so low-pressure and fire engine injection can reach the core; prevents high-pressure melt ejection.
+    0   132  SAG-2  Inject into the reactor vessel
+  262   132  not needed
+    0   154  Any source: LPCI, core spray, fire protection cross-tie, fire engines on the LPCI connection. Aim for the vessel level above TAF.
+    0   174  SAG-3  Flood the drywell (pedestal)
+  248   174  not needed
+    0   196  Drywell spray or fire engines on the spray header until the pedestal water is above 0.5 m: quench debris, stop core-concrete interaction.
+    0   216  SAG-4  Control containment pressure
+  248   216  not needed
+    0   238  Containment spray if available; otherwise vent through the filtered vent before 2 Pd (0.62 MPa). Prefer the wetwell path for pool scrubbing.
+    0   258  SAG-5  Control containment hydrogen
+  248   258  not needed
+    0   280  Keep the containment inerted; vent containment gas through the filter; open the reactor building top vent if building hydrogen rises (PARs work passively).
+    0   312  SAG-6  Restore power
+  144   312  not needed
+    0   334  Power supply trucks to the division I bus; shed DC loads to stretch the battery.
+    0   354  SCG-1  Mitigate fission product release
+  276   354  not needed
+    0   376  Sprays scrub the drywell; vent only through the filter; notify off-site authorities.
+  703    67  PORTABLE EQUIPMENT (emergency equipment yard, high ground)
+  711    90  send fire engine to vessel injection (LPCI line)
+  711   117  send fire engine to drywell spray / containment flooding
+  711   144  send fire engine to CST / pool makeup
+  711   171  send power supply truck 500 kVA to division I emergency bus
+  711   198  send power supply truck 4000 kVA to division I emergency bus
+  703   224  RELEASE
+  703   242  iodine-131 eq released    0.00e0 Bq   boundary dose   0.000 mSv (  0.000 mSv/h)   INES estimate 0
+   38   522  0
+   26   483  100
+   26   445  200
+   26   406  300
+   42   537  -0
+  154   537  10
+  266   537  20
+  378   537  30
+  490   537  40
+  602   537  50
+  714   537  60
+  826   537  70
+  938   537  80
+ 1050   537  90
+ 1159   537  100
+ 1271   537  110
+   34   393  CET C 290.0
+  129   393  fuel zone m 4.622
+  262   393  alt injection kg/s 0
+  414   393  core damage % 0

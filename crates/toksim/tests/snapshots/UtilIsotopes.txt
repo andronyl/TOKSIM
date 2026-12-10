@@ -1,42 +1,42 @@
 # ISOTOPES
-    0     1  SITE UTILITIES  /  ISOTOPES
-   29    32  PROGRAMME AUTO
-  174    32  automatic programme
-  305    32  SBR-1 flux 100 %   delivered 0 GBq   revenue EUR 0
-    0    55  IRRADIATION POSITIONS (SBR-1 REFLECTOR)
-    0    75  R1
-   46    75  empty
-  190    75  LOAD Mo-99
-  279    75  LOAD Lu-177
-  370    75  LOAD Ir-192
-  455    75  LOAD I-131
-  536    75  LOAD Sm-153
-    0    96  R2
-   46    96  empty
-  190    96  LOAD Mo-99
-  279    96  LOAD Lu-177
-  370    96  LOAD Ir-192
-  455    96  LOAD I-131
-  536    96  LOAD Sm-153
-    0   117  R3
-   46   117  empty
-  190   117  LOAD Mo-99
-  279   117  LOAD Lu-177
-  370   117  LOAD Ir-192
-  455   117  LOAD I-131
-  536   117  LOAD Sm-153
-    0   138  R4
-   46   138  empty
-  190   138  LOAD Mo-99
-  279   138  LOAD Lu-177
-  370   138  LOAD Ir-192
-  455   138  LOAD I-131
-  536   138  LOAD Sm-153
-    0   161  TARGETS
-  703   161  SCHEDULE
-  703   179  01-15 14:00  Mo-99   -> R1
-  703   194  01-16 14:00  Lu-177  -> R3
-  703   209  01-17 14:00  Ir-192  -> R4
-  703   224  01-18 14:00  Mo-99   -> R2
-  703   239  01-22 14:00  Mo-99   -> R2
-  703   254  01-25 14:00  Mo-99   -> R1
+    0     4  SITE UTILITIES  /  ISOTOPES
+   29    42  PROGRAMME AUTO
+  176    41  automatic programme
+  307    41  SBR-1 flux 100 %   delivered 0 GBq   revenue EUR 0
+    0    67  IRRADIATION POSITIONS (SBR-1 REFLECTOR)
+    0    90  R1
+   30    90  empty
+  140    90  LOAD Mo-99
+  232    90  LOAD Lu-177
+  328    90  LOAD Ir-192
+  417    90  LOAD I-131
+  502    90  LOAD Sm-153
+    0   117  R2
+   30   117  empty
+  140   117  LOAD Mo-99
+  232   117  LOAD Lu-177
+  328   117  LOAD Ir-192
+  417   117  LOAD I-131
+  502   117  LOAD Sm-153
+    0   144  R3
+   30   144  empty
+  140   144  LOAD Mo-99
+  232   144  LOAD Lu-177
+  328   144  LOAD Ir-192
+  417   144  LOAD I-131
+  502   144  LOAD Sm-153
+    0   171  R4
+   30   171  empty
+  140   171  LOAD Mo-99
+  232   171  LOAD Lu-177
+  328   171  LOAD Ir-192
+  417   171  LOAD I-131
+  502   171  LOAD Sm-153
+    0   197  TARGETS
+  703   197  SCHEDULE
+  703   215  01-15 14:00  Mo-99   -> R1
+  703   230  01-16 14:00  Lu-177  -> R3
+  703   245  01-17 14:00  Ir-192  -> R4
+  703   260  01-18 14:00  Mo-99   -> R2
+  703   275  01-22 14:00  Mo-99   -> R2
+  703   290  01-25 14:00  Mo-99   -> R1

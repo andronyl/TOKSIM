@@ -1,99 +1,99 @@
 # MACHINE PROTECTION
-    0     1  HCR-18 COLLIDER  /  MACHINE PROTECTION
- 1373     2  ALL
- 1338     2  1 h
- 1283     2  30 min
- 1227     2  10 min
- 1178     2  5 min
- 1129     2  2 min
- 1081     2  1 min
- 1069     4  TREND WINDOW
-    0    34  BEAM INTERLOCK SYSTEM
-    0    52  beam permit TRUE
-    0    72  PIC
-  114    72  OK
-  167    72  mask (eng)
-    0    93  QPS
-  114    94  OK
-  167    93  mask (eng)
-    0   114  BLM
-  114   114  OK
-  167   114  mask (eng)
-    0   135  VAC
+    0     4  HCR-18 COLLIDER  /  MACHINE PROTECTION
+ 1371     5  ALL
+ 1332     5  1 h
+ 1273     5  30 min
+ 1213     5  10 min
+ 1160     5  5 min
+ 1107     5  2 min
+ 1055     5  1 min
+ 1041     6  TREND WINDOW
+    0    40  BEAM INTERLOCK SYSTEM
+    0    58  beam permit TRUE
+    0    81  PIC
+  114    82  OK
+  169    81  mask (eng)
+    0   108  QPS
+  114   108  OK
+  169   108  mask (eng)
+    0   135  BLM
   114   136  OK
-  167   135  mask (eng)
-    0   156  RF
-  114   156  OK
-  167   156  mask (eng)
-    0   177  LBDS
-  114   178  OK
-  167   177  mask (eng)
-    0   198  ACCESS
-  114   198  OK
-  167   198  mask (eng)
-    0   219  EXPERIMENTS
-  114   220  OK
-  167   219  mask (eng)
-    0   240  SIS ORBIT
-  114   240  OK
-  167   240  mask (eng)
-    0   263  BEAM LOSS MONITORS
-    0   283  threshold factor
-  104   283  1.00
-  148   283  APPLY (engineer)
-  255   284  in use x1.00
-    0   306  BEAM DUMP SYSTEM
-   23   326  ARMED
-   92   326  ARM
-  137   326  DISARM (eng)
-  225   326  dump block 25 C   dumps 0   asynchronous 0
-    0   349  ACCESS SYSTEM
-   20   370  BEAM MODE
-  136   370  PATROLLED
-  238   369  ACCESS MODE
-  338   369  BEAM MODE
-  429   369  PATROL
-  711   148  -0.001
-  741    98  0
-  717    48  0.001
-  745   156  -0
-  852   156  20
-  959   156  40
- 1065   156  60
- 1172   156  80
- 1276   156  100
-  707    32  Beam losses  [x threshold]
-  860    32  0
-  741   291  0
-  741   249  5
-  735   208  10
-  745   299  -0
-  852   299  20
-  959   299  40
- 1065   299  60
- 1172   299  80
- 1276   299  100
-  707   175  Orbit RMS  [um]
-  806   175  12.00
-  711   434  -0.001
-  741   384  0
-  717   334  0.001
-  745   442  -0
-  852   442  20
-  959   442  40
- 1065   442  60
- 1172   442  80
- 1276   442  100
-  707   318  Stored beam energy  [MJ]
-  858   318  0
-  741   577  0
-  735   537  10
-  735   497  20
-  745   585  -0
-  852   585  20
-  959   585  40
- 1065   585  60
- 1172   585  80
- 1276   585  100
-  707   461  Dump block temperature  [C]
-  876   461  25.00
+  169   135  mask (eng)
+    0   162  VAC
+  114   162  OK
+  169   162  mask (eng)
+    0   189  RF
+  114   190  OK
+  169   189  mask (eng)
+    0   216  LBDS
+  114   216  OK
+  169   216  mask (eng)
+    0   243  ACCESS
+  114   244  OK
+  169   243  mask (eng)
+    0   270  EXPERIMENTS
+  114   270  OK
+  169   270  mask (eng)
+    0   297  SIS ORBIT
+  114   298  OK
+  169   297  mask (eng)
+    0   323  BEAM LOSS MONITORS
+    0   346  threshold factor
+  104   346  1.00
+  150   346  APPLY (engineer)
+  259   346  in use x1.00
+    0   372  BEAM DUMP SYSTEM
+   23   396  ARMED
+   94   395  ARM
+  143   395  DISARM (eng)
+  233   396  dump block 25 C   dumps 0   asynchronous 0
+    0   421  ACCESS SYSTEM
+   20   444  BEAM MODE
+  136   444  PATROLLED
+  240   444  ACCESS MODE
+  344   444  BEAM MODE
+  439   444  PATROL
+  711   154  -0.001
+  741   104  0
+  717    54  0.001
+  745   162  -0
+  852   162  20
+  959   162  40
+ 1065   162  60
+ 1172   162  80
+ 1276   162  100
+  707    38  Beam losses  [x threshold]
+  860    38  0
+  741   297  0
+  741   255  5
+  735   214  10
+  745   305  -0
+  852   305  20
+  959   305  40
+ 1065   305  60
+ 1172   305  80
+ 1276   305  100
+  707   181  Orbit RMS  [um]
+  806   181  12.00
+  711   440  -0.001
+  741   390  0
+  717   340  0.001
+  745   448  -0
+  852   448  20
+  959   448  40
+ 1065   448  60
+ 1172   448  80
+ 1276   448  100
+  707   324  Stored beam energy  [MJ]
+  858   324  0
+  741   583  0
+  735   543  10
+  735   503  20
+  745   591  -0
+  852   591  20
+  959   591  40
+ 1065   591  60
+ 1172   591  80
+ 1276   591  100
+  707   467  Dump block temperature  [C]
+  876   467  25.00

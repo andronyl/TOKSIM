@@ -1,0 +1,11 @@
+[book]
+title = "TOKSIM developer guide"
+authors = ["TOKSIM contributors"]
+language = "en"
+src = "src"
+
+[build]
+build-dir = "../../target/dev-book"
+
+[output.html]
+git-repository-url = "https://github.com/andronyl/TOKSIM"

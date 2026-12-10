@@ -1,7 +1,7 @@
 # LOG
-    0     1  SITE UTILITIES  /  LOG
-    6    32  ALL
-   45    32  WARN+
-  106    32  ALARM
-  171    32  shift log entry
-  667    32  ADD ENTRY
+    0     4  SITE UTILITIES  /  LOG
+    8    41  ALL
+   51    41  WARN+
+  116    41  ALARM
+  183    41  shift log entry
+  681    41  ADD ENTRY

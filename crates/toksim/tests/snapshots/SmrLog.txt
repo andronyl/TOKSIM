@@ -1,8 +1,8 @@
 # LOG
-    0     1  SBR-1 REACTOR  /  LOG
-    6    32  ALL
-   45    32  WARN+
-  106    32  ALARM
-  171    32  shift log entry
-  667    32  ADD ENTRY
-    0    51  2031-01-14 06:00:00  INFO   SBR            SBR-1 at rated power in RUN, equilibrium xenon and samarium
+    0     4  SBR-1 REACTOR  /  LOG
+    8    41  ALL
+   51    41  WARN+
+  116    41  ALARM
+  183    41  shift log entry
+  681    41  ADD ENTRY
+    0    63  2031-01-14 06:00:00  INFO   SBR            SBR-1 at rated power in RUN, equilibrium xenon and samarium

@@ -1,30 +1,30 @@
 # PROCEDURES
-    0     1  LSC-1 TOKAMAK  /  PROCEDURES
-    0    34  NORMAL OPERATING PROCEDURES
-    6    54  NOP-01  Plant start-up from cold standby to magnets energised
-    6    75  NOP-02  Plasma pulse
-    6    96  NOP-03  Pulse termination and dwell
-    6   117  NOP-04  Shutdown to cold standby
-    6   138  NOP-05  Periodic surveillance tests
-    6   159  NOP-06  In-vessel maintenance outage
-    0   182  EMERGENCY OPERATING PROCEDURES
-    6   202  EOP-01  Loss of vacuum / air ingress
-    6   223  EOP-02  Loss of coolant accident (in-vessel or ex-vessel)
-    6   244  EOP-03  Loss of flow / loss of heat sink
-    6   265  EOP-04  Disruption, VDE and runaway electrons
-    6   286  EOP-05  Tritium release
-    6   307  EOP-06  Magnet quench, arc or cryostat vacuum loss
-    6   328  EOP-07  Cryogenic helium release / oxygen deficiency
-    6   349  EOP-08  Loss of off-site power / station blackout
-    6   370  EOP-09  Fire
-  703    30  NOP-01  Plant start-up from cold standby to magnets energised
-  703    50  Entry conditions: Plant in MODE 3, vacuum vessel below 1e-3 Pa, cryostat vacuum established.
-  703    73  1. Verify off-site power available and both essential bus trains energised (ELECTRICAL).
-  703    94  2. Verify both emergency diesels in STANDBY and station battery above 80 %.
-  703   115  3. Verify both detritiation trains operable (CONFINEMENT).
-  703   136  4. Verify first wall and divertor cooling: both pumps running, flow > 95 %, pressure at design.
-  703   157  5. Verify vacuum vessel pressure below 1e-3 Pa and cryostat pressure below 1e-2 Pa (VACUUM).
-  703   178  6. Verify TF temperature margin above 1.0 K and cryoplant capacity 100 % (MAGNETS & CRYO).
-  703   199  7. Energise the TF coils (TF ON). Confirm the event log reports TF coils at field.
-  703   220  8. Record start-up in the shift log.
-  703   245  Step sign-offs are recorded in the shift log.
+    0     4  LSC-1 TOKAMAK  /  PROCEDURES
+    0    40  NORMAL OPERATING PROCEDURES
+    8    63  NOP-01  Plant start-up from cold standby to magnets energised
+    8    90  NOP-02  Plasma pulse
+    8   117  NOP-03  Pulse termination and dwell
+    8   144  NOP-04  Shutdown to cold standby
+    8   171  NOP-05  Periodic surveillance tests
+    8   198  NOP-06  In-vessel maintenance outage
+    0   224  EMERGENCY OPERATING PROCEDURES
+    8   247  EOP-01  Loss of vacuum / air ingress
+    8   274  EOP-02  Loss of coolant accident (in-vessel or ex-vessel)
+    8   301  EOP-03  Loss of flow / loss of heat sink
+    8   328  EOP-04  Disruption, VDE and runaway electrons
+    8   355  EOP-05  Tritium release
+    8   382  EOP-06  Magnet quench, arc or cryostat vacuum loss
+    8   409  EOP-07  Cryogenic helium release / oxygen deficiency
+    8   436  EOP-08  Loss of off-site power / station blackout
+    8   463  EOP-09  Fire
+  703    36  NOP-01  Plant start-up from cold standby to magnets energised
+  703    56  Entry conditions: Plant in MODE 3, vacuum vessel below 1e-3 Pa, cryostat vacuum established.
+  703    79  1. Verify off-site power available and both essential bus trains energised (ELECTRICAL).
+  703   106  2. Verify both emergency diesels in STANDBY and station battery above 80 %.
+  703   133  3. Verify both detritiation trains operable (CONFINEMENT).
+  703   160  4. Verify first wall and divertor cooling: both pumps running, flow > 95 %, pressure at design.
+  703   187  5. Verify vacuum vessel pressure below 1e-3 Pa and cryostat pressure below 1e-2 Pa (VACUUM).
+  703   214  6. Verify TF temperature margin above 1.0 K and cryoplant capacity 100 % (MAGNETS & CRYO).
+  703   241  7. Energise the TF coils (TF ON). Confirm the event log reports TF coils at field.
+  703   268  8. Record start-up in the shift log.
+  703   299  Step sign-offs are recorded in the shift log.

@@ -1,61 +1,61 @@
 # SITE OVERVIEW
-    0     1  SITE  /  SITE OVERVIEW
-   90    32  NORMAL
-  226    32  site boundary dose 0.0000 mSv
-  479    32  154 kV GRID CONNECTED
-  650    32  50.00 Hz   site load 126 MW   SBR-1 56.7 MWe   import +69 MW
-  133    78  33 kV SITE BUS
- 1170    71  154 kV GRID
-  282   126  LSC-1 TOKAMAK
-  282   145  load 41 MWe
-  714   126  HCR-18 COLLIDER
-  714   145  load 29 MW
- 1146   126  SBR-1
- 1146   145  gen 56.7 MWe
-   84   206  LSC-1 TOKAMAK
-   85   225  mode   MODE 3 COLD STANDBY
-   85   242  phase  IDLE
-   85   259  Ip       0.00 MA
-   85   276  Pfus        0 MW
-   85   292  Q        0.00
-   85   309  Pnet     -166 MWe
-   85   326  vault    0.00 DAC
-   85   343  stack    0.0000 g
-   85   360  alarms unack 0
-  516   206  HCR-18 COLLIDER
-  517   225  mode   NO BEAM
-  517   242  energy  0.45 TeV
-  517   259  beams   0.00 /  0.00 e14
-  517   276  stored     0 MJ
-  517   292  lumi    0.00 e34
-  517   309  sectors damaged 0
-  517   326  tunnel O2  20.9 %
-  517   343  permit TRUE
-  517   360  alarms unack 0
-  948   206  SBR-1 (BWR)
-  949   225  reactor CRITICAL
-  949   242  APRM    100.0 %
-  949   259  gen      56.7 MWe
-  949   276  RPV     7.00 MPa +4.62 m
-  949   292  mode   RUN
-  949   309  ECCS   -
-  949   326  core damage  0.0 %
-  949   343  drywell 0.106 MPa
-  949   360  annunc lit 0  alert 0
-   84   598  RADIATION / SITE BOUNDARY
-   85   617  LSC off-site      0.00000 mSv
-   85   633  SMR boundary      0.00000 mSv
-   85   650  fence max  0.090 uSv/h
-   85   667  SMR INES estimate 0
-   85   684  HCR person dose   0.000 mSv
-   85   701  class NORMAL
-  516   598  SITE UTILITIES
-  517   617  cryo 4/4  131/66 kW
-  517   633  flywheel MG available
-  517   650  tritium MUF +0.00 g  air 0.0 DAC
-  517   667  cold water 18.7 C  amb 3.1 C
-  517   684  fires 0  floods 0.00 m
-  517   701  isotopes 0 GBq delivered
-  517   717  site alarms 0
-  948   598  CONTROL CENTRE STATIONS
-  949   617  single station (SHIFT SUPERVISOR)
+    0     4  SITE  /  SITE OVERVIEW
+   90    42  NORMAL
+  226    41  site boundary dose 0.0000 mSv
+  479    42  154 kV GRID CONNECTED
+  650    41  50.00 Hz   site load 126 MW   SBR-1 56.7 MWe   import +69 MW
+  141    89  33 kV SITE BUS
+ 1162    83  154 kV GRID
+  287   137  LSC-1 TOKAMAK
+  287   155  load 41 MWe
+  713   137  HCR-18 COLLIDER
+  713   155  load 29 MW
+ 1139   137  SBR-1
+ 1139   155  gen 56.7 MWe
+   93   216  LSC-1 TOKAMAK
+   94   235  mode   MODE 3 COLD STANDBY
+   94   252  phase  IDLE
+   94   269  Ip       0.00 MA
+   94   285  Pfus        0 MW
+   94   302  Q        0.00
+   94   319  Pnet     -166 MWe
+   94   336  vault    0.00 DAC
+   94   353  stack    0.0000 g
+   94   369  alarms unack 0
+  519   216  HCR-18 COLLIDER
+  520   235  mode   NO BEAM
+  520   252  energy  0.45 TeV
+  520   269  beams   0.00 /  0.00 e14
+  520   285  stored     0 MJ
+  520   302  lumi    0.00 e34
+  520   319  sectors damaged 0
+  520   336  tunnel O2  20.9 %
+  520   353  permit TRUE
+  520   369  alarms unack 0
+  945   216  SBR-1 (BWR)
+  946   235  reactor CRITICAL
+  946   252  APRM    100.0 %
+  946   269  gen      56.7 MWe
+  946   285  RPV     7.00 MPa +4.62 m
+  946   302  mode   RUN
+  946   319  ECCS   -
+  946   336  core damage  0.0 %
+  946   353  drywell 0.106 MPa
+  946   369  annunc lit 0  alert 0
+   93   602  RADIATION / SITE BOUNDARY
+   94   621  LSC off-site      0.00000 mSv
+   94   638  SMR boundary      0.00000 mSv
+   94   654  fence max  0.090 uSv/h
+   94   671  SMR INES estimate 0
+   94   688  HCR person dose   0.000 mSv
+   94   705  class NORMAL
+  519   602  SITE UTILITIES
+  520   621  cryo 4/4  131/66 kW
+  520   638  flywheel MG available
+  520   654  tritium MUF +0.00 g  air 0.0 DAC
+  520   671  cold water 18.7 C  amb 3.1 C
+  520   688  fires 0  floods 0.00 m
+  520   705  isotopes 0 GBq delivered
+  520   722  site alarms 0
+  945   602  CONTROL CENTRE STATIONS
+  946   621  single station (SHIFT SUPERVISOR)

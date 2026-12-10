@@ -6,25 +6,139 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: "1"
 
 jobs:
-  test:
-    name: tests, clippy and format
+  lint:
+    name: format, lints, docs, manual, sizes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: System libraries (audio, X11/Wayland, OpenGL)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev pkg-config
+      - name: System libraries
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev pkg-config
       - name: Toolchain (pinned in rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
-      - name: Format
-        run: cargo fmt --all -- --check
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: "Tests (release profile; the scenario tests run hours of plant time)"
-        run: cargo test --workspace --release
-      - name: Every user-visible string has a Japanese translation
-        run: cargo test -p toksim --release every_ui_string_has_a_japanese_translation
+      - run: cargo fmt --all -- --check
+      - name: Clippy (pedantic, warnings are errors)
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Rustdoc (every public core item documented, no broken links)
+        run: RUSTDOCFLAGS="-D warnings" cargo doc -p toksim-core --no-deps --locked
+      - name: No source file over 800 lines
+        run: tools/check_sizes.sh
+      - name: README.md and README.ja.md are generated from docs/manual/manual.md
+        run: python3 tools/manual.py --check
+
+  test:
+    name: tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev pkg-config
+      - name: Toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy on this platform
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Tests (release profile; scenario tests run hours of plant time)
+        run: cargo test --workspace --release --locked
+      - name: Translation coverage and WCAG contrast
+        run: cargo test -p toksim --release --locked -- every_ui_string_has_a_japanese_translation text_contrast_meets_wcag_aa
+
+  coverage:
+    name: coverage (80 % of lines)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev pkg-config
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - name: Coverage gate
+        run: cargo llvm-cov --workspace --locked --ignore-filename-regex '(app/|audio/|main\.rs|winservice\.rs)' --fail-under-lines 80 --lcov --output-path lcov.info
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lcov
+          path: lcov.info
+
+  supply-chain:
+    name: licences, advisories, sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - run: cargo audit --deny warnings
+
+  soak:
+    name: multiplayer soak (2 minutes; the hour runs nightly)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev pkg-config
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: TOKSIM_SOAK_SECS=120 cargo test --release --locked -p toksim --test soak -- --ignored --nocapture
+
+  bench:
+    name: benchmarks (no more than 10 % slower than the target branch)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev pkg-config
+      - run: rustup show active-toolchain || rustup toolchain install
+      - name: Baseline on the target branch
+        run: |
+          git checkout ${{ github.event.pull_request.base.sha }}
+          cargo bench --locked -- --save-baseline base --noplot || echo "no benchmarks on the base branch"
+          git checkout ${{ github.event.pull_request.head.sha }}
+      - run: cargo bench --locked -- --baseline base --noplot
+      - run: python3 tools/bench_gate.py --limit 0.10
+
+  book:
+    name: developer guide
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: mdbook
+      - run: mdbook build docs/dev
+
+  nix:
+    name: nix flake check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix flake check --print-build-logs
+
+  docker:
+    name: container image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t toksim:ci .
+      - name: The server starts, answers its health check and stops cleanly
+        run: |
+          docker run -d --name t -e TOKSIM_SERVER_SPEED=4 toksim:ci
+          for i in $(seq 60); do docker exec t toksim health 127.0.0.1:47032 && break; sleep 2; done
+          docker exec t toksim health 127.0.0.1:47032
+          docker stop -t 60 t
+          test "$(docker inspect -f '{{.State.ExitCode}}' t)" = 0

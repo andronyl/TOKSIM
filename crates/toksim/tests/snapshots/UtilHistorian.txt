@@ -1,61 +1,61 @@
 # HISTORIAN
-    0     1  SITE UTILITIES  /  HISTORIAN
-    0    32  window
-   56    32  10 min
-  112    32  1 h
-  147    32  8 h
-  182    32  session
-  234    32  240 samples, resolution 0.1 s
-    8   145  49.990
-    8   106  49.995
-    8    67  50.000
-   42   167  -0
-  146   167  100
-  253   167  200
-  359   167  300
-  466   167  400
-  573   167  500
-    4    53  freq  [Hz]
-   67    53  50.00
-   26   265  120
-   26   231  130
-   26   197  140
-   42   300  -0
-  146   300  100
-  253   300  200
-  359   300  300
-  466   300  400
-  573   300  500
-    4   186  p_load  [MW]
-   88   186  126.2
-   32   406  55
-   32   376  56
-   32   345  57
-   42   433  -0
-  146   433  100
-  253   433  200
-  359   433  300
-  466   433  400
-  573   433  500
-    4   319  p_smr  [MWe]
-   91   319  56.71
-  703    55  TREND GROUP (select up to 8 tags)
-  721    76  freq               [Hz]
-  721    96  p_load             [MW]
-  721   118  p_import           [MW]
-  721   138  p_smr              [MWe]
-  721   160  p_pulse            [MW]
-  721   180  p_unbuf            [MW]
-  721   202  fw_energy          [%]
-  721   222  cryo_cap           [kW]
-  721   244  cryo_dem           [kW]
-  721   264  dewar              [%]
-  721   286  muf                [g]
-  721   306  room_dac           [DAC]
-  721   328  cw_temp            [C]
-  721   348  ambient            [C]
-  721   370  gamma_max          [uSv/h]
-  721   390  wind_dir           [deg]
-  721   412  wind_speed         [m/s]
-  721   432  sns_power          [MW]
-  721   454  sns_mod_t          [K]
+    0     4  SITE UTILITIES  /  HISTORIAN
+    0    41  window
+   58    41  10 min
+  118    41  1 h
+  157    41  8 h
+  196    41  session
+  250    41  240 samples, resolution 0.1 s
+    8   157  49.990
+    8   118  49.995
+    8    79  50.000
+   42   179  -0
+  146   179  100
+  253   179  200
+  359   179  300
+  466   179  400
+  573   179  500
+    4    65  freq  [Hz]
+   67    65  50.00
+   26   277  120
+   26   243  130
+   26   209  140
+   42   312  -0
+  146   312  100
+  253   312  200
+  359   312  300
+  466   312  400
+  573   312  500
+    4   198  p_load  [MW]
+   88   198  126.2
+   32   418  55
+   32   388  56
+   32   357  57
+   42   445  -0
+  146   445  100
+  253   445  200
+  359   445  300
+  466   445  400
+  573   445  500
+    4   331  p_smr  [MWe]
+   91   331  56.71
+  703    67  TREND GROUP (select up to 8 tags)
+  723    90  freq               [Hz]
+  723   118  p_load             [MW]
+  723   144  p_import           [MW]
+  723   172  p_smr              [MWe]
+  723   198  p_pulse            [MW]
+  723   226  p_unbuf            [MW]
+  723   252  fw_energy          [%]
+  723   280  cryo_cap           [kW]
+  723   306  cryo_dem           [kW]
+  723   334  dewar              [%]
+  723   360  muf                [g]
+  723   388  room_dac           [DAC]
+  723   414  cw_temp            [C]
+  723   442  ambient            [C]
+  723   468  gamma_max          [uSv/h]
+  723   496  wind_dir           [deg]
+  723   522  wind_speed         [m/s]
+  723   550  sns_power          [MW]
+  723   576  sns_mod_t          [K]

@@ -1,23 +1,20 @@
 # ALARMS
-    0     1  HCR-18 COLLIDER  /  ALARMS
-    0    32  alarms raised in the last 10 min: 0
-  254    32  ACKNOWLEDGE ALL
-    0    55  ALARM SUMMARY
-    0    82  No alarms.
-  703    55  ALARM DETAIL (rationalisation)
-  703    77  ALARM DATABASE
-  709    98  HIGH  HCR-BLM-HI       beam losses above 50 % of the dump threshold
-  709   118  HIGH  HCR-BLM-THR      BLM thresholds raised above nominal
-  709   140  MED   HCR-BIS-MASK     beam interlock inputs masked
-  709   160  HIGH  HCR-PERMIT       beam permit FALSE
-  709   182  EMERG HCR-DUMP-FAIL    BEAM DUMP REQUEST NOT EXECUTED
-  709   202  HIGH  HCR-QUENCH       magnet quench in progress
-  709   224  EMERG HCR-SECTOR-DMG   sector damaged - magnets out of service
-  709   244  HIGH  HCR-CRYO         sector above 2.15 K - cryo conditions lost
-  709   266  EMERG HCR-ODH          oxygen deficiency in the tunnel
-  709   286  EMERG HCR-ACCESS       access violation: person in the beam zone
-  709   308  MED   HCR-ORBIT        orbit RMS above 100 um
-  709   328  LOW   HCR-FB-OFF       orbit or tune feedback off
-  709   350  HIGH  HCR-RF           RF off or tripped with beam
-  709   370  HIGH  HCR-LBDS         beam dump system not armed
-  709   392  MED   HCR-TDE          dump block temperature high
+    0     4  HCR-18 COLLIDER  /  ALARMS
+    0    42  alarms raised in the last 10 min: 0
+  256    41  ACKNOWLEDGE ALL
+    0    67  ALARM SUMMARY
+    0    97  No alarms.
+  703    67  ALARM DETAIL (rationalisation)
+  703    89  ALARM DATABASE
+  711   112  HIGH  HCR-BLM-HI       beam losses above 50 % of the dump threshold
+  711   140  HIGH  HCR-BLM-THR      BLM thresholds raised above nominal
+  711   166  MED   HCR-BIS-MASK     beam interlock inputs masked
+  711   194  HIGH  HCR-PERMIT       beam permit FALSE
+  711   220  EMERG HCR-DUMP-FAIL    BEAM DUMP REQUEST NOT EXECUTED
+  711   248  HIGH  HCR-QUENCH       magnet quench in progress
+  711   274  EMERG HCR-SECTOR-DMG   sector damaged - magnets out of service
+  711   302  HIGH  HCR-CRYO         sector above 2.15 K - cryo conditions lost
+  711   328  EMERG HCR-ODH          oxygen deficiency in the tunnel
+  711   356  EMERG HCR-ACCESS       access violation: person in the beam zone
+  711   382  MED   HCR-ORBIT        orbit RMS above 100 um
+  711   410  LOW   HCR-FB-OFF       orbit or tune feedback off

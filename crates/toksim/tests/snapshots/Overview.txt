@@ -1,77 +1,77 @@
 # PLANT OVERVIEW
-    0     1  LSC-1 TOKAMAK  /  PLANT OVERVIEW
-   19    47  ELECTRICAL
-   20    66  grid       CONNECTED
-   20    82  class IV   ON
-   20    99  class III  A ON  B ON
-   20   116  EDG A      STANDBY
-   20   133  EDG B      STANDBY
-   20   150  battery    100 %
-   20   166  load       166 MWe
-   19   243  MAGNETS & CRYO
-   20   262  TF DE-ENERGISED
-   20   278  B0         0.00 T
-   20   295  TF margin  2.00 K
-   20   312  CS flux    100 %
-   20   329  cryo load  15.0/48 kW
-   20   346  cryostat   1.0e-4 Pa
-   19   439  H&CD
-   20   458  NBI     0.0 MW STANDBY
-   20   474  ECRH    0.0 MW STANDBY
-   20   491  ICRH    0.0 MW STANDBY
-   20   508  gas 0.0 Pa m3/s  pel 0.0 Hz
-   20   525  seed 0.00 e20/s
-  357    92  TOKAMAK
-  364   450  IDLE
-  364   471  Ip     0.00 MA
-  364   492  Pfus      0 MW
-  364   513  Q      0.00
-  364   534  W         0 MJ
-  364   555  vessel 1.0e-6 Pa
-  834   274  FW
-  831   526  DIV
-  901    89  FIRST WALL / BLANKET
-  902   108  flow    100 %
-  902   124  press  4.00 MPa
-  902   141  FW T    100 C
-  902   158  T out   100 C
-  902   175  inv     100 %
-  902   192  no leak
-  901   341  DIVERTOR
-  902   360  q peak   0.0 MW/m2
-  902   376  T surf   120 C
-  902   393  DETACHED
-  902   410  flow     100 %
- 1181    89  POWER CONVERSION
- 1182   108  P th        0 MW
- 1182   124  turb  NOT INSTALLED
- 1182   141  gross     0.0 MWe
- 1182   158  recirc  165.6 MWe
- 1182   175  net    -165.6 MWe
- 1182   192  Q eng    0.00
-  355   621  CONFINEMENT
-  356   640  vault      0.00 DAC
-  356   656  bldg       0.00 DAC
-  356   673  O2 bldg    20.9 %
-  356   690  DS trains run 0 oper 2
-  356   707  stack    0.0000 g
-  356   724  dose     0.0000 mSv
-  663   621  TRITIUM PLANT
-  664   640  storage   3000.0 g
-  664   656  in-vessel   0.00 g
-  664   673  coolant    0.000 g
-  664   690  processing OK
-  929   621  FIRE PROTECTION
-  930   640  MAIN TRANSFORMER YARD  NORMAL
-  930   656  CABLE GALLERY TRAIN A  NORMAL
-  930   673  CABLE GALLERY TRAIN B  NORMAL
-  930   690  H&CD POWER SUPPLY HALL NORMAL
-  930   707  CRYOPLANT COMPRESSOR B NORMAL
-  930   724  TRITIUM BUILDING       NORMAL
-   19   656  PROTECTION & TECH SPECS
-   20   675  trip latched  no
-   20   691  bypasses      0
-   20   708  LCOs entered  0
-   20   725  LCOs overdue  0
-   20   742  work orders   0
-   20   759  DMS ARMED
+    0     4  LSC-1 TOKAMAK  /  PLANT OVERVIEW
+   19    53  ELECTRICAL
+   20    72  grid       CONNECTED
+   20    88  class IV   ON
+   20   105  class III  A ON  B ON
+   20   122  EDG A      STANDBY
+   20   139  EDG B      STANDBY
+   20   156  battery    100 %
+   20   172  load       166 MWe
+   19   249  MAGNETS & CRYO
+   20   268  TF DE-ENERGISED
+   20   284  B0         0.00 T
+   20   301  TF margin  2.00 K
+   20   318  CS flux    100 %
+   20   335  cryo load  15.0/48 kW
+   20   352  cryostat   1.0e-4 Pa
+   19   445  H&CD
+   20   464  NBI     0.0 MW STANDBY
+   20   480  ECRH    0.0 MW STANDBY
+   20   497  ICRH    0.0 MW STANDBY
+   20   514  gas 0.0 Pa m3/s  pel 0.0 Hz
+   20   531  seed 0.00 e20/s
+  357    98  TOKAMAK
+  364   456  IDLE
+  364   477  Ip     0.00 MA
+  364   498  Pfus      0 MW
+  364   519  Q      0.00
+  364   540  W         0 MJ
+  364   561  vessel 1.0e-6 Pa
+  834   280  FW
+  831   532  DIV
+  901    95  FIRST WALL / BLANKET
+  902   114  flow    100 %
+  902   130  press  4.00 MPa
+  902   147  FW T    100 C
+  902   164  T out   100 C
+  902   181  inv     100 %
+  902   198  no leak
+  901   347  DIVERTOR
+  902   366  q peak   0.0 MW/m2
+  902   382  T surf   120 C
+  902   399  DETACHED
+  902   416  flow     100 %
+ 1181    95  POWER CONVERSION
+ 1182   114  P th        0 MW
+ 1182   130  turb  NOT INSTALLED
+ 1182   147  gross     0.0 MWe
+ 1182   164  recirc  165.6 MWe
+ 1182   181  net    -165.6 MWe
+ 1182   198  Q eng    0.00
+  355   627  CONFINEMENT
+  356   646  vault      0.00 DAC
+  356   662  bldg       0.00 DAC
+  356   679  O2 bldg    20.9 %
+  356   696  DS trains run 0 oper 2
+  356   713  stack    0.0000 g
+  356   730  dose     0.0000 mSv
+  663   627  TRITIUM PLANT
+  664   646  storage   3000.0 g
+  664   662  in-vessel   0.00 g
+  664   679  coolant    0.000 g
+  664   696  processing OK
+  929   627  FIRE PROTECTION
+  930   646  MAIN TRANSFORMER YARD  NORMAL
+  930   662  CABLE GALLERY TRAIN A  NORMAL
+  930   679  CABLE GALLERY TRAIN B  NORMAL
+  930   696  H&CD POWER SUPPLY HALL NORMAL
+  930   713  CRYOPLANT COMPRESSOR B NORMAL
+  930   730  TRITIUM BUILDING       NORMAL
+   19   662  PROTECTION & TECH SPECS
+   20   681  trip latched  no
+   20   697  bypasses      0
+   20   714  LCOs entered  0
+   20   731  LCOs overdue  0
+   20   748  work orders   0
+   20   765  DMS ARMED

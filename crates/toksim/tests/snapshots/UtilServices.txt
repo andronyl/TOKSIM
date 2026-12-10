@@ -1,67 +1,67 @@
 # WATER / FIRE / FLOOD
-    0     1  SITE UTILITIES  /  WATER / FIRE / FLOOD
-    0    32  ambient 3.1 C  RH 78 %  wet bulb 1.1 C  rain 0 mm/h
-    0    55  COOLING TOWERS
-    0    76  CT-1
-   63    76  FANS ON
-  138    75  STOP
-    0    96  CT-2
-   63    96  FANS ON
-  138    96  STOP
-    0   118  CT-3
-   63   118  FANS ON
-  138   117  STOP
-    0   138  CT-4
-   60   138  FANS OFF
-  138   138  START
-    2   162  Cold water
-  373   162  18.72 C
-    2   186  Heat load / capacity
-  373   186  83.47 %
-    2   212  Basin level
-  373   212  80.07 %
-    0   236  WATER TREATMENT
-    0   256  Conductivity
-  140   256  900
-  150   256  uS/cm
-    0   276  Legionella
-  140   276  50
-  150   276  CFU/L
-    0   296  SBR-1 condenser
-  140   296  100
-  150   296  %
-   18   317  make-up
-   90   317  biocide dosing
-  469    55  FIRE PROTECTION
-  469    75  Fire main
-  645    75  9.0
-  655    76  bar
-  469    95  Fire water tank
-  645    95  100
-  655    96  %
-  469   115  Electric fire pump
-  645   115  standby
-  469   135  Diesel fire pump
-  645   135  standby
-  469   155  Site fire brigade
-  645   155  at station
-  475   176  TURN OUT FIRE BRIGADE
-  937    55  LOW AREAS / FLOODING
-  937    76  HCR-18 shaft PX-4 sump
- 1101    76  0.00 m
- 1165    75  pumps
- 1227    75  barrier
-  937    97  SBR-1 auxiliary building basement
- 1101    96  0.00 m
- 1165    96  pumps
- 1227    96  barrier
-  937   118  cryoplant hall floor
+    0     4  SITE UTILITIES  /  WATER / FIRE / FLOOD
+    0    41  ambient 3.1 C  RH 78 %  wet bulb 1.1 C  rain 0 mm/h
+    0    67  COOLING TOWERS
+    0    90  CT-1
+   51    90  FANS ON
+  128    90  STOP
+    0   118  CT-2
+   51   118  FANS ON
+  128   117  STOP
+    0   144  CT-3
+   51   144  FANS ON
+  128   144  STOP
+    0   172  CT-4
+   47   172  FANS OFF
+  128   171  START
+    2   198  Cold water
+  373   198  18.72 C
+    2   222  Heat load / capacity
+  373   222  83.47 %
+    2   248  Basin level
+  373   248  80.07 %
+    0   272  WATER TREATMENT
+    0   295  Conductivity
+  124   295  900
+  134   296  uS/cm
+    0   321  Legionella
+  124   321  50
+  134   322  CFU/L
+    0   347  SBR-1 condenser
+  124   347  100
+  134   348  %
+   20   374  make-up
+   94   374  biocide dosing
+  469    67  FIRE PROTECTION
+  469    90  Fire main
+  645    90  9.0
+  655    90  bar
+  469   116  Fire water tank
+  645   116  100
+  655   116  %
+  469   142  Electric fire pump
+  645   142  standby
+  469   168  Diesel fire pump
+  645   168  standby
+  469   194  Site fire brigade
+  645   194  at station
+  477   221  TURN OUT FIRE BRIGADE
+  937    67  LOW AREAS / FLOODING
+  937    91  HCR-18 shaft PX-4 sump
+ 1101    90  0.00 m
+ 1167    90  pumps
+ 1231    90  barrier
+  937   118  SBR-1 auxiliary building basement
  1101   118  0.00 m
- 1165   117  pumps
- 1227   117  barrier
-  937   139  waste store lower bay
- 1101   138  0.00 m
- 1165   138  pumps
- 1227   138  barrier
-  937   161  ELECTRICAL LOAD
-  937   179  services feeder 6.2 MW
+ 1167   117  pumps
+ 1231   117  barrier
+  937   145  cryoplant hall floor
+ 1101   144  0.00 m
+ 1167   144  pumps
+ 1231   144  barrier
+  937   172  waste store lower bay
+ 1101   172  0.00 m
+ 1167   171  pumps
+ 1231   171  barrier
+  937   197  ELECTRICAL LOAD
+  937   215  services feeder 6.2 MW

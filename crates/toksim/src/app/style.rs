@@ -14,6 +14,22 @@ pub enum Theme {
 static CVD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Colour-blind-safe alarm and trend colours (Okabe-Ito).
+static COMPACT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Compact controls: 18 px instead of the 24 px WCAG 2.5.8 minimum target size.
+/// Takes effect at the next [`apply`].
+pub fn set_compact(on: bool) {
+    COMPACT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether compact controls are on.
+pub fn compact() -> bool {
+    COMPACT.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Minimum height of a control [points]: 24 meets WCAG 2.2 AA target size.
+pub const TARGET_SIZE: f32 = 24.0;
+
 pub fn set_cvd(on: bool) {
     CVD.store(on, std::sync::atomic::Ordering::Relaxed);
 }
@@ -190,6 +206,12 @@ fn pal_base(t: Theme) -> Pal {
 }
 
 pub fn apply(ctx: &egui::Context, t: Theme) {
+    apply_with(ctx, t, compact());
+}
+
+/// Apply a theme with an explicit control size (tests use this to leave the
+/// process-wide setting alone).
+pub fn apply_with(ctx: &egui::Context, t: Theme, compact: bool) {
     let p = pal(t);
     let mut v = if t == Theme::Day { Visuals::light() } else { Visuals::dark() };
     if t == Theme::Contrast {
@@ -234,8 +256,15 @@ pub fn apply(ctx: &egui::Context, t: Theme) {
     ]
     .into();
     s.spacing.item_spacing = egui::vec2(6.0, 3.0);
-    s.spacing.button_padding = egui::vec2(6.0, 2.0);
-    s.spacing.interact_size.y = 18.0;
+    if compact {
+        s.spacing.button_padding = egui::vec2(6.0, 2.0);
+        s.spacing.interact_size.y = 18.0;
+    } else {
+        // WCAG 2.5.8 target size: every control at least 24 x 24
+        s.spacing.button_padding = egui::vec2(8.0, 5.0);
+        s.spacing.interact_size = egui::vec2(TARGET_SIZE, TARGET_SIZE);
+        s.spacing.icon_width = 16.0;
+    }
     ctx.set_global_style(s);
 }
 
@@ -249,6 +278,17 @@ pub fn prop(sz: f32) -> FontId {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn controls_meet_the_wcag_target_size_unless_compact() {
+        let ctx = egui::Context::default();
+        apply_with(&ctx, Theme::Day, false);
+        let sp = ctx.global_style().spacing.clone();
+        assert!(sp.interact_size.y >= TARGET_SIZE && sp.interact_size.x >= TARGET_SIZE);
+        apply_with(&ctx, Theme::Day, true);
+        assert!(ctx.global_style().spacing.interact_size.y < TARGET_SIZE);
+    }
+
     use super::*;
 
     /// WCAG 2.2 AA: text on alarm colours and body text on the backgrounds

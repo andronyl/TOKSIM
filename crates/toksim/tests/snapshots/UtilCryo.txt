@@ -1,82 +1,82 @@
 # CRYOPLANT
-    0     1  SITE UTILITIES  /  CRYOPLANT
-   25    32  CAPACITY 131 kW
-  181    32  DEMAND 66 kW
-  336    32  BALANCED
-  452    32  HALL O2 20.9 %
-  189    66  COMPRESSOR STATION
-  232   134  CC-1
-  231   152  85 C
-  354   134  CC-2
-  354   152  85 C
-  477   134  CC-3
-  476   152  85 C
-  599   134  CC-4
-  598   152  85 C
-  816   132  PURIFIER
-  817   149  bed 1    20 % ON
-  817   164  bed 2     0 %
- 1061   121  COLD BOX
- 1062   138  impurity    5 %
- 1062   153  on line
- 1062   169  cooling  100 %
-  216   376  LSC TF / PF COILS (4.5 K)
-  217   393  demand   18.2 kW
-  217   409  alloc    48.1 kW
-  217   425  TF conductor  4.50 K
-  217   440  TF DE-ENERGISED
-  772   376  HCR-18 SECTORS (1.9 K)
-  773   393  demand   48.0 kW
-  773   409  alloc    77.9 kW
-  773   425  warmest sector  1.90 K
-  572   376  DEWAR
-  573   393  15082 L
-  573   409  support ON
-  573   425  draw  0.0 kW
-    0   525  COMPRESSORS
-    0   545  CC-1
-   46   545  RUNNING
-   98   546  12000 h
-  155   545  START
-  208   545  STOP
-    0   566  CC-2
-   46   566  RUNNING
-   98   567  15100 h
-  155   566  START
-  208   566  STOP
-    0   587  CC-3
-   46   587  RUNNING
-   98   588  18200 h
-  155   587  START
-  208   587  STOP
-    0   608  CC-4
-   46   608  RUNNING
-   98   609  21300 h
-  155   608  START
-  208   608  STOP
-  703   525  ALLOCATION AND INVENTORY
-  703   545  protect:
-  760   545  BALANCED
-  840   545  PROTECT HCR-18
-  956   545  PROTECT LSC
-  721   566  dewar support
-  815   566  SWITCH PURIFIER
-  930   566  REGENERATE COLD BOX
- 1086   566  ORDER HELIUM (1500 kg)
-  703   587  Magnet circuits
-  852   587  6000
-  862   587  kg
-  703   607  Gas storage
-  852   607  2500
-  862   607  kg
-  703   627  Leak rate
-  852   627  0.4
-  862   627  kg/h
-  703   647  Deliveries pending
-  852   647  0
-  703   667  Helium bought
-  852   667  0
-  862   667  kg
-  703   687  Electrical load
-  852   687  35.5
-  862   687  MW
+    0     4  SITE UTILITIES  /  CRYOPLANT
+   25    42  CAPACITY 131 kW
+  181    42  DEMAND 66 kW
+  336    42  BALANCED
+  452    42  HALL O2 20.9 %
+  196    78  COMPRESSOR STATION
+  239   145  CC-1
+  238   162  85 C
+  359   145  CC-2
+  359   162  85 C
+  480   145  CC-3
+  479   162  85 C
+  600   145  CC-4
+  600   162  85 C
+  815   143  PURIFIER
+  816   159  bed 1    20 % ON
+  816   175  bed 2     0 %
+ 1056   132  COLD BOX
+ 1057   148  impurity    5 %
+ 1057   164  on line
+ 1057   179  cooling  100 %
+  223   384  LSC TF / PF COILS (4.5 K)
+  224   401  demand   18.2 kW
+  224   416  alloc    48.1 kW
+  224   431  TF conductor  4.50 K
+  224   447  TF DE-ENERGISED
+  771   384  HCR-18 SECTORS (1.9 K)
+  772   401  demand   48.0 kW
+  772   416  alloc    77.9 kW
+  772   431  warmest sector  1.90 K
+  573   384  DEWAR
+  574   401  15082 L
+  574   416  support ON
+  574   431  draw  0.0 kW
+    0   530  COMPRESSORS
+    0   554  CC-1
+   34   554  RUNNING
+   86   554  12000 h
+  144   553  START
+  202   553  STOP
+    0   581  CC-2
+   34   581  RUNNING
+   86   581  15100 h
+  144   580  START
+  202   580  STOP
+    0   608  CC-3
+   34   608  RUNNING
+   86   608  18200 h
+  144   607  START
+  202   607  STOP
+    0   635  CC-4
+   34   635  RUNNING
+   86   635  21300 h
+  144   634  START
+  202   634  STOP
+  703   530  ALLOCATION AND INVENTORY
+  703   553  protect:
+  762   553  BALANCED
+  846   553  PROTECT HCR-18
+  966   553  PROTECT LSC
+  723   580  dewar support
+  819   580  SWITCH PURIFIER
+  938   580  REGENERATE COLD BOX
+ 1098   580  ORDER HELIUM (1500 kg)
+  703   607  Magnet circuits
+  840   607  6000
+  850   608  kg
+  703   633  Gas storage
+  840   633  2500
+  850   634  kg
+  703   659  Leak rate
+  840   659  0.4
+  850   660  kg/h
+  703   685  Deliveries pending
+  840   685  0
+  703   711  Helium bought
+  840   711  0
+  850   712  kg
+  703   737  Electrical load
+  840   737  35.5
+  850   738  MW

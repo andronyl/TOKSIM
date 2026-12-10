@@ -363,7 +363,7 @@ impl Engine {
     fn write_archive(&self, cp: &PulseRecord) -> std::io::Result<String> {
         let d = archive::data_dir().join("pulses");
         std::fs::create_dir_all(&d)?;
-        let ts = chrono::Local::now().format("%Y%m%dT%H%M%S");
+        let ts = jiff::Zoned::now().strftime("%Y%m%dT%H%M%S");
         let stem = d.join(format!("pulse_{:05}_{ts}", cp.pulse));
         let mut f = std::fs::File::create(stem.with_extension("json"))?;
         let js = serde_json::to_string_pretty(cp).map_err(std::io::Error::other)?;

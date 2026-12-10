@@ -6,31 +6,137 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
+
+env:
+  CARGO_INCREMENTAL: "0"
 
 jobs:
-  bundles:
-    name: Linux and Windows bundles
+  linux-windows:
+    name: Linux (tar.gz, AppImage) and Windows (zip) bundles, SBOM
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Toolchains (zig for an old-glibc Linux build, mingw for Windows)
         run: |
           sudo apt-get update
-          sudo apt-get install -y libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev pkg-config mingw-w64 zip
+          sudo apt-get install -y libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libgl1-mesa-dev pkg-config mingw-w64 zip osslsigncode minisign
           pip install ziglang
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-pc-windows-gnu
+      - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
-      - run: cargo install cargo-zigbuild --locked
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild,cargo-cyclonedx
       - name: Tests
-        run: cargo test --workspace --release
-      - name: Build the bundles (Piper, both voices, the Japanese font, MANUAL.md and MANUAL.ja.md)
+        run: cargo test --workspace --release --locked
+      - name: Build, sign (when keys are configured) and checksum
+        env:
+          WINDOWS_SIGN_PFX: ${{ secrets.WINDOWS_SIGN_PFX }}
+          WINDOWS_SIGN_PASSWORD: ${{ secrets.WINDOWS_SIGN_PASSWORD }}
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
         run: packaging/make-release.sh
-      - name: Attach to the release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundles-linux-windows
+          path: |
+            dist/toksim-*
+            target/release-stage/toksim-*-windows-x86_64/**
+
+  msi:
+    name: Windows installer (MSI)
+    needs: linux-windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bundles-linux-windows
+      - name: WiX
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Build the MSI from the staged Windows bundle
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          wix build packaging/windows/toksim.wxs -arch x64 -d Version=$V -d Stage=target/release-stage/toksim-$V-windows-x86_64 -o dist/toksim-$V-windows-x86_64.msi
+      - name: Sign (when configured)
+        shell: bash
+        env:
+          WINDOWS_SIGN_PFX: ${{ secrets.WINDOWS_SIGN_PFX }}
+          WINDOWS_SIGN_PASSWORD: ${{ secrets.WINDOWS_SIGN_PASSWORD }}
+        run: packaging/sign.sh windows dist/toksim-*.msi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-msi
+          path: dist/toksim-*.msi
+
+  macos:
+    name: macOS bundle
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        env:
+          RUSTFLAGS: --remap-path-prefix=${{ github.workspace }}=/toksim
+        run: cargo build --release --locked -p toksim
+      - name: Sign (when configured)
+        env:
+          APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
+        run: packaging/sign.sh macos target/release/toksim
+      - name: Bundle
+        run: |
+          V="${GITHUB_REF_NAME#v}"; N="toksim-$V-macos-$(uname -m)"
+          mkdir -p "stage/$N/voices" "stage/$N/fonts" "stage/$N/licenses" dist
+          cp target/release/toksim "stage/$N/"
+          cp README.md "stage/$N/MANUAL.md"; cp README.ja.md "stage/$N/MANUAL.ja.md"
+          cp packaging/CREDITS.txt packaging/licenses/* "stage/$N/licenses/"
+          cp crates/toksim/assets/fonts/NotoSansJP-Regular.otf "stage/$N/fonts/"
+          P=$([ "$(uname -m)" = arm64 ] && echo aarch64 || echo x64)
+          curl -sSL --fail -o piper.tar.gz "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_macos_$P.tar.gz"
+          tar -xzf piper.tar.gz -C "stage/$N"
+          for v in northern_english_male cori; do
+            u="https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_GB/$v/medium/en_GB-$v-medium"
+            curl -sSL --fail -o "stage/$N/voices/en_GB-$v-medium.onnx" "$u.onnx"
+            curl -sSL --fail -o "stage/$N/voices/en_GB-$v-medium.onnx.json" "$u.onnx.json"
+          done
+          tar -C stage -czf "dist/$N.tar.gz" "$N"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-macos
+          path: dist/toksim-*.tar.gz
+
+  publish:
+    name: Checksums, provenance and the GitHub release
+    needs: [linux-windows, msi, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - id: ver
+        run: echo "v=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - name: Collect and checksum everything
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          mkdir -p out
+          find artifacts -path '*release-stage*' -prune -o -type f -name "toksim-$V-*" -print | grep -v -e SHA256SUMS -e minisig | xargs -I{} cp {} out/
+          (cd out && ls | LC_ALL=C sort | xargs sha256sum > "toksim-$V-SHA256SUMS.txt")
+          sudo apt-get install -y minisign || true
+          packaging/sign.sh checksums "out/toksim-$V-SHA256SUMS.txt"
+          ls -la out
+      - name: Build provenance (SLSA, signed by GitHub)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: out/toksim-*
+      - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            dist/toksim-*-linux-x86_64.tar.gz
-            dist/toksim-*-windows-x86_64.zip
-            dist/toksim-*-SHA256SUMS.txt
+          body_path: docs/release-notes/${{ steps.ver.outputs.v }}.md
+          files: out/*

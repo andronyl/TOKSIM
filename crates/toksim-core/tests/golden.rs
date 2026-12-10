@@ -57,6 +57,10 @@ fn trace(id: &str) -> String {
 
 #[test]
 fn scenarios_match_their_golden_traces() {
+    if !cfg!(target_os = "linux") {
+        eprintln!("golden traces are compared on Linux only (platform maths libraries differ in the last bits)");
+        return;
+    }
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");
     let update = std::env::var_os("UPDATE_GOLDEN").is_some();
     let mut failed = Vec::new();

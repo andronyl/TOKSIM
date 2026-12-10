@@ -1,69 +1,69 @@
 # BEAMS / IRRADIATION
-    0     1  SRR-1 RESEARCH REACTOR  /  BEAMS / IRRADIATION
-    0    34  BEAM PORTS
-    0    55  port
-   46    55  instrument
-  184    55  area
-  311    55  shutter
-  387    55  flux [n/cm2 s]
-  456    55  runs
-    0    76  BP-1
-   46    75  neutron radiography
-  202    75  searched and clear
-  327    76  CLOSED
-  387    76  0.00e0
-  456    75  0
-  508    75  OPEN
-    0    96  BP-2
-   46    96  small-angle scattering
-  202    96  searched and clear
-  327    96  CLOSED
-  387    96  0.00e0
-  456    96  0
-  508    96  OPEN
-    0   118  BP-3
-   46   117  prompt gamma analysis
-  202   117  searched and clear
-  327   118  CLOSED
-  387   118  0.00e0
-  456   117  0
-  508   117  OPEN
-    0   138  BP-4
-   46   138  powder diffraction
-  202   138  searched and clear
-  327   138  CLOSED
-  387   138  0.00e0
-  456   138  0
-  508   138  OPEN
-    0   167  IRRADIATION POSITIONS
-    0   187  target to load
-   89   187  I-131
-    0   209  position
-  125   209  relative flux
-  186   209  content
-  232   209  activity [GBq]
-  300   209  in since
-    0   230  CT central thimble
-  125   229  1.00
-  186   229  empty
-  232   230  0.0
-  352   229  LOAD
-    0   250  RSR-A rotary rack
-  125   250  0.35
-  186   250  empty
-  232   250  0.0
-  352   250  LOAD
-    0   272  RSR-B rotary rack
-  125   271  0.35
-  186   271  empty
-  232   272  0.0
-  352   271  LOAD
-    0   292  PTS rabbit
-  125   292  0.60
-  186   292  empty
-  232   292  0.0
-  352   292  LOAD
-    0   311  activation analysis samples counted: 0
-    0   328  Unloaded isotope targets go to the isotope laboratory (SITE UTILITIES / ISOTOPES) for processing and dispatch.
-    0   345  open the isotope laboratory
-    0   372  PULSE LOG
+    0     4  SRR-1 RESEARCH REACTOR  /  BEAMS / IRRADIATION
+    0    40  BEAM PORTS
+    0    64  port
+   34    64  instrument
+  172    64  area
+  301    64  shutter
+  377    64  flux [n/cm2 s]
+  446    64  runs
+    0    90  BP-1
+   34    90  neutron radiography
+  192    90  searched and clear
+  316    90  CLOSED
+  377    90  0.00e0
+  446    90  0
+  484    90  OPEN
+    0   118  BP-2
+   34   117  small-angle scattering
+  192   117  searched and clear
+  316   118  CLOSED
+  377   118  0.00e0
+  446   117  0
+  484   117  OPEN
+    0   144  BP-3
+   34   144  prompt gamma analysis
+  192   144  searched and clear
+  316   144  CLOSED
+  377   144  0.00e0
+  446   144  0
+  484   144  OPEN
+    0   172  BP-4
+   34   171  powder diffraction
+  192   171  searched and clear
+  316   172  CLOSED
+  377   172  0.00e0
+  446   171  0
+  484   171  OPEN
+    0   203  IRRADIATION POSITIONS
+    0   226  target to load
+   91   227  I-131
+    0   256  position
+  125   256  relative flux
+  186   256  content
+  229   256  activity [GBq]
+  297   256  in since
+    0   282  CT central thimble
+  125   282  1.00
+  186   282  empty
+  229   282  0.0
+  345   282  LOAD
+    0   310  RSR-A rotary rack
+  125   309  0.35
+  186   309  empty
+  229   310  0.0
+  345   309  LOAD
+    0   336  RSR-B rotary rack
+  125   336  0.35
+  186   336  empty
+  229   336  0.0
+  345   336  LOAD
+    0   364  PTS rabbit
+  125   363  0.60
+  186   363  empty
+  229   364  0.0
+  345   363  LOAD
+    0   385  activation analysis samples counted: 0
+    0   402  Unloaded isotope targets go to the isotope laboratory (SITE UTILITIES / ISOTOPES) for processing and dispatch.
+    0   419  open the isotope laboratory
+    0   446  PULSE LOG

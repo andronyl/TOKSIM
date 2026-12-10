@@ -66,7 +66,7 @@ pub fn load_or_new(cfg: Config, fresh: bool) -> (Engine, String) {
     }
     if fresh && path.exists() {
         // --fresh replaces the saved plant at the next save: keep it as a backup
-        let stamp = chrono::Local::now().format("%Y%m%dT%H%M%S");
+        let stamp = jiff::Zoned::now().strftime("%Y%m%dT%H%M%S");
         let bak = path.with_extension(format!("{stamp}.bak"));
         let _ = std::fs::copy(&path, &bak);
         let _ = std::fs::remove_file(hist_path(&cfg));
@@ -112,7 +112,7 @@ pub fn save(e: &Engine) -> Result<PathBuf, String> {
 pub fn reset(e: &Engine) -> Engine {
     let path = plant_path(&e.cfg);
     if path.exists() {
-        let stamp = chrono::Local::now().format("%Y%m%dT%H%M%S");
+        let stamp = jiff::Zoned::now().strftime("%Y%m%dT%H%M%S");
         let _ = std::fs::copy(&path, path.with_extension(format!("{stamp}.bak")));
     }
     let _ = std::fs::remove_file(hist_path(&e.cfg));
@@ -213,7 +213,7 @@ pub fn load_site(cfg: Config, fresh: bool) -> (Site, String) {
             }
         }
     } else if fresh && path.exists() {
-        let stamp = chrono::Local::now().format("%Y%m%dT%H%M%S");
+        let stamp = jiff::Zoned::now().strftime("%Y%m%dT%H%M%S");
         let _ = std::fs::copy(&path, path.with_extension(format!("{stamp}.bak")));
     }
     (Site::new(tok, seed()), msg)
@@ -246,7 +246,7 @@ pub enum Facility {
 /// IC-0 for one facility (or the whole site), keeping backups.
 pub fn reset_site(s: &mut Site, which: Facility) {
     let _ = save_site(s);
-    let stamp = chrono::Local::now().format("%Y%m%dT%H%M%S");
+    let stamp = jiff::Zoned::now().strftime("%Y%m%dT%H%M%S");
     let sp = site_path();
     if sp.exists() && which != Facility::Tokamak {
         let _ = std::fs::copy(&sp, sp.with_extension(format!("{stamp}.bak")));

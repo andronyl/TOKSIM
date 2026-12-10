@@ -1,30 +1,30 @@
 # ELECTRICAL / RPS
-    0     1  SBR-1 REACTOR  /  ELECTRICAL / RPS
-    0    34  UNIT ELECTRICAL
-   18    54  154 kV off-site power
-   18    76  6.9 kV normal buses
-   18    96  division I emergency bus
-  143    96  EDG-A STANDBY
-  241    96  start
-  285    96  stop
-   18   118  division II emergency bus
-  146   118  EDG-B STANDBY
-  244   117  start
-  288   117  stop
-    0   138  125 V DC available   battery 100 %
-  247   138  DC load shed (8 h)
-  703    34  REACTOR PROTECTION
-  703    52  first out: -
-  721    70  APRM high
-  721    92  IRM high-high
-  721   112  reactor pressure high
-  721   134  level low L3
-  721   154  MSIV closure
-  721   176  turbine stop valve
-  721   196  drywell pressure high
-  721   218  SDV high
-  721   238  OPRM
-  721   260  manual / mode switch
-  709   280  bypass msiv_lo_p
-  822   280  bypass msiv_vacuum
-  955   280  bypass sdv_hi
+    0     4  SBR-1 REACTOR  /  ELECTRICAL / RPS
+    0    40  UNIT ELECTRICAL
+   18    64  154 kV off-site power
+   18    90  6.9 kV normal buses
+   18   118  division I emergency bus
+  143   118  EDG-A STANDBY
+  243   117  start
+  291   117  stop
+   18   144  division II emergency bus
+  146   144  EDG-B STANDBY
+  246   144  start
+  294   144  stop
+    0   172  125 V DC available   battery 100 %
+  249   171  DC load shed (8 h)
+  703    40  REACTOR PROTECTION
+  703    58  first out: -
+  721    80  APRM high
+  721   106  IRM high-high
+  721   134  reactor pressure high
+  721   160  level low L3
+  721   188  MSIV closure
+  721   214  turbine stop valve
+  721   242  drywell pressure high
+  721   268  SDV high
+  721   296  OPRM
+  721   322  manual / mode switch
+  711   349  bypass msiv_lo_p
+  828   349  bypass msiv_vacuum
+  965   349  bypass sdv_hi

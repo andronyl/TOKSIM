@@ -481,7 +481,7 @@ pub fn historian(ui: &mut Ui, e: &Engine, st: &mut St) {
         if ui.button(t!("export session CSV")).clicked() {
             let dir = toksim_core::engine::archive::data_dir().join("exports");
             let _ = std::fs::create_dir_all(&dir);
-            let path = dir.join(format!("historian_{}.csv", chrono::Local::now().format("%Y%m%dT%H%M%S")));
+            let path = dir.join(format!("historian_{}.csv", jiff::Zoned::now().strftime("%Y%m%dT%H%M%S")));
             match e.export_csv(&path, None) {
                 Ok(()) => st.msg(format!("historian exported to {}", path.display()), false),
                 Err(err) => st.msg(format!("export failed: {err}"), true),
@@ -540,6 +540,11 @@ pub fn settings(ui: &mut Ui, e: &Engine, st: &mut St) {
     if ui.checkbox(&mut cvd, t!("colour-blind-safe alarm and trend colours (Okabe-Ito)")).changed() {
         style::set_cvd(cvd);
         st.pal = style::pal(st.theme);
+    }
+    let mut compact = style::compact();
+    if ui.checkbox(&mut compact, t!("compact controls (smaller than the accessible minimum)")).changed() {
+        style::set_compact(compact);
+        style::apply(ui.ctx(), st.theme);
     }
     ui.checkbox(&mut st.pc_prompts, t!("point-and-call (指差呼称) prompts before critical operations"));
     let miss = crate::i18n::missing();

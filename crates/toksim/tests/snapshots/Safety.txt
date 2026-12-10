@@ -1,128 +1,128 @@
 # CONFINEMENT
-    0     1  LSC-1 TOKAMAK  /  CONFINEMENT
- 1373     2  ALL
- 1338     2  1 h
- 1283     2  30 min
- 1227     2  10 min
- 1178     2  5 min
- 1129     2  2 min
- 1081     2  1 min
- 1069     4  TREND WINDOW
-    0    34  BUILDING ZONES
-    0    54  Zone
-  126    54  Tritium DAC
-  195    54  dP Pa
-  245    54  O2 %
-  295    54  Dose uSv/h
-    0    75  TOKAMAK VAULT
-  126    76  0.00
-  195    76  -100
-  245    76  20.9
-  295    76  0.100
-  380    76  NORMAL
-    0    96  TOKAMAK BUILDING
-  126    96  0.00
-  195    96  -100
-  245    96  20.9
-  295    96  0.100
-  380    96  NORMAL
-    0   117  TRITIUM BUILDING
+    0     4  LSC-1 TOKAMAK  /  CONFINEMENT
+ 1371     5  ALL
+ 1332     5  1 h
+ 1273     5  30 min
+ 1213     5  10 min
+ 1160     5  5 min
+ 1107     5  2 min
+ 1055     5  1 min
+ 1041     6  TREND WINDOW
+    0    40  BUILDING ZONES
+    0    64  Zone
+  126    64  Tritium DAC
+  195    64  dP Pa
+  233    64  O2 %
+  270    64  Dose uSv/h
+    0    90  TOKAMAK VAULT
+  126    90  0.00
+  195    90  -100
+  233    90  20.9
+  270    90  0.100
+  355    90  NORMAL
+    0   117  TOKAMAK BUILDING
   126   118  0.00
   195   118  -100
-  245   118  20.9
-  295   118  0.300
-  380   118  NORMAL
-    0   140  DETRITIATION AND VENTILATION
-   35   160  DS-A STANDBY
-  191   160  DS-B STANDBY
-   29   182  NORMAL VENTILATION RUNNING
-  242   181  RESTORE NORMAL VENTILATION
-    0   202  Stack release rate
-  271   202  0.00e0
-  281   202  g/s
-    0   222  Cumulative stack release
-  271   222  0.0000
-  281   222  g
-    0   242  Off-site dose estimate
-  271   242  0.0000
-  281   242  mSv
-    0   262  Helium released
-  271   262  0
-  281   262  kg
-    0   282  Decay heat
-  271   282  0.00
-  281   282  MW
-    0   302  TRITIUM INVENTORY
-    0   322  Storage
-  271   322  3000.0
-  281   322  g
-    0   342  In-vessel
-  271   342  0.000
-  281   342  g
-    0   362  Vessel atmosphere
-  271   362  0.0000
-  281   362  g
-    0   382  Coolant (HTO)
-  271   382  0.0000
-  281   382  g
-    0   402  Processing
-  271   402  0.000
-  281   402  g
-    0   422  Blanket
-  271   422  0.0000
-  281   422  g
-    0   442  Burn / feed / breed
-  271   442  0.00 / 0.00 / 0.00
-  281   442  mg/s
-  703    34  FIRE PROTECTION
-  703    54  MAIN TRANSFORMER YARD
-  949    54  NORMAL
- 1025    54  suppression ready
-  703    75  CABLE GALLERY TRAIN A
-  949    76  NORMAL
- 1025    75  suppression ready
-  703    96  CABLE GALLERY TRAIN B
-  949    96  NORMAL
- 1025    96  suppression ready
-  703   117  H&CD POWER SUPPLY HALL
+  233   118  20.9
+  270   118  0.100
+  355   118  NORMAL
+    0   144  TRITIUM BUILDING
+  126   144  0.00
+  195   144  -100
+  233   144  20.9
+  270   144  0.300
+  355   144  NORMAL
+    0   170  DETRITIATION AND VENTILATION
+   35   194  DS-A STANDBY
+  191   194  DS-B STANDBY
+   29   220  NORMAL VENTILATION RUNNING
+  244   220  RESTORE NORMAL VENTILATION
+    0   247  Stack release rate
+  271   247  0.00e0
+  281   248  g/s
+    0   273  Cumulative stack release
+  271   273  0.0000
+  281   274  g
+    0   299  Off-site dose estimate
+  271   299  0.0000
+  281   300  mSv
+    0   325  Helium released
+  271   325  0
+  281   326  kg
+    0   351  Decay heat
+  271   351  0.00
+  281   352  MW
+    0   378  TRITIUM INVENTORY
+    0   403  Storage
+  271   403  3000.0
+  281   404  g
+    0   429  In-vessel
+  271   429  0.000
+  281   430  g
+    0   455  Vessel atmosphere
+  271   455  0.0000
+  281   456  g
+    0   481  Coolant (HTO)
+  271   481  0.0000
+  281   482  g
+    0   507  Processing
+  271   507  0.000
+  281   508  g
+    0   533  Blanket
+  271   533  0.0000
+  281   534  g
+    0   559  Burn / feed / breed
+  271   559  0.00 / 0.00 / 0.00
+  281   560  mg/s
+  703    40  FIRE PROTECTION
+  703    63  MAIN TRANSFORMER YARD
+  949    64  NORMAL
+ 1025    63  suppression ready
+  703    90  CABLE GALLERY TRAIN A
+  949    90  NORMAL
+ 1025    90  suppression ready
+  703   117  CABLE GALLERY TRAIN B
   949   118  NORMAL
  1025   117  suppression ready
-  703   138  CRYOPLANT COMPRESSOR BUILDING
-  949   138  NORMAL
- 1025   138  suppression ready
-  703   159  TRITIUM BUILDING
-  949   160  NORMAL
- 1025   159  suppression ready
-  711   286  -0.001
-  741   241  0
-  717   195  0.001
-  745   294  -0
-  852   294  20
-  959   294  40
- 1065   294  60
- 1172   294  80
- 1276   294  100
-  707   180  Vault airborne tritium  [DAC]
-  873   180  0
-  735   389  20
-  735   348  22
-  745   427  -0
-  852   427  20
-  959   427  40
- 1065   427  60
- 1172   427  80
- 1276   427  100
- 1372   393  ODH
-  707   313  Tokamak building oxygen  [%]
-  879   313  20.90
-  711   552  -0.001
-  741   507  0
-  717   461  0.001
-  745   560  -0
-  852   560  20
-  959   560  40
- 1065   560  60
- 1172   560  80
- 1276   560  100
-  707   446  Cumulative stack release  [g]
-  872   446  0
+  703   144  H&CD POWER SUPPLY HALL
+  949   144  NORMAL
+ 1025   144  suppression ready
+  703   171  CRYOPLANT COMPRESSOR BUILDING
+  949   172  NORMAL
+ 1025   171  suppression ready
+  703   198  TRITIUM BUILDING
+  949   198  NORMAL
+ 1025   198  suppression ready
+  711   328  -0.001
+  741   283  0
+  717   237  0.001
+  745   336  -0
+  852   336  20
+  959   336  40
+ 1065   336  60
+ 1172   336  80
+ 1276   336  100
+  707   222  Vault airborne tritium  [DAC]
+  873   222  0
+  735   431  20
+  735   390  22
+  745   469  -0
+  852   469  20
+  959   469  40
+ 1065   469  60
+ 1172   469  80
+ 1276   469  100
+ 1372   435  ODH
+  707   355  Tokamak building oxygen  [%]
+  879   355  20.90
+  711   594  -0.001
+  741   549  0
+  717   503  0.001
+  745   602  -0
+  852   602  20
+  959   602  40
+ 1065   602  60
+ 1172   602  80
+ 1276   602  100
+  707   488  Cumulative stack release  [g]
+  872   488  0

@@ -1,24 +1,25 @@
 # SETTINGS
-    0     1  LSC-1 TOKAMAK  /  SETTINGS
-    0    34  DISPLAY
-    6    54  Day (ISA-101 grey)
-  125    54  Night
-  174    54  High contrast
-   18    75  colour-blind-safe alarm and trend colours (Okabe-Ito)
-   18    96  point-and-call (指差呼称) prompts before critical operations
-    0   119  AUDIO
-   18   139  mute all audio
-    0   160  plant ambience
-  223   160  0.60
-    0   181  alarms and sirens
-  224   181  0.90
-    0   202  plant announcer
-  225   202  0.90
-   18   223  announcer: explanatory narrator mode (instead of plant PA calls)
-    0   242  voice:
-    0   262  DATA
-    0   280  plant state    /root/.local/share/toksim/plants/large-sc-tokamak.toksim
-    0   296  pulse archive  /root/.local/share/toksim/pulses
-    0   312  IC library     /root/.local/share/toksim/ics
-    0   328  exports        /root/.local/share/toksim/exports
-    0   344  scenario: <built-in>/large-sc-tokamak.toml
+    0     4  LSC-1 TOKAMAK  /  SETTINGS
+    0    40  DISPLAY
+    8    63  Day (ISA-101 grey)
+  131    63  Night
+  184    63  High contrast
+   20    90  colour-blind-safe alarm and trend colours (Okabe-Ito)
+   20   117  compact controls (smaller than the accessible minimum)
+   20   144  point-and-call (指差呼称) prompts before critical operations
+    0   170  AUDIO
+   20   193  mute all audio
+    0   220  plant ambience
+  223   220  0.60
+    0   247  alarms and sirens
+  224   247  0.90
+    0   274  plant announcer
+  225   274  0.90
+   20   301  announcer: explanatory narrator mode (instead of plant PA calls)
+    0   323  voice:
+    0   343  DATA
+    0   361  plant state    /root/.local/share/toksim/plants/large-sc-tokamak.toksim
+    0   377  pulse archive  /root/.local/share/toksim/pulses
+    0   393  IC library     /root/.local/share/toksim/ics
+    0   409  exports        /root/.local/share/toksim/exports
+    0   425  scenario: <built-in>/large-sc-tokamak.toml

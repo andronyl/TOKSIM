@@ -27,14 +27,14 @@ pub fn crash_dir() -> PathBuf {
 pub fn install() {
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
-        let stamp = chrono::Local::now().format("%Y%m%dT%H%M%S").to_string();
+        let stamp = jiff::Zoned::now().strftime("%Y%m%dT%H%M%S").to_string();
         let dir = crash_dir();
         let _ = std::fs::create_dir_all(&dir);
         let saved = emergency_save(&dir, &stamp);
         let report = format!(
             "TOKSIM {} crash report\ntime: {}\nplatform: {} {}\nthread: {}\nmessage: {}\nlocation: {}\nsite saved: {}\n\nbacktrace:\n{}\n\nrecent log:\n{}\n",
             toksim_core::VERSION,
-            chrono::Local::now().to_rfc3339(),
+            jiff::Zoned::now().to_string(),
             std::env::consts::OS,
             std::env::consts::ARCH,
             std::thread::current().name().unwrap_or("?"),

@@ -1,221 +1,203 @@
 # OFF-SITE RESPONSE
-    0     1  SITE  /  OFF-SITE RESPONSE
-   86    32  AUTHORITIES KNOW: NORMAL
-    0    55  PLANNING ZONES
-    0    76  zone
-   73    76  residents
-  122    76  left home
-  174    76  safe
-  263    76  collective dose
-    0    96  PAZ (5 km)
-   73    96  5,600
-  122    96  0
-  174    96  0
-    0   117  UPZ (30 km)
-   73   117  59,200
+    0     4  SITE  /  OFF-SITE RESPONSE
+   86    42  AUTHORITIES KNOW: NORMAL
+    0    67  PLANNING ZONES
+    0    91  zone
+   73    91  residents
+  122    91  left home
+  174    91  safe
+  263    91  collective dose
+    0   117  PAZ (5 km)
+   73   117  5,600
   122   117  0
   174   117  0
-    0   138  all
-  174   138  0 off the island
-  263   138  0.0 person-mSv
-    0   161  COMMUNITIES
-   88   182  km
-  134   182  zone
-  181   182  action
-  297   182  iodine
-  343   182  post uSv/h
-  419   182  dose mSv
-  467   182  home / road / safe
-    6   202  Ryotsu
-   88   202  19.5
-  134   202  UPZ
-  216   202  normal
-  297   202  -
-  366   203  0.04
-  419   203  0.000
-  467   203  14000 / 0 / 0
-    6   223  Sawata
-   88   223  7.1
-  134   223  UPZ
-  216   224  normal
-  297   223  -
-  366   224  0.04
-  419   224  0.000
-  467   224  9000 / 0 / 0
-    6   244  Kanai
-   88   244  10.8
-  134   244  UPZ
-  216   244  normal
-  297   244  -
-  366   245  0.04
-  419   245  0.000
-  467   245  7000 / 0 / 0
-    6   265  Aikawa
-   88   265  12.0
-  134   265  UPZ
-  216   266  normal
-  297   265  -
-  366   266  0.04
-  419   266  0.000
-  467   266  7000 / 0 / 0
-    6   286  Ogi
-   88   286  13.6
-  134   286  UPZ
-  216   286  normal
-  297   286  -
-  366   287  0.04
-  419   287  0.000
-  467   287  3000 / 0 / 0
-    6   307  Mano
-   88   307  4.6
-  134   307  PAZ
-  216   308  normal
-  297   307  issued
-  366   308  0.04
-  419   308  0.000
-  467   308  5000 / 0 / 0
-    6   328  Hatano
-   88   328  9.9
-  134   328  UPZ
-  216   328  normal
-  297   328  -
-  366   329  0.04
-  419   329  0.000
-  467   329  4500 / 0 / 0
-    6   349  Niibo
-   88   349  13.6
-  134   349  UPZ
-  216   350  normal
-  297   349  -
-  366   350  0.04
-  419   350  0.000
-  467   350  4000 / 0 / 0
-    6   370  Hamochi
-   88   370  9.7
-  134   370  UPZ
-  216   370  normal
-  297   370  -
-  366   371  0.04
-  419   371  0.000
-  467   371  3000 / 0 / 0
-    6   391  Akadomari
-   88   391  11.6
-  134   391  UPZ
-  216   392  normal
-  297   391  -
-  366   392  0.04
-  419   392  0.000
-  467   392  2000 / 0 / 0
-    6   412  Matsugasaki
-   88   412  16.4
-  134   412  UPZ
-  216   412  normal
-  297   412  -
-  366   413  0.04
-  419   413  0.000
-  467   413  800 / 0 / 0
-    6   433  Nishimikawa
-   88   433  3.5
-  134   433  PAZ
-  216   434  normal
-  297   433  issued
-  366   434  0.04
-  419   434  0.000
-  467   434  600 / 0 / 0
-    6   454  Sawane
-   88   454  8.0
-  134   454  UPZ
-  216   454  normal
-  297   454  -
-  366   455  0.04
-  419   455  0.000
-  467   455  2000 / 0 / 0
-    6   475  Futami
-   88   475  6.1
-  134   475  UPZ
-  216   476  normal
-  297   475  -
-  366   476  0.04
-  419   476  0.000
-  467   476  600 / 0 / 0
-    6   496  Shukunegi
-   88   496  15.0
-  134   496  UPZ
-  216   496  normal
-  297   496  -
-  366   497  0.04
-  419   497  0.000
-  467   497  300 / 0 / 0
-  216   518  normal
-  366   518  0.04
-  216   538  normal
-  366   539  0.04
-  216   560  normal
-  366   560  0.04
-  216   580  normal
-  366   581  0.04
-  216   602  normal
-  366   602  0.04
-  216   622  normal
-  366   623  0.04
-  216   644  normal
-  366   644  0.04
-  216   664  normal
-  366   665  0.04
-    0   514  recommend for Ryotsu:
-  143   514  shelter indoors
-  245   514  EVACUATE
-  322   514  relocate
-    0   533  projected 7-day dose if nothing is done: 0.00 mSv  (thyroid, child: 0.0 mSv so far)
-    0   552  PROTECTIVE ACTION ORDERS
-    0   570  none
-  703    55  TELEPHONE
-  709    76  national nuclear regulator: status report
-  923    76  prefectural government: status report
- 1127    76  prefectural government: request buses
-  709    96  prefectural government: request UPZ iodine distribution
- 1003    96  ferry operator: request an extra ferry
-  709   118  prefectural police: request traffic control
-  927   118  island fire HQ: request an ambulance
-  703   143  INES PROVISIONAL RATING
-  703   163  suggested now: level 0   (highest so far 0)
-  937   163  below scale / no safety significance
-  709   184  0
-  734   184  1
-  759   184  2
-  784   184  3
-  809   184  4
-  834   184  5
-  859   184  6
-  884   184  7
-  910   184  REPORT TO THE REGULATOR
-  703   207  FERRIES, BUSES AND ROADS
-  703   225  Niigata-Ryotsu  loading at the island port  0 aboard
-  703   240  Naoetsu-Ogi  loading at the island port  0 aboard
-  703   255  waiting: Ryotsu 0  Ogi 0   off the island 0
-  703   270  buses free 40  on the road 0  due 0
-  703   285  evacuee car platoons 0  in queues 0  road sections closed 0  snow 25 cm
-  703   304  PROJECTED 7-DAY DOSE (present release and weather)
-  950   580  Ryotsu
-  861   662  Sawata
-  898   641  Kanai
-  797   626  Aikawa
-  823   846  Ogi
-  881   700  Mano
-  920   672  Hatano
-  941   646  Niibo
-  856   812  Hamochi
-  928   792  Akadomari
-  994   743  Matsugasaki
-  840   756  Nishimikawa
-  826   654  Sawane
-  808   683  Futami
-  799   853  Shukunegi
-  804   580  Tassha
-  870   462  Takachi
-  954   398  Iwayaguchi
- 1015   333  Washizaki
- 1010   377  Kitakoura
- 1058   585  Suizu
- 1056   606  Katanoo
-  987   749  Ota
+    0   144  UPZ (30 km)
+   73   144  59,200
+  122   144  0
+  174   144  0
+    0   171  all
+  174   171  0 off the island
+  263   172  0.0 person-mSv
+    0   197  COMMUNITIES
+   92   222  km
+  122   222  zone
+  170   222  action
+  286   222  iodine
+  326   222  post uSv/h
+  402   222  dose mSv
+  451   222  home / road / safe
+    8   247  Ryotsu
+   92   247  19.5
+  122   247  UPZ
+  205   248  normal
+  286   247  -
+  349   248  0.04
+  402   248  0.000
+  451   248  14000 / 0 / 0
+    8   274  Sawata
+   92   274  7.1
+  122   274  UPZ
+  205   274  normal
+  286   274  -
+  349   275  0.04
+  402   275  0.000
+  451   275  9000 / 0 / 0
+    8   301  Kanai
+   92   301  10.8
+  122   301  UPZ
+  205   302  normal
+  286   301  -
+  349   302  0.04
+  402   302  0.000
+  451   302  7000 / 0 / 0
+    8   328  Aikawa
+   92   328  12.0
+  122   328  UPZ
+  205   328  normal
+  286   328  -
+  349   329  0.04
+  402   329  0.000
+  451   329  7000 / 0 / 0
+    8   355  Ogi
+   92   355  13.6
+  122   355  UPZ
+  205   356  normal
+  286   355  -
+  349   356  0.04
+  402   356  0.000
+  451   356  3000 / 0 / 0
+    8   382  Mano
+   92   382  4.6
+  122   382  PAZ
+  205   382  normal
+  286   382  issued
+  349   383  0.04
+  402   383  0.000
+  451   383  5000 / 0 / 0
+    8   409  Hatano
+   92   409  9.9
+  122   409  UPZ
+  205   410  normal
+  286   409  -
+  349   410  0.04
+  402   410  0.000
+  451   410  4500 / 0 / 0
+    8   436  Niibo
+   92   436  13.6
+  122   436  UPZ
+  205   436  normal
+  286   436  -
+  349   437  0.04
+  402   437  0.000
+  451   437  4000 / 0 / 0
+    8   463  Hamochi
+   92   463  9.7
+  122   463  UPZ
+  205   464  normal
+  286   463  -
+  349   464  0.04
+  402   464  0.000
+  451   464  3000 / 0 / 0
+    8   490  Akadomari
+   92   490  11.6
+  122   490  UPZ
+  205   490  normal
+  286   490  -
+  349   491  0.04
+  402   491  0.000
+  451   491  2000 / 0 / 0
+    8   517  Matsugasaki
+   92   517  16.4
+  122   517  UPZ
+  205   518  normal
+  286   517  -
+  349   518  0.04
+  402   518  0.000
+  451   518  800 / 0 / 0
+    8   544  Nishimikawa
+   92   544  3.5
+  122   544  PAZ
+  205   544  normal
+  286   544  issued
+  349   545  0.04
+  402   545  0.000
+  451   545  600 / 0 / 0
+  205   572  normal
+  349   572  0.04
+  205   598  normal
+  349   599  0.04
+  205   626  normal
+  349   626  0.04
+  205   652  normal
+  349   653  0.04
+  205   680  normal
+  349   680  0.04
+  205   706  normal
+  349   707  0.04
+  205   734  normal
+  349   734  0.04
+  205   760  normal
+  349   761  0.04
+  205   788  normal
+  349   788  0.04
+  205   814  normal
+  349   815  0.04
+  205   842  normal
+  349   842  0.04
+    0   553  recommend for Ryotsu:
+  145   553  shelter indoors
+  251   553  EVACUATE
+  332   553  relocate
+    0   575  projected 7-day dose if nothing is done: 0.00 mSv  (thyroid, child: 0.0 mSv so far)
+    0   594  PROTECTIVE ACTION ORDERS
+    0   612  none
+  703    67  TELEPHONE
+  711    90  national nuclear regulator: status report
+  929    90  prefectural government: status report
+ 1137    90  prefectural government: request buses
+  711   118  prefectural government: request UPZ iodine distribution
+ 1009   118  ferry operator: request an extra ferry
+  711   144  prefectural police: request traffic control
+  933   144  island fire HQ: request an ambulance
+  703   173  INES PROVISIONAL RATING
+  703   196  suggested now: level 0   (highest so far 0)
+  937   196  below scale / no safety significance
+  711   223  0
+  740   223  1
+  769   223  2
+  798   223  3
+  827   223  4
+  856   223  5
+  885   223  6
+  914   223  7
+  944   223  REPORT TO THE REGULATOR
+  703   249  FERRIES, BUSES AND ROADS
+  703   267  Niigata-Ryotsu  loading at the island port  0 aboard
+  703   282  Naoetsu-Ogi  loading at the island port  0 aboard
+  703   297  waiting: Ryotsu 0  Ogi 0   off the island 0
+  703   312  buses free 40  on the road 0  due 0
+  703   327  evacuee car platoons 0  in queues 0  road sections closed 0  snow 25 cm
+  703   346  PROJECTED 7-DAY DOSE (present release and weather)
+  950   622  Ryotsu
+  861   704  Sawata
+  898   683  Kanai
+  797   668  Aikawa
+  823   888  Ogi
+  881   742  Mano
+  920   714  Hatano
+  941   688  Niibo
+  856   854  Hamochi
+  928   834  Akadomari
+  994   785  Matsugasaki
+  840   798  Nishimikawa
+  826   696  Sawane
+  808   725  Futami
+  799   895  Shukunegi
+  804   622  Tassha
+  870   504  Takachi
+  954   440  Iwayaguchi
+ 1015   375  Washizaki
+ 1010   419  Kitakoura
+ 1058   627  Suizu
+ 1056   648  Katanoo
+  987   791  Ota

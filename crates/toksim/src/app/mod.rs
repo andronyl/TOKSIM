@@ -352,6 +352,7 @@ impl TokApp {
         set.night = self.st.theme == Theme::Night;
         set.contrast = self.st.theme == Theme::Contrast;
         set.cvd = style::cvd();
+        set.compact = style::compact();
         set.pc_prompts = self.st.pc_prompts;
         set.volumes = self.st.audio_volume;
         set.narrator = self.st.announcer_narrator;

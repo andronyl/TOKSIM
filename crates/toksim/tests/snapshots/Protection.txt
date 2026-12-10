@@ -1,100 +1,100 @@
 # PROTECTION
-    0     1  LSC-1 TOKAMAK  /  PROTECTION
-   60    32  NO TRIP LATCHED
-  232    32  RESET PROTECTION / FIRST-OUT
-    0    55  PROTECTION AND SAFETY INTERLOCK FUNCTIONS
-    0    76  Function
-   53    76  Condition
-  310    76  Action
-  504    76  Demand
-  584    76  Bypass
-    0    96  PPS-01
-   53    96  first wall coolant flow < 60 % with plasma
-  310    96  fire DMS, fast shutdown
-  519    96  normal
-  596    96  in service
-  690    96  bypass (eng)
-    0   117  PPS-02
-   53   117  divertor coolant flow < 60 % with plasma
-  310   117  fast shutdown (DMS below 30 %)
+    0     4  LSC-1 TOKAMAK  /  PROTECTION
+   60    42  NO TRIP LATCHED
+  234    41  RESET PROTECTION / FIRST-OUT
+    0    67  PROTECTION AND SAFETY INTERLOCK FUNCTIONS
+    0    90  Function
+   53    90  Condition
+  310    90  Action
+  504    90  Demand
+  584    90  Bypass
+    0   117  PPS-01
+   53   117  first wall coolant flow < 60 % with plasma
+  310   117  fire DMS, fast shutdown
   519   118  normal
   596   118  in service
-  690   117  bypass (eng)
-    0   138  PPS-03
-   53   138  vessel pressure > 1e-2 Pa with plasma
-  310   138  fire DMS
-  519   138  normal
-  596   138  in service
-  684   139  not bypassable
-    0   159  PPS-04
-   53   159  class IV power lost with plasma
-  310   159  fast shutdown
-  519   160  normal
-  596   160  in service
-  684   160  not bypassable
-    0   180  PPS-05
-   53   180  primary outlet temperature above limit
-  310   180  fast shutdown
-  519   180  normal
-  596   180  in service
-  690   180  bypass (eng)
-    0   201  PPS-06
-   53   201  TF margin < 0.6 K with cryo capacity reduced
-  310   201  soft stop
-  519   202  normal
-  596   202  in service
-  690   201  bypass (eng)
-    0   222  SIC-01
-   53   222  cryostat pressure > 1 Pa with TF energised
-  310   222  TF fast discharge
-  519   222  normal
-  596   222  in service
-  684   223  not bypassable
-    0   243  SIC-02
-   53   243  vault pressure > 2 kPa (ex-vessel break)
-  310   243  isolate cooling loops
-  519   244  normal
-  596   244  in service
-  684   244  not bypassable
-    0   264  SIC-03
-   53   264  vessel pressure > 5 kPa with in-vessel break
-  310   264  isolate affected loop
-  519   264  normal
-  596   264  in service
-  684   265  not bypassable
-    0   285  PPS-07
-   53   285  fire in H&CD power supply hall with plasma
-  310   285  fast shutdown
-  519   286  normal
-  596   286  in service
-  690   285  bypass (eng)
-    0   308  INTERLOCKS AND PERMISSIVES: PULSE START
-   14   328  BLOCKING
-   86   328  TF coils at field
-   10   350  SATISFIED
-   86   349  CS flux >= 95% charged
-   10   370  SATISFIED
-   86   370  TF temperature margin >= 1.0 K
-   10   392  SATISFIED
-   86   391  vertical stability supply available
-   10   412  SATISFIED
-   86   412  off-site power available
-   10   434  SATISFIED
-   86   433  vacuum vessel pressure < 1e-3 Pa
-   10   454  SATISFIED
-   86   454  first wall cooling: both pumps running
-   10   476  SATISFIED
-   86   475  divertor cooling: both pumps running
-   10   496  SATISFIED
-   86   496  cryostat vacuum
+  692   117  bypass (eng)
+    0   144  PPS-02
+   53   144  divertor coolant flow < 60 % with plasma
+  310   144  fast shutdown (DMS below 30 %)
+  519   144  normal
+  596   144  in service
+  692   144  bypass (eng)
+    0   171  PPS-03
+   53   171  vessel pressure > 1e-2 Pa with plasma
+  310   171  fire DMS
+  519   172  normal
+  596   172  in service
+  684   172  not bypassable
+    0   198  PPS-04
+   53   198  class IV power lost with plasma
+  310   198  fast shutdown
+  519   198  normal
+  596   198  in service
+  684   199  not bypassable
+    0   225  PPS-05
+   53   225  primary outlet temperature above limit
+  310   225  fast shutdown
+  519   226  normal
+  596   226  in service
+  692   225  bypass (eng)
+    0   252  PPS-06
+   53   252  TF margin < 0.6 K with cryo capacity reduced
+  310   252  soft stop
+  519   252  normal
+  596   252  in service
+  692   252  bypass (eng)
+    0   279  SIC-01
+   53   279  cryostat pressure > 1 Pa with TF energised
+  310   279  TF fast discharge
+  519   280  normal
+  596   280  in service
+  684   280  not bypassable
+    0   306  SIC-02
+   53   306  vault pressure > 2 kPa (ex-vessel break)
+  310   306  isolate cooling loops
+  519   306  normal
+  596   306  in service
+  684   307  not bypassable
+    0   333  SIC-03
+   53   333  vessel pressure > 5 kPa with in-vessel break
+  310   333  isolate affected loop
+  519   334  normal
+  596   334  in service
+  684   334  not bypassable
+    0   360  PPS-07
+   53   360  fire in H&CD power supply hall with plasma
+  310   360  fast shutdown
+  519   360  normal
+  596   360  in service
+  692   360  bypass (eng)
+    0   386  INTERLOCKS AND PERMISSIVES: PULSE START
+   14   410  BLOCKING
+   86   409  TF coils at field
+   10   436  SATISFIED
+   86   436  CS flux >= 95% charged
+   10   464  SATISFIED
+   86   463  TF temperature margin >= 1.0 K
+   10   490  SATISFIED
+   86   490  vertical stability supply available
    10   518  SATISFIED
-   86   517  tritium storage sufficient
-   10   538  SATISFIED
-   86   538  first wall / divertor condition >= 20%
-   10   560  SATISFIED
-   86   559  no LCO completion time exceeded
-   10   580  SATISFIED
-   86   580  no fire alarm in progress
-   10   602  SATISFIED
-   86   601  no pulse in progress
-    0   624  PROTECTION HISTORY
+   86   517  off-site power available
+   10   544  SATISFIED
+   86   544  vacuum vessel pressure < 1e-3 Pa
+   10   572  SATISFIED
+   86   571  first wall cooling: both pumps running
+   10   598  SATISFIED
+   86   598  divertor cooling: both pumps running
+   10   626  SATISFIED
+   86   625  cryostat vacuum
+   10   652  SATISFIED
+   86   652  tritium storage sufficient
+   10   680  SATISFIED
+   86   679  first wall / divertor condition >= 20%
+   10   706  SATISFIED
+   86   706  no LCO completion time exceeded
+   10   734  SATISFIED
+   86   733  no fire alarm in progress
+   10   760  SATISFIED
+   86   760  no pulse in progress
+    0   786  PROTECTION HISTORY

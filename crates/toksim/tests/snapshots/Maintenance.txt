@@ -1,217 +1,187 @@
 # MAINTENANCE
-    0     1  LSC-1 TOKAMAK  /  MAINTENANCE
-    0    34  WORK ORDERS
-    0    54  WO
-   48    54  Title
-   96    54  State
-  144    54  Requires
-  195    54  Progress
-  246    54  Created
-    0    73  No work orders.
-    0    92  In-vessel work requires the vessel vented (VACUUM display) with TF off; work progresses in plant time.
-    0   115  SURVEILLANCE TESTS
-    6   135  EDG-A start
-   88   135  EDG-B start
-  171   135  TF quench detection
-  303   135  DS-A start
-  376   135  DS-B start
-  450   135  quench line relief
-    0   158  EQUIPMENT RELIABILITY
-    0   178  Tag
-   70   178  Equipment
-  327   178  System
-  408   178  Status
-  488   178  Service h
-  542   178  Failures
-    0   198  HNB-SRC-1
-   70   198  NBI negative-ion source
-  327   199  H&CD
-  413   198  available
-  488   198  0.0
-  542   198  0
-    0   218  HNB-ACC-1
-   70   218  NBI accelerator grid (HV holding)
-  327   219  H&CD
-  413   218  available
-  488   218  0.0
-  542   218  0
-    0   238  EC-GYR
-   70   238  gyrotron (any unit)
-  327   239  H&CD
-  413   238  available
-  488   238  0.0
-  542   238  0
-    0   258  IC-MTS-1
-   70   258  ICRH matching network / vacuum transmission line
-  327   259  H&CD
+    0     4  LSC-1 TOKAMAK  /  MAINTENANCE
+    0    40  WORK ORDERS
+    0    64  WO
+   32    64  Title
+   64    64  State
+   98    64  Requires
+  149    64  Progress
+  200    64  Created
+    0    85  No work orders.
+    0   107  In-vessel work requires the vessel vented (VACUUM display) with TF off; work progresses in plant time.
+    0   133  SURVEILLANCE TESTS
+    8   156  EDG-A start
+   94   156  EDG-B start
+  181   156  TF quench detection
+  317   156  DS-A start
+  394   156  DS-B start
+  472   156  quench line relief
+    0   182  EQUIPMENT RELIABILITY
+    0   206  Tag
+   70   206  Equipment
+  327   206  System
+  408   206  Status
+  488   206  Service h
+  542   206  Failures
+    0   232  HNB-SRC-1
+   70   232  NBI negative-ion source
+  327   232  H&CD
+  413   232  available
+  488   232  0.0
+  542   232  0
+    0   258  HNB-ACC-1
+   70   258  NBI accelerator grid (HV holding)
+  327   258  H&CD
   413   258  available
   488   258  0.0
   542   258  0
-    0   278  PF-VS3-PS
-   70   278  vertical stability power converter VS3
-  327   279  MAGNETS
-  413   278  available
-  488   278  0.0
-  542   278  0
-    0   298  FW-P-A
-   70   298  first wall/blanket main coolant pump A
-  327   299  COOLING
-  413   298  available
-  488   298  0.0
-  542   298  0
-    0   318  FW-P-B
-   70   318  first wall/blanket main coolant pump B
-  327   319  COOLING
-  413   318  available
-  488   318  0.0
-  542   318  0
-    0   338  DIV-P-A
-   70   338  divertor main coolant pump A
-  327   339  COOLING
-  413   338  available
-  488   338  0.0
-  542   338  0
-    0   358  DIV-P-B
-   70   358  divertor main coolant pump B
-  327   359  COOLING
-  413   358  available
-  488   358  0.0
-  542   358  0
-    0   378  GV-D2
-   70   378  D2 gas injection valve
-  327   379  FUELLING
-  413   378  available
-  488   378  0.0
-  542   378  0
-    0   398  PI-1
-   70   398  pellet injector extruder
-  327   399  FUELLING
-  413   398  available
-  488   398  0.0
-  542   398  0
-    0   418  CRY-C-1
-   70   418  cryoplant main compressor
-  327   419  CRYO
-  413   418  available
-  488   418  0.0
-  542   418  0
-    0   438  VV-CP-3
-   70   438  torus cryopump 3
-  327   439  VACUUM
-  413   438  available
-  488   438  0.0
-  542   438  0
-    0   458  QDS-TF
-   70   458  TF quench detection channel
-  327   459  MAGNETS
-  413   458  available
-  488   458  0.0
-  542   458  0
-    0   478  DIA-INT
-   70   478  density interferometer
-  327   479  DIAGNOSTICS
-  413   478  available
-  488   478  0.0
-  542   478  0
-    0   498  EDG-A
-   70   498  emergency diesel generator A
-  327   499  ELECTRICAL
-  413   498  available
-  488   498  0.0
-  542   498  0
-    0   518  EDG-B
-   70   518  emergency diesel generator B
-  327   519  ELECTRICAL
+    0   284  EC-GYR
+   70   284  gyrotron (any unit)
+  327   284  H&CD
+  413   284  available
+  488   284  0.0
+  542   284  0
+    0   310  IC-MTS-1
+   70   310  ICRH matching network / vacuum transmission line
+  327   310  H&CD
+  413   310  available
+  488   310  0.0
+  542   310  0
+    0   336  PF-VS3-PS
+   70   336  vertical stability power converter VS3
+  327   336  MAGNETS
+  413   336  available
+  488   336  0.0
+  542   336  0
+    0   362  FW-P-A
+   70   362  first wall/blanket main coolant pump A
+  327   362  COOLING
+  413   362  available
+  488   362  0.0
+  542   362  0
+    0   388  FW-P-B
+   70   388  first wall/blanket main coolant pump B
+  327   388  COOLING
+  413   388  available
+  488   388  0.0
+  542   388  0
+    0   414  DIV-P-A
+   70   414  divertor main coolant pump A
+  327   414  COOLING
+  413   414  available
+  488   414  0.0
+  542   414  0
+    0   440  DIV-P-B
+   70   440  divertor main coolant pump B
+  327   440  COOLING
+  413   440  available
+  488   440  0.0
+  542   440  0
+    0   466  GV-D2
+   70   466  D2 gas injection valve
+  327   466  FUELLING
+  413   466  available
+  488   466  0.0
+  542   466  0
+    0   492  PI-1
+   70   492  pellet injector extruder
+  327   492  FUELLING
+  413   492  available
+  488   492  0.0
+  542   492  0
+    0   518  CRY-C-1
+   70   518  cryoplant main compressor
+  327   518  CRYO
   413   518  available
   488   518  0.0
   542   518  0
-    0   538  DS-F-A
-   70   538  detritiation system train A fan
-  327   539  CONFINEMENT
-  413   538  available
-  488   538  0.0
-  542   538  0
-    0   558  DS-F-B
-   70   558  detritiation system train B fan
-  327   559  CONFINEMENT
-  413   558  available
-  488   558  0.0
-  542   558  0
-    0   578  MT-1
-   70   578  main step-down transformer 1
-  327   579  ELECTRICAL
-  413   578  available
-  488   578  0.0
-  542   578  0
-    0   598  GRID
-   70   598  154 kV off-site grid connection
-  327   599  ELECTRICAL
-  413   598  available
-  488   598  0.0
-  542   598  0
-    0   618  FW-PIPE
-   70   618  first wall cooling channel weld
-  327   619  IN-VESSEL
-  413   618  available
-  488   618  0.0
-  542   618  0
-    0   638  DIV-CAS
-   70   638  divertor cassette cooling pipe
-  327   639  IN-VESSEL
-  413   638  available
-  488   638  0.0
-  542   638  0
-    0   658  VV-PORT
-   70   658  vacuum boundary (port window / bellows)
-  327   659  VACUUM
-  413   658  available
-  488   658  0.0
-  542   658  0
-    0   678  CBL-A
-   70   678  cable route essential train A
-  327   679  ELECTRICAL
-  413   678  available
-  488   678  0.0
-  542   678  0
-    0   698  CBL-B
-   70   698  cable route essential train B
-  327   699  ELECTRICAL
-  413   698  available
-  488   698  0.0
-  542   698  0
-    0   718  TP-ISS
-   70   718  tritium plant isotope separation column
-  327   719  TRITIUM
-  413   718  available
-  488   718  0.0
-  542   718  0
-    0   738  TG-1
-   70   738  turbine-generator
-  327   739  BOP
-  413   738  available
-  488   738  0.0
-  542   738  0
-    0   758  QL-RV
-   70   758  magnet quench line relief valve
-  327   759  CRYO
-  413   758  available
-  488   758  0.0
-  542   758  0
-    0   778  HV-PS
-   70   778  H&CD high-voltage power supply
-  327   779  H&CD
+    0   544  VV-CP-3
+   70   544  torus cryopump 3
+  327   544  VACUUM
+  413   544  available
+  488   544  0.0
+  542   544  0
+    0   570  QDS-TF
+   70   570  TF quench detection channel
+  327   570  MAGNETS
+  413   570  available
+  488   570  0.0
+  542   570  0
+    0   596  DIA-INT
+   70   596  density interferometer
+  327   596  DIAGNOSTICS
+  413   596  available
+  488   596  0.0
+  542   596  0
+    0   622  EDG-A
+   70   622  emergency diesel generator A
+  327   622  ELECTRICAL
+  413   622  available
+  488   622  0.0
+  542   622  0
+    0   648  EDG-B
+   70   648  emergency diesel generator B
+  327   648  ELECTRICAL
+  413   648  available
+  488   648  0.0
+  542   648  0
+    0   674  DS-F-A
+   70   674  detritiation system train A fan
+  327   674  CONFINEMENT
+  413   674  available
+  488   674  0.0
+  542   674  0
+    0   700  DS-F-B
+   70   700  detritiation system train B fan
+  327   700  CONFINEMENT
+  413   700  available
+  488   700  0.0
+  542   700  0
+    0   726  MT-1
+   70   726  main step-down transformer 1
+  327   726  ELECTRICAL
+  413   726  available
+  488   726  0.0
+  542   726  0
+    0   752  GRID
+   70   752  154 kV off-site grid connection
+  327   752  ELECTRICAL
+  413   752  available
+  488   752  0.0
+  542   752  0
+    0   778  FW-PIPE
+   70   778  first wall cooling channel weld
+  327   778  IN-VESSEL
   413   778  available
   488   778  0.0
   542   778  0
-    0   798  FW-PZR
-   70   798  first wall loop pressuriser heaters
-  327   799  COOLING
-  413   798  available
-  488   798  0.0
-  542   798  0
-    0   818  CR-SEAL
-   70   818  cryostat vacuum seal
-  327   819  CRYO
-  413   818  available
-  488   818  0.0
-  542   818  0
+    0   804  DIV-CAS
+   70   804  divertor cassette cooling pipe
+  327   804  IN-VESSEL
+  413   804  available
+  488   804  0.0
+  542   804  0
+    0   830  VV-PORT
+   70   830  vacuum boundary (port window / bellows)
+  327   830  VACUUM
+  413   830  available
+  488   830  0.0
+  542   830  0
+    0   856  CBL-A
+   70   856  cable route essential train A
+  327   856  ELECTRICAL
+  413   856  available
+  488   856  0.0
+  542   856  0
+    0   882  CBL-B
+   70   882  cable route essential train B
+  327   882  ELECTRICAL
+  413   882  available
+  488   882  0.0
+  542   882  0
+  413   908  available
+  413   934  available
+  413   960  available
+  413   986  available
+  413  1012  available
+  413  1038  available

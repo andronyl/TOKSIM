@@ -1,41 +1,41 @@
 # RING OVERVIEW
-    0     1  HCR-18 COLLIDER  /  RING OVERVIEW
-    6    32  PRECYCLE
-   77    32  INJECT
-  131    32  START RAMP
-  216    32  SQUEEZE
-  282    32  COLLIDE
-  344    32  DECLARE STABLE BEAMS
-  492    32  DUMP BEAMS
-  595    32  auto fill
-   77    54  NO BEAM
-  228    54  BEAM PERMIT TRUE
-  362    53  fill 7100   0.45 TeV   beta* 11.00 m
-  624   136  S12 / 1.90 K
-  821   333  S23 / 1.90 K
-  821   611  S34 / 1.90 K
-  624   808  S45 / 1.90 K
-  346   808  S56 / 1.90 K
-  149   611  S67 / 1.90 K
-  149   333  S78 / 1.90 K
-  346   136  S81 / 1.90 K
-  476   194  IP1 GPD-A / 0.00e34
-  678   276  IP2 HIX / 0.00e34
-  476   750  IP5 GPD-B / 0.00e34
-  286   276  IP8 FWD / 0.00e34
-  461   462  NO BEAM / 0.45 TeV / 0 MJ stored
-  980    84  BEAMS
-  980   102  B1  0.000e14 p     0 bunches
-  980   120  B2  0.000e14 p     0 bunches
-  980   138  emittance 2.20 um
-  980   156  losses 0.000 x threshold
-  980   174  orbit RMS    12 um  fb ON
-  980   192  pile-up     0.0
-  980   218  PROTECTION
-  980   236  permit TRUE  masked 0
-  980   254  LBDS ARMED  dumps 0  async 0
-  980   272  BLM thresholds x1.00
-  980   290  access BEAM MODE  patrol OK
-  980   308  tunnel O2 min 20.9 %
-  980   334  SUPPLY
-  980   352  55 MW
+    0     4  HCR-18 COLLIDER  /  RING OVERVIEW
+    8    42  PRECYCLE
+   83    42  INJECT
+  141    42  START RAMP
+  230    42  SQUEEZE
+  300    42  COLLIDE
+  366    42  DECLARE STABLE BEAMS
+  518    42  DUMP BEAMS
+  625    41  auto fill
+   77    68  NO BEAM
+  228    68  BEAM PERMIT TRUE
+  362    68  fill 7100   0.45 TeV   beta* 11.00 m
+  621   152  S12 / 1.90 K
+  814   345  S23 / 1.90 K
+  814   617  S34 / 1.90 K
+  621   810  S45 / 1.90 K
+  349   810  S56 / 1.90 K
+  156   617  S67 / 1.90 K
+  156   345  S78 / 1.90 K
+  349   152  S81 / 1.90 K
+  476   211  IP1 GPD-A / 0.00e34
+  673   290  IP2 HIX / 0.00e34
+  476   751  IP5 GPD-B / 0.00e34
+  291   290  IP8 FWD / 0.00e34
+  461   470  NO BEAM / 0.45 TeV / 0 MJ stored
+  980   102  BEAMS
+  980   120  B1  0.000e14 p     0 bunches
+  980   138  B2  0.000e14 p     0 bunches
+  980   156  emittance 2.20 um
+  980   174  losses 0.000 x threshold
+  980   192  orbit RMS    12 um  fb ON
+  980   210  pile-up     0.0
+  980   236  PROTECTION
+  980   254  permit TRUE  masked 0
+  980   272  LBDS ARMED  dumps 0  async 0
+  980   290  BLM thresholds x1.00
+  980   308  access BEAM MODE  patrol OK
+  980   326  tunnel O2 min 20.9 %
+  980   352  SUPPLY
+  980   370  55 MW

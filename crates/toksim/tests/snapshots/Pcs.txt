@@ -1,135 +1,135 @@
 # PULSE / PCS
-    0     1  LSC-1 TOKAMAK  /  PULSE / PCS
-    0    34  PULSE PROGRAMME (shift supervisor)
-    0    54  Flat-top plasma current
-  177    54  15.0
-  279    54  MA
-    0    75  Current ramp-up rate
-  177    75  0.25
-  279    76  MA/s
-    0    96  Current ramp-down rate
-  177    96  0.20
-  279    96  MA/s
-    0   117  Flat-top duration
-  178   117  400
-  279   118  s
-    0   138  Density (Greenwald fraction)
-  177   138  0.85
-  279   138  -
-    0   159  Tritium fraction
-  177   159  0.50
-  279   160  -
-    0   180  NBI power request
-  182   180  33
-  279   180  MW
-    0   201  ECRH power request
-  182   201  17
-  279   202  MW
-    0   222  ICRH power request
-  182   222  20
-  279   222  MW
-    0   243  ECRH deposition rho
-  177   243  0.35
-  279   244  -
-    0   264  Heating start (fraction of Ip)
-  177   264  0.60
-  279   264  -
-    0   285  Divertor heat flux setpoint
-  180   285  7.0
-  279   286  MW/m2
-    0   306  Fusion power setpoint
-  178   306  500
-  279   306  MW
-    0   327  Core fuelling
-  175   327  mixed
-    0   348  Seed impurity
-  175   348  Ne
-   18   369  Divertor seeding control (QDIV)
-   18   390  Fusion power control (PFUS)
-   18   411  ELM suppression coils (RMP)
-    0   434  SUPERVISORY CONTROL
-   18   454  NTM suppression by ECCD (steer to q = m/n)
-   18   475  Sawtooth pacing by ECCD at q = 1
-   18   496  DMS armed (engineer)
-   18   517  DMS auto-fire on predictor
-    0   538  DMS predictor threshold
-  151   538  0.85
-  703    34  FEEDBACK LOOPS
-  703    54  Tag
-  751    54  Mode
-  805    54  Active
-  853    54  SP
-  901    54  PV
-  949    54  OUT
-  703    75  IP
-  761    76  AUTO
-  805    75  no
-  853    76  0
-  901    76  0
-  949    76  0 V
- 1018    75  faceplate
-  703    96  NE
-  761    96  AUTO
-  805    96  no
-  853    96  0
-  901    96  0
-  949    96  0 1e20/s
- 1018    96  faceplate
-  703   117  FT
-  761   118  AUTO
-  805   117  no
-  853   118  0
-  901   118  0
-  949   118  0 -
- 1018   117  faceplate
-  703   138  PFUS
-  761   138  AUTO
-  805   138  no
-  853   138  0
-  901   138  0
-  949   138  0 -
- 1018   138  faceplate
-  703   159  QDIV
-  761   160  AUTO
-  805   159  no
-  853   160  0
-  901   160  0
-  949   160  0 1e20/s
- 1018   159  faceplate
-  703   182  PRE-PULSE CHECKLIST
-  712   202  NOT MET
-  773   202  TF coils at field
-  728   224  OK
-  773   223  CS flux >= 95% charged
-  728   244  OK
-  773   244  TF temperature margin >= 1.0 K
-  728   266  OK
-  773   265  vertical stability supply available
-  728   286  OK
-  773   286  off-site power available
-  728   308  OK
-  773   307  vacuum vessel pressure < 1e-3 Pa
+    0     4  LSC-1 TOKAMAK  /  PULSE / PCS
+    0    40  PULSE PROGRAMME (shift supervisor)
+    0    63  Flat-top plasma current
+  177    63  15.0
+  279    64  MA
+    0    90  Current ramp-up rate
+  177    90  0.25
+  279    90  MA/s
+    0   117  Current ramp-down rate
+  177   117  0.20
+  279   118  MA/s
+    0   144  Flat-top duration
+  177   144  400
+  279   144  s
+    0   171  Density (Greenwald fraction)
+  177   171  0.85
+  279   172  -
+    0   198  Tritium fraction
+  177   198  0.50
+  279   198  -
+    0   225  NBI power request
+  177   225  33
+  279   226  MW
+    0   252  ECRH power request
+  177   252  17
+  279   252  MW
+    0   279  ICRH power request
+  177   279  20
+  279   280  MW
+    0   306  ECRH deposition rho
+  177   306  0.35
+  279   306  -
+    0   333  Heating start (fraction of Ip)
+  177   333  0.60
+  279   334  -
+    0   360  Divertor heat flux setpoint
+  177   360  7.0
+  279   360  MW/m2
+    0   387  Fusion power setpoint
+  177   387  500
+  279   388  MW
+    0   415  Core fuelling
+  177   415  mixed
+    0   444  Seed impurity
+  177   444  Ne
+   20   472  Divertor seeding control (QDIV)
+   20   499  Fusion power control (PFUS)
+   20   526  ELM suppression coils (RMP)
+    0   552  SUPERVISORY CONTROL
+   20   575  NTM suppression by ECCD (steer to q = m/n)
+   20   602  Sawtooth pacing by ECCD at q = 1
+   20   629  DMS armed (engineer)
+   20   656  DMS auto-fire on predictor
+    0   683  DMS predictor threshold
+  151   683  0.85
+  703    40  FEEDBACK LOOPS
+  703    64  Tag
+  740    64  Mode
+  794    64  Active
+  832    64  SP
+  864    64  PV
+  896    64  OUT
+  703    90  IP
+  750    90  AUTO
+  794    90  no
+  832    90  0
+  864    90  0
+  896    90  0 V
+  968    90  faceplate
+  703   117  NE
+  750   118  AUTO
+  794   117  no
+  832   118  0
+  864   118  0
+  896   118  0 1e20/s
+  968   117  faceplate
+  703   144  FT
+  750   144  AUTO
+  794   144  no
+  832   144  0
+  864   144  0
+  896   144  0 -
+  968   144  faceplate
+  703   171  PFUS
+  750   172  AUTO
+  794   171  no
+  832   172  0
+  864   172  0
+  896   172  0 -
+  968   171  faceplate
+  703   198  QDIV
+  750   198  AUTO
+  794   198  no
+  832   198  0
+  864   198  0
+  896   198  0 1e20/s
+  968   198  faceplate
+  703   224  PRE-PULSE CHECKLIST
+  712   248  NOT MET
+  773   247  TF coils at field
+  728   274  OK
+  773   274  CS flux >= 95% charged
+  728   302  OK
+  773   301  TF temperature margin >= 1.0 K
   728   328  OK
-  773   328  first wall cooling: both pumps running
-  728   350  OK
-  773   349  divertor cooling: both pumps running
-  728   370  OK
-  773   370  cryostat vacuum
-  728   392  OK
-  773   391  tritium storage sufficient
-  728   412  OK
-  773   412  first wall / divertor condition >= 20%
-  728   434  OK
-  773   433  no LCO completion time exceeded
-  728   454  OK
-  773   454  no fire alarm in progress
-  728   476  OK
-  773   475  no pulse in progress
-  703   498  PULSE HISTORY
-  703   518  Pulse
-  751   518  Dur s
-  799   518  Flat s
-  847   518  Pfus max
-  900   518  Q
-  948   518  W MJ
-  996   518  Termination
+  773   328  vertical stability supply available
+  728   356  OK
+  773   355  off-site power available
+  728   382  OK
+  773   382  vacuum vessel pressure < 1e-3 Pa
+  728   410  OK
+  773   409  first wall cooling: both pumps running
+  728   436  OK
+  773   436  divertor cooling: both pumps running
+  728   464  OK
+  773   463  cryostat vacuum
+  728   490  OK
+  773   490  tritium storage sufficient
+  728   518  OK
+  773   517  first wall / divertor condition >= 20%
+  728   544  OK
+  773   544  no LCO completion time exceeded
+  728   572  OK
+  773   571  no fire alarm in progress
+  728   598  OK
+  773   598  no pulse in progress
+  703   624  PULSE HISTORY
+  703   648  Pulse
+  737   648  Dur s
+  771   648  Flat s
+  804   648  Pfus max
+  857   648  Q
+  889   648  W MJ
+  924   648  Termination

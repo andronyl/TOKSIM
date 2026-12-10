@@ -1,131 +1,131 @@
 # POWER PLANT
-    0     1  LSC-1 TOKAMAK  /  POWER PLANT
- 1373     2  ALL
- 1338     2  1 h
- 1283     2  30 min
- 1227     2  10 min
- 1178     2  5 min
- 1129     2  2 min
- 1081     2  1 min
- 1069     4  TREND WINDOW
-    0    32  PLASMA
-    0    52  Fusion power
-  221    52  0.0
-  231    52  MW
-    0    72  neutrons / alphas
-  221    72  0.0 / 0.0
-  231    72  MW
-    0    92  Physics gain Q
-  221    92  0.00
-  231    92  -
-    0   112  Neutron wall load
-  221   112  0.000
-  231   112  MW/m2
-    0   132  THERMAL
-    0   152  Blanket multiplication
-  221   152  1.00
-  231   152  -
-    0   172  Thermal power
-  221   172  0.0
-  231   172  MWth
-    0   192  Coolant
-  221   192  H2O
-    0   212  Inlet / outlet
-  221   212  100 / 100
-  231   212  C
-    0   232  ELECTRICAL
-    0   252  Turbine-generator
-  221   252  NOT INSTALLED
-    0   272  Gross electric
-  221   272  0.0
-  231   272  MWe
-    0   292  H&CD
-  221   292  10.8
-  231   292  MWe
-    0   312  cryoplant
-  221   312  5.8
-  231   312  MWe
-    0   332  magnet supplies
-  221   332  2.0
-  231   332  MWe
-    0   352  coolant pumps
-  221   352  20.0
-  231   352  MWe
-    0   372  tritium plant
-  221   372  15.0
-  231   372  MWe
-    0   392  safety systems
-  221   392  2.0
-  231   392  MWe
-    0   412  site base load
-  221   412  110.0
-  231   412  MWe
-    0   432  Recirculating
-  221   432  165.6
+    0     4  LSC-1 TOKAMAK  /  POWER PLANT
+ 1371     5  ALL
+ 1332     5  1 h
+ 1273     5  30 min
+ 1213     5  10 min
+ 1160     5  5 min
+ 1107     5  2 min
+ 1055     5  1 min
+ 1041     6  TREND WINDOW
+    0    42  PLASMA
+    0    67  Fusion power
+  221    67  0.0
+  231    68  MW
+    0    93  neutrons / alphas
+  221    93  0.0 / 0.0
+  231    94  MW
+    0   119  Physics gain Q
+  221   119  0.00
+  231   120  -
+    0   145  Neutron wall load
+  221   145  0.000
+  231   146  MW/m2
+    0   172  THERMAL
+    0   197  Blanket multiplication
+  221   197  1.00
+  231   198  -
+    0   223  Thermal power
+  221   223  0.0
+  231   224  MWth
+    0   249  Coolant
+  221   249  H2O
+    0   275  Inlet / outlet
+  221   275  100 / 100
+  231   276  C
+    0   302  ELECTRICAL
+    0   327  Turbine-generator
+  221   327  NOT INSTALLED
+    0   353  Gross electric
+  221   353  0.0
+  231   354  MWe
+    0   379  H&CD
+  221   379  10.8
+  231   380  MWe
+    0   405  cryoplant
+  221   405  5.8
+  231   406  MWe
+    0   431  magnet supplies
+  221   431  2.0
   231   432  MWe
-    0   452  Net electric
-  221   452  -165.6
-  231   452  MWe
-    0   472  Engineering gain
-  221   472  0.000
-  231   472  -
-    0   492  Gross energy (session)
-  221   492  0.00
-  231   492  MWh
-    0   515  COMPONENT CONDITION
-    2   538  First wall
-  607   538  100.0 %
-    2   562  Divertor
-  607   562  100.0 %
-    2   588  Vacuum vessel
-  607   588  100.0 %
-    2   612  TF coils
-  607   612  100.0 %
-    0   633  disruptions 0  unmitigated 0  runaway beams 0  VDEs 0   FW fluence 0 MW s/m2 (0.0e0 dpa)
-  723   131  -100
-  741   100  0
-  729    69  100
-  745   166  -0
-  852   166  20
-  959   166  40
- 1065   166  60
- 1172   166  80
- 1276   166  100
-  707    32  Electrical power  [MWe]
-  863    32  gross 0
-  933    32  recirc 165.6
- 1035    32  net -165.6
-  711   301  -0.001
-  741   251  0
-  717   201  0.001
-  745   309  -0
-  852   309  20
-  959   309  40
- 1065   309  60
- 1172   309  80
- 1276   309  100
-  707   185  Thermal power  [MWth]
-  848   185  0
-  735   438  90
-  729   391  100
-  729   344  110
-  745   452  -0
-  852   452  20
-  959   452  40
- 1065   452  60
- 1172   452  80
- 1276   452  100
-  707   328  Primary outlet temperature  [C]
-  889   328  100.0
-  687   584  2999.99925
-  687   551  2999.99950
-  687   519  2999.99975
-  687   487  3000.00000
-  745   595  -0
-  852   595  20
-  959   595  40
- 1065   595  60
- 1172   595  80
- 1276   595  100
-  707   471  Tritium storage  [g]
-  823   471  3000.0
+    0   457  coolant pumps
+  221   457  20.0
+  231   458  MWe
+    0   483  tritium plant
+  221   483  15.0
+  231   484  MWe
+    0   509  safety systems
+  221   509  2.0
+  231   510  MWe
+    0   535  site base load
+  221   535  110.0
+  231   536  MWe
+    0   561  Recirculating
+  221   561  165.6
+  231   562  MWe
+    0   587  Net electric
+  221   587  -165.6
+  231   588  MWe
+    0   613  Engineering gain
+  221   613  0.000
+  231   614  -
+    0   639  Gross energy (session)
+  221   639  0.00
+  231   640  MWh
+    0   665  COMPONENT CONDITION
+    2   688  First wall
+  607   688  100.0 %
+    2   712  Divertor
+  607   712  100.0 %
+    2   738  Vacuum vessel
+  607   738  100.0 %
+    2   762  TF coils
+  607   762  100.0 %
+    0   783  disruptions 0  unmitigated 0  runaway beams 0  VDEs 0   FW fluence 0 MW s/m2 (0.0e0 dpa)
+  723   137  -100
+  741   106  0
+  729    75  100
+  745   172  -0
+  852   172  20
+  959   172  40
+ 1065   172  60
+ 1172   172  80
+ 1276   172  100
+  707    38  Electrical power  [MWe]
+  863    38  gross 0
+  933    38  recirc 165.6
+ 1035    38  net -165.6
+  711   307  -0.001
+  741   257  0
+  717   207  0.001
+  745   315  -0
+  852   315  20
+  959   315  40
+ 1065   315  60
+ 1172   315  80
+ 1276   315  100
+  707   191  Thermal power  [MWth]
+  848   191  0
+  735   444  90
+  729   397  100
+  729   350  110
+  745   458  -0
+  852   458  20
+  959   458  40
+ 1065   458  60
+ 1172   458  80
+ 1276   458  100
+  707   334  Primary outlet temperature  [C]
+  889   334  100.0
+  687   590  2999.99925
+  687   557  2999.99950
+  687   525  2999.99975
+  687   493  3000.00000
+  745   601  -0
+  852   601  20
+  959   601  40
+ 1065   601  60
+ 1172   601  80
+ 1276   601  100
+  707   477  Tritium storage  [g]
+  823   477  3000.0

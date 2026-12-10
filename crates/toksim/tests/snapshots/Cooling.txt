@@ -1,48 +1,48 @@
 # COOLING
-    0     1  LSC-1 TOKAMAK  /  COOLING
- 1373     2  ALL
- 1338     2  1 h
- 1283     2  30 min
- 1227     2  10 min
- 1178     2  5 min
- 1129     2  2 min
- 1081     2  1 min
- 1069     4  TREND WINDOW
-   33    54  FIRST WALL / BLANKET
-   34    73  component   100 C
-   34    89  heat load    0.0 MW
-   34   106  in-vsl leak   0.0 kg/s
-  330    84  FW-IV-1
-  598    99  FW-P-A
-  598   183  FW-P-B
-  845    54  FW LOOP / PRIMARY HX
-  846    73  flow       100 %
-  846    89  pressure  4.00 MPa
-  846   106  T in/out  100/ 100 C
-  846   123  inventory   100 %
-  846   140  coolant  H2O
-  846   157  ex-vsl leak   0.0 kg/s
-  846   173  pressuriser NORMAL
-   33   348  DIVERTOR CASSETTES
-   34   367  component   100 C
-   34   383  heat load    0.0 MW
-   34   400  in-vsl leak   0.0 kg/s
-  327   378  DIV-IV-1
-  595   393  DIV-P-A
-  595   477  DIV-P-B
-  845   348  DIVERTOR LOOP HX
-  846   367  flow       100 %
-  846   383  pressure  4.00 MPa
-  846   400  T in/out  100/ 100 C
-  846   417  inventory   100 %
-  846   434  coolant  H2O
-  846   451  ex-vsl leak   0.0 kg/s
-  846   467  pressuriser NORMAL
- 1223    54  TURBINE
- 1224    73  NOT INSTALLED
- 1224    89  0 MWe
- 1224   106  sink 100 %
-  623   303  decay heat 0.00 MW
+    0     4  LSC-1 TOKAMAK  /  COOLING
+ 1371     5  ALL
+ 1332     5  1 h
+ 1273     5  30 min
+ 1213     5  10 min
+ 1160     5  5 min
+ 1107     5  2 min
+ 1055     5  1 min
+ 1041     6  TREND WINDOW
+   33    60  FIRST WALL / BLANKET
+   34    79  component   100 C
+   34    95  heat load    0.0 MW
+   34   112  in-vsl leak   0.0 kg/s
+  330    90  FW-IV-1
+  598   105  FW-P-A
+  598   189  FW-P-B
+  845    60  FW LOOP / PRIMARY HX
+  846    79  flow       100 %
+  846    95  pressure  4.00 MPa
+  846   112  T in/out  100/ 100 C
+  846   129  inventory   100 %
+  846   146  coolant  H2O
+  846   163  ex-vsl leak   0.0 kg/s
+  846   179  pressuriser NORMAL
+   33   354  DIVERTOR CASSETTES
+   34   373  component   100 C
+   34   389  heat load    0.0 MW
+   34   406  in-vsl leak   0.0 kg/s
+  327   384  DIV-IV-1
+  595   399  DIV-P-A
+  595   483  DIV-P-B
+  845   354  DIVERTOR LOOP HX
+  846   373  flow       100 %
+  846   389  pressure  4.00 MPa
+  846   406  T in/out  100/ 100 C
+  846   423  inventory   100 %
+  846   440  coolant  H2O
+  846   457  ex-vsl leak   0.0 kg/s
+  846   473  pressuriser NORMAL
+ 1223    60  TURBINE
+ 1224    79  NOT INSTALLED
+ 1224    95  0 MWe
+ 1224   112  sink 100 %
+  623   309  decay heat 0.00 MW
    38   721  0
    32   676  50
    26   630  100
