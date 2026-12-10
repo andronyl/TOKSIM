@@ -241,7 +241,7 @@ impl Engine {
         let tf_off = self.mag.tf_state == TfState::DeEnergised && self.mag.tf_frac <= 0.0;
         let no_plasma = !self.phase.in_pulse() && !self.plasma_alive();
         let vented = self.vessel.vented;
-        let warm = tf_off && self.mag.tf_temp > 250.0 || !self.mag.coil_ok && tf_off;
+        let warm = tf_off && (self.mag.tf_temp > 250.0 || !self.mag.coil_ok);
         let done = self.work.step(dt, self.t, |c| match c {
             WorkCondition::Any => true,
             WorkCondition::NoPlasma => no_plasma,
@@ -443,19 +443,19 @@ impl Engine {
                 }
                 Comp::FirstWallPipe => {
                     if on {
-                        1.0 + (100.0 - self.health.first_wall) / 10.0 + self.pulse_no as f64 / 500.0
+                        1.0 + (100.0 - self.health.first_wall) / 10.0 + f64::from(self.pulse_no) / 500.0
                     } else {
                         0.05
                     }
                 }
                 Comp::DivertorCassette => {
                     if on {
-                        1.0 + self.div.fatigue / 500.0 + self.div.melt_events as f64 * 0.5 + (100.0 - self.health.divertor) / 10.0
+                        1.0 + self.div.fatigue / 500.0 + f64::from(self.div.melt_events) * 0.5 + (100.0 - self.health.divertor) / 10.0
                     } else {
                         0.05
                     }
                 }
-                Comp::PortWindow => 1.0 + self.health.vdes as f64 * 0.5,
+                Comp::PortWindow => 1.0 + f64::from(self.health.vdes) * 0.5,
                 Comp::Turbine => {
                     if self.pht.turbine_state == TurbineState::Online {
                         1.0
@@ -470,7 +470,7 @@ impl Engine {
                         0.0
                     }
                 }
-                Comp::CryostatSeal => 1.0 + self.mag.quench_count as f64 * 0.2,
+                Comp::CryostatSeal => 1.0 + f64::from(self.mag.quench_count) * 0.2,
                 Comp::DieselA => {
                     if self.elec.diesels[0].state == DieselState::Running {
                         20.0
@@ -554,7 +554,7 @@ impl Engine {
                 wo_cond = WorkCondition::Any;
             }
             Comp::DieselA | Comp::DieselB => {
-                let i = if c == Comp::DieselA { 0 } else { 1 };
+                let i = usize::from(c != Comp::DieselA);
                 self.elec.diesels[i].fail_to_start = true;
                 if self.elec.diesels[i].state == DieselState::Running {
                     self.elec.diesels[i].state = DieselState::Failed;
@@ -563,7 +563,7 @@ impl Engine {
                 wo_cond = WorkCondition::Any;
             }
             Comp::DetritiationA | Comp::DetritiationB => {
-                let i = if c == Comp::DetritiationA { 0 } else { 1 };
+                let i = usize::from(c != Comp::DetritiationA);
                 self.conf.ds_fail_to_start[i] = true;
                 if self.conf.ds_trains[i] == TrainState::Running {
                     self.conf.ds_trains[i] = TrainState::Failed;
@@ -607,7 +607,7 @@ impl Engine {
                 wo_cond = WorkCondition::VesselVented;
             }
             Comp::CableTrainA | Comp::CableTrainB => {
-                let i = if c == Comp::CableTrainA { 0 } else { 1 };
+                let i = usize::from(c != Comp::CableTrainA);
                 if self.rng_acc.random() < 0.5 {
                     self.fire.ignite(if i == 0 { FireZone::CableGalleryA } else { FireZone::CableGalleryB });
                     self.info.note_cause(t, format!("cable fault ignited cable insulation in train {}", if i == 0 { "A" } else { "B" }));
@@ -837,13 +837,13 @@ impl Engine {
                     Comp::QuenchDetection => self.mag.qds_ok = true,
                     Comp::Interferometer => self.fringe_offset = 0.0,
                     Comp::DieselA | Comp::DieselB => {
-                        let i = if c == Comp::DieselA { 0 } else { 1 };
+                        let i = usize::from(c != Comp::DieselA);
                         self.elec.diesels[i].fail_to_start = false;
                         self.elec.diesels[i].state = DieselState::Standby;
                         self.elec.diesels[i].fuel_h = 72.0;
                     }
                     Comp::DetritiationA | Comp::DetritiationB => {
-                        let i = if c == Comp::DetritiationA { 0 } else { 1 };
+                        let i = usize::from(c != Comp::DetritiationA);
                         self.conf.ds_fail_to_start[i] = false;
                         self.conf.ds_trains[i] = TrainState::Standby;
                     }
@@ -925,7 +925,7 @@ impl Engine {
                 self.log.add(t, Severity::Info, "VACUUM", "vacuum vessel at base pressure - leak test satisfactory");
             }
             WorkTarget::Decontamination => {
-                for z in self.conf.zones.iter_mut() {
+                for z in &mut self.conf.zones {
                     z.tritium = 0.0;
                     z.steam = 0.0;
                     z.oxygen = 20.9;
@@ -978,7 +978,7 @@ impl Engine {
                 self.log.add(t, Severity::Alarm, "COOLING", "FW-P-B tripped (motor protection)");
             }
             Malfunction::FwPumpsBoth => {
-                for p in self.fw.pumps.iter_mut() {
+                for p in &mut self.fw.pumps {
                     p.state = PumpState::Tripped;
                 }
                 self.log.add(t, Severity::Alarm, "COOLING", "FW-P-A and FW-P-B tripped (common-mode motor protection)");
@@ -1085,7 +1085,7 @@ impl Engine {
                     self.elec.diesels[1].fail_to_start = false;
                     self.rel.restore(Comp::DieselA);
                     self.rel.restore(Comp::DieselB);
-                    for d in self.elec.diesels.iter_mut() {
+                    for d in &mut self.elec.diesels {
                         if d.state == DieselState::Failed {
                             d.state = DieselState::Standby;
                         }
@@ -1100,7 +1100,7 @@ impl Engine {
                     self.trit.process_leak = 0.0;
                 }
                 Malfunction::FwPumpTrip | Malfunction::FwPumpsBoth => {
-                    for p in self.fw.pumps.iter_mut() {
+                    for p in &mut self.fw.pumps {
                         if p.state == PumpState::Tripped {
                             p.state = PumpState::Stopped;
                         }
@@ -1111,7 +1111,7 @@ impl Engine {
                     self.conf.ds_fail_to_start = [false, false];
                     self.rel.restore(Comp::DetritiationA);
                     self.rel.restore(Comp::DetritiationB);
-                    for tr in self.conf.ds_trains.iter_mut() {
+                    for tr in &mut self.conf.ds_trains {
                         if *tr == TrainState::Failed {
                             *tr = TrainState::Standby;
                         }
@@ -1163,7 +1163,7 @@ impl Engine {
             l.isolated = false;
             l.inventory = l.inventory_design;
             l.pressure = l.p_design;
-            for p in l.pumps.iter_mut() {
+            for p in &mut l.pumps {
                 if p.state != PumpState::Running {
                     p.state = PumpState::Running;
                 }
@@ -1198,7 +1198,7 @@ impl Engine {
                 r.causes.push(c.clone());
             }
         }
-        for rec in self.rel.records.iter() {
+        for rec in &self.rel.records {
             if rec.last_failure.is_some_and(|t| t >= p.t0 - 60.0) && (rec.failed || rec.latent_failed) {
                 r.equipment.push(format!("{} {}", rec.comp.tag(), rec.comp.description()));
             }
@@ -1256,7 +1256,7 @@ impl Engine {
         let t = self.t;
         let (name, ok) = match which {
             "edg_a" | "edg_b" => {
-                let i = if which == "edg_a" { 0 } else { 1 };
+                let i = usize::from(which != "edg_a");
                 if !self.elec.class4 {
                     return Err("diesel surveillance not permitted with class IV de-energised".into());
                 }
@@ -1277,7 +1277,7 @@ impl Engine {
                 ("TF quench detection channel test".to_string(), ok)
             }
             "ds_a" | "ds_b" => {
-                let i = if which == "ds_a" { 0 } else { 1 };
+                let i = usize::from(which != "ds_a");
                 let ok = !self.conf.ds_fail_to_start[i];
                 if !ok {
                     self.conf.ds_trains[i] = TrainState::Failed;

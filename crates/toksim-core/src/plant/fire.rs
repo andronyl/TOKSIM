@@ -96,9 +96,7 @@ fn de_zones<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Fire>, D::Erro
 
 impl Default for FireProtection {
     fn default() -> Self {
-        Self {
-            zones: FireZone::ALL.iter().map(|&z| Fire::new(z)).collect(),
-        }
+        Self { zones: FireZone::ALL.iter().map(|&z| Fire::new(z)).collect() }
     }
 }
 
@@ -122,7 +120,7 @@ impl FireProtection {
     pub fn step(&mut self, dt: f64, rng: &mut Rng) -> (Vec<(Severity, String)>, Vec<FireZone>) {
         let mut ev = Vec::new();
         let mut damaged = Vec::new();
-        for f in self.zones.iter_mut() {
+        for f in &mut self.zones {
             match f.state {
                 FireState::Incipient => {
                     f.timer += dt;

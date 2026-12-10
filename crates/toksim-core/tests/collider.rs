@@ -152,7 +152,7 @@ fn collider_state_round_trips() {
 }
 
 #[test]
-#[ignore]
+#[ignore = "statistics run over many fills; run on demand"]
 fn fill_statistics() {
     let mut c = Collider::new(42);
     for fill in 0..8 {

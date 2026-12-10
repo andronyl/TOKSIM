@@ -124,7 +124,7 @@ impl Audio {
             }
         };
         stream.play().ok()?;
-        let device = dev.description().map(|d| d.name().to_string()).unwrap_or_else(|_| "default".into());
+        let device = dev.description().map_or_else(|_| "default".into(), |d| d.name().to_string());
         let voice = Voice::start(sr);
         let news = Voice::start_news(sr);
         Some(Audio {
@@ -189,7 +189,7 @@ impl Audio {
     }
 
     fn synth(&self) -> std::sync::MutexGuard<'_, Synth> {
-        self.synth.lock().unwrap_or_else(|p| p.into_inner())
+        self.synth.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     pub fn silence(&mut self) {
@@ -271,7 +271,7 @@ impl Audio {
             self.col_sound = site.col.sound_serial;
             self.smr_sound = site.smr.sound_serial;
             self.smr_ann = site.smr.ann.serial;
-            self.seismic_seen = site.u.events.seismic.map(|x| x.0).unwrap_or(f64::NEG_INFINITY);
+            self.seismic_seen = site.u.events.seismic.map_or(f64::NEG_INFINITY, |x| x.0);
             self.rr_sound = site.rr.sound_serial;
             self.rr_pa = site.rr.info.pa_serial;
             self.bc_serial = site.bc.serial;
@@ -296,7 +296,7 @@ impl Audio {
             hv: (v.p_aux / hv_inst).min(1.0) as f32,
             gas: (v.gas / e.cfg.fuelling.gas_max.max(1.0) * 8.0).min(1.0) as f32,
             hvac: if c4 {
-                0.5 + 0.4 * (v.ds_running > 0) as u8 as f32
+                0.5 + 0.4 * f32::from(u8::from(v.ds_running > 0))
             } else if v.class3a || v.class3b {
                 0.35
             } else {
@@ -316,7 +316,7 @@ impl Audio {
                     + (r.cont.fcvs_flow / 10.0).min(1.0) as f32;
                 relief.min(1.5)
             },
-            col: w_col * if site.col.grid { 0.4 + 0.6 * site.col.rf_on as u8 as f32 } else { 0.0 },
+            col: w_col * if site.col.grid { 0.4 + 0.6 * f32::from(u8::from(site.col.rf_on)) } else { 0.0 },
             util: w_util * (site.u.cryo.running() as f32 / 4.0),
             towers: w_util * 0.6 * (site.u.svc.towers.iter().filter(|c| c.fans && !c.failed).count() as f32 / 4.0) * if site.u.svc.powered { 1.0 } else { 0.0 },
             rr: w_rr
@@ -591,7 +591,7 @@ impl Audio {
             }
         }
         while self.pending.len() > 4 {
-            let drop = self.pending.iter().enumerate().max_by_key(|(_, (p, _))| *p).map(|(i, _)| i).unwrap_or(0);
+            let drop = self.pending.iter().enumerate().max_by_key(|(_, (p, _))| *p).map_or(0, |(i, _)| i);
             self.pending.remove(drop);
         }
         // finished speech, and whether each call gets the announcement chimes
@@ -606,7 +606,7 @@ impl Audio {
         }
         let sr_now = self.sr;
         let synth_arc = self.synth.clone();
-        let mut s = synth_arc.lock().unwrap_or_else(|p| p.into_inner());
+        let mut s = synth_arc.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         // the television is loud in the site control room, a murmur elsewhere
         s.news_gain = if place == Place::Site { 0.9 } else { 0.45 };
         for (text, pcm) in &bulletins {

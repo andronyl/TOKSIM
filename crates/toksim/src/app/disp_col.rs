@@ -4,7 +4,7 @@ use eframe::egui::{self, Align2, Color32, RichText, Sense, Stroke, Ui, Vec2};
 use toksim_core::collider::view::col_channel;
 use toksim_core::collider::{BIS_INPUTS, BeamMode, ColCommand, Collider, Daq, E_TOP, Hv, N_GG, N_MM, SectorState};
 
-use super::chart::{self, PenKind::*, Src, StripOpts, pen_ch};
+use super::chart::{self, PenKind::Series, Src, StripOpts, pen_ch};
 use super::style;
 use super::widgets::{self, Lvl, grade, state_tag};
 use super::{Disp, St};
@@ -105,7 +105,7 @@ pub fn overview(ui: &mut Ui, c: &Collider, st: &mut St) {
             _ => p.pipe,
         };
         painter.add(egui::Shape::line(pts, Stroke::new(9.0, col)));
-        let am = (a0 + a1) / 2.0;
+        let am = f32::midpoint(a0, a1);
         let lp = center + Vec2::new(am.cos(), am.sin()) * (r + 34.0);
         painter.text(lp, Align2::CENTER_CENTER, tf!("{}\n{:.2} K", s.tag, s.temp), style::mono(10.5), p.ink);
         if let Some(pos) = resp.interact_pointer_pos()
@@ -129,7 +129,7 @@ pub fn overview(ui: &mut Ui, c: &Collider, st: &mut St) {
     }
     // interaction points
     for x in &c.exps {
-        let a = -std::f32::consts::FRAC_PI_2 + (x.ip as f32 - 1.0) * std::f32::consts::FRAC_PI_4;
+        let a = -std::f32::consts::FRAC_PI_2 + (f32::from(x.ip) - 1.0) * std::f32::consts::FRAC_PI_4;
         let pnt = center + Vec2::new(a.cos(), a.sin()) * r;
         painter.circle_filled(pnt, 8.0, if x.lumi > 0.0 { style::MED } else { p.equip_off });
         painter.circle_stroke(pnt, 8.0, Stroke::new(1.5, p.ink));
@@ -606,7 +606,7 @@ fn histogram(ui: &mut Ui, p: &style::Pal, title: &str, xlabel: &str, h: &[f64], 
         p.ink,
     );
     let plot = egui::Rect::from_min_max(rect.min + Vec2::new(54.0, 24.0), rect.max - Vec2::new(10.0, 30.0));
-    let ymax = h.iter().cloned().fold(0.0, f64::max).max(1.0) * 1.15;
+    let ymax = h.iter().copied().fold(0.0, f64::max).max(1.0) * 1.15;
     let (yt, ystep) = chart::ticks(0.0, ymax, 5.0);
     for y in yt {
         let py = plot.bottom() - (y / ymax) as f32 * plot.height();
@@ -628,7 +628,7 @@ fn histogram(ui: &mut Ui, p: &style::Pal, title: &str, xlabel: &str, h: &[f64], 
             egui::Rect::from_min_max(egui::pos2(plot.left() + i as f32 * bw + 0.5, top), egui::pos2(plot.left() + (i + 1) as f32 * bw - 0.5, plot.bottom()));
         painter.rect_filled(r, 0.0, p.series[0].gamma_multiply(0.75));
         if cnt > 0.0 {
-            let err = cnt.sqrt() / ymax * plot.height() as f64;
+            let err = cnt.sqrt() / ymax * f64::from(plot.height());
             painter.vline(r.center().x, (top - err as f32)..=(top + err as f32), Stroke::new(1.0, p.ink));
         }
     }

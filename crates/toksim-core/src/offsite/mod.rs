@@ -345,7 +345,7 @@ impl OffsiteResponse {
                     home: p.n,
                     transit: 0,
                     safe: 0,
-                    need_bus: (p.n as f64 * BUS_FRACTION).round() as u32,
+                    need_bus: (f64::from(p.n) * BUS_FRACTION).round() as u32,
                     action: Action::Normal,
                     action_t: 0.0,
                     iodine: if zone == Zone::Paz { Iodine::Distributed } else { Iodine::None },
@@ -576,7 +576,7 @@ impl OffsiteResponse {
     /// Dose at every community from the plume and the ground.
     fn doses(&mut self, env: &Environment, dt: f64, t: f64) {
         let mut coll = 0.0;
-        for c in self.communities.iter_mut() {
+        for c in &mut self.communities {
             let (sx, sy) = geo::geo_to_site(c.x, c.y);
             let (cloud, inh_i, hto) = env.dose_parts_at(sx, sy);
             let (_, conc_i, _) = env.conc_at(sx, sy);
@@ -639,13 +639,13 @@ impl OffsiteResponse {
             // mobilisation: half the people are on the road after tau
             let tau = if c.action == Action::Evacuate { 2400.0 } else { 7200.0 };
             let el = t - c.action_t;
-            let target = (c.pop as f64 * (1.0 - (-el / tau).exp())).min(c.pop as f64);
-            let gone = (c.pop - c.home) as f64;
+            let target = (f64::from(c.pop) * (1.0 - (-el / tau).exp())).min(f64::from(c.pop));
+            let gone = f64::from(c.pop - c.home);
             let want = (target - gone + c.carry).max(0.0);
             let car_people = c.home.saturating_sub(c.need_bus);
             // car platoons
-            let mut groups = (want / CAR_GROUP as f64).floor() as u32;
-            if groups == 0 && car_people > 0 && car_people < CAR_GROUP && want + 0.5 >= car_people as f64 {
+            let mut groups = (want / f64::from(CAR_GROUP)).floor() as u32;
+            if groups == 0 && car_people > 0 && car_people < CAR_GROUP && want + 0.5 >= f64::from(car_people) {
                 groups = 1;
             }
             groups = groups.min(car_people.div_ceil(CAR_GROUP)).min(4);
@@ -675,8 +675,8 @@ impl OffsiteResponse {
                 }
             }
             let c = &mut self.communities[i];
-            let gone_now = (c.pop - c.home) as f64;
-            c.carry = (target - gone_now).clamp(0.0, CAR_GROUP as f64);
+            let gone_now = f64::from(c.pop - c.home);
+            c.carry = (target - gone_now).clamp(0.0, f64::from(CAR_GROUP));
             let _ = dt;
         }
         // buses promised by the prefecture arrive by ferry

@@ -73,8 +73,8 @@ fn general_emergency_evacuates_the_paz() {
     run(&mut o, &env, t + 1800.0, 6.0 * 3600.0, ge);
     let paz = o.zone_pop(Zone::Paz);
     let left = o.zone_left(Zone::Paz);
-    assert!(left as f64 > 0.9 * paz as f64, "{left} of {paz} left");
-    assert!(o.zone_safe(Zone::Paz) as f64 > 0.5 * paz as f64, "{} safe", o.zone_safe(Zone::Paz));
+    assert!(f64::from(left) > 0.9 * f64::from(paz), "{left} of {paz} left");
+    assert!(f64::from(o.zone_safe(Zone::Paz)) > 0.5 * f64::from(paz), "{} safe", o.zone_safe(Zone::Paz));
     // people are conserved
     for c in &o.communities {
         assert_eq!(c.home + c.transit + c.safe, c.pop, "{}", c.name);

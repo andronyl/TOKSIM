@@ -204,7 +204,7 @@ impl Recorder {
     /// Start recording `site` now, sampling every `interval` seconds.
     pub fn new(site: &Site, interval: f64) -> Self {
         let scenario = site.scenario.as_ref().map(|r| r.id.clone());
-        let title = site.scenario.as_ref().and_then(|r| r.def()).map_or_else(|| "free play".to_string(), |d| d.title.to_string());
+        let title = site.scenario.as_ref().and_then(super::scenario::ScenarioRun::def).map_or_else(|| "free play".to_string(), |d| d.title.to_string());
         let ideal = scenario.as_deref().map(ideal_for).unwrap_or_default();
         let t0 = site.scenario.as_ref().map_or(site.t(), |r| r.t0);
         let rec = Recording {
@@ -280,7 +280,7 @@ impl Recorder {
         for (k, (fac, a)) in trails.iter().enumerate() {
             let c = &mut self.audits[k];
             let mut seen_at_t = 0;
-            for e in a.iter() {
+            for e in *a {
                 if e.t < c.t {
                     continue;
                 }

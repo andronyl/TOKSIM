@@ -2,8 +2,8 @@
 //! relocation, vessel failure, debris in the pedestal and core-concrete
 //! interaction, the fission-product source term, severe accident management
 //! guidelines (SAMG) and portable equipment.
-use super::props::*;
-use super::*;
+use super::props::{h_fg, t_sat};
+use super::{BAF, CORE_INV, DT, P_FIS, P_RATED, PortState, PortTarget, Portable, PortableKind, Severity, Smr, SmrMalfunction};
 
 /// Zirconium in the core [kg].
 pub const M_ZR: f64 = 4000.0;
@@ -229,7 +229,7 @@ impl Smr {
         let t = self.t;
         let slow = if self.cont.rb_damaged || self.source.dose_rate > 1.0 { 2.0 } else { 1.0 };
         let mut msgs = Vec::new();
-        for p in self.portable.iter_mut() {
+        for p in &mut self.portable {
             match p.state {
                 PortState::EnRoute(at) if t >= at => {
                     let connect = match p.kind {
@@ -249,7 +249,7 @@ impl Smr {
         for m in msgs {
             self.log.add(t, Severity::Warn, "PORTABLE", m);
         }
-        for p in self.portable.iter_mut() {
+        for p in &mut self.portable {
             p.flow = if p.kind == PortableKind::FireEngine && p.state == PortState::Connected {
                 match p.target {
                     PortTarget::RpvInjection => 20.0 * (1.0 - (self.p / 1.0).powi(2)).max(0.0).sqrt(),
@@ -337,10 +337,8 @@ impl Smr {
             4
         } else if self.sa.clad_failed > 0.0 || self.eccs.init || self.has(SmrMalfunction::AtwsElectrical) || self.has(SmrMalfunction::AtwsHydraulic) {
             2
-        } else if self.tripped {
-            1
         } else {
-            0
+            u8::from(self.tripped)
         }
     }
 }

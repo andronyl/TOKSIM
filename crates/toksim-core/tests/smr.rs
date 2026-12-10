@@ -157,7 +157,7 @@ fn atws_with_slc_and_level_reduction_shuts_the_reactor_down() {
     assert!(s.boron > 600.0, "boron {}", s.boron);
     assert!(s.aprm() < 5.0, "{}", status(&s));
     assert!(!s.ads.actuated);
-    assert!(s.sa.core_damage == 0.0);
+    assert_eq!(s.sa.core_damage, 0.0);
     finite(&s);
 }
 

@@ -74,7 +74,7 @@ pub fn markdown(rec: &Recording, tr: &dyn Fn(&str) -> String, major_only: bool) 
             MarkKind::Log => match m.severity {
                 Severity::Alarm => "‼",
                 Severity::Warn => "!",
-                _ => "·",
+                Severity::Info => "·",
             },
         };
         let _ = writeln!(s, "- `{}` {tag} **{}** {}", elapsed(m.t - rec.t0), m.source, tr(&m.text));

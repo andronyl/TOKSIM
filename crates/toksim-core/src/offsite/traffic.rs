@@ -44,7 +44,7 @@ impl VehicleKind {
     /// Car equivalents on the road.
     pub fn pcu(self) -> f64 {
         match self {
-            VehicleKind::Car => CAR_GROUP as f64 / 2.4,
+            VehicleKind::Car => f64::from(CAR_GROUP) / 2.4,
             VehicleKind::Bus => 2.5,
             VehicleKind::FireEngine | VehicleKind::PowerTruck => 2.0,
             VehicleKind::Ambulance => 1.0,
@@ -299,10 +299,11 @@ pub fn spawn_evacuees(o: &mut OffsiteResponse, i: usize, kind: VehicleKind, peop
         cands.push((Dest::Reception(0), from));
     }
     for (k, n) in PORTS.iter().enumerate() {
-        if ferries_running(o, k as u8) && o.port_waiting[k] < 4000 {
-            if let Some(nd) = place_node(g, n) {
-                cands.push((Dest::Port(k as u8), nd));
-            }
+        if ferries_running(o, k as u8)
+            && o.port_waiting[k] < 4000
+            && let Some(nd) = place_node(g, n)
+        {
+            cands.push((Dest::Port(k as u8), nd));
         }
     }
     let f = |e: usize| edge_factor(o, &occ, e, false);
@@ -585,7 +586,7 @@ fn ferry_step(o: &mut OffsiteResponse, inp: &Inputs, t: f64) {
             _ => {}
         }
         // position along the route
-        let pts = g.ferries.get(f.route).map(|r| r.pts.as_slice()).unwrap_or(&[]);
+        let pts = g.ferries.get(f.route).map_or(&[][..], |r| r.pts.as_slice());
         let mut p = f.progress(t);
         if !f.from_island {
             p = 1.0 - p;

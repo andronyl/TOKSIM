@@ -1,7 +1,7 @@
 //! SRR-1 commands and malfunctions.
 use serde::{Deserialize, Serialize};
 
-use super::*;
+use super::{Product, ResearchReactor, Rod, RrMode, Severity};
 use crate::engine::info::Role;
 
 /// An operator action at the research reactor console.
@@ -155,7 +155,10 @@ impl ResearchReactor {
     }
 
     fn exec(&mut self, cmd: RrCommand) -> Result<String, String> {
-        use RrCommand::*;
+        use RrCommand::{
+            AckAlarm, AckAll, AreaClear, Auto, Clear, Demand, Diffuser, Fire, Inject, Load, Makeup, Mode, PulsePreset, Pump, RodStep, Scram, ScramReset,
+            Shutter, Unload,
+        };
         let t = self.t;
         match cmd {
             Mode(m) => {

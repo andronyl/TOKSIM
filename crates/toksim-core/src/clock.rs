@@ -35,13 +35,13 @@ pub fn ja_date(plant_time: f64) -> String {
 /// Hour of day, JST [h].
 pub fn hour(plant_time: f64) -> f64 {
     let d = wall(plant_time);
-    d.hour() as f64 + d.minute() as f64 / 60.0 + d.second() as f64 / 3600.0 + plant_time.fract() / 3600.0
+    f64::from(d.hour()) + f64::from(d.minute()) / 60.0 + f64::from(d.second()) / 3600.0 + plant_time.fract() / 3600.0
 }
 
 /// Day of the year, 0-based with fraction.
 pub fn day_of_year(plant_time: f64) -> f64 {
     let d = wall(plant_time);
-    d.ordinal0() as f64 + hour(plant_time) / 24.0
+    f64::from(d.ordinal0()) + hour(plant_time) / 24.0
 }
 
 /// Month 1..12.

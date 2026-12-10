@@ -116,7 +116,7 @@ impl CoolingLoop {
     /// `p_heat`: heat into the loop [MW] (plasma load + nuclear + decay).
     pub fn step(&mut self, dt: f64, p_heat: f64, bus_normal: bool, bus_ess: bool) -> Vec<(Severity, String)> {
         let mut ev = Vec::new();
-        for p in self.pumps.iter_mut() {
+        for p in &mut self.pumps {
             let powered = if p.essential { bus_ess || bus_normal } else { bus_normal };
             if p.state == PumpState::Running && !powered {
                 p.state = PumpState::Tripped;

@@ -1,8 +1,11 @@
 //! Reactor vessel thermal-hydraulics: recirculation and core flow, steam
 //! lines, turbine control and bypass, SRVs, feedwater, and the water and
 //! steam inventories that set pressure and level.
-use super::props::*;
-use super::*;
+use super::props::{cp_l, h_fg, p_sat, rho_g, rho_l, t_sat};
+use super::{
+    A_UP, BAF, BPV_CAP, C_METAL, P_NOM, P_RATED, PE_RATED, RhrMode, SRV_CAP, Smr, SmrMalfunction, SteamFlows, TCV_CAP, TurbineState, V_2PH, V_BELOW_BAF,
+    V_CORE, V_DOME, ValveMode, W_ST_NOM,
+};
 
 /// Free volume below the narrow-range zero for a level [m above TAF].
 fn volume_at(level: f64) -> f64 {
@@ -88,13 +91,13 @@ impl Smr {
         // feed pump trip runback
         if self.fw.iter().any(|f| f.tripped) && self.fw.iter().filter(|f| f.running && !f.tripped).count() == 1 {
             self.flow_demand = self.flow_demand.min(0.6);
-            for r in self.recirc.iter_mut() {
+            for r in &mut self.recirc {
                 r.demand = r.demand.min(0.6);
             }
         }
         let mut s_sum = 0.0;
         let mut heat = 0.0;
-        for r in self.recirc.iter_mut() {
+        for r in &mut self.recirc {
             if self.flow_auto {
                 r.demand = self.flow_demand;
             }
@@ -139,7 +142,7 @@ impl Smr {
                 self.msiv[i] = (self.msiv[i] - dt / 4.0).max(0.0);
             }
         }
-        let msiv_f = (self.msiv[0] + self.msiv[1]) / 2.0;
+        let msiv_f = f64::midpoint(self.msiv[0], self.msiv[1]);
         let p = self.p.max(0.0);
         // cooldown: lower the pressure set point to follow the target rate
         if let Some(rate) = self.cooldown_target {
@@ -190,7 +193,7 @@ impl Smr {
         let mut n_open = 0.0;
         let dc = self.elec.dc;
         let truck = self.elec.truck_kva > 0.0;
-        for s in self.srv.iter_mut() {
+        for s in &mut self.srv {
             let sp = if dc { s.setpoint } else { s.setpoint + 0.3 };
             let auto_open = if s.open { p > sp - 0.35 } else { p > sp };
             let was = s.open;

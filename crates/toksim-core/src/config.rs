@@ -84,7 +84,7 @@ impl FromToml for u32 {
     const TYPE: &'static str = "int";
     fn from_toml(v: &toml::Value) -> Result<Self, String> {
         match v {
-            toml::Value::Integer(i) if *i >= 0 && *i <= u32::MAX as i64 => Ok(*i as u32),
+            toml::Value::Integer(i) if u32::try_from(*i).is_ok() => Ok(*i as u32),
             toml::Value::Integer(_) => Err("int out of range".into()),
             _ => Err(type_name(v).into()),
         }
@@ -452,6 +452,6 @@ impl Config {
 
     /// Key used for per-plant persistent state.
     pub fn plant_key(&self) -> String {
-        if !self.scenario_key.is_empty() { self.scenario_key.clone() } else { self.tag().to_lowercase() }
+        if self.scenario_key.is_empty() { self.tag().to_lowercase() } else { self.scenario_key.clone() }
     }
 }

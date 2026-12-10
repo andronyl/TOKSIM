@@ -13,7 +13,13 @@ pub const MANUAL_JA: &str = include_str!("../../../../README.ja.md");
 
 /// Help text for a display: what it shows and what you can do there.
 pub fn context(d: Disp) -> &'static str {
-    use Disp::*;
+    use Disp::{
+        Aar, Alarms, ColAlarms, ColBeam, ColExperiments, ColHistorian, ColLog, ColMagnets, ColOverview, ColPhysics, ColProtection, ColReports, ColSns, Comms,
+        Cooling, Ecc, Electrical, Equilibrium, Fuel, Hcd, Historian, Logs, Magnets, Maintenance, Manual, Map3d, Offsite, Ops, Overview, Pcs, Plasma, Power,
+        Procedures, Profiles, Protection, Reports, RrAlarms, RrExperiments, RrHistorian, RrLog, RrOverview, Safety, Settings, SiteOverview, SmrAnnunciator,
+        SmrEccs, SmrElectrical, SmrFuel, SmrHistorian, SmrLog, SmrOverview, SmrProcedures, SmrRcs, SmrReactor, SmrReports, SmrSamg, SmrSecondary, Stability,
+        TechSpecs, Training, UtilAlarms, UtilCryo, UtilElectrical, UtilEnvironment, UtilHistorian, UtilIsotopes, UtilLog, UtilServices, UtilTritium, Vacuum,
+    };
     match d {
         SiteOverview => {
             "The whole site at a glance: each facility's state, the site electrical network, the emergency class and the environment. Click a block to open its facility."

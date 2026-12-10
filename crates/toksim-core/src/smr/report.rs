@@ -1,5 +1,5 @@
 //! Event reports drafted after plant events.
-use super::*;
+use super::{Severity, Smr, SmrMalfunction};
 use crate::engine::info::{EventReport, PendingReport};
 
 impl Smr {
@@ -36,7 +36,7 @@ impl Smr {
             }
             r.causes.push(p.initiating.clone());
             r.causes.extend(p.causes.iter().cloned());
-            for (t, c) in self.info.cause_notes.iter() {
+            for (t, c) in &self.info.cause_notes {
                 if *t >= p.t0 - 120.0 && !r.causes.contains(c) {
                     r.causes.push(c.clone());
                 }

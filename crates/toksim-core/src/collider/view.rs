@@ -2,7 +2,7 @@
 //! (the collider control system uses modern ISA-18.2 alarm management).
 use serde::{Deserialize, Serialize};
 
-use super::*;
+use super::{BeamMode, ColMalfunction, Collider, Daq, F_REV, Hv, Priority, SIGMA_INEL, SectorState};
 use crate::control::alarms::{AlarmDef, alarm};
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -65,7 +65,7 @@ impl Collider {
         let v = &mut self.v;
         v.t = self.t;
         v.mode = self.mode.label().into();
-        v.beam = self.beams.iter().any(|b| b.present());
+        v.beam = self.beams.iter().any(super::Beam::present);
         v.energy = self.energy;
         v.beta_star = self.beta_star;
         v.i_b1 = self.beams[0].protons() / 1e14;
@@ -77,7 +77,7 @@ impl Collider {
             v.lumi[k] = self.exps[k].lumi;
         }
         v.lumi_total = v.lumi.iter().sum();
-        let nb = v.bunches.max(1) as f64;
+        let nb = f64::from(v.bunches.max(1));
         v.pileup = v.lumi[0] * 1e34 * SIGMA_INEL / (nb * F_REV);
         v.loss = self.loss;
         v.loss_peak = self.loss_peak;
@@ -94,7 +94,7 @@ impl Collider {
             v.sector_temp[i] = self.sectors[i].temp;
             v.sector_on[i] = matches!(self.sectors[i].state, SectorState::On | SectorState::Ramping);
         }
-        v.sector_temp_max = v.sector_temp.iter().cloned().fold(0.0, f64::max);
+        v.sector_temp_max = v.sector_temp.iter().copied().fold(0.0, f64::max);
         v.sectors_quench = self.sectors.iter().filter(|s| s.state == SectorState::Quench).count();
         v.sectors_damaged = self.sectors.iter().filter(|s| s.state == SectorState::Damaged).count();
         v.sectors_cryo_lost = self.sectors.iter().filter(|s| s.cryo_tripped || !s.cryo_on || s.temp > 2.15).count();

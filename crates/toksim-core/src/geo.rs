@@ -169,7 +169,7 @@ pub struct Dem {
 
 impl Dem {
     fn raw(&self, i: usize, j: usize) -> f64 {
-        self.h[j.min(self.ny - 1) * self.nx + i.min(self.nx - 1)] as f64
+        f64::from(self.h[j.min(self.ny - 1) * self.nx + i.min(self.nx - 1)])
     }
     /// Ground (or sea floor) height [m], bilinear; the site platform is graded.
     pub fn height(&self, x: f64, y: f64) -> f64 {
@@ -226,8 +226,8 @@ impl Geo {
         let f32_at = |o: usize| f32::from_le_bytes([dem[o], dem[o + 1], dem[o + 2], dem[o + 3]]);
         assert_eq!(&dem[0..4], b"SDEM");
         let (nx, ny) = (u32_at(4) as usize, u32_at(8) as usize);
-        let (x0, y0, cell) = (f32_at(12) as f64, f32_at(16) as f64, f32_at(20) as f64);
-        let h: Vec<f32> = (0..nx * ny).map(|k| i16::from_le_bytes([dem[24 + 2 * k], dem[25 + 2 * k]]) as f32).collect();
+        let (x0, y0, cell) = (f64::from(f32_at(12)), f64::from(f32_at(16)), f64::from(f32_at(20)));
+        let h: Vec<f32> = (0..nx * ny).map(|k| f32::from(i16::from_le_bytes([dem[24 + 2 * k], dem[25 + 2 * k]]))).collect();
         let mut g = Geo {
             places: Vec::new(),
             coast: Vec::new(),
@@ -297,7 +297,7 @@ impl Geo {
                         xs.push(p.0 + (y - p.1) / (q.1 - p.1) * (q.0 - p.0));
                     }
                 }
-                xs.sort_by(|a, b| a.total_cmp(b));
+                xs.sort_by(f64::total_cmp);
                 for pair in xs.chunks(2) {
                     if pair.len() < 2 {
                         continue;
@@ -365,7 +365,7 @@ impl Geo {
                 let mut lo = f64::MAX;
                 let mut hi = f64::MIN;
                 for k in 0..=8 {
-                    let p = e.point(e.a, e.len * k as f64 / 8.0);
+                    let p = e.point(e.a, e.len * f64::from(k) / 8.0);
                     let h = g.dem.height(p.0, p.1);
                     lo = lo.min(h);
                     hi = hi.max(h);

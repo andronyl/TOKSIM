@@ -176,7 +176,7 @@ impl Electrical {
     /// Return running diesels to standby once off-site power is back (operator action).
     pub fn reset_diesels(&mut self) {
         if self.class4 {
-            for d in self.diesels.iter_mut() {
+            for d in &mut self.diesels {
                 if d.state == DieselState::Running {
                     d.state = DieselState::Standby;
                 }

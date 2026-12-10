@@ -348,7 +348,7 @@ impl Services {
         }
 
         // ---- floods
-        for f in self.floods.iter_mut() {
+        for f in &mut self.floods {
             let pump = if f.pumps_on && !f.pump_failed && powered { 0.8 } else { 0.0 };
             let inflow = if f.barrier { f.inflow * 0.2 } else { f.inflow } + self.weather.rain * 0.002;
             f.level = (f.level + (inflow - pump) * dt / 3600.0).clamp(0.0, 3.0);

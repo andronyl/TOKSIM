@@ -2,7 +2,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::props::t_sat;
-use super::*;
+use super::{EdgState, ModeSwitch, N_GROUPS, P_RATED, RhrMode, RpsFlags, Smr, TurbineState};
 
 /// Process values (all instruments read through here).
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -426,7 +426,7 @@ impl Smr {
         v.dc = self.elec.dc;
         v.truck_kva = self.elec.truck_kva;
         v.tripped = self.tripped;
-        v.first_out = self.first_out.clone();
+        v.first_out.clone_from(&self.first_out);
         v.rps = self.rps;
         let sa = &self.sa;
         v.uncovered = sa.uncovered;
@@ -481,7 +481,7 @@ pub const SMR_CHANNELS: &[(&str, &str, SmrChannelFn)] = &[
     ch!("srm", "cps", |v| v.srm),
     ch!("irm_a", "/125", |v| v.irm[0]),
     ch!("lprm_osc", "%", |v| v.osc_pp),
-    ch!("oprm_count", "-", |v| v.oprm_count as f64),
+    ch!("oprm_count", "-", |v| f64::from(v.oprm_count)),
     ch!("boron", "ppm", |v| v.boron),
     ch!("xenon", "rel", |v| v.xenon),
     ch!("rcic", "kg/s", |v| v.rcic),

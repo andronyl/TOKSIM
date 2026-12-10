@@ -101,8 +101,8 @@ impl Trend {
 
     /// Raw samples of one channel for t >= t_from.
     pub fn get(&self, ch: usize, t_from: Option<f64>) -> (Vec<f64>, Vec<f64>) {
-        let i0 = t_from.map(|t| self.lower(t)).unwrap_or(0);
-        (self.t[i0..].to_vec(), (i0..self.t.len()).map(|i| self.v(i, ch) as f64).collect())
+        let i0 = t_from.map_or(0, |t| self.lower(t));
+        (self.t[i0..].to_vec(), (i0..self.t.len()).map(|i| f64::from(self.v(i, ch))).collect())
     }
 
     /// Per-bucket envelope over [t0, t1]: (t, min, max) for non-empty buckets.
@@ -146,7 +146,7 @@ impl Trend {
     }
 
     pub fn last(&self, ch: usize) -> Option<f64> {
-        if self.t.is_empty() || ch >= self.nch { None } else { Some(self.v(self.t.len() - 1, ch) as f64) }
+        if self.t.is_empty() || ch >= self.nch { None } else { Some(f64::from(self.v(self.t.len() - 1, ch))) }
     }
 
     /// Value of a channel at (or just before) time t.
@@ -156,7 +156,7 @@ impl Trend {
         }
         let i = self.lower(t).min(self.t.len() - 1);
         let j = if i > 0 && (self.t[i] - t).abs() > (self.t[i - 1] - t).abs() { i - 1 } else { i };
-        Some((self.t[j], self.v(j, ch) as f64))
+        Some((self.t[j], f64::from(self.v(j, ch))))
     }
 }
 

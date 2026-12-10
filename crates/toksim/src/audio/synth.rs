@@ -122,7 +122,14 @@ impl Biquad {
         let alpha = w.sin() / (2.0 * q);
         let c = w.cos();
         let a0 = 1.0 + alpha;
-        Self { b0: (1.0 + c) / 2.0 / a0, b1: -(1.0 + c) / a0, b2: (1.0 + c) / 2.0 / a0, a1: -2.0 * c / a0, a2: (1.0 - alpha) / a0, ..Default::default() }
+        Self {
+            b0: f32::midpoint(1.0, c) / a0,
+            b1: -(1.0 + c) / a0,
+            b2: f32::midpoint(1.0, c) / a0,
+            a1: -2.0 * c / a0,
+            a2: (1.0 - alpha) / a0,
+            ..Default::default()
+        }
     }
     #[inline]
     pub fn run(&mut self, x: f32) -> f32 {
@@ -151,14 +158,14 @@ impl Reverb {
     }
     pub fn run(&mut self, x: f32) -> f32 {
         let mut s = 0.0;
-        for (buf, i, fb) in self.combs.iter_mut() {
+        for (buf, i, fb) in &mut self.combs {
             let y = buf[*i];
             buf[*i] = x + y * *fb;
             *i = (*i + 1) % buf.len();
             s += y;
         }
         let mut y = s * 0.25;
-        for (buf, i) in self.aps.iter_mut() {
+        for (buf, i) in &mut self.aps {
             let b = buf[*i];
             let out = -y + b;
             buf[*i] = y + b * 0.5;
@@ -370,7 +377,7 @@ impl Synth {
     /// One stereo frame.
     pub fn next(&mut self) -> (f32, f32) {
         let dt = 1.0 / self.sr;
-        self.t += dt as f64;
+        self.t += f64::from(dt);
         // parameter smoothing (~50 ms; faster on loss of power)
         let k = 1.0 - (-dt / 0.08).exp();
         let c = &mut self.cur;
@@ -640,7 +647,7 @@ impl Synth {
             self.bell_t += dt;
             if self.bell_t > 1.0 / 18.0 {
                 self.bell_t = 0.0;
-                for a in self.bell_amp.iter_mut() {
+                for a in &mut self.bell_amp {
                     *a = (*a + 0.55).min(1.0);
                 }
             }

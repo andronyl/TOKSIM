@@ -66,7 +66,7 @@ impl Pcs {
         &mut self.loops[t.index()]
     }
     pub fn reset_pulse(&mut self) {
-        for l in self.loops.iter_mut() {
+        for l in &mut self.loops {
             l.reset();
             l.active = false;
         }

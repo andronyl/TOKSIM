@@ -123,7 +123,7 @@ impl WorkManagement {
     /// Progress released work; returns orders completed this step.
     pub fn step(&mut self, dt: f64, t: f64, cond_met: impl Fn(WorkCondition) -> bool) -> Vec<WorkOrder> {
         let mut done = Vec::new();
-        for o in self.orders.iter_mut() {
+        for o in &mut self.orders {
             match o.state {
                 WoState::Released | WoState::InProgress => {
                     if cond_met(o.condition) {

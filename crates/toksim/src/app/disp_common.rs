@@ -100,7 +100,7 @@ pub fn event_log(ui: &mut Ui, log: &EventLog, clock: &dyn Fn(f64) -> String, st:
             let c = match l.severity {
                 toksim_core::Severity::Alarm => style::HIGH,
                 toksim_core::Severity::Warn => p.ink,
-                _ => p.ink2,
+                toksim_core::Severity::Info => p.ink2,
             };
             ui.label(RichText::new(tf!("{}  {:5}  {:14} {}", clock(l.t), t!(l.severity.label()), l.source, t!(l.text))).font(style::mono(11.5)).color(c));
         }

@@ -54,7 +54,7 @@ fn save(r: &Recording) -> Result<PathBuf, String> {
 
 fn list() -> Vec<PathBuf> {
     let mut v: Vec<PathBuf> = std::fs::read_dir(dir())
-        .map(|d| d.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect())
+        .map(|d| d.filter_map(std::result::Result::ok).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect())
         .unwrap_or_default();
     v.sort();
     v.reverse();
@@ -67,13 +67,13 @@ pub fn tick(s: &Site, st: &mut St) {
     let key = s.scenario.as_ref().map(|r| format!("{}@{}", r.id, r.t0));
     if key.is_some() && key != a.run_key && s.scenario.as_ref().is_some_and(|r| !r.is_finished()) {
         a.rec = Some(Recorder::new(s, 5.0));
-        a.run_key = key.clone();
+        a.run_key.clone_from(&key);
         a.msg = t!("recording the scenario run");
     }
     if let Some(r) = a.rec.as_mut() {
         r.observe(s);
     }
-    let finished = s.scenario.as_ref().is_some_and(|r| r.is_finished()) && a.run_key == key && a.rec.is_some();
+    let finished = s.scenario.as_ref().is_some_and(toksim_core::scenario::ScenarioRun::is_finished) && a.run_key == key && a.rec.is_some();
     if finished && let Some(r) = a.rec.take() {
         let rec = r.finish(s);
         a.msg = match save(&rec) {
@@ -265,7 +265,7 @@ pub fn show(ui: &mut Ui, s: &Site, st: &mut St) {
                     let suffix = if crate::i18n::lang() == crate::i18n::Lang::Ja { "ja" } else { "en" };
                     let path =
                         d.join(format!("shift-report-{}-{}.{suffix}.md", rec.scenario.as_deref().unwrap_or("session"), rec.started.replace([' ', ':'], "-")));
-                    st.aar.msg = match std::fs::create_dir_all(&d).and_then(|_| std::fs::write(&path, md)) {
+                    st.aar.msg = match std::fs::create_dir_all(&d).and_then(|()| std::fs::write(&path, md)) {
                         Ok(()) => tf!("report written to {}", path.display()),
                         Err(e) => e.to_string(),
                     };

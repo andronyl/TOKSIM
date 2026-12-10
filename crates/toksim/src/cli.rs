@@ -216,12 +216,11 @@ pub fn run(
     }
     let mut mfs = Vec::new();
     for k in malfunctions {
-        match toksim_core::engine::Malfunction::from_key(k) {
-            Some(m) => mfs.push(m),
-            None => {
-                eprintln!("toksim: unknown malfunction '{k}' (see `toksim malfunctions`)");
-                return 2;
-            }
+        if let Some(m) = toksim_core::engine::Malfunction::from_key(k) {
+            mfs.push(m);
+        } else {
+            eprintln!("toksim: unknown malfunction '{k}' (see `toksim malfunctions`)");
+            return 2;
         }
     }
     let mut e = Engine::new(cfg, seed, !no_archive);
@@ -261,7 +260,7 @@ pub fn run(
             if mfs.is_empty() {
                 break;
             }
-            if e.t > e.pulses.last().map(|p| p.t_end).unwrap_or(0.0) + 120.0 {
+            if e.t > e.pulses.last().map_or(0.0, |p| p.t_end) + 120.0 {
                 break;
             }
         }
@@ -377,7 +376,7 @@ pub fn server(scenario: Option<String>, bind: &str, port: u16, password: &str, f
     println!("workstations: toksim join <this-machine>:{port} --desk <desk> --name <name>");
     let site = sim.site.clone();
     let _ = ctrlc::set_handler(move || {
-        let s = site.lock().unwrap_or_else(|p| p.into_inner());
+        let s = site.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         match crate::persist::save_site(&s) {
             Ok(p) => eprintln!("toksim: site saved ({})", p.display()),
             Err(e) => eprintln!("toksim: {e}"),
@@ -385,7 +384,7 @@ pub fn server(scenario: Option<String>, bind: &str, port: u16, password: &str, f
         std::process::exit(0);
     });
     let mut last_save = Instant::now();
-    let mut last_status = Instant::now() - std::time::Duration::from_secs(60);
+    let mut last_status = Instant::now().checked_sub(std::time::Duration::from_mins(1)).unwrap_or_else(Instant::now);
     loop {
         std::thread::sleep(std::time::Duration::from_millis(500));
         for m in server.drain_log() {

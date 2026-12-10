@@ -319,7 +319,7 @@ impl ResearchReactor {
             last_pulse: PulseRecord::default(),
             pulses: 0,
             pulse_trk: None,
-            faults: Default::default(),
+            faults: std::collections::BTreeSet::default(),
             alarms: rr_alarm_mgr(),
             v: RrView::default(),
             trend: None,
@@ -458,7 +458,7 @@ impl ResearchReactor {
         self.rho = self.bias + self.reactivity_terms().iter().map(|x| x.1).sum::<f64>();
         let pulsing = self.fired_at.is_some_and(|t0| self.t - t0 < 1.0);
         let sub = if pulsing { 20 } else { 1 };
-        let h = dt / sub as f64;
+        let h = dt / f64::from(sub);
         for _ in 0..sub {
             self.rho = self.bias + self.reactivity_terms().iter().map(|x| x.1).sum::<f64>();
             self.kin.step(self.rho * BETA_T, h);
@@ -475,11 +475,11 @@ impl ResearchReactor {
         }
         self.update_view();
         let v = self.v.clone();
-        if (self.t * 100.0).round() as u64 % 50 == 0 {
+        if ((self.t * 100.0).round() as u64).is_multiple_of(50) {
             self.alarms.evaluate(self.t, &v, 0.5, &mut self.log);
         }
         if let Some(tr) = self.trend.as_mut()
-            && (self.t * 100.0).round() as u64 % 10 == 0
+            && ((self.t * 100.0).round() as u64).is_multiple_of(10)
         {
             let row: Vec<f64> = RR_CHANNELS.iter().map(|c| (c.2)(&self.v)).collect();
             tr.append_row(self.t, &row);
@@ -644,7 +644,7 @@ impl ResearchReactor {
 
     fn experiments(&mut self, dt: f64) {
         let phi = self.kin.n.clamp(0.0, 2.0) * 2.0e13;
-        for p in self.ports.iter_mut() {
+        for p in &mut self.ports {
             p.flux = if p.open { phi * 1e-4 } else { 0.0 };
             if p.open {
                 p.fluence += p.flux * dt;
@@ -655,7 +655,7 @@ impl ResearchReactor {
             }
         }
         let n = self.kin.n.clamp(0.0, 2.0);
-        for x in self.positions.iter_mut() {
+        for x in &mut self.positions {
             if let Some(prod) = x.product {
                 let l = prod.lambda();
                 x.gbq += (prod.saturation_gbq() * 0.25 * n * x.flux_rel * l - l * x.gbq) * dt;

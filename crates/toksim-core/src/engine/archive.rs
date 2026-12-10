@@ -34,11 +34,11 @@ pub fn export_csv(trend: &Trend, path: &Path, t_from: Option<f64>) -> std::io::R
     let mut w = std::io::BufWriter::new(f);
     let names: Vec<&str> = CHANNELS.iter().map(|c| c.0).collect();
     writeln!(w, "time_s,{}", names.join(","))?;
-    let i0 = t_from.map(|t| trend.t.partition_point(|&x| x < t)).unwrap_or(0);
+    let i0 = t_from.map_or(0, |t| trend.t.partition_point(|&x| x < t));
     for i in i0..trend.t.len() {
         write!(w, "{:.3}", trend.t[i])?;
-        for v in trend.row(i).iter() {
-            write!(w, ",{}", fmt_g(*v as f64))?;
+        for v in trend.row(i) {
+            write!(w, ",{}", fmt_g(f64::from(*v)))?;
         }
         writeln!(w)?;
     }
@@ -54,7 +54,11 @@ pub fn fmt_g(v: f64) -> String {
         return "nan".into();
     }
     let e = v.abs().log10().floor() as i32;
-    if !(-5..6).contains(&e) {
+    if (-5..6).contains(&e) {
+        let dec = (5 - e).max(0) as usize;
+        let s = format!("{v:.dec$}");
+        if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').to_string() } else { s }
+    } else {
         let s = format!("{v:.5e}");
         // trim trailing zeros in mantissa
         if let Some((m, ex)) = s.split_once('e') {
@@ -63,9 +67,5 @@ pub fn fmt_g(v: f64) -> String {
             return format!("{m}e{}{:02}", if exn < 0 { '-' } else { '+' }, exn.abs());
         }
         s
-    } else {
-        let dec = (5 - e).max(0) as usize;
-        let s = format!("{v:.dec$}");
-        if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').to_string() } else { s }
     }
 }

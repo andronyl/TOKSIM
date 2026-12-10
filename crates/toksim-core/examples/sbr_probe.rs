@@ -2,7 +2,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 //! Diagnostic: run SBR-1 through a few transients and print the state.
-use toksim_core::smr::*;
+use toksim_core::smr::{DT, PortTarget, PortableKind, Smr, SmrCommand, SmrMalfunction};
 
 fn show(s: &Smr, tag: &str) {
     println!(

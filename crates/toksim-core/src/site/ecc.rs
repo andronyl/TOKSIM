@@ -151,19 +151,19 @@ impl Ecc {
             let el = t - t0;
             let target = m.on_site.saturating_sub(m.missing);
             let frac = 1.0 - (-el / 240.0).exp();
-            let acc = (target as f64 * frac).round() as u32;
+            let acc = (f64::from(target) * frac).round() as u32;
             if acc > m.accounted {
                 m.accounted = acc;
             }
             // missing persons are found by the search teams
-            if m.missing > 0 && el > 1200.0 && (el as u64) % 600 == 0 && dt >= 1.0 {
+            if m.missing > 0 && el > 1200.0 && (el as u64).is_multiple_of(600) && dt >= 1.0 {
                 m.missing -= 1;
                 m.accounted += 1;
                 log.add(t, Severity::Warn, "ECC", "search team: missing person found and brought to the assembly point");
             }
             let dose = dose_rate * dt / 3.6e6; // uSv/h * s -> mSv
             m.dose_msv += dose;
-            m.dose_person_msv += dose * m.accounted as f64;
+            m.dose_person_msv += dose * f64::from(m.accounted);
         }
     }
 

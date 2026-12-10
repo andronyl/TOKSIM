@@ -147,7 +147,10 @@ pub enum Command {
 impl Command {
     /// Minimum role required.
     pub fn required_role(&self) -> Role {
-        use Command::*;
+        use Command::{
+            Bypass, ClearMalfunctions, CompleteAllWork, DmsArm, InjectMalfunction, Login, LoopGains, PumpDownVessel, SetDmsThreshold, SetFuelMode,
+            SetPfusControl, SetProgram, SetReliability, SetRmp, SetSeedSpecies, SetSeeding, Shelve, Unshelve, VentVessel, WorkCancel, WorkHold, WorkRelease,
+        };
         match self {
             Login(_) => Role::Operator,
             Shelve { .. } | Unshelve(_) | WorkRelease(_) | WorkHold(_) | WorkCancel(_) | VentVessel | PumpDownVessel => Role::Supervisor,
@@ -185,7 +188,13 @@ impl Engine {
     }
 
     fn exec(&mut self, cmd: Command) -> Result<String, String> {
-        use Command::*;
+        use Command::{
+            AckAlarm, AckAll, Bypass, ClearMalfunctions, CompleteAllWork, DieselStart, DieselStop, DmsArm, DmsFire, DsTrainStart, DsTrainStop, EcrhRho,
+            FastShutdown, HcdEnable, HcdManual, HcdManualPower, HcdResetTrip, InjectMalfunction, Login, LoopGains, LoopIsolate, LoopManOut, LoopMode,
+            ProcedureStep, PumpDownVessel, PumpStart, PumpStop, ResetProtection, ResetTurbine, ResetVentilation, SetAutoCycle, SetDmsAuto, SetDmsThreshold,
+            SetFuelMode, SetNtmControl, SetPfusControl, SetProgram, SetReliability, SetRmp, SetSawControl, SetSeedSpecies, SetSeeding, Shelve, ShiftNote,
+            SoftStop, StartPulse, Surveillance, TfDeenergise, TfEnergise, Unshelve, VentVessel, WorkCancel, WorkHold, WorkRelease,
+        };
         let t = self.t;
         match cmd {
             Login(role) => {
@@ -223,9 +232,9 @@ impl Engine {
                     Err("TF already de-energised".into())
                 }
             }
-            StartPulse => self.start_pulse().map(|_| String::new()),
-            SoftStop => self.soft_stop("operator request").map(|_| String::new()),
-            FastShutdown => self.fast_shutdown("operator request").map(|_| String::new()),
+            StartPulse => self.start_pulse().map(|()| String::new()),
+            SoftStop => self.soft_stop("operator request").map(|()| String::new()),
+            FastShutdown => self.fast_shutdown("operator request").map(|()| String::new()),
             DmsFire => {
                 if self.plasma.as_ref().is_some_and(|p| p.alive && p.disrupt.is_none()) {
                     self.pcs.dms_fired = true;
@@ -290,7 +299,7 @@ impl Engine {
                         if v <= pu.ip_breakdown {
                             return Err("flat-top current must exceed the breakdown current".into());
                         }
-                        pu.ip_flattop = v
+                        pu.ip_flattop = v;
                     }
                     ProgParam::IpRampRate => pu.ip_ramp_rate = v,
                     ProgParam::IpRampdownRate => pu.ip_rampdown_rate = v,
@@ -595,12 +604,12 @@ impl Engine {
             }
             WorkCancel(id) => {
                 let o = self.work.get_mut(id).ok_or("no such work order")?;
-                if !matches!(o.state, WoState::Completed | WoState::Cancelled) {
+                if matches!(o.state, WoState::Completed | WoState::Cancelled) {
+                    Err("work order already closed".into())
+                } else {
                     o.state = WoState::Cancelled;
                     o.isolation = false;
                     Ok(String::new())
-                } else {
-                    Err("work order already closed".into())
                 }
             }
             Surveillance(which) => self.surveillance(&which).map(|(n, ok)| format!("{n}: {}", if ok { "SAT" } else { "UNSAT" })),

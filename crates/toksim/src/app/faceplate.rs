@@ -22,7 +22,7 @@ pub fn title(f: Faceplate, e: &Engine) -> String {
         }
         Faceplate::Diesel(i) => format!("{}  emergency diesel generator", e.elec.diesels[i].tag),
         Faceplate::DsTrain(i) => format!("DS-{}  detritiation train", if i == 0 { "A" } else { "B" }),
-        Faceplate::Hcd(h) => format!("{:?}  heating system", h).to_uppercase(),
+        Faceplate::Hcd(h) => format!("{h:?}  heating system").to_uppercase(),
         Faceplate::Loop(t) => format!("{}  control loop", e.pcs.get(t).tag),
         Faceplate::CoolingLoop(i) => {
             if i == 0 {

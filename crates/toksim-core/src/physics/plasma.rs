@@ -9,7 +9,7 @@
 use serde::{Deserialize, Serialize};
 use serde_big_array::BigArray;
 
-use super::constants::*;
+use super::constants::{E_DD_HE3, E_DD_HE3_NEUTRON, E_DD_T, E_DT, E_DT_ALPHA, E_DT_NEUTRON, MEV_J, MU0, NT_TO_MJ};
 use super::geometry as geo;
 use super::radiation::{self as rad, Species};
 use super::reactivity as rx;
@@ -504,7 +504,7 @@ impl Plasma {
         let mut g = gauss_raw(&self.grid.rho, center, width);
         let vols = self.grid.volumes(self.vol);
         let s: f64 = (0..NR).map(|i| g[i] * vols[i]).sum::<f64>().max(1e-12);
-        for x in g.iter_mut() {
+        for x in &mut g {
             *x /= s;
         }
         g
@@ -802,7 +802,7 @@ impl Plasma {
             q_i_tot[i] = q_i[i] + k_ei[i] * te_new[i];
         }
         let (mut ti_new, p_i_edge) = solve_energy(&self.grid, self.vol, self.g1, &ni_old, &ni_new, &ti_p, &chi_i_f, &q_i_tot, &k_ei, t_edge, dt, NT_TO_MJ);
-        for x in ti_new.iter_mut() {
+        for x in &mut ti_new {
             *x = x.max(0.005);
         }
         self.te = te_new;
@@ -1206,7 +1206,7 @@ impl Plasma {
         if self.ntm.m == 0 {
             return;
         }
-        let q_res = self.ntm.m as f64 / self.ntm.n as f64;
+        let q_res = f64::from(self.ntm.m) / f64::from(self.ntm.n);
         let rho_s = self.rho_of_q(q_res, q95);
         let n1 = self.ntm.n == 1;
         let beta_marg = if self.ntm.n == 2 { 1.4 } else { 1.1 };

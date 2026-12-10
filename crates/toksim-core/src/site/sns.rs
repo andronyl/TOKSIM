@@ -233,7 +233,7 @@ impl Sns {
         self.delivered_mwh += mwh;
         // neutrons to the instruments
         let cold_factor = ((30.0 - self.moderator_t) / 10.0).clamp(0.0, 1.0);
-        for b in self.beamlines.iter_mut() {
+        for b in &mut self.beamlines {
             if b.shutter && b.running {
                 let f = if b.cold { cold_factor } else { 1.0 };
                 b.counts += self.p_beam * f * 3.0 * dt;

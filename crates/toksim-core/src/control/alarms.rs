@@ -143,7 +143,7 @@ impl<S> Clone for AlarmManager<S> {
 
 impl<S> std::fmt::Debug for AlarmManager<S> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("AlarmManager").field("alarms", &self.alarms.len()).finish()
+        f.debug_struct("AlarmManager").field("defs", &self.defs.len()).field("alarms", &self.alarms.len()).finish_non_exhaustive()
     }
 }
 
@@ -231,7 +231,7 @@ impl<S> AlarmManager<S> {
         }
         // shelving expiry
         let mut unshelve = Vec::new();
-        for (tag, a) in self.alarms.iter() {
+        for (tag, a) in &self.alarms {
             if a.shelved && a.shelve_until > 0.0 && t >= a.shelve_until {
                 unshelve.push(tag.clone());
             }

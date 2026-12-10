@@ -1,7 +1,10 @@
 //! SBR-1 operator commands and instructor malfunctions.
 use serde::{Deserialize, Serialize};
 
-use super::*;
+use super::{
+    DW_HI_P, EdgState, L1, L1_5, L2, L8, ModeSwitch, N_GROUPS, NOTCH_MAX, PE_RATED, PortTarget, PortableKind, RhrMode, Severity, Smr, TurbineState, V_DOME,
+    ValveMode, fuel, props,
+};
 use crate::engine::info::Role;
 
 /// An operator action at the SBR-1 control desk.
@@ -252,7 +255,11 @@ impl SmrMalfunction {
         self.meta().2
     }
     fn meta(self) -> (&'static str, &'static str, &'static str) {
-        use SmrMalfunction::*;
+        use SmrMalfunction::{
+            AtwsElectrical, AtwsHydraulic, BatteryDegraded, BypassFail, CondenserLoss, DeInerted, EdgAFail, EdgBFail, FeedwaterLoss, FwControlFail,
+            FwHeaterLoss, HpcfFail, LargeLoca, Loop, LprmFail, MediumLoca, MsivClosure, MslBreak, ParFail, RcicTrip, RecircTrip, RhrAFail, Sbo, SlcFail,
+            SmallLoca, SrvStuck, TurbineTrip,
+        };
         match self {
             AtwsElectrical => ("sbr_atws_e", "RPS", "RPS scram solenoids fail to de-energise (ATWS; ARI still works)"),
             AtwsHydraulic => ("sbr_atws_h", "RPS", "scram discharge volume fills: hydraulic lock, scram and ARI fail (ATWS)"),
@@ -292,7 +299,10 @@ impl SmrMalfunction {
 impl SmrCommand {
     /// Lowest role allowed to issue the command.
     pub fn required_role(&self) -> Role {
-        use SmrCommand::*;
+        use SmrCommand::{
+            AdsInhibit, AdvanceFuel, Bypass, ClearMalfunctions, EccsReset, Fcvs, FcvsManual, GeneratorSync, HeadVent, Inject, Mode, OprmBypass, OutageSkip,
+            OutageStart, RbVent, RwmBypass, TurbineLatch,
+        };
         match self {
             Bypass(..) | RwmBypass(true) | OprmBypass(true) | Fcvs(true) | FcvsManual | RbVent(true) => Role::Engineer,
             Inject(_) | ClearMalfunctions | AdvanceFuel(_) | OutageSkip => Role::Instructor,
@@ -303,7 +313,10 @@ impl SmrCommand {
 
     /// Text for the audit log.
     pub fn describe(&self) -> String {
-        use SmrCommand::*;
+        use SmrCommand::{
+            AdsInhibit, Ari, Bypass, CoreSpray, Deploy, Fcvs, FcvsManual, FwPump, GeneratorSync, Hpcf, ManualScram, Mode, Msiv, RbVent, Rcic, RecircPump,
+            RhrLineup, RhrPump, RodDriveIn, RodInsert, RodSelect, RodWithdraw, ScramReset, Slc, Srv, TurbineLatch, TurbineTrip,
+        };
         let ab = |i: &usize| ["A", "B", "C"].get(*i).copied().unwrap_or("?");
         match self {
             ManualScram => "MANUAL SCRAM".into(),
@@ -339,7 +352,7 @@ impl SmrCommand {
 
     /// Point-and-call (指差呼称) phrase for critical operations, if any.
     pub fn point_and_call(&self) -> Option<String> {
-        use SmrCommand::*;
+        use SmrCommand::{AdsInhibit, Bypass, Fcvs, FcvsManual, GeneratorSync, ManualScram, Mode, Msiv, RhrLineup, RodWithdraw, ScramReset, Slc, Srv};
         Some(match self {
             ManualScram => "原子炉手動スクラム、よし！ (manual scram - check!)".into(),
             ScramReset => "スクラムリセット、よし！ (scram reset - check!)".into(),
@@ -387,7 +400,14 @@ impl Smr {
     }
 
     fn exec(&mut self, cmd: SmrCommand, engineer: bool) -> Result<String, String> {
-        use SmrCommand::*;
+        use SmrCommand::{
+            AdsInhibit, AdvanceFuel, AnnAck, AnnReset, AnnSilence, AnnTest, Ari, Bypass, ClearMalfunctions, Cooldown, CoreSpray, CrdMax, CrdPump, Deploy,
+            DwCoolers, EccsReset, EdgStart, EdgStop, Fcvs, FcvsLine, FcvsManual, FlowAuto, FlowDemand, FpCrosstie, FwAuto, FwManual, FwPump, FwReset,
+            FwThreeElement, GeneratorSync, HeadVent, Hpcf, HpcfAuto, Inject, IrmRange, LevelSetpoint, LoadShed, ManualScram, Mode, Msiv, OprmBypass,
+            OutageAdvance, OutageSkip, OutageStart, PressureSetpoint, ProcedureStep, RbVent, Rcic, RcicAuto, RcicReset, RecircPump, RecircReset, RecircSpeed,
+            RhrLineup, RhrPump, RodDriveIn, RodInsert, RodSelect, RodWithdraw, Rwcu, RwcuReject, RwmBypass, ScramReset, ShiftNote, Slc, SrmInsert, Srv,
+            TurbineLatch, TurbineLoad, TurbineTrip,
+        };
         let t = self.t;
         match cmd {
             ManualScram => {
@@ -835,7 +855,7 @@ impl Smr {
             ClearMalfunctions => {
                 self.faults.clear();
                 self.elec.edg_fts = [false, false];
-                for s in self.srv.iter_mut() {
+                for s in &mut self.srv {
                     s.stuck = false;
                 }
                 Ok("malfunctions cleared (breaks and damage remain)".into())
@@ -874,7 +894,7 @@ impl Smr {
             }
             OutageSkip => {
                 let step = self.fuel.outage.as_ref().map(|o| o.step).ok_or("no outage in progress")?;
-                use fuel::OutageStep::*;
+                use fuel::OutageStep::{Cooldown, Reassemble, Refuel, Rhr, Shutdown, Vent};
                 match step {
                     Shutdown => {
                         self.reactor_trip("manual (outage)", false);
@@ -943,7 +963,7 @@ impl Smr {
 
     /// Insert a malfunction.
     pub fn inject(&mut self, m: SmrMalfunction) {
-        use SmrMalfunction::*;
+        use SmrMalfunction::{AtwsHydraulic, DeInerted, EdgAFail, EdgBFail, LargeLoca, Loop, MediumLoca, MslBreak, ParFail, Sbo, SmallLoca, SrvStuck};
         let t = self.t;
         self.faults.insert(m);
         self.info.note_cause(t, m.description());

@@ -232,10 +232,7 @@ fn de_feeders<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Feeder>, D::
 impl Default for SiteGrid {
     fn default() -> Self {
         Self {
-            feeders: FeederId::ALL
-                .iter()
-                .map(|&id| Feeder::new(id))
-                .collect(),
+            feeders: FeederId::ALL.iter().map(|&id| Feeder::new(id)).collect(),
             grid_cb: true,
             grid_avail: true,
             island: false,
@@ -435,7 +432,7 @@ impl SiteGrid {
         let aux = if tok_on { rc.pumps + rc.safety + 6.0 } else { 0.0 };
         let [cryo, trit, svc, iso, sns] = other;
         let office = 3.0 + if (8.0..18.0).contains(&hour) { 1.5 } else { 0.0 };
-        for f in self.feeders.iter_mut() {
+        for f in &mut self.feeders {
             f.load = if !f.closed || self.dead {
                 0.0
             } else {

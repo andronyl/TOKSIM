@@ -109,15 +109,12 @@ pub fn normalize(fmt: &str) -> String {
                 i += 2;
                 continue;
             }
-            match fmt[i..].find('}') {
-                Some(j) => {
-                    out.push_str("{}");
-                    i += j + 1;
-                }
-                None => {
-                    out.push('{');
-                    i += 1;
-                }
+            if let Some(j) = fmt[i..].find('}') {
+                out.push_str("{}");
+                i += j + 1;
+            } else {
+                out.push('{');
+                i += 1;
             }
         } else if c == b'}' && i + 1 < b.len() && b[i + 1] == b'}' {
             out.push('}');
@@ -153,7 +150,7 @@ fn catalog() -> &'static Catalog {
         for (en, ja) in parse_catalog(JA_TSV) {
             // templates need some words of their own to match free text; pure
             // separator templates ("{} {}") serve tf! only (exact lookup)
-            if en.contains("{}") && en.chars().filter(|c| c.is_ascii_alphabetic()).count() >= 2 {
+            if en.contains("{}") && en.chars().filter(char::is_ascii_alphabetic).count() >= 2 {
                 let segs: Vec<String> = en.split("{}").map(String::from).collect();
                 let tpl = Template { segs, ja: ja.clone() };
                 if en.starts_with("{}") {
@@ -205,29 +202,25 @@ fn fill(ja: &str, args: &[&str]) -> String {
     while let Some(i) = rest.find('{') {
         out.push_str(&rest[..i]);
         let after = &rest[i + 1..];
-        match after.find('}') {
-            Some(j) => {
-                let inner = &after[..j];
-                let idx = if inner.is_empty() {
-                    seq += 1;
-                    seq - 1
-                } else {
-                    inner.parse::<usize>().unwrap_or(usize::MAX)
-                };
-                match args.get(idx) {
-                    Some(a) => out.push_str(&tr_arg(a)),
-                    None => {
-                        out.push('{');
-                        out.push_str(inner);
-                        out.push('}');
-                    }
-                }
-                rest = &after[j + 1..];
-            }
-            None => {
+        if let Some(j) = after.find('}') {
+            let inner = &after[..j];
+            let idx = if inner.is_empty() {
+                seq += 1;
+                seq - 1
+            } else {
+                inner.parse::<usize>().unwrap_or(usize::MAX)
+            };
+            if let Some(a) = args.get(idx) {
+                out.push_str(&tr_arg(a));
+            } else {
                 out.push('{');
-                rest = after;
+                out.push_str(inner);
+                out.push('}');
             }
+            rest = &after[j + 1..];
+        } else {
+            out.push('{');
+            rest = after;
         }
     }
     out.push_str(rest);
@@ -294,23 +287,16 @@ pub fn tr(s: impl AsRef<str>) -> String {
             if let Some(hit) = CACHE.with(|c| c.borrow().get(s).cloned()) {
                 return hit;
             }
-            let out = match lookup_ja(s) {
-                Some(j) => {
-                    if l == Lang::Pseudo {
-                        pseudo(s)
-                    } else {
-                        j
+            let out = if let Some(j) = lookup_ja(s) {
+                if l == Lang::Pseudo { pseudo(s) } else { j }
+            } else {
+                MISSING.with(|m| {
+                    let mut m = m.borrow_mut();
+                    if m.len() < 5000 {
+                        m.insert(s.to_string());
                     }
-                }
-                None => {
-                    MISSING.with(|m| {
-                        let mut m = m.borrow_mut();
-                        if m.len() < 5000 {
-                            m.insert(s.to_string());
-                        }
-                    });
-                    s.to_string()
-                }
+                });
+                s.to_string()
             };
             CACHE.with(|c| {
                 let mut c = c.borrow_mut();

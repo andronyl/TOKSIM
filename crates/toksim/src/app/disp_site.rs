@@ -136,7 +136,7 @@ pub fn alarm_table(ui: &mut Ui, s: &Site, st: &mut St, rows: &[AlarmRow]) {
             }
             ui.end_row();
             for r in rows.iter().take(300) {
-                let lvl = if !r.acked { prio_lvl(r.prio) } else { Lvl::Normal };
+                let lvl = if r.acked { Lvl::Normal } else { prio_lvl(r.prio) };
                 let blink = lvl != Lvl::Normal && (ui.input(|i| i.time) * 2.0) as i64 % 2 == 0;
                 state_tag(ui, &p, r.prio.label(), if blink || !r.active { lvl } else { Lvl::Normal }, 52.0);
                 ui.label(RichText::new(r.fac.short()).font(style::mono(11.0)).color(p.ink2));
@@ -303,7 +303,7 @@ pub fn overview(ui: &mut Ui, s: &Site, st: &mut St) {
             (format!("APRM   {:6.1} %", sv.aprm), Lvl::Normal),
             (format!("gen    {:6.1} MWe", sv.p_e), Lvl::Normal),
             (format!("RPV    {:5.2} MPa {:+5.2} m", sv.p, sv.level_fz), g(sv.p, 7.3, 7.48, false)),
-            (format!("mode   {}", sv.mode.map(|m| m.label()).unwrap_or("-")), Lvl::Normal),
+            (format!("mode   {}", sv.mode.map_or("-", toksim_core::smr::ModeSwitch::label)), Lvl::Normal),
             (format!("ECCS   {}", if sv.eccs_init { "INITIATED" } else { "-" }), if sv.eccs_init { Lvl::High } else { Lvl::Normal }),
             (format!("core damage {:4.1} %", sv.core_damage * 100.0), if sv.core_damage > 0.0 { Lvl::Emerg } else { Lvl::Normal }),
             (format!("drywell {:5.3} MPa", sv.p_dw), g(sv.p_dw, 0.115, 0.42, false)),
@@ -389,7 +389,7 @@ pub fn comms(ui: &mut Ui, s: &Site, st: &mut St) {
         widgets::header(a, &p, "INTERCOM");
         let h = (a.available_height() - 90.0).max(200.0);
         egui::ScrollArea::vertical().id_salt("chat").max_height(h).stick_to_bottom(true).auto_shrink([false, false]).show(a, |ui| {
-            for m in s.comms.chat.iter() {
+            for m in &s.comms.chat {
                 let mine = m.from == st.op.name;
                 let for_me = m.to.is_none() || m.to == Some(st.op.desk) || mine || st.op.desk == Desk::Supervisor;
                 let team_ok = m.team.as_ref().is_none_or(|t| *t == st.op.team) || mine;

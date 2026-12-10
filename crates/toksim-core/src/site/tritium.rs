@@ -219,7 +219,7 @@ impl TritiumFacility {
 
     pub fn clear_faults(&mut self) {
         self.faults.clear();
-        for b in self.beds.iter_mut() {
+        for b in &mut self.beds {
             if b.state == BedState::Leaking {
                 b.state = BedState::Idle;
             }
@@ -297,7 +297,7 @@ impl TritiumFacility {
                 self.supplied_g += m;
             }
         }
-        for b in self.beds.iter_mut() {
+        for b in &mut self.beds {
             if b.state != BedState::Delivering {
                 b.temp += (25.0 - b.temp) * (dt / 900.0).min(1.0);
             }
@@ -339,7 +339,7 @@ impl TritiumFacility {
         self.smr_released_bq += out;
         // ---- decay of the facility inventories
         let k = 1.0 - T_DECAY * dt;
-        for b in self.beds.iter_mut() {
+        for b in &mut self.beds {
             b.grams *= k;
         }
         self.iss_g *= k;

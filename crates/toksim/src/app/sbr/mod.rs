@@ -172,7 +172,7 @@ pub fn overview(ui: &mut Ui, s: &Smr, st: &mut St) {
         110.0,
         &t!("TURBINE-GENERATOR"),
         &[
-            (t!(v.turbine.map(|t| t.label()).unwrap_or("-")), Lvl::Normal),
+            (t!(v.turbine.map_or("-", toksim_core::smr::TurbineState::label)), Lvl::Normal),
             (tf!("{:5.1} MWe  {:4.0} rpm", v.p_e, v.turb_speed), Lvl::Normal),
             (tf!("load set {:4.1} MWe", v.load_sp), Lvl::Normal),
         ],

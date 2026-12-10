@@ -115,7 +115,11 @@ pub enum UtilCommand {
 
 impl UtilCommand {
     pub fn required_role(&self) -> Role {
-        use UtilCommand::*;
+        use UtilCommand::{
+            CancelJob, ClearSiteFaults, CloseGrid, CryoFault, CryoPriority, Declare, Dispatch, Event, FlywheelFail, FlywheelService, Governor, IslandArm,
+            IsoFault, MonitorFail, Muster, OpenGrid, OrderHelium, PlanJob, PumpFail, RegenerateColdBox, ReleaseJob, RocofSetting, ScadaRestore, ShedOnIsland,
+            ShipWaste, SiteFire, SnsFault, SnsHall, SnsTargetExchange, TowerFail, TritFault, UflsStage,
+        };
         match self {
             Event(_) | CryoFault(_) | TritFault(_) | IsoFault(_) | SnsFault(_) | FlywheelFail | TowerFail(_) | PumpFail(_) | MonitorFail(_) | SiteFire(_)
             | ClearSiteFaults => Role::Instructor,
@@ -128,7 +132,10 @@ impl UtilCommand {
 
     /// Which desks may issue it (Supervisor and Instructor may issue anything).
     pub fn desk_ok(&self, desk: Desk) -> bool {
-        use UtilCommand::*;
+        use UtilCommand::{
+            AckAlarm, AckAll, Check, Declare, Handover, HandoverAck, HandoverComplete, HandoverStart, IsoAuto, IsoLoad, IsoUnload, Ky, Muster, Note,
+            ScadaRestore, SnsBeam, SnsHall, SnsPower, SnsShutter, SnsTargetExchange,
+        };
         if matches!(desk, Desk::Supervisor | Desk::Instructor) {
             return true;
         }
@@ -146,12 +153,15 @@ impl UtilCommand {
     }
 
     pub fn needs_confirm(&self) -> bool {
-        use UtilCommand::*;
+        use UtilCommand::{Ads, CompStop, Declare, Feeder, FlywheelService, IslandArm, OpenGrid, TritSupply};
         matches!(self, Feeder(_, false) | OpenGrid | IslandArm(false) | CompStop(_) | Declare(_) | FlywheelService(false) | TritSupply(false) | Ads(_, false))
     }
 
     pub fn describe(&self) -> String {
-        use UtilCommand::*;
+        use UtilCommand::{
+            CloseGrid, CompReset, CompStart, CompStop, CryoPriority, Declare, DewarSupport, Dispatch, Event, Feeder, FlywheelService, Governor, ImportSetpoint,
+            IslandArm, OpenGrid, RocofSetting, ShedOnIsland, UflsStage,
+        };
         match self {
             Feeder(f, c) => format!("{} {} {}", if *c { "CLOSE" } else { "OPEN" }, f.tag(), f.label()),
             ShedOnIsland(f, s) => format!("{} {} {} island scheme", f.tag(), if *s { "INTO" } else { "OUT OF" }, ""),
@@ -217,7 +227,7 @@ impl Default for Utilities {
             events: SiteEvents::default(),
             ops: Operations::default(),
             sns: Sns::default(),
-            practice: Default::default(),
+            practice: crate::site::practice::Practice::default(),
             log: EventLog::default(),
             alarms: AlarmManager::with_defs(util_alarms()),
             v: UtilView::default(),
@@ -380,10 +390,11 @@ impl Utilities {
         if fx.smr_basement > 0.9 && hit("smr_edg", &mut self.log, "SBR-1 diesel generator room flooded: EDG-A unavailable", &mut self.flood_hits) {
             smr.inject(SmrMalfunction::EdgAFail);
         }
-        if fx.collider_shaft > 0.6 && hit("col_shaft", &mut self.log, "HCR-18 shaft PX-4 flooded: sector 4 cryogenics tripped", &mut self.flood_hits) {
-            if let Some(s) = col.sectors.get_mut(3) {
-                s.cryo_tripped = true;
-            }
+        if fx.collider_shaft > 0.6
+            && hit("col_shaft", &mut self.log, "HCR-18 shaft PX-4 flooded: sector 4 cryogenics tripped", &mut self.flood_hits)
+            && let Some(s) = col.sectors.get_mut(3)
+        {
+            s.cryo_tripped = true;
         }
         if fx.cryo_hall > 0.5 && hit("cryo_hall", &mut self.log, "cryoplant hall flooded: compressors tripped on motor earth fault", &mut self.flood_hits) {
             self.cryo.trip_all("motor earth fault (flooding)", &mut self.log, t);
@@ -452,7 +463,7 @@ impl Utilities {
                 self.env.met.storm = false;
                 self.svc.weather.rain = 0.0;
                 self.events.flood = false;
-                for f in self.svc.floods.iter_mut() {
+                for f in &mut self.svc.floods {
                     f.inflow = 0.0;
                 }
                 self.events.history.push((t, "typhoon has passed".into()));
@@ -485,7 +496,7 @@ impl Utilities {
             }
             if ts.arrived && t >= ts.until && self.events.flood && self.events.typhoon <= 0.0 {
                 self.events.flood = false;
-                for f in self.svc.floods.iter_mut() {
+                for f in &mut self.svc.floods {
                     f.inflow = 0.0;
                 }
             }
@@ -515,7 +526,7 @@ impl Utilities {
                 format!("tsunami overtops the {SEAWALL:.0} m seawall: {:.1} m of water over the site grade", h - SITE_GRADE),
             );
             self.events.flood = true;
-            for f in self.svc.floods.iter_mut() {
+            for f in &mut self.svc.floods {
                 f.inflow = 4.0;
             }
             smr.inject(SmrMalfunction::EdgAFail);
@@ -662,7 +673,7 @@ impl Site {
         self.u.post_step(&mut self.tok, &mut self.col, &mut self.smr);
         let t = self.tok.t;
         // alarms, historian and classification at 2 Hz
-        if (t * 100.0).round() as u64 % 50 == 0 {
+        if ((t * 100.0).round() as u64).is_multiple_of(50) {
             self.ops_tick(0.5);
             let base = self.emergency_base().1;
             self.u.ecc.recommended = base.max(self.util_class());
@@ -718,16 +729,16 @@ impl Site {
             }
             SiteEvent::Flood(on) => {
                 self.u.events.flood = on;
-                for f in self.u.svc.floods.iter_mut() {
-                    f.inflow = if !on {
-                        0.0
-                    } else {
+                for f in &mut self.u.svc.floods {
+                    f.inflow = if on {
                         match f.area {
                             Area::ColliderShaft => 1.1,
                             Area::SmrBasement => 1.0,
                             Area::CryoHall => 0.9,
                             Area::WasteStore => 0.6,
                         }
+                    } else {
+                        0.0
                     };
                 }
                 self.u.svc.weather.rain = if on { 25.0 } else { 0.0 };
@@ -755,7 +766,7 @@ impl Site {
                 self.u.env.met.dir_target = 160.0;
                 self.u.svc.weather.rain = 35.0;
                 self.u.events.flood = true;
-                for f in self.u.svc.floods.iter_mut() {
+                for f in &mut self.u.svc.floods {
                     f.inflow = 0.6;
                 }
             }
@@ -788,7 +799,7 @@ impl Site {
                 let _ = self.tok.fast_shutdown("seismic event");
             }
             u.cryo.trip_all("vibration trip (seismic)", &mut u.log, t);
-            for c in u.svc.towers.iter_mut() {
+            for c in &mut u.svc.towers {
                 c.fans = false;
             }
             u.log.add(t, Severity::Alarm, "SITE", "seismic: cryo compressors and cooling tower fans tripped on vibration");
@@ -816,7 +827,14 @@ impl Site {
     }
 
     pub fn util_command(&mut self, cmd: UtilCommand, op: &Operator) -> Result<String, String> {
-        use UtilCommand::*;
+        use UtilCommand::{
+            AckAlarm, AckAll, Ads, Biocide, CallBrigade, CancelJob, Check, ClearSiteFaults, CloseGrid, CompReset, CompStart, CompStop, CryoFault, CryoPriority,
+            Declare, DewarSupport, Dispatch, Event, Feeder, FloodBarrier, FlywheelFail, FlywheelService, Governor, Handover, HandoverAck, HandoverComplete,
+            HandoverStart, HoldJob, ImportSetpoint, IslandArm, IsoAuto, IsoFault, IsoLoad, IsoUnload, IsolateBed, Iss, Ky, Makeup, MonitorFail, Muster, Note,
+            OpenGrid, OrderHelium, PlanJob, PumpFail, RegenerateColdBox, ReleaseJob, RocofSetting, ScadaRestore, ShedOnIsland, ShipWaste, SiteFire, SnsBeam,
+            SnsFault, SnsHall, SnsPower, SnsShutter, SnsTargetExchange, SumpPumps, SwitchPurifier, TakeSample, TowerFail, TowerFans, TritBalance, TritFault,
+            TritSupply, UflsStage,
+        };
         let need = cmd.required_role();
         if op.role.rank() < need.rank() {
             return Err(format!("{} refused: requires {}", cmd.describe(), need.label()));
@@ -1150,13 +1168,13 @@ impl Site {
                 u.trit.clear_faults();
                 u.sns.clear_faults();
                 u.elec.flywheel.failed = false;
-                for c in u.svc.towers.iter_mut() {
+                for c in &mut u.svc.towers {
                     c.failed = false;
                 }
-                for f in u.svc.floods.iter_mut() {
+                for f in &mut u.svc.floods {
                     f.pump_failed = false;
                 }
-                for m in u.env.monitors.iter_mut() {
+                for m in &mut u.env.monitors {
                     m.failed = false;
                 }
                 Ok("site malfunctions cleared".into())

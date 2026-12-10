@@ -182,7 +182,14 @@ pub enum Disp {
 
 impl Disp {
     pub fn title(self) -> &'static str {
-        use Disp::*;
+        use Disp::{
+            Aar, Alarms, ColAlarms, ColBeam, ColExperiments, ColHistorian, ColLog, ColMagnets, ColOverview, ColPhysics, ColProtection, ColReports, ColSns,
+            Comms, Cooling, Ecc, Electrical, Equilibrium, Fuel, Hcd, Historian, Logs, Magnets, Maintenance, Manual, Map3d, Offsite, Ops, Overview, Pcs, Plasma,
+            Power, Procedures, Profiles, Protection, Reports, RrAlarms, RrExperiments, RrHistorian, RrLog, RrOverview, Safety, Settings, SiteOverview,
+            SmrAnnunciator, SmrEccs, SmrElectrical, SmrFuel, SmrHistorian, SmrLog, SmrOverview, SmrProcedures, SmrRcs, SmrReactor, SmrReports, SmrSamg,
+            SmrSecondary, Stability, TechSpecs, Training, UtilAlarms, UtilCryo, UtilElectrical, UtilEnvironment, UtilHistorian, UtilIsotopes, UtilLog,
+            UtilServices, UtilTritium, Vacuum,
+        };
         match self {
             SiteOverview => "SITE OVERVIEW",
             Comms => "INTERCOM / STATIONS",
@@ -270,7 +277,12 @@ impl Disp {
     }
 
     pub fn fac(self) -> Fac {
-        use Disp::*;
+        use Disp::{
+            Aar, ColAlarms, ColBeam, ColExperiments, ColHistorian, ColLog, ColMagnets, ColOverview, ColPhysics, ColProtection, ColReports, ColSns, Comms, Ecc,
+            Manual, Map3d, Offsite, Ops, RrAlarms, RrExperiments, RrHistorian, RrLog, RrOverview, SiteOverview, SmrAnnunciator, SmrEccs, SmrElectrical,
+            SmrFuel, SmrHistorian, SmrLog, SmrOverview, SmrProcedures, SmrRcs, SmrReactor, SmrReports, SmrSamg, SmrSecondary, Training, UtilAlarms, UtilCryo,
+            UtilElectrical, UtilEnvironment, UtilHistorian, UtilIsotopes, UtilLog, UtilServices, UtilTritium,
+        };
         match self {
             SiteOverview | Comms | Ecc | Ops | Training | Offsite | Map3d | Aar | Manual => Fac::Site,
             RrOverview | RrExperiments | RrAlarms | RrLog | RrHistorian => Fac::Rr,
@@ -285,7 +297,14 @@ impl Disp {
     }
 
     pub(crate) fn groups(f: Fac) -> &'static [(&'static str, &'static [Disp])] {
-        use Disp::*;
+        use Disp::{
+            Aar, Alarms, ColAlarms, ColBeam, ColExperiments, ColHistorian, ColLog, ColMagnets, ColOverview, ColPhysics, ColProtection, ColReports, ColSns,
+            Comms, Cooling, Ecc, Electrical, Equilibrium, Fuel, Hcd, Historian, Logs, Magnets, Maintenance, Manual, Map3d, Offsite, Ops, Overview, Pcs, Plasma,
+            Power, Procedures, Profiles, Protection, Reports, RrAlarms, RrExperiments, RrHistorian, RrLog, RrOverview, Safety, Settings, SiteOverview,
+            SmrAnnunciator, SmrEccs, SmrElectrical, SmrFuel, SmrHistorian, SmrLog, SmrOverview, SmrProcedures, SmrRcs, SmrReactor, SmrReports, SmrSamg,
+            SmrSecondary, Stability, TechSpecs, Training, UtilAlarms, UtilCryo, UtilElectrical, UtilEnvironment, UtilHistorian, UtilIsotopes, UtilLog,
+            UtilServices, UtilTritium, Vacuum,
+        };
         match f {
             Fac::Site => &[("SITE", &[SiteOverview, Comms]), ("EMERGENCY", &[Ecc, Offsite, Map3d]), ("ORGANISATION", &[Ops, Training, Aar, Manual])],
             Fac::Rr => &[("BOARD", &[RrOverview]), ("EXPERIMENTS", &[RrExperiments]), ("INFO", &[RrAlarms, RrLog, RrHistorian])],
@@ -317,7 +336,10 @@ impl Disp {
     }
 
     fn has_window(self) -> bool {
-        use Disp::*;
+        use Disp::{
+            ColBeam, ColExperiments, ColMagnets, ColProtection, Cooling, Electrical, Fuel, Hcd, Magnets, Plasma, Power, RrOverview, Safety, SmrEccs, SmrRcs,
+            SmrReactor, SmrSecondary, Stability, Vacuum,
+        };
         matches!(
             self,
             Plasma
@@ -498,7 +520,9 @@ pub struct TokApp {
 }
 
 fn tok_needs_confirm(c: &Command) -> bool {
-    use Command::*;
+    use Command::{
+        Bypass, DieselStop, DmsFire, DsTrainStop, FastShutdown, LoopIsolate, PumpDownVessel, PumpStop, StartPulse, TfDeenergise, VentVessel, WorkCancel,
+    };
     matches!(
         c,
         StartPulse
@@ -528,7 +552,9 @@ fn needs_confirm(c: &SiteCommand) -> bool {
 }
 
 pub fn describe_tok(c: &Command) -> String {
-    use Command::*;
+    use Command::{
+        Bypass, DieselStop, DmsFire, DsTrainStop, FastShutdown, LoopIsolate, PumpDownVessel, PumpStop, StartPulse, TfDeenergise, VentVessel, WorkCancel,
+    };
     match c {
         StartPulse => "START PULSE".into(),
         FastShutdown => "FAST SHUTDOWN".into(),
@@ -570,7 +596,7 @@ impl TokApp {
         style::apply(ctx, theme);
         let (t, pulses) = {
             let s = link.site();
-            let s = s.lock().unwrap_or_else(|p| p.into_inner());
+            let s = s.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             (s.tok.t, s.tok.pulses.len())
         };
         let audio = if mute { None } else { Audio::start() };
@@ -675,7 +701,7 @@ impl TokApp {
         }
         // SIGINT / SIGTERM / SIGHUP: the shell's handler saves this site
         if let Link::Local { sim, .. } = &link {
-            *menu::CURRENT_SITE.lock().unwrap_or_else(|p| p.into_inner()) = Some(sim.site.clone());
+            *menu::CURRENT_SITE.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(sim.site.clone());
         }
         Self { link, st, audio, last_autosave_t: t, last_autosave_wall: Instant::now(), last_pulses: pulses, pending_inst: Vec::new() }
     }
@@ -705,7 +731,7 @@ impl TokApp {
             }
             Link::Remote { .. } => self.link.bye(),
         }
-        *menu::CURRENT_SITE.lock().unwrap_or_else(|p| p.into_inner()) = None;
+        *menu::CURRENT_SITE.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
     }
 
     fn exec(&mut self, c: SiteCommand) {
@@ -796,37 +822,28 @@ impl TokApp {
         let unack = rows.iter().filter(|r| !r.acked).count();
         let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 22.0), egui::Sense::click());
         let painter = ui.painter_at(rect);
-        match top {
-            Some(r) => {
-                let c = style::prio_color(r.prio);
-                painter.rect_filled(rect, 0.0, c);
-                let t = r.t.map(|t| s.tok.plant_clock(t).get(11..).unwrap_or("").to_string()).unwrap_or_else(|| "--:--:--".into());
-                painter.text(
-                    rect.left_center() + Vec2::new(6.0, 0.0),
-                    Align2::LEFT_CENTER,
-                    format!("{:5}  {:4}  {:13}  {}   [{t}]", t!(r.prio.label()), r.fac.short(), r.tag, t!(r.text)),
-                    style::mono(12.5),
-                    style::on_color(c),
-                );
-            }
-            None => {
-                painter.rect_filled(rect, 0.0, p.surface);
-                painter.rect_stroke(rect, 0.0, Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
-                painter.text(
-                    rect.left_center() + Vec2::new(6.0, 0.0),
-                    Align2::LEFT_CENTER,
-                    t!("NO UNACKNOWLEDGED ALARMS ON THE SITE"),
-                    style::mono(12.0),
-                    p.ink2,
-                );
-            }
+        if let Some(r) = top {
+            let c = style::prio_color(r.prio);
+            painter.rect_filled(rect, 0.0, c);
+            let t = r.t.map_or_else(|| "--:--:--".into(), |t| s.tok.plant_clock(t).get(11..).unwrap_or("").to_string());
+            painter.text(
+                rect.left_center() + Vec2::new(6.0, 0.0),
+                Align2::LEFT_CENTER,
+                format!("{:5}  {:4}  {:13}  {}   [{t}]", t!(r.prio.label()), r.fac.short(), r.tag, t!(r.text)),
+                style::mono(12.5),
+                style::on_color(c),
+            );
+        } else {
+            painter.rect_filled(rect, 0.0, p.surface);
+            painter.rect_stroke(rect, 0.0, Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
+            painter.text(rect.left_center() + Vec2::new(6.0, 0.0), Align2::LEFT_CENTER, t!("NO UNACKNOWLEDGED ALARMS ON THE SITE"), style::mono(12.0), p.ink2);
         }
         painter.text(
             rect.right_center() - Vec2::new(6.0, 0.0),
             Align2::RIGHT_CENTER,
             format!("SITE ALARMS {n}  UNACK {unack}{}", if s.tok.alarms.flood || s.col.alarms.flood { "  FLOOD" } else { "" }),
             style::mono(11.5),
-            if top.is_some() { style::on_color(style::prio_color(top.map(|x| x.prio).unwrap_or(Priority::Low))) } else { p.ink2 },
+            if top.is_some() { style::on_color(style::prio_color(top.map_or(Priority::Low, |x| x.prio))) } else { p.ink2 },
         );
         if resp.clicked()
             && let Some(r) = top
@@ -992,7 +1009,7 @@ impl TokApp {
             Fac::Col => {
                 let v = &s.col.v;
                 vec![
-                    ("BEAM".into(), "".into(), "", Lvl::Normal),
+                    ("BEAM".into(), String::new(), "", Lvl::Normal),
                     ("Mode".into(), s.col.mode.label().into(), "", Lvl::Normal),
                     ("Energy".into(), format!("{:.0}", v.energy), "GeV", Lvl::Normal),
                     ("Beam 1 / 2".into(), format!("{:.2} / {:.2}", v.i_b1, v.i_b2), "e14 p", Lvl::Normal),
@@ -1003,14 +1020,14 @@ impl TokApp {
                     ("Pile-up".into(), format!("{:.1}", v.pileup), "", Lvl::Normal),
                     ("Losses".into(), format!("{:.3}", v.loss), "x thr", grade(v.loss, 0.5 * v.blm_factor, v.blm_factor, false)),
                     ("Orbit RMS".into(), format!("{:.0}", v.orbit), "um", grade(v.orbit, 100.0, 300.0, false)),
-                    ("PROTECTION".into(), "".into(), "", Lvl::Normal),
+                    ("PROTECTION".into(), String::new(), "", Lvl::Normal),
                     ("Beam permit".into(), if v.permit { "TRUE".into() } else { "FALSE".into() }, "", if v.permit { Lvl::Normal } else { Lvl::Med }),
                     ("Masked inputs".into(), format!("{}", v.masked), "", if v.masked > 0 { Lvl::Med } else { Lvl::Normal }),
                     ("BLM thresholds".into(), format!("x{:.2}", v.blm_factor), "", if v.blm_factor > 1.05 { Lvl::High } else { Lvl::Normal }),
                     ("Warmest sector".into(), format!("{:.2}", v.sector_temp_max), "K", grade(v.sector_temp_max, 2.0, 2.15, false)),
                     ("Sectors damaged".into(), format!("{}", v.sectors_damaged), "", if v.sectors_damaged > 0 { Lvl::Emerg } else { Lvl::Normal }),
                     ("Tunnel oxygen".into(), format!("{:.1}", v.o2_min), "%", grade(v.o2_min, 19.5, 18.0, true)),
-                    ("RESEARCH".into(), "".into(), "", Lvl::Normal),
+                    ("RESEARCH".into(), String::new(), "", Lvl::Normal),
                     ("GPD-A recorded".into(), format!("{:.1}", v.recorded), "pb-1", Lvl::Normal),
                     ("H->gg significance".into(), format!("{:.1}", v.significance), "sigma", Lvl::Normal),
                     ("Supply".into(), format!("{:.0}", v.power_mw), "MW", if v.grid { Lvl::Normal } else { Lvl::Emerg }),
@@ -1021,7 +1038,7 @@ impl TokApp {
                 let v = &r.v;
                 let all_ac_lost = !v.bus_1e[0] && !v.bus_1e[1];
                 vec![
-                    ("REACTOR".into(), "".into(), "", Lvl::Normal),
+                    ("REACTOR".into(), String::new(), "", Lvl::Normal),
                     ("Mode switch".into(), r.mode.label().into(), "", Lvl::Normal),
                     ("State".into(), if r.tripped { "SCRAMMED".into() } else { "CRITICAL".into() }, "", if r.tripped { Lvl::Med } else { Lvl::Normal }),
                     ("APRM".into(), format!("{:.1}", v.aprm), "%", grade(v.aprm, 100.5, 118.0, false)),
@@ -1033,12 +1050,12 @@ impl TokApp {
                         "",
                         grade(v.stability, 0.8, 1.0, false),
                     ),
-                    ("RPV".into(), "".into(), "", Lvl::Normal),
+                    ("RPV".into(), String::new(), "", Lvl::Normal),
                     ("Pressure".into(), format!("{:.2}", v.p), "MPa", grade(v.p, 7.3, 7.48, false)),
                     ("Level (fuel zone)".into(), format!("{:+.2}", v.level_fz), "m", grade(v.level_fz, 4.15, 2.9, true)),
                     ("Core exit TC".into(), format!("{:.0}", v.t_cet), "C", grade(v.t_cet, 350.0, 650.0, false)),
                     ("Generator".into(), format!("{:.1}", v.p_e), "MWe", Lvl::Normal),
-                    ("SAFETY".into(), "".into(), "", Lvl::Normal),
+                    ("SAFETY".into(), String::new(), "", Lvl::Normal),
                     ("ECCS".into(), if v.eccs_init { "INITIATED".into() } else { "-".into() }, "", if v.eccs_init { Lvl::High } else { Lvl::Normal }),
                     ("Drywell".into(), format!("{:.3}", v.p_dw), "MPa", grade(v.p_dw, 0.119, 0.42, false)),
                     ("Suppression pool".into(), format!("{:.1}", v.pool_t), "C", grade(v.pool_t, 35.0, 43.0, false)),
@@ -1058,7 +1075,7 @@ impl TokApp {
                 let e = &u.elec;
                 let c = &u.cryo;
                 vec![
-                    ("ELECTRICAL".into(), "".into(), "", Lvl::Normal),
+                    ("ELECTRICAL".into(), String::new(), "", Lvl::Normal),
                     ("Frequency".into(), format!("{:.3}", e.f_filt), "Hz", if e.dead { Lvl::Emerg } else { grade((e.f_filt - 50.0).abs(), 0.2, 0.5, false) }),
                     (
                         "Mode".into(),
@@ -1088,7 +1105,7 @@ impl TokApp {
                         "",
                         if e.flywheel.available() { Lvl::Normal } else { Lvl::Med },
                     ),
-                    ("CRYOPLANT".into(), "".into(), "", Lvl::Normal),
+                    ("CRYOPLANT".into(), String::new(), "", Lvl::Normal),
                     ("Compressors".into(), format!("{} / 4", c.running()), "", grade(c.running() as f64, 2.5, 1.5, true)),
                     (
                         "Capacity / demand".into(),
@@ -1103,15 +1120,15 @@ impl TokApp {
                         grade(c.dewar_l / toksim_core::site::cryo::DEWAR_MAX, 0.2, 0.05, true),
                     ),
                     ("Hall oxygen".into(), format!("{:.1}", c.hall_o2), "%", grade(c.hall_o2, 19.5, 18.0, true)),
-                    ("TRITIUM".into(), "".into(), "", Lvl::Normal),
+                    ("TRITIUM".into(), String::new(), "", Lvl::Normal),
                     ("Site inventory (beds)".into(), format!("{:.0}", u.trit.bed_total()), "g", Lvl::Normal),
                     ("MUF".into(), format!("{:+.2}", u.trit.muf_g), "g", grade(u.trit.muf_g.abs(), 5.0, 20.0, false)),
                     ("Facility air".into(), format!("{:.2}", u.trit.room_dac()), "DAC", grade(u.trit.room_dac(), 1.0, 10.0, false)),
-                    ("SERVICES".into(), "".into(), "", Lvl::Normal),
+                    ("SERVICES".into(), String::new(), "", Lvl::Normal),
                     ("Ambient".into(), format!("{:.1}", u.svc.weather.temp), "C", Lvl::Normal),
                     ("Cold water".into(), format!("{:.1}", u.svc.cw_temp), "C", grade(u.svc.cw_temp, 28.0, 36.0, false)),
                     ("Fires".into(), format!("{}", u.svc.active_fires()), "", if u.svc.active_fires() > 0 { Lvl::High } else { Lvl::Normal }),
-                    ("ENVIRONMENT".into(), "".into(), "", Lvl::Normal),
+                    ("ENVIRONMENT".into(), String::new(), "", Lvl::Normal),
                     (
                         "Wind".into(),
                         format!("{:.0} deg {:.1} m/s {}", u.env.met.dir, u.env.met.speed, toksim_core::site::env::STAB[u.env.met.stability]),
@@ -1125,7 +1142,7 @@ impl TokApp {
             _ => {
                 let (class, lvl) = s.emergency();
                 let mut rows: Vec<(String, String, &str, Lvl)> = vec![
-                    ("SITE".into(), "".into(), "", Lvl::Normal),
+                    ("SITE".into(), String::new(), "", Lvl::Normal),
                     ("Emergency class".into(), class.into(), "", if lvl > 0 { Lvl::High } else { Lvl::Normal }),
                     ("Boundary dose".into(), format!("{:.4}", s.boundary_dose()), "mSv", grade(s.boundary_dose(), 0.1, 1.0, false)),
                     (
@@ -1134,21 +1151,21 @@ impl TokApp {
                         "",
                         if s.tok.elec.offsite() { Lvl::Normal } else { Lvl::Emerg },
                     ),
-                    ("TOKAMAK".into(), "".into(), "", Lvl::Normal),
+                    ("TOKAMAK".into(), String::new(), "", Lvl::Normal),
                     ("Phase".into(), s.tok.phase.label().into(), "", Lvl::Normal),
                     ("Fusion power".into(), format!("{:.0}", s.tok.v.p_fus), "MW", Lvl::Normal),
-                    ("COLLIDER".into(), "".into(), "", Lvl::Normal),
+                    ("COLLIDER".into(), String::new(), "", Lvl::Normal),
                     ("Mode".into(), s.col.mode.label().into(), "", Lvl::Normal),
                     ("Luminosity".into(), format!("{:.2}", s.col.v.lumi[0]), "e34", Lvl::Normal),
-                    ("SBR-1".into(), "".into(), "", Lvl::Normal),
+                    ("SBR-1".into(), String::new(), "", Lvl::Normal),
                     ("Power".into(), format!("{:.1}", s.smr.v.n * 100.0), "%", Lvl::Normal),
                     ("Generator".into(), format!("{:.1}", s.smr.v.p_e), "MWe", Lvl::Normal),
-                    ("UTILITIES".into(), "".into(), "", Lvl::Normal),
+                    ("UTILITIES".into(), String::new(), "", Lvl::Normal),
                     ("Site frequency".into(), format!("{:.2}", s.u.elec.f_filt), "Hz", grade((s.u.elec.f_filt - 50.0).abs(), 0.2, 0.5, false)),
                     ("Cryoplant".into(), format!("{:.0} / {:.0}", s.u.cryo.capacity, s.u.cryo.demand_col + s.u.cryo.demand_tok), "kW", Lvl::Normal),
                     ("Fence-line max".into(), format!("{:.3}", s.u.env.max_gamma), "uSv/h", grade(s.u.env.max_gamma, 0.5, 1.0, false)),
                 ];
-                rows.push(("STATIONS".into(), "".into(), "", Lvl::Normal));
+                rows.push(("STATIONS".into(), String::new(), "", Lvl::Normal));
                 for pr in &self.st.roster {
                     let team = if pr.team.is_empty() { String::new() } else { format!(" [{}]", pr.team) };
                     rows.push((format!("{} {}{}", pr.desk.short(), pr.name, team), pr.role.label().into(), "", Lvl::Normal));
@@ -1165,7 +1182,7 @@ impl TokApp {
     fn bottom(&mut self, ui: &mut Ui, s: &Site, rows: &[disp_site::AlarmRow]) {
         let p = self.st.pal;
         ui.horizontal(|ui| {
-            let new_chat = s.comms.chat.back().map(|m| m.from != self.st.op.name && s.t() - m.t < 30.0).unwrap_or(false);
+            let new_chat = s.comms.chat.back().is_some_and(|m| m.from != self.st.op.name && s.t() - m.t < 30.0);
             for (i, t) in ["SITE ALARM SUMMARY", "EVENT LOG", "SEQUENCE OF EVENTS", if new_chat { "INTERCOM *" } else { "INTERCOM" }].iter().enumerate() {
                 if ui.selectable_label(self.st.bottom_tab == i, t!(t)).clicked() {
                     self.st.bottom_tab = i;
@@ -1199,7 +1216,7 @@ impl TokApp {
                         let c = match l.severity {
                             toksim_core::Severity::Alarm => style::HIGH,
                             toksim_core::Severity::Warn => p.ink,
-                            _ => p.ink2,
+                            toksim_core::Severity::Info => p.ink2,
                         };
                         ui.label(
                             RichText::new(tf!(
@@ -1548,7 +1565,7 @@ fn tok_key_params(e: &Engine) -> Vec<(String, String, &'static str, Lvl)> {
     let g = |x: f64, w: f64, t: f64, low: bool| if alive { grade(x, w, t, low) } else { Lvl::Normal };
     let pv = |x: f64| if alive { fmt(x) } else { "---".into() };
     vec![
-        ("PLASMA".into(), "".into(), "", Lvl::Normal),
+        ("PLASMA".into(), String::new(), "", Lvl::Normal),
         ("Plasma current".into(), fmt(v.ip), "MA", Lvl::Normal),
         ("Line-avg density".into(), pv(v.nbar), "1e20/m3", Lvl::Normal),
         ("Greenwald fraction".into(), pv(v.fg), "-", g(v.fg, 0.95, 1.05, false)),
@@ -1563,10 +1580,10 @@ fn tok_key_params(e: &Engine) -> Vec<(String, String, &'static str, Lvl)> {
         ("beta_N".into(), pv(v.beta_n), "-", g(v.beta_n, 0.9 * m.beta_n_limit, m.beta_n_limit, false)),
         ("q95".into(), pv(v.q95), "-", g(v.q95, 2.5, 2.0, true)),
         ("Disruption predictor".into(), pv(v.risk), "-", g(v.risk, 0.5, e.pcs.dms_threshold, false)),
-        ("EXHAUST".into(), "".into(), "", Lvl::Normal),
+        ("EXHAUST".into(), String::new(), "", Lvl::Normal),
         ("Divertor peak q".into(), fmt(v.q_div), "MW/m2", grade(v.q_div, 0.8 * ql, ql, false)),
         ("Target surface".into(), format!("{:.0}", v.t_surf), "C", grade(v.t_surf, 1300.0, 3420.0, false)),
-        ("PLANT".into(), "".into(), "", Lvl::Normal),
+        ("PLANT".into(), String::new(), "", Lvl::Normal),
         ("Toroidal field".into(), fmt(v.b0), "T", Lvl::Normal),
         ("TF margin".into(), fmt(v.tf_margin), "K", if v.tf_on { grade(v.tf_margin, 1.0, 0.3, true) } else { Lvl::Normal }),
         ("CS flux".into(), format!("{:.1}", v.cs_frac * 100.0), "%", Lvl::Normal),
@@ -1629,7 +1646,7 @@ impl eframe::App for TokApp {
         }
         self.link.update_identity(&self.st.op);
         let site_arc = self.link.site();
-        let guard = site_arc.lock().unwrap_or_else(|p| p.into_inner());
+        let guard = site_arc.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let s: &Site = &guard;
         let rows = disp_site::site_alarms(s);
         aar::tick(s, &mut self.st);
@@ -1875,8 +1892,8 @@ impl eframe::App for TokApp {
 /// Install the signal handler once: save the local site (if any) and exit.
 fn install_signal_handler() {
     let _ = ctrlc::set_handler(|| {
-        if let Some(site) = menu::CURRENT_SITE.lock().unwrap_or_else(|p| p.into_inner()).clone() {
-            let s = site.lock().unwrap_or_else(|p| p.into_inner());
+        if let Some(site) = menu::CURRENT_SITE.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone() {
+            let s = site.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             if s.scenario.is_none() {
                 match persist::save_site(&s) {
                     Ok(p) => eprintln!("toksim: site saved ({})", p.display()),
@@ -1964,10 +1981,10 @@ pub fn run(launch: Launch, op: Operator, mute: bool) -> i32 {
     install_signal_handler();
     let title = format!("TOKSIM site control - {}", op.desk.label());
     let mut set = menu::Settings::load();
-    set.name = op.name.clone();
+    set.name.clone_from(&op.name);
     set.desk = op.desk;
     set.role = op.role;
-    set.team = op.team.clone();
+    set.team.clone_from(&op.team);
     match eframe::run_native(
         "toksim",
         native_options(title),

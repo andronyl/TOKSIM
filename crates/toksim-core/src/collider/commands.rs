@@ -1,7 +1,7 @@
 //! Collider control-room and experiment commands, and instructor malfunctions.
 use serde::{Deserialize, Serialize};
 
-use super::*;
+use super::{BIS_INPUTS, BeamMode, Collider, Daq, E_INJ, Hv, SectorState, Severity};
 use crate::engine::info::Role;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -88,7 +88,10 @@ impl ColMalfunction {
         ColMalfunction::PowerCut,
     ];
     fn meta(self) -> (&'static str, &'static str, &'static str) {
-        use ColMalfunction::*;
+        use ColMalfunction::{
+            AccessBreach, BadSplice, CollimatorFault, CryoTrip, DaqFault, DetectorHvTrip, DumpFail, InjectorFault, KickerErratic, OrbitDrift, PowerCut,
+            QpsFail, RfTrip, SolenoidQuench, TcdqMispositioned, TrainingQuench, UfoStorm, VacuumLeak,
+        };
         match self {
             UfoStorm => ("hcr_ufo", "BEAM", "UFO storm: frequent dust-grain loss spikes"),
             TrainingQuench => ("hcr_quench", "MAGNETS", "training quench during the next ramp"),
@@ -126,7 +129,7 @@ impl ColMalfunction {
 
 impl ColCommand {
     pub fn required_role(&self) -> Role {
-        use ColCommand::*;
+        use ColCommand::{AccessMode, ArmLbds, BlmFactor, ClearMalfunctions, DeclareStableBeams, Inject_, Mask, RepairSector, Shelve};
         match self {
             BlmFactor(_) | Mask(..) | ArmLbds(false) => Role::Engineer,
             Inject_(_) | ClearMalfunctions => Role::Instructor,
@@ -136,7 +139,7 @@ impl ColCommand {
     }
 
     pub fn describe(&self) -> String {
-        use ColCommand::*;
+        use ColCommand::{AccessMode, BlmFactor, DeclareStableBeams, Dump, ExpHv, Inject, Mask, PowerAll, StartRamp};
         match self {
             Dump => "DUMP BEAMS".into(),
             Inject => "START INJECTION".into(),
@@ -152,13 +155,13 @@ impl ColCommand {
     }
 
     pub fn needs_confirm(&self) -> bool {
-        use ColCommand::*;
+        use ColCommand::{AccessMode, ArmLbds, BlmFactor, DeclareStableBeams, Dump, Inject, Mask, PowerAll, StartRamp};
         matches!(self, Dump | Inject | StartRamp | DeclareStableBeams | Mask(_, true) | BlmFactor(_) | PowerAll(false) | AccessMode(true) | ArmLbds(false))
     }
 
     /// Experiment commands may also be issued from the experiment desk.
     pub fn is_experiment(&self) -> bool {
-        use ColCommand::*;
+        use ColCommand::{ExpAuto, ExpHv, ExpReady, ExpResync, ExpRun, ExpSolenoid, ShiftNote};
         matches!(self, ExpHv(..) | ExpRun(..) | ExpResync(_) | ExpSolenoid(..) | ExpReady(..) | ExpAuto(..) | ShiftNote(_))
     }
 }
@@ -188,7 +191,11 @@ impl Collider {
     }
 
     fn exec(&mut self, cmd: ColCommand) -> Result<String, String> {
-        use ColCommand::*;
+        use ColCommand::{
+            AccessMode, AckAlarm, AckAll, ArmLbds, AutoFill, BlmFactor, ClearMalfunctions, Collide, CryoRestart, DeclareStableBeams, Dump, ExpAuto, ExpHv,
+            ExpLevel, ExpReady, ExpResync, ExpRun, ExpSolenoid, Inject, Inject_, Mask, OrbitFb, Patrol, PowerAll, PowerSector, Precycle, RepairSector, Rf,
+            SetBetaStar, SetFill, Shelve, ShiftNote, StartRamp, StartSqueeze, TuneFb,
+        };
         let t = self.t;
         match cmd {
             Precycle => {
@@ -281,7 +288,7 @@ impl Collider {
                 self.fill_start = t;
                 self.beta_star = 11.0;
                 self.separation = 1.0;
-                for x in self.exps.iter_mut() {
+                for x in &mut self.exps {
                     x.delivered = x.delivered.max(0.0);
                 }
                 self.set_mode(BeamMode::Injection);
@@ -485,7 +492,7 @@ impl Collider {
                 self.coll_ok = true;
                 self.tcdq_ok = true;
                 self.injector_ok = true;
-                for s in self.sectors.iter_mut() {
+                for s in &mut self.sectors {
                     if s.state != SectorState::Damaged {
                         s.qps_ok = true;
                     }
@@ -499,7 +506,7 @@ impl Collider {
     }
 
     pub fn inject_malfunction(&mut self, m: ColMalfunction) {
-        use ColMalfunction::*;
+        use ColMalfunction::{BadSplice, CollimatorFault, CryoTrip, InjectorFault, QpsFail, RfTrip, TcdqMispositioned};
         let t = self.t;
         self.faults.insert(m);
         self.info.note_cause(t, m.description());
@@ -507,7 +514,7 @@ impl Collider {
         match m {
             BadSplice => self.sectors[2].splice = 80.0,
             QpsFail => {
-                for s in self.sectors.iter_mut() {
+                for s in &mut self.sectors {
                     s.qps_ok = false;
                 }
             }

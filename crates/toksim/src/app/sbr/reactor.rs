@@ -4,7 +4,7 @@ use eframe::egui::{self, Align2, Color32, RichText, Sense, Stroke, Ui, Vec2};
 use toksim_core::smr::{ModeSwitch, N_GROUPS, NOTCH_MAX, Smr, SmrCommand};
 
 use super::super::St;
-use super::super::chart::{PenKind::*, StripOpts};
+use super::super::chart::{PenKind::Series, StripOpts};
 use super::super::style;
 use super::super::widgets::{self, Lvl, grade};
 use super::{btn, cols2, pc, trend};
@@ -245,7 +245,7 @@ fn power_flow_map(ui: &mut Ui, s: &Smr, st: &mut St) {
     let region = |k: f64| -> Vec<egui::Pos2> {
         let mut pts = vec![egui::pos2(xs(35.0 / k), ys(35.0))];
         for i in 0..=20 {
-            let wf = 35.0 / k + i as f64 * (100.0 / k - 35.0 / k) / 20.0;
+            let wf = 35.0 / k + f64::from(i) * (100.0 / k - 35.0 / k) / 20.0;
             pts.push(egui::pos2(xs(wf), ys((wf * k).min(125.0))));
         }
         pts.push(egui::pos2(xs(0.0), ys(125.0)));
@@ -257,28 +257,28 @@ fn power_flow_map(ui: &mut Ui, s: &Smr, st: &mut St) {
     painter.text(egui::pos2(xs(12.0), ys(80.0)), Align2::LEFT_CENTER, t!("EXCLUSION REGION"), style::mono(9.5), style::EMERG);
     // grid
     for k in (0..=100).step_by(20) {
-        let x = xs(k as f64);
+        let x = xs(f64::from(k));
         painter.line_segment([egui::pos2(x, plot.top()), egui::pos2(x, plot.bottom())], Stroke::new(0.5, p.grid));
         painter.text(egui::pos2(x, plot.bottom() + 2.0), Align2::CENTER_TOP, k.to_string(), style::mono(9.0), p.ink2);
     }
     for k in (0..=120).step_by(20) {
-        let y = ys(k as f64);
+        let y = ys(f64::from(k));
         painter.line_segment([egui::pos2(plot.left(), y), egui::pos2(plot.right(), y)], Stroke::new(0.5, p.grid));
         painter.text(egui::pos2(plot.left() - 3.0, y), Align2::RIGHT_CENTER, k.to_string(), style::mono(9.0), p.ink2);
     }
     // rod lines P = RL * W^0.45 (through 100/100 for the 100 % line)
     for (rl, label) in [(1.0, "100 %"), (0.8, "80 %"), (0.6, "60 %")] {
-        let pts: Vec<egui::Pos2> = (2..=50).map(|i| i as f64 * 0.02).map(|wf| egui::pos2(xs(wf * 100.0), ys(rl * wf.powf(0.45) * 100.0))).collect();
+        let pts: Vec<egui::Pos2> = (2..=50).map(|i| f64::from(i) * 0.02).map(|wf| egui::pos2(xs(wf * 100.0), ys(rl * wf.powf(0.45) * 100.0))).collect();
         painter.add(egui::Shape::line(pts, Stroke::new(1.0, p.axis)));
         painter.text(egui::pos2(xs(100.0), ys(rl * 100.0)), Align2::RIGHT_BOTTOM, tf!("{} rod line", label), style::mono(8.5), p.ink2);
     }
     // natural circulation and minimum pump speed
-    let nc: Vec<egui::Pos2> = (1..=50).map(|i| i as f64 * 0.02).map(|q| egui::pos2(xs(40.0 * q.powf(0.33)), ys(q * 100.0))).collect();
+    let nc: Vec<egui::Pos2> = (1..=50).map(|i| f64::from(i) * 0.02).map(|q| egui::pos2(xs(40.0 * q.powf(0.33)), ys(q * 100.0))).collect();
     painter.add(egui::Shape::dashed_line(&nc, Stroke::new(1.0, p.ink2), 4.0, 3.0));
     painter.text(egui::pos2(xs(28.0), ys(20.0)), Align2::RIGHT_CENTER, t!("natural circulation"), style::mono(8.5), p.ink2);
     // APRM scram and rod block lines
     for (a, cap, c, label) in [(71.0, 120.0, style::EMERG, "APRM scram"), (58.0, 108.0, style::MED, "rod block")] {
-        let pts: Vec<egui::Pos2> = (0..=22).map(|i| i as f64 * 5.0).map(|wf| egui::pos2(xs(wf), ys((0.66 * wf + a).min(cap)))).collect();
+        let pts: Vec<egui::Pos2> = (0..=22).map(|i| f64::from(i) * 5.0).map(|wf| egui::pos2(xs(wf), ys((0.66 * wf + a).min(cap)))).collect();
         painter.add(egui::Shape::line(pts, Stroke::new(1.2, c)));
         painter.text(egui::pos2(xs(2.0), ys(a + 2.0)), Align2::LEFT_BOTTOM, t!(label), style::mono(8.5), c);
     }

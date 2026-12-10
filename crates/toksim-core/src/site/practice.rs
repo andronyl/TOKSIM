@@ -91,7 +91,7 @@ impl Hazard {
 /// The real hazards of a maintenance job template (`ops::TEMPLATES` index);
 /// outdoor jobs add the snow hazard in winter.
 pub fn job_hazards(template: usize, snow_cm: f64) -> Vec<Hazard> {
-    use Hazard::*;
+    use Hazard::{Burn, Contamination, Cryogenic, Electrical, Fall, HeavyLift, Magnetic, OxygenDeficiency, Pinch, Pressure, Radiation, SlipSnow};
     let (mut h, outdoor): (Vec<Hazard>, bool) = match template {
         0 => (vec![Pinch, HeavyLift, Electrical], false),
         1..=4 => (vec![HeavyLift, Pinch, Pressure], false),

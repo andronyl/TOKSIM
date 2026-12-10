@@ -5,7 +5,11 @@ use toksim_core::engine::{Command, Engine};
 use toksim_core::plant::confinement::ZoneId;
 use toksim_core::plant::fire::FireState;
 
-use super::chart::{self, PenKind::*, StripOpts, pen};
+use super::chart::{
+    self,
+    PenKind::{Ref, Series},
+    StripOpts, pen,
+};
 use super::mimic::{Canvas, Eq};
 use super::style;
 use super::widgets::{self, Lvl, fmt, grade, state_tag};
@@ -239,7 +243,7 @@ pub fn magnets(ui: &mut Ui, e: &Engine, st: &mut St) {
             }
         });
         let rows: Vec<(String, String, &str, Lvl)> = vec![
-            ("TOROIDAL FIELD".into(), "".into(), "", Lvl::Normal),
+            ("TOROIDAL FIELD".into(), String::new(), "", Lvl::Normal),
             ("Conductor".into(), mc.tf_type.clone(), "", Lvl::Normal),
             ("Field on axis".into(), format!("{:.3}", v.b0), "T", Lvl::Normal),
             ("Stored energy".into(), format!("{:.2}", v.tf_stored), "GJ", Lvl::Normal),
@@ -254,12 +258,12 @@ pub fn magnets(ui: &mut Ui, e: &Engine, st: &mut St) {
             ),
             ("Coil condition".into(), if mg.coil_ok { "NORMAL".into() } else { "ARC DAMAGE".into() }, "", if mg.coil_ok { Lvl::Normal } else { Lvl::Emerg }),
             ("Quenches".into(), format!("{}", mg.quench_count), "", Lvl::Normal),
-            ("CENTRAL SOLENOID".into(), "".into(), "", Lvl::Normal),
+            ("CENTRAL SOLENOID".into(), String::new(), "", Lvl::Normal),
             ("Flux swing".into(), format!("{:.1}", mg.cs_flux_total), "Wb", Lvl::Normal),
             ("Flux remaining".into(), format!("{:.2}", v.cs_remaining), "Wb", Lvl::Normal),
             ("Loop voltage".into(), format!("{:.3}", v.v_cs), "V", Lvl::Normal),
             ("VS3 converter".into(), if v.vs_ok { "AVAILABLE".into() } else { "FAULT".into() }, "", if v.vs_ok { Lvl::Normal } else { Lvl::High }),
-            ("CRYOPLANT & CRYOSTAT".into(), "".into(), "", Lvl::Normal),
+            ("CRYOPLANT & CRYOSTAT".into(), String::new(), "", Lvl::Normal),
             ("Heat load".into(), format!("{:.2}", v.cryo_load), "kW", grade(v.cryo_load / v.cryo_cap.max(1e-3), 0.9, 1.0, false)),
             ("Capacity available".into(), format!("{:.2}", v.cryo_cap), "kW", if v.cryo_avail < 1.0 { Lvl::Med } else { Lvl::Normal }),
             ("Cryostat pressure".into(), format!("{:.2e}", v.cryostat_pressure), "Pa", grade(v.cryostat_pressure, 1e-2, 1e3, false)),
@@ -690,7 +694,7 @@ pub fn safety(ui: &mut Ui, e: &Engine, st: &mut St) {
             ("Off-site dose estimate".into(), format!("{:.4}", conf.offsite_dose), "mSv", grade(conf.offsite_dose, 0.01, 0.1, false)),
             ("Helium released".into(), format!("{:.0}", conf.he_released), "kg", Lvl::Normal),
             ("Decay heat".into(), format!("{:.2}", conf.decay_heat), "MW", Lvl::Normal),
-            ("TRITIUM INVENTORY".into(), "".into(), "", Lvl::Normal),
+            ("TRITIUM INVENTORY".into(), String::new(), "", Lvl::Normal),
             ("Storage".into(), format!("{:.1}", e.trit.storage), "g", grade(e.trit.storage, 100.0, 20.0, true)),
             (
                 "In-vessel".into(),
@@ -761,17 +765,17 @@ pub fn power(ui: &mut Ui, e: &Engine, st: &mut St) {
     let r = &v.recirc;
     cols2(ui, |a, c| {
         let rows: Vec<(String, String, &str, Lvl)> = vec![
-            ("PLASMA".into(), "".into(), "", Lvl::Normal),
+            ("PLASMA".into(), String::new(), "", Lvl::Normal),
             ("Fusion power".into(), format!("{:.1}", v.p_fus), "MW", Lvl::Normal),
             ("  neutrons / alphas".into(), format!("{:.1} / {:.1}", v.p_neut, v.p_alpha), "MW", Lvl::Normal),
             ("Physics gain Q".into(), format!("{:.2}", v.q_plasma), "-", Lvl::Normal),
             ("Neutron wall load".into(), format!("{:.3}", v.nwl), "MW/m2", Lvl::Normal),
-            ("THERMAL".into(), "".into(), "", Lvl::Normal),
+            ("THERMAL".into(), String::new(), "", Lvl::Normal),
             ("Blanket multiplication".into(), format!("{:.2}", b.multiplication), "-", Lvl::Normal),
             ("Thermal power".into(), format!("{:.1}", v.p_th), "MWth", Lvl::Normal),
             ("Coolant".into(), b.coolant.clone(), "", Lvl::Normal),
             ("Inlet / outlet".into(), format!("{:.0} / {:.0}", v.t_in, v.t_out), "C", if v.t_out_hi { Lvl::High } else { Lvl::Normal }),
-            ("ELECTRICAL".into(), "".into(), "", Lvl::Normal),
+            ("ELECTRICAL".into(), String::new(), "", Lvl::Normal),
             ("Turbine-generator".into(), v.turbine.into(), "", Lvl::Normal),
             ("Gross electric".into(), format!("{:.1}", v.p_gross), "MWe", Lvl::Normal),
             ("  H&CD".into(), format!("{:.1}", r.hcd), "MWe", Lvl::Normal),

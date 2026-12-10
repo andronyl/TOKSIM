@@ -78,7 +78,7 @@ fn wanted(s: &str) -> bool {
         && !s.contains("%H")
         && s.chars().any(|c| c.is_ascii_alphabetic())
         && !s.chars().any(|c| c >= '\u{3000}')
-        && s.chars().filter(|c| c.is_ascii_alphabetic()).count() >= 2
+        && s.chars().filter(char::is_ascii_alphabetic).count() >= 2
 }
 
 /// Keys from the workstation sources: every literal inside t!(..), the
@@ -278,7 +278,7 @@ pub fn core_source_keys(dir: &Path, keys: &mut BTreeSet<String>) {
                 let args = split_top(span(&src, at));
                 if let Some(t) = args.get(idx).and_then(|a| arg_text(a))
                     && wanted(&t)
-                    && t.chars().filter(|c| c.is_ascii_alphabetic()).count() >= 2
+                    && t.chars().filter(char::is_ascii_alphabetic).count() >= 2
                 {
                     keys.insert(t);
                 }
@@ -360,7 +360,7 @@ pub fn core_keys(keys: &mut BTreeSet<String>) {
     for c in toksim_core::site::ecc::CLASSES {
         add(c);
     }
-    for (k, _) in toksim_core::aar::CHANNELS.iter().map(|c| (c.1, ())) {
+    for (k, ()) in toksim_core::aar::CHANNELS.iter().map(|c| (c.1, ())) {
         add(k);
     }
     for f in crate::app::Fac::ALL {
@@ -413,7 +413,7 @@ mod tests {
         assert!(keys.len() > 1500, "only {} keys found", keys.len());
         let missing: Vec<&String> = keys.iter().filter(|k| !cat.contains(*k)).collect();
         if let Ok(path) = std::env::var("TOKSIM_DUMP_KEYS") {
-            let text: String = missing.iter().map(|k| format!("{}\n", k.replace('\n', "\\n").replace('\t', "\\t"))).collect();
+            let text: String = missing.iter().flat_map(|k| [k.replace('\n', "\\n").replace('\t', "\\t"), "\n".to_string()]).collect();
             std::fs::write(path, text).expect("dump");
         }
         assert!(

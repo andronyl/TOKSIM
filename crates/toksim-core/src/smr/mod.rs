@@ -52,7 +52,7 @@ use crate::engine::trend::Trend;
 use crate::rng::Rng;
 use annunciator::Annunciator;
 pub use commands::{SmrCommand, SmrMalfunction};
-use props::*;
+use props::{Kinetics, STARTUP_SOURCE, cp_l, rho_g, t_sat};
 pub use types::*;
 pub use view::{SMR_CHANNELS, SmrView};
 
@@ -445,7 +445,7 @@ impl Smr {
         s.fw[1].running = false;
         s.fwc.three_element = false;
         s.t_fw = 60.0;
-        for r in s.recirc.iter_mut() {
+        for r in &mut s.recirc {
             r.speed = 0.3;
             r.demand = 0.3;
         }
@@ -468,10 +468,10 @@ impl Smr {
         // find the group 7 position that makes it critical
         let mut best = (f64::MAX, 0.0);
         for k in 0..=48 {
-            s.rods.pos[6] = k as f64;
+            s.rods.pos[6] = f64::from(k);
             let r = (s.bias_pcm + s.reactivity_terms().iter().map(|x| x.1).sum::<f64>()).abs();
             if r < best.0 {
-                best = (r, k as f64);
+                best = (r, f64::from(k));
             }
         }
         s.rods.pos[6] = best.1;
@@ -522,14 +522,14 @@ impl Smr {
         s.w_steam = SteamFlows::default();
         s.msiv = [0.0, 0.0];
         s.msiv_cmd = [false, false];
-        for f in s.fw.iter_mut() {
+        for f in &mut s.fw {
             f.running = false;
         }
         s.w_fw = 0.0;
         s.fwc.three_element = false;
         s.fwc.auto = false;
         s.t_fw = 30.0;
-        for r in s.recirc.iter_mut() {
+        for r in &mut s.recirc {
             r.speed = 0.3;
             r.demand = 0.3;
         }
@@ -622,7 +622,7 @@ impl Smr {
             self.log.add(self.t, Severity::Warn, "ANNUNCIATOR", format!("{}  {}", w.id, w.text.replace('|', " ")));
         }
         if let Some(tr) = self.trend.as_mut()
-            && (self.t * 100.0).round() as u64 % 10 == 0
+            && ((self.t * 100.0).round() as u64).is_multiple_of(10)
         {
             let row: Vec<f64> = SMR_CHANNELS.iter().map(|c| (c.2)(&self.v)).collect();
             tr.append_row(self.t, &row);
@@ -645,7 +645,7 @@ impl Smr {
     fn outage_step(&mut self) {
         let Some(o) = self.fuel.outage.as_mut() else { return };
         let el = self.t - o.step_started;
-        use fuel::OutageStep::*;
+        use fuel::OutageStep::{Reassemble, Refuel, Vent};
         match o.step {
             Vent if el > 4.0 * 3600.0 => {
                 o.step = Refuel;
@@ -671,7 +671,7 @@ impl Smr {
 
     /// The outage step's plant condition (display and OutageAdvance).
     pub fn outage_condition(&self) -> (bool, String) {
-        use fuel::OutageStep::*;
+        use fuel::OutageStep::{Cooldown, Reassemble, Refuel, Rhr, Shutdown, Vent};
         let Some(o) = self.fuel.outage.as_ref() else { return (false, "no outage".into()) };
         match o.step {
             Shutdown => (
@@ -695,10 +695,10 @@ impl Smr {
 
     /// End of the outage: a fresh reload in cold shutdown.
     fn complete_outage(&mut self) {
-        let mut cs = Smr::cold_shutdown(self.seed ^ self.fuel.cycle as u64);
+        let mut cs = Smr::cold_shutdown(self.seed ^ u64::from(self.fuel.cycle));
         cs.t = self.t;
         cs.plant_time = self.plant_time;
-        cs.name = self.name.clone();
+        cs.name.clone_from(&self.name);
         cs.log = std::mem::take(&mut self.log);
         cs.info = std::mem::take(&mut self.info);
         cs.counters = std::mem::take(&mut self.counters);

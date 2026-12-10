@@ -3,7 +3,7 @@
 
 //! Diagnostic: SRR-1 to power and a pulse.
 use toksim_core::engine::info::Role;
-use toksim_core::rr::*;
+use toksim_core::rr::{ResearchReactor, Rod, RrCommand, RrMode};
 
 fn show(r: &ResearchReactor, tag: &str) {
     println!(

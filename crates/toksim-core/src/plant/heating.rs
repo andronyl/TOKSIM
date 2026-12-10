@@ -85,7 +85,7 @@ impl HeatingSystem {
         if !self.powered || self.tagged_out {
             return 0.0;
         }
-        self.p_max * self.units_ok as f64 / self.units as f64
+        self.p_max * f64::from(self.units_ok) / f64::from(self.units)
     }
     pub fn setpoint(&self) -> f64 {
         if !self.enabled || self.p_max <= 0.0 {

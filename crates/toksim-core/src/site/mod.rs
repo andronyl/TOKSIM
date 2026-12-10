@@ -238,7 +238,7 @@ impl Site {
                 u: Utilities::default(),
                 rr: ResearchReactor::new(seed ^ 0x7712),
                 off: OffsiteResponse::new(),
-                bc: Default::default(),
+                bc: crate::broadcast::Broadcast::default(),
             };
             s.u.post_load();
             s
@@ -284,7 +284,7 @@ impl Site {
             smr.step(smr_grid);
         });
         self.rr_step();
-        if (self.tok.t * 100.0).round() as u64 % 100 == 0 {
+        if ((self.tok.t * 100.0).round() as u64).is_multiple_of(100) {
             self.off_step();
         }
         // scenario evaluation once per simulated second
@@ -342,7 +342,7 @@ impl Site {
             let id = self.u.iso.receive(prod, gbq, self.tok.t);
             self.u.log.add(self.tok.t, Severity::Info, "ISOTOPES", format!("T{id:04} {} from SRR-1 received ({gbq:.0} GBq)", prod.label()));
         }
-        if (self.tok.t * 100.0).round() as u64 % 100 == 0 {
+        if ((self.tok.t * 100.0).round() as u64).is_multiple_of(100) {
             let fp = if self.rr.has(crate::rr::RrMalfunction::FuelFailure) { self.rr.kin.n * 2.0e4 } else { 0.0 };
             self.u.env.set_release(env::SourceId::RrStack, env::Release { noble: self.rr.ar41_bq_s, iodine: fp, tritium: 0.0 });
         }
@@ -350,13 +350,7 @@ impl Site {
 
     /// Provisional INES rating from the plants alone.
     pub fn ines_plants(&self) -> u8 {
-        let rr = if self.rr.has(crate::rr::RrMalfunction::FuelFailure) {
-            2
-        } else if self.rr.level < 6.0 {
-            1
-        } else {
-            0
-        };
+        let rr = if self.rr.has(crate::rr::RrMalfunction::FuelFailure) { 2 } else { u8::from(self.rr.level < 6.0) };
         let tok = if self.tok.v.offsite_dose > 1.0 {
             4
         } else if self.tok.v.offsite_dose > 0.1 || self.tok.vessel.breached {
@@ -458,7 +452,7 @@ impl Site {
         let t = self.t();
         match cmd {
             SiteCommand::Tok(c) => {
-                self.tok.info.user = op.name.clone();
+                self.tok.info.user.clone_from(&op.name);
                 if !matches!(c, Command::Login(_)) {
                     self.tok.info.role = op.role;
                 }

@@ -26,7 +26,7 @@ pub fn plasma(ui: &mut Ui, e: &Engine, st: &mut St) {
     let m = &e.cfg.machine;
     // five rows of trends sized to the display area
     let h = ((ui.available_height() - 24.0) / 5.0 - 4.0).clamp(110.0, 260.0);
-    use PenKind::*;
+    use PenKind::{Limit, Ref, Series};
     two_cols(ui, |a, b| {
         chart::strip(
             a,
@@ -142,14 +142,14 @@ pub fn profiles(ui: &mut Ui, e: &Engine, st: &mut St) {
             }
             (s - 3.0) / 0.707
         };
-        let rho_ts: Vec<f64> = (0..20).map(|i| 0.04 + 0.94 * i as f64 / 19.0).collect();
+        let rho_ts: Vec<f64> = (0..20).map(|i| 0.04 + 0.94 * f64::from(i) / 19.0).collect();
         let g = pl.grid();
         let te: Vec<f64> = rho_ts.iter().map(|&x| g.interp(&pr.te, x) * (1.0 + 0.05 * gauss())).collect();
         let ne: Vec<f64> = rho_ts.iter().map(|&x| g.interp(&pr.ne, x) * (1.0 + 0.04 * gauss())).collect();
         st.ts_sample = Some((e.t, te, ne));
     }
     let (_, te_ts, ne_ts) = st.ts_sample.clone().unwrap_or_default();
-    let rho_ts: Vec<f64> = (0..20).map(|i| 0.04 + 0.94 * i as f64 / 19.0).collect();
+    let rho_ts: Vec<f64> = (0..20).map(|i| 0.04 + 0.94 * f64::from(i) / 19.0).collect();
     let xh = ((ui.available_height() - 16.0) / 3.0 - 5.0).clamp(160.0, 340.0);
     let xo = |title: &'static str, y: &'static str| XyOpts {
         title,
@@ -232,9 +232,9 @@ pub fn cross_section(ui: &mut Ui, e: &Engine, st: &St, size: Vec2) {
     let bar_w = 56.0;
     let w = rect.width() - bar_w - 10.0;
     let h = rect.height() - 26.0;
-    let sc = (w as f64 / (rmax - rmin)).min(h as f64 / (2.0 * zmax));
-    let cx = rect.left() as f64 + 8.0 + (w as f64 - sc * (rmax - rmin)) / 2.0;
-    let cy = rect.top() as f64 + 20.0 + h as f64 / 2.0;
+    let sc = (f64::from(w) / (rmax - rmin)).min(f64::from(h) / (2.0 * zmax));
+    let cx = f64::from(rect.left()) + 8.0 + (f64::from(w) - sc * (rmax - rmin)) / 2.0;
+    let cy = f64::from(rect.top()) + 20.0 + f64::from(h) / 2.0;
     let x = |rr: f64| (cx + (rr - rmin) * sc) as f32;
     let y = |zz: f64| (cy - zz * sc) as f32;
     let poly = |rr: &[f64], zz: &[f64]| -> Vec<Pos2> { rr.iter().zip(zz).map(|(&a, &b)| egui::pos2(x(a), y(b))).collect() };
@@ -243,7 +243,7 @@ pub fn cross_section(ui: &mut Ui, e: &Engine, st: &St, size: Vec2) {
     let rout = r0 + 1.65 * a;
     let mut tf = Vec::new();
     for i in 0..=60 {
-        let t = -std::f64::consts::FRAC_PI_2 + std::f64::consts::PI * i as f64 / 60.0;
+        let t = -std::f64::consts::FRAC_PI_2 + std::f64::consts::PI * f64::from(i) / 60.0;
         tf.push(egui::pos2(x(rin + (rout - rin) * t.cos()), y(zmax * 0.95 * t.sin())));
     }
     painter.add(Shape::closed_line(tf, Stroke::new(1.2, p.axis)));
@@ -284,7 +284,7 @@ pub fn cross_section(ui: &mut Ui, e: &Engine, st: &St, size: Vec2) {
     painter.add(Shape::closed_line(poly(&rv2, &zv2), Stroke::new(1.0, vessel_col)));
     let pl = e.plasma.as_ref().filter(|p| p.alive && p.has_out);
     let (kap, dl) = (m.kappa, m.delta);
-    let zoff = pl.map(|p| -p.zpos).unwrap_or(0.0);
+    let zoff = pl.map_or(0.0, |p| -p.zpos);
     let xp_r = r0 - dl * a * 1.05;
     let xp_z = -k * a * 1.08;
     let tz = xp_z - 0.42 * a;
@@ -298,13 +298,13 @@ pub fn cross_section(ui: &mut Ui, e: &Engine, st: &St, size: Vec2) {
     painter.line_segment([egui::pos2(x(xp_r - 0.30 * a), y(tz + 0.05 * a)), egui::pos2(x(xp_r - 0.18 * a), y(tz - 0.1 * a))], Stroke::new(3.0, tcol));
     painter.line_segment([egui::pos2(x(xp_r + 0.30 * a), y(tz - 0.1 * a)), egui::pos2(x(xp_r + 0.42 * a), y(tz + 0.05 * a))], Stroke::new(3.0, tcol));
     let day = st.theme == super::style::Theme::Day;
-    let te_max = pl.map(|p| p.profiles.te[0].max(25.0)).unwrap_or(25.0);
+    let te_max = pl.map_or(25.0, |p| p.profiles.te[0].max(25.0));
     if let Some(pl) = pl {
         let o = &pl.out;
         let shift = a * a / (2.0 * r0) * (o.beta_p + o.li / 2.0);
         let g = pl.grid();
         for i in 0..20 {
-            let lv = 1.0 - 0.95 * i as f64 / 19.0;
+            let lv = 1.0 - 0.95 * f64::from(i) / 19.0;
             let (rr, zz) = geo::flux_surface(r0, a, kap, dl, lv, shift, 90, zoff);
             let te = g.interp(&pl.profiles.te, lv);
             painter.add(Shape::convex_polygon(poly(&rr, &zz), te_color(&p, te / te_max, !day), Stroke::NONE));
@@ -353,11 +353,11 @@ pub fn cross_section(ui: &mut Ui, e: &Engine, st: &St, size: Vec2) {
     let bh = (rect.height() - 80.0).max(80.0);
     for i in 0..13 {
         let yy = by + bh - (i + 1) as f32 * bh / 13.0;
-        painter.rect_filled(egui::Rect::from_min_size(egui::pos2(bx, yy), Vec2::new(12.0, bh / 13.0 + 0.5)), 0.0, te_color(&p, i as f64 / 12.0, !day));
+        painter.rect_filled(egui::Rect::from_min_size(egui::pos2(bx, yy), Vec2::new(12.0, bh / 13.0 + 0.5)), 0.0, te_color(&p, f64::from(i) / 12.0, !day));
     }
     painter.rect_stroke(egui::Rect::from_min_size(egui::pos2(bx, by), Vec2::new(12.0, bh)), 0.0, Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
     for f in [0.0, 0.25, 0.5, 0.75, 1.0] {
-        painter.text(egui::pos2(bx + 15.0, by + bh - f * bh), Align2::LEFT_CENTER, tf!("{:.0}", te_max * f as f64), style::mono(10.0), p.ink2);
+        painter.text(egui::pos2(bx + 15.0, by + bh - f * bh), Align2::LEFT_CENTER, tf!("{:.0}", te_max * f64::from(f)), style::mono(10.0), p.ink2);
     }
     painter.text(egui::pos2(bx - 2.0, by - 8.0), Align2::LEFT_BOTTOM, t!("Te keV"), style::mono(10.0), p.ink2);
 }
@@ -373,7 +373,7 @@ pub fn equilibrium(ui: &mut Ui, e: &Engine, st: &mut St) {
         ui.vertical(|ui| {
             let vol = geo::plasma_volume(m.r0, m.a, m.kappa, m.delta);
             let rows: Vec<(String, String, &str, Lvl)> = vec![
-                ("GEOMETRY".into(), "".into(), "", Lvl::Normal),
+                ("GEOMETRY".into(), String::new(), "", Lvl::Normal),
                 ("Major radius R0".into(), format!("{:.3}", m.r0), "m", Lvl::Normal),
                 ("Minor radius a".into(), format!("{:.3}", m.a), "m", Lvl::Normal),
                 ("Aspect ratio".into(), format!("{:.2}", m.r0 / m.a), "-", Lvl::Normal),
@@ -381,7 +381,7 @@ pub fn equilibrium(ui: &mut Ui, e: &Engine, st: &mut St) {
                 ("Triangularity".into(), format!("{:.3}", m.delta), "-", Lvl::Normal),
                 ("Plasma volume".into(), format!("{vol:.1}"), "m3", Lvl::Normal),
                 ("Toroidal field B0".into(), fmt(v.b0), "T", Lvl::Normal),
-                ("CURRENT".into(), "".into(), "", Lvl::Normal),
+                ("CURRENT".into(), String::new(), "", Lvl::Normal),
                 ("Plasma current".into(), fmt(v.ip), "MA", Lvl::Normal),
                 ("q95 / q0".into(), format!("{:.2} / {:.2}", v.q95, v.q0), "-", Lvl::Normal),
                 ("Internal inductance li(3)".into(), fmt(v.li), "-", Lvl::Normal),
@@ -390,10 +390,10 @@ pub fn equilibrium(ui: &mut Ui, e: &Engine, st: &mut St) {
                 ("Bootstrap / NB / EC current".into(), format!("{:.2} / {:.2} / {:.2}", v.i_bs, v.i_nbcd, v.i_eccd), "MA", Lvl::Normal),
                 ("Non-inductive fraction".into(), fmt(v.f_ni), "-", Lvl::Normal),
                 ("rho(q=1) / (3/2) / (2)".into(), format!("{:.2} / {:.2} / {:.2}", v.rho_q1, v.rho_q32, v.rho_q21), "-", Lvl::Normal),
-                ("BETA".into(), "".into(), "", Lvl::Normal),
+                ("BETA".into(), String::new(), "", Lvl::Normal),
                 ("beta_t / beta_p".into(), format!("{:.3} / {:.3}", v.beta_t, v.beta_p), "% / -", Lvl::Normal),
                 ("beta_N".into(), fmt(v.beta_n), "-", grade(v.beta_n, 0.9 * m.beta_n_limit, m.beta_n_limit, false)),
-                ("VERTICAL STABILITY".into(), "".into(), "", Lvl::Normal),
+                ("VERTICAL STABILITY".into(), String::new(), "", Lvl::Normal),
                 ("Controllable elongation".into(), fmt(v.kappa_lim), "-", Lvl::Normal),
                 ("VS margin".into(), fmt(v.vs_margin), "-", if v.plasma { grade(v.vs_margin, 0.05, 0.0, true) } else { Lvl::Normal }),
                 ("Vertical position".into(), format!("{:+.3}", -v.zpos), "m", Lvl::Normal),
@@ -482,12 +482,7 @@ pub fn stability(ui: &mut Ui, e: &Engine, st: &mut St) {
             ("ELM heat impact".into(), format!("{:.1}", v.elm_hif), "MJ/m2s^.5", grade(v.elm_hif, 30.0, 40.0, false)),
             ("Pedestal alpha / crit".into(), format!("{:.2} / {:.2}", v.alpha_ped, v.alpha_crit), "", Lvl::Normal),
             ("Sawtooth period".into(), format!("{:.2}", v.saw_period), "s", Lvl::Normal),
-            (
-                "Tearing mode".into(),
-                v.ntm.map(|(m, n)| format!("{m}/{n}")).unwrap_or_else(|| "-".into()),
-                "",
-                if v.ntm.is_some() { Lvl::Med } else { Lvl::Normal },
-            ),
+            ("Tearing mode".into(), v.ntm.map_or_else(|| "-".into(), |(m, n)| format!("{m}/{n}")), "", if v.ntm.is_some() { Lvl::Med } else { Lvl::Normal }),
             ("Island width".into(), format!("{:.2}", v.ntm_w * 100.0), "cm", Lvl::Normal),
             ("Mode locked".into(), if v.locked { "YES".into() } else { "no".into() }, "", if v.locked { Lvl::High } else { Lvl::Normal }),
         ];

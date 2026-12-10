@@ -164,12 +164,12 @@ fn map(pt: &egui::Painter, rect: Rect, s: &Site, st: &BarState) {
     let lerp = |a: f32, b: f32| a + (b - a) * k;
     let (lon0, lon1, lat0, lat1) = (lerp(128.0, 137.4), lerp(146.5, 140.4), lerp(30.5, 36.7), lerp(46.0, 38.75));
     // keep the aspect ratio of the rectangle
-    let mid_lat = (lat0 + lat1) / 2.0;
+    let mid_lat = f32::midpoint(lat0, lat1);
     let cosl = mid_lat.to_radians().cos();
     let sx = rect.width() / ((lon1 - lon0) * cosl);
     let sy = rect.height() / (lat1 - lat0);
     let scale = sx.min(sy);
-    let cx = (lon0 + lon1) / 2.0;
+    let cx = f32::midpoint(lon0, lon1);
     let cy = mid_lat;
     let to = |lon: f32, lat: f32| Pos2::new(rect.center().x + (lon - cx) * cosl * scale, rect.center().y - (lat - cy) * scale);
     let coasts: Vec<(&str, u8)> = bc.coasts.iter().map(|c| (region_prefecture(&c.region), c.class)).collect();

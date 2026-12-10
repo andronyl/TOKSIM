@@ -37,7 +37,7 @@ pub fn load_or_new(cfg: Config, fresh: bool) -> (Engine, String) {
         match Engine::load_json(&path) {
             Ok(mut e) => {
                 // the scenario file may have been edited: keep the plant, refresh the source
-                e.cfg.source = cfg.source.clone();
+                e.cfg.source.clone_from(&cfg.source);
                 restore_history(&mut e);
                 // a new workstation session starts with the operator logged in
                 if e.info.role != toksim_core::engine::info::Role::Operator {
@@ -89,7 +89,7 @@ pub fn reset(e: &Engine) -> Engine {
 }
 
 pub fn seed() -> u64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(1)
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64)
 }
 
 // ---------------------------------------------------------------- the site
@@ -154,7 +154,7 @@ pub fn load_site(cfg: Config, fresh: bool) -> (Site, String) {
             Err(e) => {
                 let bad = path.with_extension("unreadable");
                 let _ = std::fs::rename(&path, &bad);
-                msg.push_str(&format!("; site file unreadable ({e}), moved to {}", bad.display()));
+                let _ = std::fmt::Write::write_fmt(&mut msg, format_args!("; site file unreadable ({e}), moved to {}", bad.display()));
             }
         }
     } else if fresh && path.exists() {
@@ -173,7 +173,7 @@ pub fn save_site(s: &Site) -> Result<PathBuf, String> {
     let tmp = path.with_extension("tmp");
     let r = SiteRestRef { col: &s.col, smr: &s.smr, comms: &s.comms, u: &s.u };
     let bytes = serde_json::to_vec(&r).map_err(|e| e.to_string())?;
-    std::fs::write(&tmp, bytes).and_then(|_| std::fs::rename(&tmp, &path)).map_err(|e| format!("site save failed: {e}"))?;
+    std::fs::write(&tmp, bytes).and_then(|()| std::fs::rename(&tmp, &path)).map_err(|e| format!("site save failed: {e}"))?;
     if let Some(tr) = s.col.trend.as_ref() {
         let _ = tr.save_bin(&col_hist(), HIST_ROWS);
     }
@@ -260,7 +260,7 @@ pub fn load_ic(path: &std::path::Path) -> Result<Site, String> {
 
 pub fn list_ics() -> Vec<PathBuf> {
     let mut v: Vec<PathBuf> = std::fs::read_dir(ic_dir())
-        .map(|rd| rd.filter_map(|x| x.ok()).map(|x| x.path()).filter(|x| x.extension().is_some_and(|e| e == "site")).collect())
+        .map(|rd| rd.filter_map(std::result::Result::ok).map(|x| x.path()).filter(|x| x.extension().is_some_and(|e| e == "site")).collect())
         .unwrap_or_default();
     v.sort();
     v
@@ -291,7 +291,7 @@ pub fn save_scores(m: &std::collections::BTreeMap<String, String>) {
 mod demo {
     /// Builds a busy site for screenshots: `TOKSIM_DEMO=1 XDG_DATA_HOME=... cargo test demo_site -- --ignored`
     #[test]
-    #[ignore]
+    #[ignore = "builds the screenshot demo site; run on demand"]
     fn demo_site() {
         use toksim_core::collider::{BeamMode, ColCommand};
         use toksim_core::engine::Command;

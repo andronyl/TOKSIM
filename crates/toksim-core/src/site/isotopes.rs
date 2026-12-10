@@ -192,7 +192,7 @@ impl IsotopeLab {
         let day = 86400.0;
         let base = (last / day).floor() * day + day;
         for d in 0..14 {
-            let at = base + d as f64 * day + 8.0 * 3600.0;
+            let at = base + f64::from(d) * day + 8.0 * 3600.0;
             if d % 7 == 0 || d % 7 == 3 {
                 self.schedule.push(ScheduleEntry { at, product: Product::Mo99, slot: (d % 2) as usize, done: false });
             }
@@ -283,7 +283,7 @@ impl IsotopeLab {
         let flux = smr_n.clamp(0.0, 1.2);
         let hot_ok = self.hotcell_decon <= 0.0 && self.powered;
         let mut msgs: Vec<(Severity, String)> = Vec::new();
-        for x in self.targets.iter_mut() {
+        for x in &mut self.targets {
             let l = x.product.lambda();
             if let Position::Core(_) = x.pos {
                 x.gbq += (x.product.saturation_gbq() * flux * l - l * x.gbq) * dt;
@@ -319,10 +319,9 @@ impl IsotopeLab {
             for slot in 0..SLOTS {
                 if let Some(x) = self.in_core(slot)
                     && t >= x.unload_at
+                    && let Ok(m) = self.unload(slot, t)
                 {
-                    if let Ok(m) = self.unload(slot, t) {
-                        log.add(t, Severity::Info, "ISOTOPES", m);
-                    }
+                    log.add(t, Severity::Info, "ISOTOPES", m);
                 }
             }
             let due: Vec<(usize, usize, Product)> = self
@@ -333,11 +332,11 @@ impl IsotopeLab {
                 .map(|(i, s)| (i, s.slot, s.product))
                 .collect();
             for (i, slot, product) in due {
-                if self.in_core(slot).is_none() {
-                    if let Ok(m) = self.load(slot, product, t, smr_n) {
-                        self.schedule[i].done = true;
-                        log.add(t, Severity::Info, "ISOTOPES", m);
-                    }
+                if self.in_core(slot).is_none()
+                    && let Ok(m) = self.load(slot, product, t, smr_n)
+                {
+                    self.schedule[i].done = true;
+                    log.add(t, Severity::Info, "ISOTOPES", m);
                 }
             }
             for s in self.schedule.iter_mut().filter(|s| !s.done && t >= s.at + 6.0 * 3600.0) {

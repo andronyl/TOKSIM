@@ -164,12 +164,7 @@ fn de_records<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<CompRecord>,
 
 impl Default for Reliability {
     fn default() -> Self {
-        Self {
-            records: Comp::ALL.iter().map(|&c| CompRecord::new(c)).collect(),
-            multiplier: 1.0,
-            enabled: true,
-            acc: 0.0,
-        }
+        Self { records: Comp::ALL.iter().map(|&c| CompRecord::new(c)).collect(), multiplier: 1.0, enabled: true, acc: 0.0 }
     }
 }
 
@@ -195,7 +190,7 @@ impl Reliability {
         }
         let h = self.acc / 3600.0;
         self.acc = 0.0;
-        for r in self.records.iter_mut() {
+        for r in &mut self.records {
             let s = stress(r.comp);
             if s <= 0.0 {
                 continue;

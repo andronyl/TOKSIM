@@ -107,10 +107,10 @@ impl Link {
     }
 
     pub fn stop_host(&mut self) {
-        if let Link::Local { server, .. } = self {
-            if let Some(s) = server.take() {
-                s.stop();
-            }
+        if let Link::Local { server, .. } = self
+            && let Some(s) = server.take()
+        {
+            s.stop();
         }
     }
 

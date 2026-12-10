@@ -1,5 +1,5 @@
 //! SRR-1 (pool research reactor) scenarios.
-use super::*;
+use super::{Desk, Failure, Kind, ObjKind, Objective, ScenarioDef, Site, SiteCommand, Step, cmd};
 use crate::rr::{ResearchReactor, RrCommand, RrMalfunction, RrMode};
 use crate::site::isotopes::Product;
 

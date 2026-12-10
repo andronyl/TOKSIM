@@ -2,8 +2,8 @@
 //! temperature, neutron monitoring, control rods and thermal limits.
 use std::f64::consts::TAU;
 
-use super::props::*;
-use super::*;
+use super::props::{h_fg, rho_g, rho_l, t_sat};
+use super::{C_F, DT, GROUP_WORTH, ModeSwitch, N_GROUPS, NOTCH_MAX, P_FIS, P_NOM, P_RATED, R_F, Severity, Smr, SmrMalfunction, W_CORE_NOM};
 
 /// Void reactivity coefficient [pcm per % void].
 pub const VOID_COEF: f64 = 110.0;
@@ -36,7 +36,7 @@ pub fn void_avg(q: f64, w: f64, p: f64, dh_sub: f64) -> f64 {
     let xe = ((dh - dh_sub) / hfg).min(1.0);
     let mut sum = 0.0;
     for k in 0..6 {
-        let x = xe * (k as f64 + 0.5) / 6.0;
+        let x = xe * (f64::from(k) + 0.5) / 6.0;
         sum += x / (x + (1.0 - x) * r * slip);
     }
     ((1.0 - zb) * sum / 6.0).clamp(0.0, 0.95)
@@ -55,7 +55,7 @@ fn smoothstep(a: f64, b: f64, x: f64) -> f64 {
 
 /// IRM range full scale as a fraction of rated power (range 10 = 15 %).
 pub fn irm_full_scale(range: u8) -> f64 {
-    0.15 / 10f64.powf((10.0 - range.clamp(1, 10) as f64) / 2.0)
+    0.15 / 10f64.powf((10.0 - f64::from(range.clamp(1, 10))) / 2.0)
 }
 
 impl Smr {
@@ -257,7 +257,14 @@ impl Smr {
         if self.rods.sdv > 0.3 {
             b.push("scram discharge volume level high");
         }
-        if self.mode != ModeSwitch::Run {
+        if self.mode == ModeSwitch::Run {
+            if self.aprm() > self.aprm_block_sp() {
+                b.push("APRM upscale (flow biased)");
+            }
+            if self.aprm() < 5.0 {
+                b.push("APRM downscale");
+            }
+        } else {
             if (0..2).any(|c| self.irm(c) > 108.0) {
                 b.push("IRM upscale");
             }
@@ -276,13 +283,6 @@ impl Smr {
             }
             if self.aprm() > 12.0 {
                 b.push("APRM upscale (STARTUP)");
-            }
-        } else {
-            if self.aprm() > self.aprm_block_sp() {
-                b.push("APRM upscale (flow biased)");
-            }
-            if self.aprm() < 5.0 {
-                b.push("APRM downscale");
             }
         }
         if self.rods.insert_errors >= 2 && self.rwm_active() {
@@ -358,7 +358,7 @@ impl Smr {
             insert = f64::max(insert, NOTCH_MAX / 25.0);
         }
         if insert > 0.0 {
-            for p in self.rods.pos.iter_mut() {
+            for p in &mut self.rods.pos {
                 *p = (*p - insert * dt).max(0.0);
             }
         }

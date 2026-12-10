@@ -1,7 +1,7 @@
 //! SRR-1 process values, alarms and historian channels.
 use serde::{Deserialize, Serialize};
 
-use super::*;
+use super::{P_RATED, POOL_LEVEL, ResearchReactor, RrMalfunction, RrMode};
 use crate::control::alarms::{AlarmDef, Priority, alarm};
 
 /// Process values.

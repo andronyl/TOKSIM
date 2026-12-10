@@ -3,7 +3,7 @@ use eframe::egui::{RichText, Ui};
 use toksim_core::smr::{EdgState, PortState, PortTarget, PortableKind, RhrMode, Smr, SmrCommand};
 
 use super::super::St;
-use super::super::chart::{PenKind::*, StripOpts};
+use super::super::chart::{PenKind::Series, StripOpts};
 use super::super::style;
 use super::super::widgets::{self, Lvl, grade};
 use super::{btn, cols2, lamp, pc, trend};

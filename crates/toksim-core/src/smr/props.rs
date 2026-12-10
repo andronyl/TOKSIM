@@ -134,7 +134,7 @@ impl Kinetics {
     /// implicit Euler substeps (stable for prompt-supercritical excursions).
     pub fn step(&mut self, rho: f64, dt: f64) {
         let sub = if rho > 0.5 * BETA_T { 40 } else { 10 };
-        let h = dt / sub as f64;
+        let h = dt / f64::from(sub);
         for _ in 0..sub {
             let mut num = self.n + h * self.source;
             let mut den = 1.0 - h * (rho - BETA_T) / GEN_TIME;

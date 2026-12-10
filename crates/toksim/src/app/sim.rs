@@ -61,11 +61,11 @@ impl Sim {
     }
 
     pub fn lock(&self) -> MutexGuard<'_, Site> {
-        self.site.lock().unwrap_or_else(|p| p.into_inner())
+        self.site.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     pub fn ctrl(&self) -> MutexGuard<'_, SimCtrl> {
-        self.ctrl.lock().unwrap_or_else(|p| p.into_inner())
+        self.ctrl.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 }
 
@@ -80,8 +80,8 @@ impl Drop for Sim {
 
 /// Apply a simulator control on the machine that runs the site.
 pub fn apply(site: &Mutex<Site>, ctrl: &Mutex<SimCtrl>, c: SimControl) -> Result<String, String> {
-    let lock = || site.lock().unwrap_or_else(|p| p.into_inner());
-    let lockc = || ctrl.lock().unwrap_or_else(|p| p.into_inner());
+    let lock = || site.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let lockc = || ctrl.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     match c {
         SimControl::Speed(v) => {
             let mut c = lockc();
@@ -136,10 +136,10 @@ pub fn apply(site: &Mutex<Site>, ctrl: &Mutex<SimCtrl>, c: SimControl) -> Result
                     persist::save_site(&s)?;
                 }
             }
-            let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(1);
+            let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64);
             // build the scenario site outside the lock (setups can take seconds)
             let new = toksim_core::scenario::start(&id, seed)?;
-            let title = new.scenario.as_ref().and_then(|r| r.def()).map(|d| d.title).unwrap_or("");
+            let title = new.scenario.as_ref().and_then(toksim_core::scenario::ScenarioRun::def).map_or("", |d| d.title);
             let msg = format!("scenario started: {title}");
             *lock() = new;
             lockc().frozen = false;
@@ -173,12 +173,12 @@ fn run(site: Arc<Mutex<Site>>, ctrl: Arc<Mutex<SimCtrl>>, quit: Arc<AtomicBool>)
         let wall_dt = (now - last).as_secs_f64().min(0.25);
         last = now;
         let (speed, frozen, fast) = {
-            let c = ctrl.lock().unwrap_or_else(|p| p.into_inner());
+            let c = ctrl.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             (c.speed, c.frozen, c.fast_time)
         };
         if frozen {
             std::thread::sleep(Duration::from_millis(10));
-            let mut c = ctrl.lock().unwrap_or_else(|p| p.into_inner());
+            let mut c = ctrl.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             c.rtf = 0.0;
             continue;
         }
@@ -187,7 +187,7 @@ fn run(site: Arc<Mutex<Site>>, ctrl: Arc<Mutex<SimCtrl>>, quit: Arc<AtomicBool>)
         let stepped;
         let mut n = 0u32;
         {
-            let mut s = site.lock().unwrap_or_else(|p| p.into_inner());
+            let mut s = site.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             let sim0 = s.t();
             if fast > 0.0 || speed <= 0.0 {
                 while t0.elapsed() < budget {
@@ -208,11 +208,11 @@ fn run(site: Arc<Mutex<Site>>, ctrl: Arc<Mutex<SimCtrl>>, quit: Arc<AtomicBool>)
             stepped = s.t() - sim0;
         }
         if n > 0 {
-            let us = t0.elapsed().as_secs_f64() * 1e6 / n as f64;
+            let us = t0.elapsed().as_secs_f64() * 1e6 / f64::from(n);
             us_avg += (us - us_avg) * 0.05;
         }
         {
-            let mut c = ctrl.lock().unwrap_or_else(|p| p.into_inner());
+            let mut c = ctrl.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             c.step_us = us_avg;
             if c.fast_time > 0.0 {
                 c.fast_time = (c.fast_time - stepped).max(0.0);
@@ -221,7 +221,7 @@ fn run(site: Arc<Mutex<Site>>, ctrl: Arc<Mutex<SimCtrl>>, quit: Arc<AtomicBool>)
         acc_sim += stepped;
         acc_wall += wall_dt;
         if acc_wall > 0.5 {
-            let mut c = ctrl.lock().unwrap_or_else(|p| p.into_inner());
+            let mut c = ctrl.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             c.rtf = acc_sim / acc_wall;
             acc_sim = 0.0;
             acc_wall = 0.0;

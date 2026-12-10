@@ -1,7 +1,7 @@
 //! Unit electrical supplies: normal buses from the grid or the generator,
 //! two divisions of emergency buses on their diesels, the station battery and
 //! power supply trucks.
-use super::*;
+use super::{EdgState, PortState, PortTarget, PortableKind, Severity, Smr, SmrMalfunction, TurbineState};
 
 impl Smr {
     pub(super) fn electrical(&mut self, dt: f64) {

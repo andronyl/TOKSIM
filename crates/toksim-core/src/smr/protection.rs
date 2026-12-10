@@ -1,20 +1,17 @@
 //! Reactor protection: scram signals, isolations, ECCS initiation, ATWS
 //! recirculation pump trip and alternate rod insertion, ADS, turbine trips.
-use super::*;
+use super::{DW_HI_P, L1, L1_5, L2, L3, L8, ModeSwitch, RhrMode, RpsFlags, Severity, Smr, SmrMalfunction, TurbineState, W_ST_NOM};
 
 impl Smr {
     pub(super) fn protection(&mut self, dt: f64) {
         let aprm = self.aprm();
         let mut new = RpsFlags::default();
-        match self.mode {
-            ModeSwitch::Run => {
-                new.aprm_hi = aprm > self.aprm_scram_sp();
-                new.msiv = self.msiv[0].min(self.msiv[1]) < 0.9;
-            }
-            _ => {
-                new.aprm_setdown = aprm > 15.0;
-                new.irm_hihi = (0..2).any(|c| self.irm(c) > 120.0);
-            }
+        if self.mode == ModeSwitch::Run {
+            new.aprm_hi = aprm > self.aprm_scram_sp();
+            new.msiv = self.msiv[0].min(self.msiv[1]) < 0.9;
+        } else {
+            new.aprm_setdown = aprm > 15.0;
+            new.irm_hihi = (0..2).any(|c| self.irm(c) > 120.0);
         }
         new.p_hi = self.p > 7.48;
         new.level_lo = self.level < L3 && !(self.mode == ModeSwitch::Shutdown && self.tripped);
@@ -95,7 +92,7 @@ impl Smr {
         }
         if self.eccs.init {
             let pw = self.elec.bus_1e;
-            for r in self.eccs.rhr.iter_mut() {
+            for r in &mut self.eccs.rhr {
                 if !r.running && r.mode == RhrMode::Standby && pw[r.div] {
                     r.running = true;
                 }
@@ -123,7 +120,7 @@ impl Smr {
         let atws = self.p > 7.58 || self.level < L2;
         if atws {
             let mut tripped_any = false;
-            for r in self.recirc.iter_mut() {
+            for r in &mut self.recirc {
                 if r.running && !r.tripped {
                     r.tripped = true;
                     tripped_any = true;
@@ -150,7 +147,7 @@ impl Smr {
         }
         if self.level > L8 {
             let mut t = false;
-            for f in self.fw.iter_mut() {
+            for f in &mut self.fw {
                 if f.running && !f.tripped {
                     f.tripped = true;
                     t = true;
@@ -169,14 +166,14 @@ impl Smr {
         }
         if self.has(SmrMalfunction::RecircTrip) {
             self.faults.remove(&SmrMalfunction::RecircTrip);
-            for r in self.recirc.iter_mut() {
+            for r in &mut self.recirc {
                 r.tripped = true;
             }
             self.log.add(self.t, Severity::Alarm, "RECIRC", "both recirculation pumps tripped (drive power supply fault)");
             self.info.queue_report(self.t, "SBR-1 two recirculation pump trip", "variable-frequency drive power supply fault");
         }
         if self.has(SmrMalfunction::FeedwaterLoss) {
-            for f in self.fw.iter_mut() {
+            for f in &mut self.fw {
                 f.tripped = true;
             }
         }
@@ -268,7 +265,7 @@ impl Smr {
             self.rps.tsv = true;
             self.reactor_trip("turbine stop valve closure", true);
             // end-of-cycle recirculation pump trip: run back to minimum speed
-            for r in self.recirc.iter_mut() {
+            for r in &mut self.recirc {
                 r.demand = 0.25;
                 r.speed = r.speed.min(0.45);
             }

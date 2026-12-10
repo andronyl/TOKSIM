@@ -35,7 +35,7 @@ fn run(name: &str, seed: u64) -> Stats {
         {
             started += 1;
         }
-        if e.phase == Phase::FlatTop && e.phase_t > 50.0 && e.step_count % 10 == 0 {
+        if e.phase == Phase::FlatTop && e.phase_t > 50.0 && e.step_count.is_multiple_of(10) {
             s_p += e.v.p_fus;
             s_w += e.v.w_th;
             s_n += e.v.nbar;

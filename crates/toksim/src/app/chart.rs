@@ -177,8 +177,8 @@ pub fn strip_src(ui: &mut Ui, p: &Pal, src: &Src, pens: &[Pen], window: Option<f
     for (d, pn) in data.iter().zip(pens) {
         if matches!(pn.kind, PenKind::Series(_)) {
             for &(_, a, b) in d {
-                lo = lo.min(a as f64 * pn.scale);
-                hi = hi.max(b as f64 * pn.scale);
+                lo = lo.min(f64::from(a) * pn.scale);
+                hi = hi.max(f64::from(b) * pn.scale);
             }
         }
     }
@@ -187,7 +187,7 @@ pub fn strip_src(ui: &mut Ui, p: &Pal, src: &Src, pens: &[Pen], window: Option<f
         if !matches!(pn.kind, PenKind::Series(_)) && meas_hi.is_finite() {
             let span = meas_hi.abs().max(1e-6);
             for &(_, a, b) in d {
-                let (a, b) = (a as f64 * pn.scale, b as f64 * pn.scale);
+                let (a, b) = (f64::from(a) * pn.scale, f64::from(b) * pn.scale);
                 if b <= meas_hi + 0.6 * span {
                     hi = hi.max(b);
                 }
@@ -224,8 +224,8 @@ pub fn strip_src(ui: &mut Ui, p: &Pal, src: &Src, pens: &[Pen], window: Option<f
     }
     let xs = |v: f64| plot.left() + ((v - x0) / (x1 - x0)) as f32 * plot.width();
     let ys = |v: f64| plot.bottom() - ((v - lo) / (hi - lo)) as f32 * plot.height();
-    let (yt, ystep) = ticks(lo, hi, (plot.height() / 28.0).max(2.0) as f64);
-    let (xt, xstep) = ticks(x0, x1, (plot.width() / 80.0).max(2.0) as f64);
+    let (yt, ystep) = ticks(lo, hi, f64::from((plot.height() / 28.0).max(2.0)));
+    let (xt, xstep) = ticks(x0, x1, f64::from((plot.width() / 80.0).max(2.0)));
     let xfmt = |v: f64| if xstep >= 1.0 { format!("{v:.0}") } else { format!("{v:.1}") };
     frame(&painter, p, rect, plot, &xt, xstep, &xs, &yt, ystep, &ys, &xfmt);
     let clip = painter.with_clip_rect(plot.expand(1.0));
@@ -238,7 +238,7 @@ pub fn strip_src(ui: &mut Ui, p: &Pal, src: &Src, pens: &[Pen], window: Option<f
     }
     // reference pens first so measured traces are on top
     let mut order: Vec<usize> = (0..pens.len()).collect();
-    order.sort_by_key(|&i| matches!(pens[i].kind, PenKind::Series(_)) as u8);
+    order.sort_by_key(|&i| u8::from(matches!(pens[i].kind, PenKind::Series(_))));
     for i in order {
         let pn = &pens[i];
         let d = &data[i];
@@ -249,9 +249,9 @@ pub fn strip_src(ui: &mut Ui, p: &Pal, src: &Src, pens: &[Pen], window: Option<f
         let mut pts = Vec::with_capacity(d.len() * 2);
         for &(t, a, b) in d {
             let x = xs(t);
-            pts.push(egui::pos2(x, ys(a as f64 * pn.scale)));
+            pts.push(egui::pos2(x, ys(f64::from(a) * pn.scale)));
             if b != a {
-                pts.push(egui::pos2(x, ys(b as f64 * pn.scale)));
+                pts.push(egui::pos2(x, ys(f64::from(b) * pn.scale)));
             }
         }
         match pn.kind {
@@ -271,7 +271,7 @@ pub fn strip_src(ui: &mut Ui, p: &Pal, src: &Src, pens: &[Pen], window: Option<f
     painter.galley(egui::pos2(x, rect.top() + 2.0), g, p.ink);
     x += tw + 14.0;
     for pn in pens {
-        let cur = tr.last(pn.ch).map(|v| fmt(v * pn.scale)).unwrap_or_else(|| "---".into());
+        let cur = tr.last(pn.ch).map_or_else(|| "---".into(), |v| fmt(v * pn.scale));
         let txt = if pens.len() == 1 { cur } else { format!("{} {}", crate::i18n::tr(pn.label), cur) };
         let tw = txt.len() as f32 * 6.3;
         if x + tw + 20.0 > rect.right() {
@@ -287,7 +287,7 @@ pub fn strip_src(ui: &mut Ui, p: &Pal, src: &Src, pens: &[Pen], window: Option<f
     }
     // hover crosshair: one readout for every pen
     if let Some(hp) = resp.hover_pos().filter(|h| plot.contains(*h)) {
-        let th = x0 + ((hp.x - plot.left()) / plot.width()) as f64 * (x1 - x0);
+        let th = x0 + f64::from((hp.x - plot.left()) / plot.width()) * (x1 - x0);
         let mut rows = Vec::new();
         let mut snap = None;
         for pn in pens {
@@ -406,14 +406,14 @@ pub fn xy(ui: &mut Ui, p: &Pal, curves: &[Curve], o: &XyOpts) {
     }
     let xs = |v: f64| plot.left() + ((v - x0) / (x1 - x0)) as f32 * plot.width();
     let ys = |v: f64| plot.bottom() - ((v - lo) / (hi - lo)) as f32 * plot.height();
-    let (yt, ystep) = ticks(lo, hi, (plot.height() / 28.0).max(2.0) as f64);
-    let (xt, xstep) = ticks(x0, x1, (plot.width() / 70.0).max(2.0) as f64);
+    let (yt, ystep) = ticks(lo, hi, f64::from((plot.height() / 28.0).max(2.0)));
+    let (xt, xstep) = ticks(x0, x1, f64::from((plot.width() / 70.0).max(2.0)));
     let xfmt = |v: f64| tick_label(v, xstep);
     frame(&painter, p, rect, plot, &xt, xstep, &xs, &yt, ystep, &ys, &xfmt);
     painter.text(egui::pos2(plot.center().x, rect.bottom() - 2.0), Align2::CENTER_BOTTOM, o.xlabel, style::mono(10.0), p.ink2);
     let clip = painter.with_clip_rect(plot.expand(5.0));
     let mut order: Vec<usize> = (0..curves.len()).collect();
-    order.sort_by_key(|&i| matches!(curves[i].kind, PenKind::Series(_)) as u8);
+    order.sort_by_key(|&i| u8::from(matches!(curves[i].kind, PenKind::Series(_))));
     for i in order {
         let c = &curves[i];
         let mut col = pen_color(p, c.kind);
@@ -468,7 +468,7 @@ pub fn xy(ui: &mut Ui, p: &Pal, curves: &[Curve], o: &XyOpts) {
         }
     }
     if let Some(hp) = resp.hover_pos().filter(|h| plot.contains(*h)) {
-        let hx = x0 + ((hp.x - plot.left()) / plot.width()) as f64 * (x1 - x0);
+        let hx = x0 + f64::from((hp.x - plot.left()) / plot.width()) * (x1 - x0);
         if o.nearest {
             let mut best: Option<(f32, &Curve, usize)> = None;
             for c in curves.iter().filter(|c| matches!(c.kind, PenKind::Series(_))) {
@@ -492,7 +492,7 @@ pub fn xy(ui: &mut Ui, p: &Pal, curves: &[Curve], o: &XyOpts) {
             let mut rows = Vec::new();
             let mut snap = None;
             for c in curves.iter().filter(|c| matches!(c.kind, PenKind::Series(_)) && !c.x.is_empty()) {
-                let j = c.x.iter().enumerate().min_by(|a, b| (a.1 - hx).abs().total_cmp(&(b.1 - hx).abs())).map(|a| a.0).unwrap_or(0);
+                let j = c.x.iter().enumerate().min_by(|a, b| (a.1 - hx).abs().total_cmp(&(b.1 - hx).abs())).map_or(0, |a| a.0);
                 snap.get_or_insert(c.x[j]);
                 rows.push((pen_color(p, c.kind), fmt(c.y[j]), c.label.clone()));
             }

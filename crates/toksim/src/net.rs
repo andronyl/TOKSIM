@@ -139,7 +139,7 @@ struct Shared {
 
 impl Shared {
     fn note(&self, s: String) {
-        let mut l = self.log.lock().unwrap_or_else(|p| p.into_inner());
+        let mut l = self.log.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         l.push_back(s);
         while l.len() > 200 {
             l.pop_front();
@@ -168,7 +168,15 @@ impl Server {
             log: Mutex::new(VecDeque::new()),
         });
         if let Some(h) = host {
-            shared.roster.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(Peer { id: 0, name: h.name, role: h.role, desk: h.desk, addr: "local".into(), host: true, team: h.team });
+            shared.roster.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(Peer {
+                id: 0,
+                name: h.name,
+                role: h.role,
+                desk: h.desk,
+                addr: "local".into(),
+                host: true,
+                team: h.team,
+            });
         }
         // publisher: one serialisation shared by all clients
         let sh = shared.clone();
@@ -177,14 +185,14 @@ impl Server {
             .spawn(move || {
                 let mut seq = 0u64;
                 while !sh.quit.load(Ordering::Relaxed) {
-                    let has_clients = sh.roster.lock().map(|r| r.iter().any(|p| !p.host)).unwrap_or(false);
+                    let has_clients = sh.roster.lock().is_ok_and(|r| r.iter().any(|p| !p.host));
                     if has_clients {
                         let bytes = {
-                            let mut s = sh.site.lock().unwrap_or_else(|p| p.into_inner());
+                            let mut s = sh.site.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
                             wire_state(&mut s)
                         };
                         seq += 1;
-                        *sh.state.write().unwrap_or_else(|p| p.into_inner()) = (seq, Arc::new(bytes));
+                        *sh.state.write().unwrap_or_else(std::sync::PoisonError::into_inner) = (seq, Arc::new(bytes));
                     }
                     std::thread::sleep(Duration::from_millis(200));
                 }
@@ -217,10 +225,10 @@ impl Server {
         if let Ok(mut r) = self.shared.roster.lock()
             && let Some(h) = r.iter_mut().find(|p| p.host)
         {
-            h.name = op.name.clone();
+            h.name.clone_from(&op.name);
             h.role = op.role;
             h.desk = op.desk;
-            h.team = op.team.clone();
+            h.team.clone_from(&op.team);
         }
     }
 
@@ -276,7 +284,7 @@ fn serve_client(sh: Arc<Shared>, stream: TcpStream) {
     }
     // history for the new station
     {
-        let s = sh.site.lock().unwrap_or_else(|p| p.into_inner());
+        let s = sh.site.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let parts: [(u8, Vec<u8>); 3] = [
             (0, s.tok.trend.to_bytes(20_000)),
             (1, s.col.trend.as_ref().map(|t| t.to_bytes(20_000)).unwrap_or_default()),
@@ -291,7 +299,7 @@ fn serve_client(sh: Arc<Shared>, stream: TcpStream) {
             }
         }
     }
-    sh.roster.lock().unwrap_or_else(|p| p.into_inner()).push(Peer {
+    sh.roster.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(Peer {
         id,
         name: op.name.clone(),
         role,
@@ -310,9 +318,9 @@ fn serve_client(sh: Arc<Shared>, stream: TcpStream) {
     let (sh_w, alive_w) = (sh.clone(), alive.clone());
     let wthread = std::thread::spawn(move || {
         let mut last_seq = 0;
-        let mut last_meta = Instant::now() - Duration::from_secs(5);
+        let mut last_meta = Instant::now().checked_sub(Duration::from_secs(5)).unwrap_or_else(Instant::now);
         while alive_w.load(Ordering::Relaxed) && !sh_w.quit.load(Ordering::Relaxed) {
-            let (seq, bytes) = sh_w.state.read().map(|g| (g.0, g.1.clone())).unwrap_or((0, Arc::new(Vec::new())));
+            let (seq, bytes) = sh_w.state.read().map_or((0, Arc::new(Vec::new())), |g| (g.0, g.1.clone()));
             if seq != last_seq && !bytes.is_empty() {
                 last_seq = seq;
                 if write_frame(&mut writer, 1, &bytes).is_err() {
@@ -347,7 +355,7 @@ fn serve_client(sh: Arc<Shared>, stream: TcpStream) {
         match msg {
             Some(ClientMsg::Cmd { id: cid, cmd }) => {
                 let r = {
-                    let mut s = sh.site.lock().unwrap_or_else(|p| p.into_inner());
+                    let mut s = sh.site.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
                     s.command(cmd, &op)
                 };
                 let (ok, text) = match r {
@@ -374,13 +382,13 @@ fn serve_client(sh: Arc<Shared>, stream: TcpStream) {
     }
     alive.store(false, Ordering::Relaxed);
     let _ = wthread.join();
-    sh.roster.lock().unwrap_or_else(|p| p.into_inner()).retain(|p| p.id != id);
+    sh.roster.lock().unwrap_or_else(std::sync::PoisonError::into_inner).retain(|p| p.id != id);
     sh.note(format!("{} left", op.name));
     announce(&sh, &format!("{} left the {}", op.name, desk.label()));
 }
 
 fn announce(sh: &Shared, text: &str) {
-    let mut s = sh.site.lock().unwrap_or_else(|p| p.into_inner());
+    let mut s = sh.site.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let t = s.t();
     s.comms.chat_serial += 1;
     let id = s.comms.chat_serial;
@@ -481,21 +489,21 @@ impl Client {
                     match k {
                         1 => {
                             if let Ok(new) = decode_state(&b) {
-                                let mut m = m2.lock().unwrap_or_else(|p| p.into_inner());
+                                let mut m = m2.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
                                 merge_mirror(&mut m, new);
-                                *l2.lock().unwrap_or_else(|p| p.into_inner()) = Instant::now();
+                                *l2.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Instant::now();
                             }
                         }
                         0 => match serde_json::from_slice::<ServerMsg>(&b) {
                             Ok(ServerMsg::Result { ok, text, .. }) => {
                                 if !text.is_empty() || !ok {
-                                    n2.lock().unwrap_or_else(|p| p.into_inner()).push_back((text, !ok));
+                                    n2.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push_back((text, !ok));
                                 }
                             }
-                            Ok(ServerMsg::Roster(r)) => *r2.lock().unwrap_or_else(|p| p.into_inner()) = r,
-                            Ok(ServerMsg::Sim(c)) => *s2.lock().unwrap_or_else(|p| p.into_inner()) = c,
+                            Ok(ServerMsg::Roster(r)) => *r2.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = r,
+                            Ok(ServerMsg::Sim(c)) => *s2.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = c,
                             Ok(ServerMsg::Refused(why)) => {
-                                n2.lock().unwrap_or_else(|p| p.into_inner()).push_back((why, true));
+                                n2.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push_back((why, true));
                                 break;
                             }
                             _ => {}
@@ -550,7 +558,7 @@ impl Client {
 
     /// Seconds since the last state frame.
     pub fn staleness(&self) -> f64 {
-        self.last_state.lock().map(|t| t.elapsed().as_secs_f64()).unwrap_or(0.0)
+        self.last_state.lock().map_or(0.0, |t| t.elapsed().as_secs_f64())
     }
 
     pub fn bye(&self) {

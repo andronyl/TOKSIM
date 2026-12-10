@@ -168,7 +168,7 @@ impl Default for Environment {
     fn default() -> Self {
         let mut monitors: Vec<Monitor> = (0..12)
             .map(|i| {
-                let a = (i as f64 * 30.0).to_radians();
+                let a = (f64::from(i) * 30.0).to_radians();
                 Monitor {
                     tag: format!("FM-{:02}", i + 1),
                     x: 950.0 * a.sin(),

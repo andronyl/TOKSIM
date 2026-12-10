@@ -71,7 +71,7 @@ fn log_meter(ui: &mut Ui, st: &St, kw: f64, w: f32) {
     let hi = 7.0; // 10 GW
     let x_of = |d: f64| rect.left() + 8.0 + ((d - lo) / (hi - lo)) as f32 * (rect.width() - 16.0);
     for d in (lo as i32)..=(hi as i32) {
-        let x = x_of(d as f64);
+        let x = x_of(f64::from(d));
         pt.line_segment([egui::pos2(x, rect.top() + 26.0), egui::pos2(x, rect.bottom() - 4.0)], Stroke::new(1.0, p.axis));
         if d % 3 == 0 {
             let lab = match d {
@@ -129,7 +129,7 @@ fn rod_column(ui: &mut Ui, st: &mut St, r: &ResearchReactor, rod: Rod) {
 
 fn trend(ui: &mut Ui, r: &ResearchReactor, st: &St, pens: &[chart::Pen], o: &StripOpts) {
     let Some(tr) = r.trend.as_ref() else { return };
-    let clock = |t: f64| format!("{:.0} s", t);
+    let clock = |t: f64| format!("{t:.0} s");
     chart::strip_src(ui, &st.pal, &Src { tr, t: r.t, clock: &clock }, pens, st.window, o);
 }
 

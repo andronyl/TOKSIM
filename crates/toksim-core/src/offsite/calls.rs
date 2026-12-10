@@ -212,7 +212,7 @@ pub fn place(o: &mut OffsiteResponse, a: Agency, k: CallKind, who: &str, t: f64)
     };
     let id = add(o, a, k, false, t, format!("{} ({who})", k.label()));
     if let Some(c) = o.calls.iter_mut().find(|c| c.id == id) {
-        c.reply = reply.clone();
+        c.reply.clone_from(&reply);
     }
     Ok(reply)
 }
@@ -238,7 +238,7 @@ fn asked(o: &OffsiteResponse, tag: &str) -> bool {
 /// Calls from outside, as the situation develops.
 pub fn incoming(o: &mut OffsiteResponse, inp: &Inputs) {
     let t = inp.t;
-    for c in o.calls.iter_mut() {
+    for c in &mut o.calls {
         if c.incoming && c.answered.is_none() && !c.missed && t - c.t > RING_MIN * 60.0 {
             c.missed = true;
         }

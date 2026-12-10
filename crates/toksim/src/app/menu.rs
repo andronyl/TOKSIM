@@ -169,7 +169,7 @@ impl Shell {
                     &op,
                     &match &self.screen {
                         Screen::Menu(m) => m.password.clone(),
-                        _ => String::new(),
+                        Screen::Station(_) => String::new(),
                     },
                 )?;
                 let m = format!("joined the site at {} as {} ({})", c.server, op.desk.label(), op.role.label());
@@ -184,7 +184,7 @@ impl Shell {
                 if host {
                     let pw = match &self.screen {
                         Screen::Menu(m) => m.password.clone(),
-                        _ => String::new(),
+                        Screen::Station(_) => String::new(),
                     };
                     msg = link.host(&format!("0.0.0.0:{}", st.host_port), &pw, &op)?;
                 }

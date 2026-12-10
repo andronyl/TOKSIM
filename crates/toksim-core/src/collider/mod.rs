@@ -86,7 +86,7 @@ impl Beam {
         Self { n_bunches: 0, n_pb: 0.0, emit: 2.2 }
     }
     pub fn protons(&self) -> f64 {
-        self.n_bunches as f64 * self.n_pb
+        f64::from(self.n_bunches) * self.n_pb
     }
     pub fn present(&self) -> bool {
         self.protons() > 1e9
@@ -209,7 +209,7 @@ fn experiment(tag: &str, name: &str, ip: u8, bmin: f64, level: f64) -> Experimen
         hv: Hv::Standby,
         hv_timer: 0.0,
         daq: Daq::Stopped,
-        run_no: 1000 + ip as u32 * 100,
+        run_no: 1000 + u32::from(ip) * 100,
         solenoid: 1.0,
         solenoid_on: true,
         inj_ready: true,
@@ -414,7 +414,7 @@ impl Collider {
     }
 
     pub fn beam_present(&self) -> bool {
-        self.beams.iter().any(|b| b.present())
+        self.beams.iter().any(Beam::present)
     }
 
     pub fn gamma(&self) -> f64 {
@@ -433,7 +433,7 @@ impl Collider {
         if !b1.present() || !b2.present() {
             return 0.0;
         }
-        let nb = b1.n_bunches.min(b2.n_bunches) as f64
+        let nb = f64::from(b1.n_bunches.min(b2.n_bunches))
             * if e.ip == 2 {
                 0.4
             } else if e.ip == 8 {
@@ -487,7 +487,7 @@ impl Collider {
             }
         }
         if let Some(tr) = self.trend.as_mut()
-            && (self.t * 100.0).round() as u64 % 10 == 0
+            && ((self.t * 100.0).round() as u64).is_multiple_of(10)
         {
             let row: Vec<f64> = COL_CHANNELS.iter().map(|c| (c.2)(&self.v)).collect();
             tr.append_row(self.t, &row);
@@ -517,7 +517,7 @@ impl Collider {
             let rate_msv_h = 0.5 + 200.0 * self.loss.min(5.0) * (self.energy / E_TOP);
             self.person_dose += rate_msv_h * dt / 3600.0;
         }
-        for s in self.sectors.iter_mut() {
+        for s in &mut self.sectors {
             // helium released into the tunnel displaces oxygen; ventilation clears it
             let target = 20.9 - (s.he_released * 0.004).min(14.0);
             s.o2 += (target - s.o2) * (dt / 120.0);
@@ -695,7 +695,7 @@ impl Collider {
             return;
         }
         let e = self.energy;
-        let intensity = self.beams.iter().map(|b| b.protons()).sum::<f64>() / 4.6e14;
+        let intensity = self.beams.iter().map(Beam::protons).sum::<f64>() / 4.6e14;
         // UFO loss spikes: falling dust grains, more frequent at high intensity
         let ufo_rate = (4.0 + if self.faults.contains(&ColMalfunction::UfoStorm) { 400.0 } else { 0.0 }) / 3600.0 * intensity.max(0.05);
         if self.rng.random() < ufo_rate * dt {
@@ -739,7 +739,7 @@ impl Collider {
         // collision debris on detectors that are not in a safe state
         let dangerous = matches!(self.mode, BeamMode::Injection | BeamMode::BeamDump) || self.ufo > 0.8;
         if dangerous {
-            for x in self.exps.iter_mut() {
+            for x in &mut self.exps {
                 if x.hv == Hv::On && self.loss > 0.5 {
                     x.damage = (x.damage + dt * 0.002 * self.loss).min(1.0);
                 }
@@ -803,7 +803,7 @@ impl Collider {
             self.info.soe(self.t, "BIS", &reason, self.beam_present());
         }
         self.permit = ok;
-        self.bis_reason = reason.clone();
+        self.bis_reason.clone_from(&reason);
         if !ok && self.beam_present() && self.dump_pending.is_none() {
             self.dump(false, &reason);
         }
@@ -838,7 +838,7 @@ impl Collider {
         let asynch = forced_async || self.rng.random() < 0.003;
         self.dumps += 1;
         self.tde_temp += energy * 0.9;
-        self.log.add(self.t, Severity::Warn, "LBDS", format!("beams dumped ({why}); {:.0} MJ into the dump blocks", energy));
+        self.log.add(self.t, Severity::Warn, "LBDS", format!("beams dumped ({why}); {energy:.0} MJ into the dump blocks"));
         self.info.soe(self.t, "LBDS", &format!("beam dump: {why}"), false);
         self.sound("dump");
         if asynch {
@@ -1124,7 +1124,7 @@ impl Collider {
             }
             r.causes.push(p.initiating.clone());
             r.causes.extend(p.causes.iter().cloned());
-            for (t, c) in self.info.cause_notes.iter() {
+            for (t, c) in &self.info.cause_notes {
                 if *t >= p.t0 - 120.0 && !r.causes.contains(c) {
                     r.causes.push(c.clone());
                 }

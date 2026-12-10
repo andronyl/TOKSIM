@@ -1,8 +1,8 @@
 //! Emergency core cooling: RCIC, HPCF, core spray, RHR (LPCI, shutdown
 //! cooling, pool cooling, sprays), standby liquid control and alternative
 //! injection (fire protection cross-tie, fire engines).
-use super::props::*;
-use super::*;
+use super::props::t_sat;
+use super::{L2, L8, PortState, PortTarget, PortableKind, RhrMode, Severity, Smr, SmrMalfunction};
 
 /// Seawater temperature at the RHR heat exchangers [C].
 pub const T_SEAWATER: f64 = 15.0;

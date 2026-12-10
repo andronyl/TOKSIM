@@ -54,7 +54,7 @@ pub fn render(sr: u32, pa: Option<Vec<f32>>) -> Rendered {
             }
             let (l, r) = (if l.is_finite() { l } else { 0.0 }, if r.is_finite() { r } else { 0.0 });
             peak = peak.max(l.abs()).max(r.abs());
-            sq += (l as f64 * l as f64 + r as f64 * r as f64) / 2.0;
+            sq += f64::midpoint(f64::from(l) * f64::from(l), f64::from(r) * f64::from(r));
             frames.push((l, r));
         }
         segments.push(Segment { name, secs, peak, rms: (sq / n.max(1) as f64).sqrt() as f32, bad });
@@ -179,7 +179,7 @@ pub fn run(out: Option<String>, text: &str) -> i32 {
             }
         }
     }
-    if fail { 1 } else { 0 }
+    i32::from(fail)
 }
 
 #[cfg(test)]

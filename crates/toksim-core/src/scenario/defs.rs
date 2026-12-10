@@ -1,5 +1,9 @@
 //! Tokamak, collider and site-wide scenarios.
-use super::*;
+use super::{
+    BeamMode, ColCommand, ColMalfunction, Command, Desk, Failure, Kind, Malfunction, ObjKind, Objective, Phase, ProtFn, ScenarioDef, SiteCommand, Step,
+    TfState, cmd, col_mode_at_least, col_to_stable, downwind_sampled, no_setup, run_until, smr_core_damaged, smr_level_band, tok_pulsed, tok_pulsed_or_running,
+    tok_stopping, tok_to_flattop,
+};
 
 pub(super) static SCENARIOS: &[ScenarioDef] = &[
     // ------------------------------------------------------------------ training

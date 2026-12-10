@@ -29,13 +29,17 @@ impl Backend {
 /// Find an executable on PATH (adds `.exe` on Windows).
 pub fn which(name: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
-    let file = if cfg!(windows) && !name.ends_with(".exe") { format!("{name}.exe") } else { name.to_string() };
+    let file = if cfg!(windows) && !std::path::Path::new(name).extension().is_some_and(|x| x.eq_ignore_ascii_case("exe")) {
+        format!("{name}.exe")
+    } else {
+        name.to_string()
+    };
     std::env::split_paths(&path).map(|d| d.join(&file)).find(|p| p.is_file())
 }
 
 /// The directory of the running executable (the release bundle root).
 fn exe_dir() -> Option<PathBuf> {
-    std::env::current_exe().ok()?.parent().map(|p| p.to_path_buf())
+    std::env::current_exe().ok()?.parent().map(std::path::Path::to_path_buf)
 }
 
 /// Piper shipped with the release bundle: `<exe dir>/piper/piper[.exe]`.
@@ -52,7 +56,7 @@ pub const NEWS_VOICE: &str = "cori";
 /// The `.onnx` model whose name contains `prefer`, else the first one.
 fn pick_onnx(d: PathBuf, prefer: &str) -> Option<PathBuf> {
     let mut v: Vec<PathBuf> =
-        std::fs::read_dir(d).ok()?.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "onnx")).collect();
+        std::fs::read_dir(d).ok()?.filter_map(std::result::Result::ok).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "onnx")).collect();
     v.sort();
     let hit = v.iter().position(|p| p.file_name().is_some_and(|n| n.to_string_lossy().contains(prefer)));
     match hit {
@@ -130,7 +134,7 @@ fn synth_raw(b: &Backend, text: &str) -> Option<(Vec<f32>, u32)> {
             let mut raw = Vec::new();
             child.stdout.take()?.read_to_end(&mut raw).ok()?;
             let _ = child.wait();
-            let pcm: Vec<f32> = raw.chunks_exact(2).map(|c| i16::from_le_bytes([c[0], c[1]]) as f32 / 32768.0).collect();
+            let pcm: Vec<f32> = raw.chunks_exact(2).map(|c| f32::from(i16::from_le_bytes([c[0], c[1]])) / 32768.0).collect();
             if pcm.is_empty() { None } else { Some((pcm, *rate)) }
         }
         Backend::Espeak { bin } => {
@@ -160,7 +164,7 @@ fn parse_wav(b: &[u8]) -> Option<(Vec<f32>, u32)> {
         let sz = u32::from_le_bytes(b[i + 4..i + 8].try_into().ok()?) as usize;
         if id == b"data" {
             let end = (i + 8 + sz).min(b.len());
-            let pcm = b[i + 8..end].chunks_exact(2).map(|c| i16::from_le_bytes([c[0], c[1]]) as f32 / 32768.0).collect();
+            let pcm = b[i + 8..end].chunks_exact(2).map(|c| f32::from(i16::from_le_bytes([c[0], c[1]])) / 32768.0).collect();
             return Some((pcm, rate));
         }
         i += 8 + sz;
@@ -261,16 +265,15 @@ impl Voice {
             .spawn(move || {
                 while let Ok(job) = jrx.recv() {
                     let cached = c2.lock().ok().and_then(|c| c.get(&job.text).cloned());
-                    let pcm = match cached {
-                        Some(p) => p,
-                        None => {
-                            let Some((raw, rate)) = synth_raw(&b2, &job.text) else { continue };
-                            let p = Arc::new(if news { news_process(&raw, rate, out_sr) } else { pa_process(&raw, rate, out_sr) });
-                            if let Ok(mut c) = c2.lock() {
-                                c.insert(job.text.clone(), p.clone());
-                            }
-                            p
+                    let pcm = if let Some(p) = cached {
+                        p
+                    } else {
+                        let Some((raw, rate)) = synth_raw(&b2, &job.text) else { continue };
+                        let p = Arc::new(if news { news_process(&raw, rate, out_sr) } else { pa_process(&raw, rate, out_sr) });
+                        if let Ok(mut c) = c2.lock() {
+                            c.insert(job.text.clone(), p.clone());
                         }
+                        p
                     };
                     if !job.prerender && dtx.send((job.text, pcm)).is_err() {
                         break;

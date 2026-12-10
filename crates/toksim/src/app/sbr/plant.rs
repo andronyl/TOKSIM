@@ -3,7 +3,7 @@ use eframe::egui::{RichText, Ui};
 use toksim_core::smr::{L1, L1_5, L2, L3, L4, L7, L8, Smr, SmrCommand, TurbineState, ValveMode};
 
 use super::super::St;
-use super::super::chart::{PenKind::*, StripOpts};
+use super::super::chart::{PenKind::Series, StripOpts};
 use super::super::style;
 use super::super::widgets::{self, Lvl, grade};
 use super::{btn, cols2, lamp, level_lvl, pc, trend};

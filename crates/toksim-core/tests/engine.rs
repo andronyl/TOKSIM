@@ -105,7 +105,7 @@ fn extreme_inputs_stay_finite() {
     let mut p = Plasma::new(&cfg, 1);
     p.initiate(1.0, 0.01, 5.3, 0.5, Species::Ne);
     for i in 0..300 {
-        let act = Actuators { p_ec: 500.0, p_nbi: 200.0, b0: (5.3 - i as f64 * 0.02).max(0.05), ..Default::default() };
+        let act = Actuators { p_ec: 500.0, p_nbi: 200.0, b0: (5.3 - f64::from(i) * 0.02).max(0.05), ..Default::default() };
         p.step(0.01, &act);
         for x in p.te.iter().chain(p.ti.iter()).chain(p.ne.iter()) {
             assert!(x.is_finite());
@@ -149,7 +149,7 @@ fn trend_memory_bounded_and_keeps_start() {
     let mut tr = toksim_core::engine::Trend::new(1000);
     let s = toksim_core::engine::Snapshot::default();
     for i in 0..100_000 {
-        tr.append(i as f64 * 0.1, &s);
+        tr.append(f64::from(i) * 0.1, &s);
     }
     assert!(tr.len() <= 1000);
     assert_eq!(tr.t[0], 0.0);

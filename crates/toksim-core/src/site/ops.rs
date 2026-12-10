@@ -248,7 +248,7 @@ impl Operations {
         let day = 86400.0;
         let d0 = (t / day).floor() * day;
         for d in 0..7 {
-            let s = d0 + d as f64 * day;
+            let s = d0 + f64::from(d) * day;
             if d % 7 < 5 {
                 self.add_block(format!("LSC physics campaign day {}", d + 1), BlockKind::Pulses, s + 8.0 * 3600.0, s + 20.0 * 3600.0, 6.0);
             }

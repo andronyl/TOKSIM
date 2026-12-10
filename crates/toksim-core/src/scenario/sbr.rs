@@ -1,5 +1,8 @@
 //! SBR-1 (boiling water reactor) scenarios.
-use super::*;
+use super::{
+    Desk, Failure, Kind, ModeSwitch, ObjKind, Objective, RhrMode, ScenarioDef, Site, SiteCommand, SmrCommand, SmrMalfunction, Step, TurbineState, cmd,
+    smr_core_damaged, smr_hot_standby,
+};
 use crate::smr::{L1, L2, L3, L8, PortTarget, PortableKind};
 
 fn smr(c: SmrCommand) -> SiteCommand {
@@ -31,7 +34,7 @@ fn melt_in_progress(s: &mut Site) {
     // re-align the reactor's clock with the site
     let shift = s.smr.t - s.tok.t;
     s.smr.t = s.tok.t;
-    for e in s.smr.log.entries.iter_mut() {
+    for e in &mut s.smr.log.entries {
         e.t -= shift;
     }
     s.smr.info.pending.clear();
@@ -405,7 +408,7 @@ mountain passes are closing.",
                 text: "PAZ residents on their way out by the end",
                 points: 20,
                 kind: ObjKind::AtEnd,
-                check: |s, _| s.off.zone_left(crate::offsite::Zone::Paz) as f64 >= 0.9 * s.off.zone_pop(crate::offsite::Zone::Paz) as f64,
+                check: |s, _| f64::from(s.off.zone_left(crate::offsite::Zone::Paz)) >= 0.9 * f64::from(s.off.zone_pop(crate::offsite::Zone::Paz)),
             },
         ],
         timeline: &[],

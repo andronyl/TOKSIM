@@ -514,7 +514,7 @@ impl Engine {
                     self.info.soe(self.t, "PL-DISR", &d.cause, true);
                     self.x.last_disr = Some(d.clone());
                     if let Some(cp) = self.cur_pulse.as_mut() {
-                        cp.disruption = d.cause.clone();
+                        cp.disruption.clone_from(&d.cause);
                     }
                     self.set_phase(Phase::Termination);
                     self.nbi.sys.p = 0.0;
@@ -575,7 +575,7 @@ impl Engine {
         }
         self.x.halpha_peak = self.x.halpha_peak.max(elm_e);
         self.x.elm_hif_last = if elm_e > 0.0 { elm_hif } else { self.x.elm_hif_last * (-dt / 0.5).exp() };
-        self.health.divertor -= 0.5 * (self.div.melt_events - melts_before) as f64;
+        self.health.divertor -= 0.5 * f64::from(self.div.melt_events - melts_before);
         if self.div.t_surf > 1300.0 {
             self.health.divertor -= 0.02 * dt;
         }
@@ -617,7 +617,7 @@ impl Engine {
         if self.phase.in_pulse() || self.plasma_alive() {
             t_feed = fo.gas_atoms * fo.tfrac + fo.pellets.iter().map(|p| p.atoms * p.tfrac).sum::<f64>() / dt;
         }
-        let s_fus = self.plasma.as_ref().filter(|p| p.alive).map(|p| p.out.s_fus).unwrap_or(0.0);
+        let s_fus = self.plasma.as_ref().filter(|p| p.alive).map_or(0.0, |p| p.out.s_fus);
         self.trit.step(dt, t_feed, s_fus, self.cfg.blanket.tbr, 2.0);
 
         // confinement and releases
@@ -775,9 +775,9 @@ impl Engine {
                 if o.locked { 1.0 } else { 0.0 },
                 if o.vs_margin < 0.03 { -o.vs_margin / 0.1 + 0.3 } else { 0.0 },
                 if o.p_heat > 5.0 { (o.p_rad / o.p_heat.max(1e-3) - 0.95) / 0.25 } else { 0.0 },
-                if !self.mag.vs_ok { 0.95 } else { 0.0 },
+                if self.mag.vs_ok { 0.0 } else { 0.95 },
                 (o.c_o - 0.005) / 0.02,
-                (self.vessel.pressure().log10() + 3.0) / 2.0,
+                f64::midpoint(self.vessel.pressure().log10(), 3.0),
             ];
             m.risk = terms.iter().copied().fold(f64::NEG_INFINITY, f64::max).clamp(0.0, 1.0);
         } else if let Some(pl) = self.plasma.as_ref() {
@@ -929,7 +929,7 @@ impl Engine {
             v.c_o = 0.0;
             v.p_aux_abs = 0.0;
             v.mode = if pl.is_some_and(|p| p.disrupt.is_some() && p.ip > 0.0) { "DIS" } else { "-" };
-            v.ip = pl.filter(|p| p.disrupt.is_some()).map(|p| p.ip).unwrap_or(0.0);
+            v.ip = pl.filter(|p| p.disrupt.is_some()).map_or(0.0, |p| p.ip);
         } else if pl.is_some_and(|p| p.disrupt.is_some()) {
             v.mode = "DIS";
         }

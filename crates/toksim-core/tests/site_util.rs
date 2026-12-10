@@ -34,7 +34,7 @@ fn finite(v: &UtilView) -> bool {
     let j = serde_json::to_value(v).unwrap();
     fn walk(x: &serde_json::Value) -> bool {
         match x {
-            serde_json::Value::Number(n) => n.as_f64().is_some_and(|f| f.is_finite()),
+            serde_json::Value::Number(n) => n.as_f64().is_some_and(f64::is_finite),
             serde_json::Value::Array(a) => a.iter().all(walk),
             serde_json::Value::Object(o) => o.values().all(walk),
             _ => true,
@@ -133,7 +133,7 @@ fn island_with_too_much_load_collapses() {
     println!("{:?}", s.u.log.entries.iter().rev().take(4).map(|e| e.text.clone()).collect::<Vec<_>>());
     assert!(s.u.elec.dead, "island collapsed");
     assert!(s.u.elec.collapses >= 1);
-    assert!(s.smr.turbine == TurbineState::Tripped);
+    assert_eq!(s.smr.turbine, TurbineState::Tripped);
     assert!(!s.tok.elec.class4);
 }
 

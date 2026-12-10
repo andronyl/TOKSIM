@@ -224,14 +224,14 @@ pub fn operations(ui: &mut Ui, s: &Site, st: &mut St) {
             &p,
             "budget",
             &[
-                ("Electricity (net of export)".into(), format!("{:.0}", elec), "EUR", Lvl::Normal),
-                ("Helium".into(), format!("{:.0}", he), "EUR", Lvl::Normal),
-                ("Waste disposal".into(), format!("{:.0}", waste), "EUR", Lvl::Normal),
+                ("Electricity (net of export)".into(), format!("{elec:.0}"), "EUR", Lvl::Normal),
+                ("Helium".into(), format!("{he:.0}"), "EUR", Lvl::Normal),
+                ("Waste disposal".into(), format!("{waste:.0}"), "EUR", Lvl::Normal),
                 ("Staff".into(), format!("{:.0}", bd.staff), "EUR", Lvl::Normal),
                 ("Maintenance".into(), format!("{:.0}", bd.maintenance), "EUR", Lvl::Normal),
-                ("Isotope revenue".into(), format!("-{:.0}", rev), "EUR", Lvl::Normal),
-                ("Total spent".into(), format!("{:.0}", spent), "EUR", if spent > plan * 1.1 { Lvl::Med } else { Lvl::Normal }),
-                ("Budget to date".into(), format!("{:.0}", plan), "EUR", Lvl::Normal),
+                ("Isotope revenue".into(), format!("-{rev:.0}"), "EUR", Lvl::Normal),
+                ("Total spent".into(), format!("{spent:.0}"), "EUR", if spent > plan * 1.1 { Lvl::Med } else { Lvl::Normal }),
+                ("Budget to date".into(), format!("{plan:.0}"), "EUR", Lvl::Normal),
             ],
         );
         widgets::bar(b, &p, spent / plan.max(1.0), &format!("{:.0} % of budget to date", spent / plan.max(1.0) * 100.0), 320.0);
@@ -295,7 +295,7 @@ pub fn smr_fuel(ui: &mut Ui, s: &Site, st: &mut St) {
                 ("Shutdown cooling duty".into(), format!("{:.1}", s.smr.eccs.q_sdc / 1e6), "MW", Lvl::Normal),
                 ("RPV water temperature".into(), format!("{:.0}", s.smr.t_w), "C", Lvl::Normal),
                 ("RPV pressure".into(), format!("{:.2}", s.smr.p), "MPa", Lvl::Normal),
-                ("Cooldown rate target".into(), s.smr.cooldown_target.map(|x| format!("{x:.0}")).unwrap_or("-".into()), "C/h", Lvl::Normal),
+                ("Cooldown rate target".into(), s.smr.cooldown_target.map_or("-".into(), |x| format!("{x:.0}")), "C/h", Lvl::Normal),
             ],
         );
         a.horizontal_wrapped(|ui| {
@@ -325,12 +325,10 @@ pub fn smr_fuel(ui: &mut Ui, s: &Site, st: &mut St) {
                 for step in OutageStep::ALL {
                     let idx = OutageStep::ALL.iter().position(|x| *x == step).unwrap_or(0);
                     let cur = OutageStep::ALL.iter().position(|x| *x == o.step).unwrap_or(0);
-                    let (tag, lvl) = if idx < cur {
-                        ("DONE", Lvl::Normal)
-                    } else if idx == cur {
-                        (if ok { "READY" } else { "IN PROGRESS" }, if ok { Lvl::Low } else { Lvl::Med })
-                    } else {
-                        ("", Lvl::Normal)
+                    let (tag, lvl) = match idx.cmp(&cur) {
+                        std::cmp::Ordering::Less => ("DONE", Lvl::Normal),
+                        std::cmp::Ordering::Equal => (if ok { "READY" } else { "IN PROGRESS" }, if ok { Lvl::Low } else { Lvl::Med }),
+                        std::cmp::Ordering::Greater => ("", Lvl::Normal),
                     };
                     b.horizontal(|ui| {
                         state_tag(ui, &p, tag, lvl, 100.0);

@@ -73,7 +73,7 @@ impl Engine {
                 }
                 self.refs.ip_rate = p.ip_ramp_rate;
                 self.refs.ip = (self.refs.ip + p.ip_ramp_rate * dt).min(p.ip_flattop);
-                let ip = self.plasma.as_ref().map(|x| x.ip).unwrap_or(0.0);
+                let ip = self.plasma.as_ref().map_or(0.0, |x| x.ip);
                 if self.refs.ip >= p.ip_flattop && self.plasma.is_some() && (ip - p.ip_flattop).abs() < 0.03 * p.ip_flattop {
                     self.refs.ip_rate = 0.0;
                     self.set_phase(Phase::FlatTop);
@@ -229,7 +229,7 @@ impl Engine {
             // supervisory ECRH steering: NTM suppression first, then sawtooth pacing
             let mut rho_auto = None;
             if self.pcs.ntm_control && ntm.m > 0 {
-                let q_res = ntm.m as f64 / ntm.n as f64;
+                let q_res = f64::from(ntm.m) / f64::from(ntm.n);
                 rho_auto = self.plasma.as_ref().and_then(|p| p.rho_of_q(q_res, q95));
                 if rho_auto.is_some() {
                     self.ecrh.sys.p_request = self.prog.ecrh.max(self.ecrh.sys.available());
@@ -249,7 +249,7 @@ impl Engine {
             if self.phase != Phase::Breakdown {
                 self.v_cs = 0.0;
             }
-            for l in self.pcs.loops.iter_mut() {
+            for l in &mut self.pcs.loops {
                 l.pv = 0.0;
             }
             self.ecrh.rho_auto = None;
@@ -350,7 +350,7 @@ impl Engine {
         if self.archive_enabled {
             match self.write_archive(&cp) {
                 Ok(stem) => {
-                    cp.archive = stem.clone();
+                    cp.archive.clone_from(&stem);
                     self.log.add(self.t, Severity::Info, "ARCHIVE", format!("pulse {} archived to {stem}.csv", cp.pulse));
                 }
                 Err(e) => self.log.add(self.t, Severity::Warn, "ARCHIVE", format!("pulse archive write failed: {e}")),

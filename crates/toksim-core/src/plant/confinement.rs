@@ -216,7 +216,7 @@ impl Confinement {
         self.offsite_dose = self.stack_release * DOSE_MSV_PER_G;
         // area dose rates [uSv/h]
         let act = self.act_slow / TAU_SLOW + 0.3 * self.act_fast / TAU_FAST;
-        for z in self.zones.iter_mut() {
+        for z in &mut self.zones {
             let gamma = match z.id {
                 ZoneId::Vault => {
                     if plasma_on {
@@ -252,7 +252,7 @@ impl Confinement {
     pub fn reset_ventilation(&mut self) {
         if self.zones.iter().all(|z| z.dac() < 0.2) {
             self.normal_vent = true;
-            for t in self.ds_trains.iter_mut() {
+            for t in &mut self.ds_trains {
                 if *t == TrainState::Running {
                     *t = TrainState::Standby;
                 }

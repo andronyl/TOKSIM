@@ -248,7 +248,7 @@ impl ScenarioRun {
                 points += o.points;
             }
         }
-        let pct = if max > 0 { points as f64 / max as f64 } else { 0.0 };
+        let pct = if max > 0 { f64::from(points) / f64::from(max) } else { 0.0 };
         let grade = if self.failed.is_some() {
             'F'
         } else if pct >= 0.9 {
@@ -319,7 +319,7 @@ pub(super) fn run_until(s: &mut Site, max: f64, cond: impl Fn(&Site) -> bool) {
 }
 
 pub(super) fn col_mode_at_least(s: &Site, m: BeamMode) -> bool {
-    use BeamMode::*;
+    use BeamMode::{Adjust, FlatTop, Injection, PrepareRamp, Ramp, Squeeze, StableBeams};
     let order = [Injection, PrepareRamp, Ramp, FlatTop, Squeeze, Adjust, StableBeams];
     let rank = |x: BeamMode| order.iter().position(|o| *o == x);
     match (rank(s.col.mode), rank(m)) {

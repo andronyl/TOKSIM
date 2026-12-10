@@ -120,7 +120,7 @@ impl Annunciator {
             let active = on && self.pending[i] >= w.delay;
             let st = self.state[i];
             self.state[i] = match (st, active) {
-                (WinState::Normal, true) | (WinState::Ringback, true) => {
+                (WinState::Normal | WinState::Ringback, true) => {
                     new.push(i);
                     WinState::Alert
                 }

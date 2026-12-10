@@ -2,9 +2,9 @@
 //! suppression pool, vents and vacuum breakers, sprays and flooding, leakage
 //! to the reactor building, the filtered containment vent, hydrogen and the
 //! reactor building.
-use super::props::*;
+use super::props::{cp_l, p_sat, t_sat};
 use super::types::{V_DW, V_RB, V_WW};
-use super::*;
+use super::{CONT_FAIL_P, P_FIS, PortState, PortTarget, PortableKind, RhrMode, Severity, Smr};
 
 const R_GAS: f64 = 8.314;
 const M_H2: f64 = 0.002016;
@@ -262,7 +262,7 @@ impl Smr {
             self.log.add(self.t, Severity::Alarm, "REACTOR BUILDING", "HYDROGEN EXPLOSION IN THE REACTOR BUILDING");
             self.info.pa(crate::control::alarms::Priority::Emergency, "Attention all personnel. Explosion in the S B R one reactor building. Take cover.");
             self.info.queue_report(self.t, "SBR-1 reactor building hydrogen explosion", "hydrogen leaked from the primary containment");
-            for p in self.portable.iter_mut() {
+            for p in &mut self.portable {
                 if p.state == PortState::Connected && p.kind == PortableKind::FireEngine {
                     p.state = PortState::Connecting(self.t + 2400.0);
                 }

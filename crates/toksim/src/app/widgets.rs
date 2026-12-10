@@ -83,16 +83,13 @@ pub fn state_tag(ui: &mut Ui, p: &Pal, text: &str, lvl: Lvl, width: f32) -> egui
     let text = text.as_str();
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, 18.0), Sense::click());
     let painter = ui.painter_at(rect);
-    match lvl.color() {
-        Some(c) => {
-            painter.rect_filled(rect, 1.0, c);
-            painter.text(rect.center(), Align2::CENTER_CENTER, text, style::mono(11.0), style::on_color(c));
-        }
-        None => {
-            painter.rect_filled(rect, 1.0, p.surface);
-            painter.rect_stroke(rect, 1.0, Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
-            painter.text(rect.center(), Align2::CENTER_CENTER, text, style::mono(11.0), p.ink);
-        }
+    if let Some(c) = lvl.color() {
+        painter.rect_filled(rect, 1.0, c);
+        painter.text(rect.center(), Align2::CENTER_CENTER, text, style::mono(11.0), style::on_color(c));
+    } else {
+        painter.rect_filled(rect, 1.0, p.surface);
+        painter.rect_stroke(rect, 1.0, Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
+        painter.text(rect.center(), Align2::CENTER_CENTER, text, style::mono(11.0), p.ink);
     }
     resp
 }
@@ -116,10 +113,10 @@ pub fn kv_table(ui: &mut Ui, p: &Pal, id: &str, rows: &[(String, String, &str, L
                 ui.label(egui::RichText::new(val).font(style::mono(12.0)).color(p.ink));
             });
             ui.label(egui::RichText::new(*unit).font(style::mono(11.0)).color(p.ink2));
-            if *lvl != Lvl::Normal {
-                state_tag(ui, p, lvl.tag(), *lvl, 38.0);
-            } else {
+            if *lvl == Lvl::Normal {
                 ui.label("");
+            } else {
+                state_tag(ui, p, lvl.tag(), *lvl, 38.0);
             }
             ui.end_row();
         }

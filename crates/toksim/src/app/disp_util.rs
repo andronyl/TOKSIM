@@ -347,7 +347,7 @@ pub fn cryo(ui: &mut Ui, s: &Site, st: &mut St) {
         &[
             (format!("demand {:6.1} kW", c.demand_col), Lvl::Normal),
             (format!("alloc  {:6.1} kW", c.alloc_col), lvl_of(!col_ok, Lvl::High)),
-            (format!("warmest sector {:5.2} K", tmax), grade(tmax, 2.05, 2.15, false)),
+            (format!("warmest sector {tmax:5.2} K"), grade(tmax, 2.05, 2.15, false)),
         ],
         Some(Disp::ColMagnets),
     );
@@ -570,25 +570,22 @@ pub fn isotopes(ui: &mut Ui, s: &Site, st: &mut St) {
     egui::Grid::new("slots").num_columns(6).striped(true).show(ui, |ui| {
         for slot in 0..SLOTS {
             ui.label(RichText::new(tf!("R{}", slot + 1)).font(style::mono(12.0)));
-            match iso.in_core(slot) {
-                Some(x) => {
-                    ui.label(RichText::new(tf!("T{:04} {}", x.id, t!(x.product.label()))).font(style::mono(11.5)));
-                    ui.label(RichText::new(tf!("{:8.0} GBq", x.gbq)).font(style::mono(11.5)));
-                    let left = (x.unload_at - s.t()) / 3600.0;
-                    ui.label(RichText::new(tf!("{left:5.1} h to unload")).font(style::mono(11.0)).color(p.ink2));
-                    if ui.small_button(t!("UNLOAD")).clicked() {
-                        u(st, UtilCommand::IsoUnload(slot));
-                    }
-                    ui.label("");
+            if let Some(x) = iso.in_core(slot) {
+                ui.label(RichText::new(tf!("T{:04} {}", x.id, t!(x.product.label()))).font(style::mono(11.5)));
+                ui.label(RichText::new(tf!("{:8.0} GBq", x.gbq)).font(style::mono(11.5)));
+                let left = (x.unload_at - s.t()) / 3600.0;
+                ui.label(RichText::new(tf!("{left:5.1} h to unload")).font(style::mono(11.0)).color(p.ink2));
+                if ui.small_button(t!("UNLOAD")).clicked() {
+                    u(st, UtilCommand::IsoUnload(slot));
                 }
-                None => {
-                    ui.label(RichText::new(t!("empty")).color(p.ink2));
-                    ui.label("");
-                    ui.label("");
-                    for pr in Product::ALL {
-                        if ui.small_button(tf!("LOAD {}", t!(pr.label()))).clicked() {
-                            u(st, UtilCommand::IsoLoad(slot, pr));
-                        }
+                ui.label("");
+            } else {
+                ui.label(RichText::new(t!("empty")).color(p.ink2));
+                ui.label("");
+                ui.label("");
+                for pr in Product::ALL {
+                    if ui.small_button(tf!("LOAD {}", t!(pr.label()))).clicked() {
+                        u(st, UtilCommand::IsoLoad(slot, pr));
                     }
                 }
             }
@@ -739,7 +736,7 @@ pub fn services(ui: &mut Ui, s: &Site, st: &mut St) {
         if b.button(t!("TURN OUT FIRE BRIGADE")).clicked() {
             u(st, UtilCommand::CallBrigade);
         }
-        for f in sv.fires.iter() {
+        for f in &sv.fires {
             b.label(
                 RichText::new(tf!("{} {}  size {:.0} %", if f.out { "OUT " } else { "FIRE" }, t!(f.loc.label()), f.size * 100.0))
                     .font(style::mono(11.0))
