@@ -278,12 +278,14 @@ fn pseudo(s: &str) -> String {
 }
 
 /// Translate any text (exact entry or template match). English passes through.
-pub fn tr(s: &str) -> String {
+pub fn tr(s: impl AsRef<str>) -> String {
+    let s = s.as_ref();
     match lang() {
         Lang::En => s.to_string(),
         l => {
-            if s.is_empty() {
-                return String::new();
+            // empty, already Japanese, or no letters at all (numbers, units): as is
+            if s.is_empty() || s.chars().any(|c| c >= '\u{3000}') || !s.chars().any(|c| c.is_ascii_alphabetic()) {
+                return s.to_string();
             }
             if let Some(hit) = CACHE.with(|c| c.borrow().get(s).cloned()) {
                 return hit;
@@ -348,7 +350,7 @@ pub fn missing() -> Vec<String> {
 /// Translate a string literal.
 macro_rules! t {
     ($s:expr) => {
-        $crate::i18n::tr($s)
+        $crate::i18n::tr(&$s)
     };
 }
 

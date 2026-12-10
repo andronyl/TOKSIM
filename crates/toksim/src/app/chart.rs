@@ -262,14 +262,14 @@ pub fn strip_src(ui: &mut Ui, p: &Pal, src: &Src, pens: &[Pen], window: Option<f
     }
     // header: title + legend with current values
     let mut x = rect.left() + 4.0;
-    let title = if o.unit.is_empty() { o.title.to_string() } else { format!("{}  [{}]", o.title, o.unit) };
+    let title = if o.unit.is_empty() { crate::i18n::tr(o.title) } else { format!("{}  [{}]", crate::i18n::tr(o.title), o.unit) };
     let g = painter.layout_no_wrap(title, egui::FontId::new(12.0, egui::FontFamily::Proportional), p.ink);
     let tw = g.size().x;
     painter.galley(egui::pos2(x, rect.top() + 2.0), g, p.ink);
     x += tw + 14.0;
     for pn in pens {
         let cur = tr.last(pn.ch).map(|v| fmt(v * pn.scale)).unwrap_or_else(|| "---".into());
-        let txt = if pens.len() == 1 { cur } else { format!("{} {}", pn.label, cur) };
+        let txt = if pens.len() == 1 { cur } else { format!("{} {}", crate::i18n::tr(pn.label), cur) };
         let tw = txt.len() as f32 * 6.3;
         if x + tw + 20.0 > rect.right() {
             break;

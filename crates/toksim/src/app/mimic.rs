@@ -86,7 +86,7 @@ impl<'a> Canvas<'a> {
         self.painter.add(egui::Shape::line(v, Stroke::new(w * self.s().max(0.6), c)));
     }
     pub fn text(&self, x: f32, y: f32, t: &str, sz: f32, c: Color32, al: Align2) {
-        self.painter.text(self.at(x, y), al, t, style::mono(sz * self.s().clamp(0.75, 1.3)), c);
+        self.painter.text(self.at(x, y), al, crate::i18n::tr(t), style::mono(sz * self.s().clamp(0.75, 1.3)), c);
     }
     pub fn label(&self, x: f32, y: f32, t: &str) {
         self.text(x, y, t, 11.0, self.p.ink2, Align2::CENTER_TOP);
@@ -109,7 +109,7 @@ impl<'a> Canvas<'a> {
             Eq::Tagged => "TAG",
         };
         if !stxt.is_empty() {
-            self.painter.text(c + Vec2::new(0.0, r + 14.0), Align2::CENTER_TOP, stxt, style::mono(10.0), ab.unwrap_or(self.p.ink2));
+            self.painter.text(c + Vec2::new(0.0, r + 14.0), Align2::CENTER_TOP, crate::i18n::tr(stxt), style::mono(10.0), ab.unwrap_or(self.p.ink2));
         }
         if let Some(f) = fp {
             self.ui_clicks.push((Rect::from_center_size(c, Vec2::splat(2.0 * r + 6.0)), f));
@@ -126,7 +126,7 @@ impl<'a> Canvas<'a> {
         self.painter.add(egui::Shape::convex_polygon(pts2, fill, st));
         self.painter.text(c + Vec2::new(0.0, -r - 1.0), Align2::CENTER_BOTTOM, tag, style::mono(9.5), self.p.ink2);
         if !open {
-            self.painter.text(c + Vec2::new(0.0, r + 1.0), Align2::CENTER_TOP, "CLOSED", style::mono(9.5), abnormal.unwrap_or(self.p.ink2));
+            self.painter.text(c + Vec2::new(0.0, r + 1.0), Align2::CENTER_TOP, crate::i18n::tr("CLOSED"), style::mono(9.5), abnormal.unwrap_or(self.p.ink2));
         }
     }
     pub fn breaker(&self, x: f32, y: f32, closed: bool, tag: &str) {
@@ -145,7 +145,7 @@ impl<'a> Canvas<'a> {
             None => Stroke::new(1.0, self.p.border),
         };
         self.painter.rect(r, 0.0, self.p.panel, stroke, egui::StrokeKind::Inside);
-        self.painter.text(r.left_top() + Vec2::new(5.0, 3.0), Align2::LEFT_TOP, title, style::prop(11.5 * self.s().clamp(0.8, 1.2)), self.p.ink2);
+        self.painter.text(r.left_top() + Vec2::new(5.0, 3.0), Align2::LEFT_TOP, crate::i18n::tr(title), style::prop(11.5 * self.s().clamp(0.8, 1.2)), self.p.ink2);
         let lh = 14.0 * self.s().clamp(0.8, 1.2);
         for (i, (t, l)) in lines.iter().enumerate() {
             let pos = r.left_top() + Vec2::new(6.0, 18.0 * self.s().clamp(0.8, 1.2) + i as f32 * lh);
@@ -160,7 +160,7 @@ impl<'a> Canvas<'a> {
                 }
                 None => self.p.ink,
             };
-            self.painter.text(pos, Align2::LEFT_TOP, t, style::mono(11.0 * self.s().clamp(0.8, 1.15)), c);
+            self.painter.text(pos, Align2::LEFT_TOP, crate::i18n::tr(t), style::mono(11.0 * self.s().clamp(0.8, 1.15)), c);
         }
         if let Some(d) = nav {
             self.nav.push((r, d));

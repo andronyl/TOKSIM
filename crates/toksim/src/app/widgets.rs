@@ -67,6 +67,7 @@ pub fn grade(v: f64, warn: f64, trip: f64, low: bool) -> Lvl {
 
 /// Section header (dim caps text with a rule).
 pub fn header(ui: &mut Ui, p: &Pal, text: &str) {
+    let text = crate::i18n::tr(text);
     ui.add_space(4.0);
     ui.label(egui::RichText::new(text).font(style::prop(11.5)).color(p.ink2).strong());
     let r = ui.available_rect_before_wrap();
@@ -76,6 +77,8 @@ pub fn header(ui: &mut Ui, p: &Pal, text: &str) {
 
 /// A state indicator: text always shown, colour only when abnormal.
 pub fn state_tag(ui: &mut Ui, p: &Pal, text: &str, lvl: Lvl, width: f32) -> egui::Response {
+    let text = crate::i18n::tr(text);
+    let text = text.as_str();
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, 18.0), Sense::click());
     let painter = ui.painter_at(rect);
     match lvl.color() {
@@ -96,6 +99,8 @@ pub fn state_tag(ui: &mut Ui, p: &Pal, text: &str, lvl: Lvl, width: f32) -> egui
 pub fn kv_table(ui: &mut Ui, p: &Pal, id: &str, rows: &[(String, String, &str, Lvl)]) {
     egui::Grid::new(id).num_columns(4).spacing([10.0, 2.0]).striped(true).show(ui, |ui| {
         for (label, val, unit, lvl) in rows {
+            let label = &crate::i18n::tr(label);
+            let val = &crate::i18n::tr(val);
             if val.is_empty() && unit.is_empty() {
                 ui.label(egui::RichText::new(label).strong().color(p.ink2).font(style::prop(11.0)));
                 ui.label("");
@@ -137,7 +142,7 @@ pub fn analog(
     let painter = ui.painter_at(rect);
     let lw = 150.0f32.min(w * 0.38);
     let vw = 96.0;
-    painter.text(rect.left_center() + Vec2::new(2.0, 0.0), Align2::LEFT_CENTER, label, style::prop(11.5), p.ink2);
+    painter.text(rect.left_center() + Vec2::new(2.0, 0.0), Align2::LEFT_CENTER, crate::i18n::tr(label), style::prop(11.5), p.ink2);
     let bar = Rect::from_min_max(rect.min + Vec2::new(lw, 5.0), rect.max - Vec2::new(vw, 5.0));
     painter.rect_filled(bar, 0.0, p.surface);
     let sx = |x: f64| bar.left() + ((x.clamp(range.0, range.1) - range.0) / (range.1 - range.0)) as f32 * bar.width();
@@ -184,5 +189,5 @@ pub fn bar(ui: &mut Ui, p: &Pal, frac: f64, text: &str, width: f32) {
     f.set_width(rect.width() * frac.clamp(0.0, 1.0) as f32);
     painter.rect_filled(f, 0.0, p.series[0]);
     painter.rect_stroke(rect, 0.0, Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
-    painter.text(rect.center(), Align2::CENTER_CENTER, text, style::mono(10.5), p.ink);
+    painter.text(rect.center(), Align2::CENTER_CENTER, crate::i18n::tr(text), style::mono(10.5), p.ink);
 }
