@@ -124,7 +124,7 @@ d.pop('serialNumber', None)
 d.get('metadata', {}).pop('timestamp', None)
 json.dump(d, open(sys.argv[2], 'w'), indent=1, sort_keys=True)
 PY
-    rm -f "$ROOT/crates/toksim/sbom.json"
+    rm -f "$ROOT"/crates/*/sbom.json
 else
     echo "SBOM: cargo-cyclonedx not installed; skipped"
 fi

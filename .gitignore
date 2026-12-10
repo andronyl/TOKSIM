@@ -12,3 +12,4 @@ target/
 *.toksim
 *.hist
 *.wav
+sbom.json
