@@ -962,9 +962,9 @@ impl TokApp {
                         let e = r.elapsed(s.t());
                         let lbl = if r.is_finished() {
                             let sc = r.score();
-                            format!("{}  {} / {}  GRADE {}", d.title, sc.points, sc.max, sc.grade)
+                            tf!("{}  {} / {}  GRADE {}", t!(d.title), sc.points, sc.max, sc.grade)
                         } else {
-                            format!("{}  {:02}:{:02}", d.title, (e / 60.0) as u32, (e % 60.0) as u32)
+                            format!("{}  {:02}:{:02}", t!(d.title), (e / 60.0) as u32, (e % 60.0) as u32)
                         };
                         if ui.button(RichText::new(lbl).font(style::mono(12.0))).clicked() {
                             self.st.disp = Disp::Training;
@@ -1355,7 +1355,7 @@ impl TokApp {
         let p = self.st.pal;
         ui.painter().rect_filled(ui.max_rect(), 0.0, p.bg);
         ui.horizontal(|ui| {
-            ui.label(RichText::new(tf!("{}  /  {}", self.st.fac().label(), t!(self.st.disp.title()))).font(style::prop(14.0)).strong());
+            ui.label(RichText::new(tf!("{}  /  {}", t!(self.st.fac().label()), t!(self.st.disp.title()))).font(style::prop(14.0)).strong());
             if self.st.disp.has_window() {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     for (lab, w) in [
@@ -1693,7 +1693,7 @@ impl eframe::App for TokApp {
             self.bottom(ui, s, &rows);
         });
         egui::Panel::right("keyparams").resizable(true).default_size(320.0).show(ui, |ui| {
-            ui.label(RichText::new(tf!("KEY PARAMETERS - {}", self.st.fac().label())).font(style::prop(11.0)).color(self.st.pal.ink2));
+            ui.label(RichText::new(tf!("KEY PARAMETERS - {}", t!(self.st.fac().label()))).font(style::prop(11.0)).color(self.st.pal.ink2));
             self.key_params(ui, s);
         });
         egui::CentralPanel::default().show(ui, |ui| {

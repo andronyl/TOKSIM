@@ -45,7 +45,7 @@ pub fn alarm_table(ui: &mut Ui, e: &Engine, st: &mut St, max_rows: usize) {
                     st.disp = super::Disp::Alarms;
                 }
                 ui.label(RichText::new(t!(d.text)).font(style::prop(11.5)));
-                ui.label(RichText::new(a.state().label()).font(style::mono(10.5)).color(if a.active { p.ink } else { p.ink2 }));
+                ui.label(RichText::new(t!(a.state().label())).font(style::mono(10.5)).color(if a.active { p.ink } else { p.ink2 }));
                 ui.horizontal(|ui| {
                     if !a.acked && ui.small_button(t!("ACK")).clicked() {
                         st.cmd(Command::AckAlarm(d.tag.to_string()));
@@ -94,7 +94,7 @@ pub fn alarms(ui: &mut Ui, e: &Engine, st: &mut St) {
                 b.label(t!(t));
             }
             if let Some(a) = a {
-                b.label(tf!("state {}   raised {}   occurrences {}", a.state().label(), e.plant_clock(a.t_raised), a.count));
+                b.label(tf!("state {}   raised {}   occurrences {}", t!(a.state().label()), e.plant_clock(a.t_raised), a.count));
                 if a.shelved {
                     b.label(tf!(
                         "shelved: {} (until {})",
@@ -302,7 +302,7 @@ pub fn maintenance(ui: &mut Ui, e: &Engine, st: &mut St) {
 
 pub fn techspecs(ui: &mut Ui, e: &Engine, st: &mut St) {
     let p = st.pal;
-    ui.label(RichText::new(tf!("Current operating mode: {}", e.op_mode().label())).font(style::mono(13.0)).strong());
+    ui.label(RichText::new(tf!("Current operating mode: {}", t!(e.op_mode().label()))).font(style::mono(13.0)).strong());
     if e.techspec.safe_state_required() {
         ui.label(RichText::new(t!("LCO COMPLETION TIME EXCEEDED - PLASMA OPERATION NOT PERMITTED")).color(style::EMERG).strong());
     }

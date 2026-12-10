@@ -14,7 +14,7 @@ METHODS = {
     'small': [0], 'strong': [0], 'weak': [0], 'selected_text': [0],
 }
 CTORS = {'RichText::new': [0], 'Window::new': [0], 'Button::new': [0], 'CollapsingHeader::new': [0], 'Checkbox::new': [1]}
-ENUM_CALL = re.compile(r'^&?[A-Za-z_][\w\.\[\]]*\.(label|title|description|describe)\(\)$')
+ENUM_CALL = re.compile(r'^&?[A-Za-z_][\w\.\[\]]*(\(\)[\w\.]*)*\.(label|title|description|describe)\(\)$')
 # struct fields that hold prose from the simulation core
 FIELD = re.compile(r'^&?[A-Za-z_][\w\.\[\]]*\.(text|title|brief|hint|cause|consequence|response|requirement|description|instrument|why|reply)$')
 

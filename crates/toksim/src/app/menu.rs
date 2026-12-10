@@ -214,7 +214,11 @@ impl Shell {
             ui.vertical_centered(|ui| {
                 ui.label(RichText::new(t!("TOKSIM")).font(style::prop(40.0)).strong());
                 ui.label(RichText::new(t!("RESEARCH SITE SIMULATOR")).font(style::prop(15.0)).color(p.ink2));
-                ui.label(RichText::new(t!("LSC-1 tokamak   HCR-18 collider   SBR-1 reactor   SRR-1 research reactor   site utilities")).font(style::mono(12.0)).color(p.ink2));
+                ui.label(
+                    RichText::new(t!("LSC-1 tokamak   HCR-18 collider   SBR-1 reactor   SRR-1 research reactor   site utilities"))
+                        .font(style::mono(12.0))
+                        .color(p.ink2),
+                );
                 ui.label(RichText::new(tf!("version {}", toksim_core::VERSION)).font(style::mono(10.5)).color(p.ink2));
                 ui.add_space(20.0);
             });

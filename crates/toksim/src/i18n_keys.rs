@@ -175,6 +175,26 @@ pub fn source_keys(dir: &Path, keys: &mut BTreeSet<String>) {
                 }
             }
         }
+        // chart titles and pen labels: title: "..", pen_ch(ch, "label", ..), pc("name", "label", ..)
+        for (pat, idx) in [("title: ", 0usize), ("pen_ch(", 1), ("pen(", 1), ("pc(", 1)] {
+            let mut from = 0;
+            while let Some(k) = src[from..].find(pat) {
+                let at = from + k + pat.len();
+                from = at;
+                let lit = if pat == "title: " {
+                    src[at..].starts_with('"').then(|| literals(&src[at..]).into_iter().next()).flatten()
+                } else {
+                    let args = split_top(span(&src, at - 1));
+                    args.get(idx).and_then(|a| arg_text(a))
+                };
+                if let Some(l) = lit
+                    && wanted(&l)
+                    && !l.contains('{')
+                {
+                    keys.insert(l);
+                }
+            }
+        }
         // key-parameter rows: ("Label".into(), ...)
         let mut from = 0;
         while let Some(k) = src[from..].find(".into(), ") {
@@ -274,6 +294,16 @@ pub fn core_keys(keys: &mut BTreeSet<String>) {
             keys.insert(s.to_string());
         }
     };
+    {
+        use toksim_core::control::alarms::AlarmState;
+        use toksim_core::engine::OpMode;
+        for a in [AlarmState::ActiveUnack, AlarmState::ActiveAck, AlarmState::RtnUnack, AlarmState::Shelved] {
+            add(a.label());
+        }
+        for m in [OpMode::PlasmaOperation, OpMode::MagnetsEnergised, OpMode::ColdStandby, OpMode::Maintenance] {
+            add(m.label());
+        }
+    }
     let cfg = toksim_core::config::resolve("large-sc-tokamak").expect("built-in scenario");
     for d in toksim_core::control::alarms::default_alarms(&cfg) {
         for t in [d.text, d.cause, d.consequence, d.response] {
@@ -311,6 +341,9 @@ pub fn core_keys(keys: &mut BTreeSet<String>) {
         add(l.action);
     }
     for d in toksim_core::scenario::scenarios() {
+        for i in toksim_core::aar::ideal::ideal_for(d.id) {
+            add(i.label);
+        }
         add(d.title);
         add(d.brief);
         for s in d.steps {

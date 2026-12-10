@@ -3280,3 +3280,166 @@ TRAINING AND SCENARIOS	訓練とシナリオ
 VENT BY HAND (30 min)	手動ベント（30分）
 WITHDRAW 1 NOTCH	1ノッチ引抜
 YES, NEW SITE	はい、新しいサイトで
+APRM %	APRM %
+BLM max	BLM 最大
+Beam intensity	ビーム強度
+CET C	CET ℃
+CS	CS
+CS flux remaining	CS 残磁束
+CS loop voltage	CS ループ電圧
+Coolant flow	冷却材流量
+Cryoplant load	冷凍設備負荷
+D-alpha (ELM monitor)	Dα（ELM モニタ）
+D2+T2	D2+T2
+Dalpha	Dα
+Density limit space	密度限界余裕
+Divertor peak heat flux	ダイバータ最大熱流束
+Dump block temperature	ダンプブロック温度
+ECRH	ECRH
+ECRH deposition	ECRH 吸収位置
+Edge safety factor q95	周辺安全係数 q95
+Electrical power	電力
+FWD	FWD
+First wall loop pressure	第一壁ループ圧力
+GPD-A	GPD-A
+GPD-A integrated luminosity	GPD-A 積分ルミノシティ
+GPD-B	GPD-B
+Gas injection	ガス注入
+HIX	HIX
+Heating and losses	加熱と損失
+Hydrogen fraction	水素濃度
+ICRH	ICRH
+Impurity seeding	不純物入射
+Injected power	入射電力
+Ip	Ip
+LPCI kg/s	LPCI kg/s
+LPRM osc %pp	LPRM 振動 %pp
+Line-average density	線平均密度
+MWe	MWe
+Magnet temperature	マグネット温度
+NBI	NBI
+Normalised beta	規格化ベータ
+PLH	PLH
+P_th	P_th
+Palpha	Pα
+Paux	Paux
+Pfus	Pfus
+Pohm	Pohm
+Prad	Prad
+Pressure limit space	圧力限界余裕
+Primary outlet temperature	一次系出口温度
+Psep	Psep
+RCIC kg/s	RCIC kg/s
+SRV kg/s	SRV kg/s
+Station battery	所内蓄電池
+Stored beam energy	ビーム蓄積エネルギー
+Stored thermal energy	蓄積熱エネルギー
+TDE	TDE
+TF temperature margin	TF 温度余裕
+T_out	T_out
+T_surf	T_surf
+Target surface temperature	ターゲット表面温度
+Te,ped	Te,ped
+Te0	Te0
+Temperatures	温度
+Ti0	Ti0
+Tokamak building oxygen	トカマク建屋酸素濃度
+Tritium storage	トリチウム貯蔵
+Tungsten concentration	タングステン濃度
+Tunnel oxygen (lowest sector)	トンネル酸素濃度（最低セクタ）
+Vacuum vessel pressure	真空容器圧力
+Vault airborne tritium	ボールト内空気中トリチウム
+Vcs	Vcs
+alt injection kg/s	代替注水 kg/s
+battery	蓄電池
+betaN	betaN
+c_W	c_W
+core damage %	炉心損傷 %
+core flow %	炉心流量 %
+decay	崩壊熱
+delivered	供給
+drywell MPa	ドライウェル MPa
+feed kg/s	給水 kg/s
+fuel	燃料
+fuel zone m	燃料域 m
+gross	総
+level	水位
+level m	水位 m
+margin	余裕
+nGW	nGW
+ne	ne
+net	正味
+orbit	軌道
+pellets	ペレット
+pile-up	パイルアップ
+pool	プール
+pool C	プール ℃
+power kW	出力 kW
+pressure MPa	圧力 MPa
+qdiv	qdiv
+recirc	再循環
+recorded	記録
+ref	基準
+rho_EC	rho_EC
+risk	リスク
+seed	シード
+stack	排気筒
+steam kg/s	蒸気 kg/s
+storage	貯蔵
+stored	蓄積
+temperatures	温度
+vault	ボールト
+warmest sector	最高温セクタ
+ACTIVE/UNACK	発生/未確認
+ACTIVE/ACK	発生/確認済
+RTN/UNACK	復帰/未確認
+SHELVED	棚上げ
+MODE 1 PLASMA OPERATION	モード1 プラズマ運転
+MODE 2 MAGNETS ENERGISED	モード2 マグネット励磁
+MODE 3 COLD STANDBY	モード3 冷態待機
+MODE 4 MAINTENANCE	モード4 保守
+154 kV grid	154 kV 系統
+NO BEAM	ビームなし
+SETUP	セットアップ
+INJECTION PHYSICS BEAM	物理ビーム入射
+PREPARE RAMP	ランプ準備
+FLAT TOP	フラットトップ
+SQUEEZE	スクイーズ
+ADJUST	調整
+BEAM DUMP	ビームダンプ
+RAMP DOWN	ランプダウン
+RECOVERY	復旧
+on time	期限内
+late	遅れ
+not done	未実施
+{}  {} / {}  GRADE {}	{}  {} / {}  評価 {}
+emergency class declared: {}	宣言された緊急時区分：{}
+point-and-call: {} confirmed, {} skipped	指差呼称：確認 {}、省略 {}
+KY checks: {} held, {} hazards missed; near misses {}, injuries {}	KY：実施 {}、危険見落とし {}、ヒヤリハット {}、負傷 {}
+Why has this not been reported? Report immediately.	なぜ通報がないのですか？直ちに報告してください。
+ADS inhibited	ADS 阻止
+Annunciator silenced and acknowledged	警報表示盤を消音・確認
+Article 10 notification	10条通報
+Buses requested from the prefecture	県にバスを要請
+DC loads shed	直流負荷切り離し
+Emergency class declared	緊急時区分を宣言
+Fire engine lined up to the RPV	消防車を原子炉圧力容器へ接続
+General emergency declared	全面緊急事態を宣言
+Injection restored	注水を回復
+Level back above L3	水位を L3 以上に回復
+Police traffic control requested	警察に交通整理を要請
+Pool makeup on	プール補給開始
+Power supply truck connected	電源車を接続
+Primary loop isolated (pump stopped)	一次ループ隔離（ポンプ停止）
+Provisional INES reported	INES 暫定評価を報告
+RCIC injecting	RCIC 注水中
+RCIC started	RCIC 起動
+Reactor depressurised below 1 MPa (SAG-1)	原子炉を 1 MPa 未満に減圧（SAG-1）
+Reactor power below 5 %	原子炉出力 5 % 未満
+Recirculation restarted above 40 % flow	流量 40 % 以上で再循環を再起動
+Rods inserted to leave the exclusion region	制御棒挿入で運転禁止領域を離脱
+SLC injecting	SLC 注入中
+SRR-1 scrammed	SRR-1 スクラム
+Site area emergency declared	施設敷地緊急事態を宣言
+UPZ stable iodine requested	UPZ の安定ヨウ素剤を要請
+Water into the vessel (SAG-2)	圧力容器へ注水（SAG-2）
