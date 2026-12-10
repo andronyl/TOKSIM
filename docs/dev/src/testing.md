@@ -25,8 +25,8 @@ cargo llvm-cov --workspace --ignore-filename-regex '(app/|audio/|main\.rs|winser
 The coverage gate leaves out the egui display code (`app/`) and the audio
 synthesis (`audio/`): the displays are exercised by the snapshot test, which
 renders every one of them, but clicking every button is not something line
-coverage measures usefully. At 2.3.0 the gated code is at 83 % and the whole
-workspace, displays included, at 72 %.
+coverage measures usefully. At 2.3.0 the gated code is at 87 % of lines and the whole
+workspace, displays and audio included, at about 72 %.
 
 Re-recording goldens or snapshots is a decision, not a fix: review the diff of
 the recorded files in the same commit as the change that caused it.

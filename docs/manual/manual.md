@@ -859,7 +859,7 @@ plant onto batteries and loses vault confinement if the diesels fail.
 
 ### Workstation
 
-![Ex-vessel loss of coolant](docs/screenshots/accident.png)
+![First-wall coolant flow lost, ending in an in-vessel break](docs/screenshots/accident.png)
 
 - **Displays** (ISA-101 hierarchy): Level 1 plant overview; plasma, profiles
   (with simulated Thomson scattering), equilibrium, stability, pulse/PCS; H&CD,
@@ -912,7 +912,7 @@ Shift+F9 acknowledge all, F1 help, Ctrl+Shift+I instructor station.
 
 ### 端末
 
-![容器外冷却材喪失](docs/screenshots/accident.png)
+![第一壁冷却材流量の喪失から容器内破断へ](docs/screenshots/accident.png)
 
 - **表示**（ISA-101 の階層）：レベル1のプラント概要；プラズマ、分布（模擬トムソン散乱付き）、平衡、安定性、パルス／PCS；加熱・電流駆動、燃料と排気、磁石と冷凍、真空、冷却、電気、閉じ込め、発電所；保護、保安規定、手順書；保守、運転日誌、イベント報告書、ヒストリアン、警報、設定。平常時はグレーで、異常時だけ色が付きます。昼と夜のテーマ。
 - **フェースプレート**：ポンプ、弁、加熱系、ディーゼル、真空容器など。系統図の機器をクリックします。
@@ -1014,6 +1014,8 @@ without running the plant.
   their backups, simulation timing, the network connection and the recent
   log. Include it when you report a problem.
 
+![Diagnostics](docs/screenshots/diagnostics.png)
+
 <!-- ja -->
 ## 言語、ヘルプ、アクセシビリティ
 
@@ -1021,6 +1023,8 @@ without running the plant.
 - **ヘルプ。** F1 で表示中の画面のヘルプが開きます。サイト／マニュアルでこのマニュアルを表示言語で読めます。
 - **アクセシビリティ。** 高コントラストテーマ、色覚多様性に配慮した（Okabe-Ito）警報とトレンドの配色、WCAG 2.2 AA に照らして確認した文字のコントラスト、色だけでなく文字でも示す警報の優先度、見えるキーボードフォーカス、キーボードだけでの操作（Tab、Shift+Tab、Enter、Space、Esc、ファンクションキー）、高さ 24 px 以上の操作部品（WCAG 2.2 のターゲットサイズ。設定の「コンパクト表示」で以前の密な配置に戻せます）。
 - **診断。** サイト／診断で、バージョン、データファイルとそのバックアップ、シミュレーションの処理時間、ネットワーク接続、最近のログを確認できます。不具合を報告するときに添えてください。
+
+![診断](docs/screenshots/ja/diagnostics.png)
 
 <!-- section -->
 <!-- en -->

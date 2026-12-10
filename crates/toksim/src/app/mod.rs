@@ -315,11 +315,13 @@ impl TokApp {
             leave: false,
         };
         st.msg(msg, false);
-        // developer aid (screenshots): TOKSIM_SHOW="SITE ELECTRICAL" opens that display
-        if let Ok(want) = std::env::var("TOKSIM_SHOW") {
-            for f in Fac::ALL {
+        // developer aid (screenshots): TOKSIM_SHOW="SITE ELECTRICAL" opens that display;
+        // "LSC-1 TOKAMAK/EVENT REPORTS" picks the facility when titles repeat
+        if let Ok(spec) = std::env::var("TOKSIM_SHOW") {
+            let (fac, want) = spec.rsplit_once('/').map_or((None, spec.as_str()), |(f, w)| (Some(f.trim()), w.trim()));
+            for f in Fac::ALL.into_iter().filter(|f| fac.is_none_or(|x| f.label().eq_ignore_ascii_case(x))) {
                 for (_, ds) in Disp::groups(f) {
-                    if let Some(d) = ds.iter().find(|d| d.title().eq_ignore_ascii_case(&want)) {
+                    if let Some(d) = ds.iter().find(|d| d.title().eq_ignore_ascii_case(want)) {
                         st.disp = *d;
                     }
                 }

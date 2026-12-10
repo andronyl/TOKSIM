@@ -3481,3 +3481,14 @@ Tokamak plant	トカマクプラント
  tripped	 トリップ
 password_file	password_file
 compact controls (smaller than the accessible minimum)	コンパクト表示（アクセシブルな最小サイズより小さい）
+Site	サイト
+IDLE	待機
+PRE-PULSE CHECK	パルス前点検
+GAS PREFILL	ガス予備充填
+BREAKDOWN	放電開始
+CURRENT RAMP-UP	電流立ち上げ
+FLAT-TOP	フラットトップ
+CURRENT RAMP-DOWN	電流立ち下げ
+TERMINATION	放電終了
+POST-DISRUPTION	ディスラプション後
+DWELL / CS RECHARGE	待機／CS 再充電

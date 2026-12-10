@@ -561,7 +561,7 @@ plant onto batteries and loses vault confinement if the diesels fail.
 
 ### Workstation
 
-![Ex-vessel loss of coolant](docs/screenshots/accident.png)
+![First-wall coolant flow lost, ending in an in-vessel break](docs/screenshots/accident.png)
 
 - **Displays** (ISA-101 hierarchy): Level 1 plant overview; plasma, profiles
   (with simulated Thomson scattering), equilibrium, stability, pulse/PCS; H&CD,
@@ -664,6 +664,8 @@ without running the plant.
 - **Diagnostics.** SITE / DIAGNOSTICS shows the version, the data files and
   their backups, simulation timing, the network connection and the recent
   log. Include it when you report a problem.
+
+![Diagnostics](docs/screenshots/diagnostics.png)
 
 ## Persistence
 

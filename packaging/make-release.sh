@@ -30,7 +30,7 @@ STAGE="$ROOT/target/release-stage"
 
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$ROOT" log -1 --format=%ct 2>/dev/null || echo 0)}"
 export CARGO_INCREMENTAL=0
-REMAP="--remap-path-prefix=$ROOT=/toksim --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=${RUSTUP_HOME:-$HOME/.rustup}=/rustup"
+REMAP="--remap-path-prefix=$ROOT=/toksim --remap-path-prefix=${CARGO_TARGET_DIR:-$ROOT/target}=/target --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=${RUSTUP_HOME:-$HOME/.rustup}=/rustup"
 mkdir -p "$CACHE" "$DIST"
 fetch() { [ -s "$CACHE/$2" ] || curl -sSL --fail -o "$CACHE/$2" "$1"; }
 fetch "https://github.com/rhasspy/piper/releases/download/$PIPER_TAG/piper_linux_x86_64.tar.gz" piper_linux_x86_64.tar.gz

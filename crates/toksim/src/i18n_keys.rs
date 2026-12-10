@@ -303,6 +303,21 @@ pub fn core_keys(keys: &mut BTreeSet<String>) {
         for m in [OpMode::PlasmaOperation, OpMode::MagnetsEnergised, OpMode::ColdStandby, OpMode::Maintenance] {
             add(m.label());
         }
+        use toksim_core::engine::Phase;
+        for p in [
+            Phase::Idle,
+            Phase::PrePulseCheck,
+            Phase::GasPrefill,
+            Phase::Breakdown,
+            Phase::RampUp,
+            Phase::FlatTop,
+            Phase::RampDown,
+            Phase::Termination,
+            Phase::PostDisruption,
+            Phase::Dwell,
+        ] {
+            add(p.label());
+        }
     }
     let cfg = toksim_core::config::resolve("large-sc-tokamak").expect("built-in scenario");
     for d in toksim_core::control::alarms::default_alarms(&cfg) {
