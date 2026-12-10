@@ -65,8 +65,9 @@ fn display_snapshots() {
     let update = std::env::var_os("UPDATE_SNAPSHOTS").is_some();
     let mut changed = Vec::new();
     for d in Disp::all() {
-        // the manual, the 3D map and diagnostics (paths, timings) are not stable
-        if matches!(d, Disp::Manual | Disp::Map3d | Disp::Diagnostics) {
+        // the manual, the 3D map, settings and diagnostics (host paths, installed
+        // voices, timings) are not stable across machines
+        if matches!(d, Disp::Manual | Disp::Map3d | Disp::Diagnostics | Disp::Settings) {
             continue;
         }
         let got = render(&mut app, &ctx, &s, d);
