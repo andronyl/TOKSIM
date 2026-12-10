@@ -6,21 +6,33 @@
 use super::*;
 
 // ===================================================================== protection
+/// A protection function of the tokamak.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ProtFn {
+    /// First wall flow low.
     FwFlowLow,
+    /// Div flow low.
     DivFlowLow,
+    /// Vessel pressure.
     VesselPressure,
+    /// Loss of power.
     LossOfPower,
+    /// Coolant temp.
     CoolantTemp,
+    /// TF margin.
     TfMargin,
+    /// Cryostat vacuum.
     CryostatVacuum,
+    /// Vault pressure.
     VaultPressure,
+    /// LOCA isolation.
     LocaIsolation,
+    /// Fire H&CD.
     FireHcd,
 }
 
 impl ProtFn {
+    /// Every variant, in display order.
     pub const ALL: [ProtFn; 10] = [
         ProtFn::FwFlowLow,
         ProtFn::DivFlowLow,
@@ -48,69 +60,113 @@ impl ProtFn {
             ProtFn::FireHcd => ("PPS-07", "fire in H&CD power supply hall with plasma", "fast shutdown", true),
         }
     }
+    /// Tag.
     pub fn tag(self) -> &'static str {
         self.data().0
     }
 }
 
+/// Protection function state: bypasses and pending demands.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Protection {
+    /// Bypass.
     pub bypass: BTreeMap<ProtFn, bool>,
+    /// Demand.
     pub demand: BTreeMap<ProtFn, bool>,
     pub(super) timers: BTreeMap<ProtFn, f64>,
+    /// Whether trip latched.
     pub trip_latched: bool,
+    /// First output, if any.
     pub first_out: Option<(f64, String)>,
+    /// History.
     pub history: Vec<(f64, ProtFn, bool)>,
 }
 
 impl Protection {
+    /// Bypass count.
     pub fn bypass_count(&self) -> usize {
         self.bypass.values().filter(|b| **b).count()
     }
+    /// Whether bypassed.
     pub fn is_bypassed(&self, f: ProtFn) -> bool {
         self.bypass.get(&f).copied().unwrap_or(false)
     }
 }
 
 // ===================================================================== malfunctions
+/// A tokamak fault the instructor can insert.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Malfunction {
+    /// NBI source.
     NbiSource,
+    /// NBI trip.
     NbiTrip,
+    /// Gyrotrons.
     Gyrotrons,
+    /// ICRH arc.
     IcrhArc,
+    /// VS power supply.
     VsPs,
+    /// Fringe.
     Fringe,
+    /// Valve open.
     ValveOpen,
+    /// Pellet jam.
     PelletJam,
+    /// Cryo compressor.
     CryoCompressor,
+    /// First wall pump trip.
     FwPumpTrip,
+    /// First wall pumps both.
     FwPumpsBoth,
+    /// TF quench.
     TfQuench,
+    /// TF quench undetected.
     TfQuenchUndetected,
+    /// Grid.
     Grid,
+    /// Station blackout.
     Sbo,
+    /// Diesel fail start.
     DieselFailStart,
+    /// Tritium proc.
     TritProc,
+    /// Tritium leak.
     TritLeak,
+    /// Tungsten flake.
     WFlake,
+    /// LOCA in small.
     LocaInSmall,
+    /// LOCA in large.
     LocaInLarge,
+    /// LOCA ex.
     LocaEx,
+    /// Air ingress.
     AirIngress,
+    /// Div cassette leak.
     DivCassetteLeak,
+    /// Cryostat he.
     CryostatHe,
+    /// Detritiation fail.
     DsFail,
+    /// Fire transformer.
     FireTransformer,
+    /// Fire cable A.
     FireCableA,
+    /// Fire H&CD.
     FireHcd,
+    /// Heat sink loss.
     HeatSinkLoss,
+    /// Turbine trip.
     TurbineTrip,
+    /// Runaway disruption.
     RunawayDisruption,
+    /// Pressuriser.
     Pressuriser,
 }
 
 impl Malfunction {
+    /// Every variant, in display order.
     pub const ALL: [Malfunction; 33] = [
         Malfunction::NbiSource,
         Malfunction::NbiTrip,
@@ -184,15 +240,19 @@ impl Malfunction {
             Malfunction::Pressuriser => ("pzr", "COOLING", "first wall loop pressuriser heater failure"),
         }
     }
+    /// Short key used in saves, the protocol and the command line.
     pub fn key(self) -> &'static str {
         self.data().0
     }
+    /// Category, for grouping in the instructor station.
     pub fn category(self) -> &'static str {
         self.data().1
     }
+    /// Description shown to the instructor.
     pub fn description(self) -> &'static str {
         self.data().2
     }
+    /// Parse a short key.
     pub fn from_key(k: &str) -> Option<Self> {
         Self::ALL.iter().copied().find(|m| m.key() == k)
     }

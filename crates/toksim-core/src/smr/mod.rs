@@ -56,30 +56,30 @@ use props::{Kinetics, STARTUP_SOURCE, cp_l, rho_g, t_sat};
 pub use types::*;
 pub use view::{SMR_CHANNELS, SmrView};
 
-/// Integration step [s].
+/// Integration step \[s\].
 pub const DT: f64 = 0.01;
-/// Rated thermal power [W].
+/// Rated thermal power \[W\].
 pub const P_RATED: f64 = 180e6;
-/// Fission power at 100 % neutron flux [W]: with equilibrium decay heat the
+/// Fission power at 100 % neutron flux \[W\]: with equilibrium decay heat the
 /// core then makes its rated thermal power.
 pub const P_FIS: f64 = P_RATED / 1.06;
-/// Rated gross electrical output [MWe].
+/// Rated gross electrical output \[MWe\].
 pub const PE_RATED: f64 = 56.0;
-/// Rated core flow [kg/s].
+/// Rated core flow \[kg/s\].
 pub const W_CORE_NOM: f64 = 800.0;
-/// Rated steam flow [kg/s].
+/// Rated steam flow \[kg/s\].
 pub const W_ST_NOM: f64 = 96.4;
-/// Rated dome pressure [MPa].
+/// Rated dome pressure \[MPa\].
 pub const P_NOM: f64 = 7.0;
-/// Steam dome volume [m3].
+/// Steam dome volume \[m3\].
 pub const V_DOME: f64 = 45.0;
-/// Fuel-to-coolant thermal resistance [K/W] and fuel heat capacity [J/K].
+/// Fuel-to-coolant thermal resistance \[K/W\] and fuel heat capacity \[J/K\].
 pub const R_F: f64 = 1.79e-6;
-/// Lumped fuel heat capacity [J/K].
+/// Lumped fuel heat capacity \[J/K\].
 pub const C_F: f64 = 3.35e6;
-/// Vessel and internals metal heat capacity [J/K].
+/// Vessel and internals metal heat capacity \[J/K\].
 pub const C_METAL: f64 = 1.6e8;
-/// Water level set points [m above the top of active fuel].
+/// Water level set points \[m above the top of active fuel\].
 pub const L_NWL: f64 = 4.6;
 /// High level trip (turbine, feedwater, RCIC).
 pub const L8: f64 = 5.1;
@@ -95,37 +95,37 @@ pub const L2: f64 = 3.5;
 pub const L1_5: f64 = 2.9;
 /// Low-low-low level: core spray, LPCI, diesels, ADS permissive.
 pub const L1: f64 = 1.5;
-/// Bottom of active fuel [m above TAF].
+/// Bottom of active fuel \[m above TAF\].
 pub const BAF: f64 = -3.7;
-/// Vessel volume below the bottom of the fuel [m3].
+/// Vessel volume below the bottom of the fuel \[m3\].
 pub const V_BELOW_BAF: f64 = 20.0;
-/// Free volume of the core region [m3].
+/// Free volume of the core region \[m3\].
 pub const V_CORE: f64 = 14.0;
-/// Vessel cross-section above the top of the fuel [m2].
+/// Vessel cross-section above the top of the fuel \[m2\].
 pub const A_UP: f64 = 5.0;
-/// Two-phase volume (core, chimney, separators) [m3].
+/// Two-phase volume (core, chimney, separators) \[m3\].
 pub const V_2PH: f64 = 12.0;
 /// Number of control rod groups.
 pub const N_GROUPS: usize = 12;
 /// Fully withdrawn notch position.
 pub const NOTCH_MAX: f64 = 48.0;
-/// Integral worth of each rod group [pcm].
+/// Integral worth of each rod group \[pcm\].
 pub const GROUP_WORTH: [f64; N_GROUPS] = [900.0, 900.0, 1100.0, 1100.0, 1400.0, 1400.0, 1500.0, 1500.0, 1600.0, 1700.0, 1500.0, 1400.0];
 /// Rod pattern at rated power (notches per group).
 pub const RATED_PATTERN: [f64; N_GROUPS] = [48.0, 48.0, 48.0, 48.0, 48.0, 48.0, 48.0, 48.0, 48.0, 48.0, 24.0, 12.0];
-/// Containment failure pressure [MPa abs].
+/// Containment failure pressure \[MPa abs\].
 pub const CONT_FAIL_P: f64 = 0.85;
-/// Drywell high pressure set point [MPa abs].
+/// Drywell high pressure set point \[MPa abs\].
 pub const DW_HI_P: f64 = 0.1186;
-/// Initial core fission-product inventory: iodine-equivalent, noble gas, caesium [Bq].
+/// Initial core fission-product inventory: iodine-equivalent, noble gas, caesium \[Bq\].
 pub const CORE_INV: [f64; 3] = [1.9e17, 4.4e17, 2.2e16];
 
 /// The reactor plant.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Smr {
-    /// simulation time [s]
+    /// simulation time \[s\]
     pub t: f64,
-    /// plant clock time [s since the plant epoch]
+    /// plant clock time \[s since the plant epoch\]
     pub plant_time: f64,
     /// display name
     pub name: String,
@@ -139,17 +139,17 @@ pub struct Smr {
     pub rods: Rods,
     /// a scram is latched (rods driven in; cleared by scram reset)
     pub tripped: bool,
-    /// time of the last scram [s]
+    /// time of the last scram \[s\]
     pub trip_time: f64,
     /// first-out scram signal
     pub first_out: String,
     /// latched scram signals
     pub rps: RpsFlags,
-    /// boron from standby liquid control in the vessel [ppm]
+    /// boron from standby liquid control in the vessel \[ppm\]
     pub boron: f64,
-    /// reactivity bias making the reference state critical [pcm]
+    /// reactivity bias making the reference state critical \[pcm\]
     pub bias_pcm: f64,
-    /// total reactivity [pcm]
+    /// total reactivity \[pcm\]
     pub rho_pcm: f64,
     /// core average void fraction (slow part)
     pub void: f64,
@@ -159,21 +159,21 @@ pub struct Smr {
     pub oprm: Oprm,
     /// neutron monitoring (SRM, IRM, APRM, LPRM)
     pub nms: Nms,
-    /// fuel average temperature [C]
+    /// fuel average temperature \[C\]
     pub t_fuel: f64,
-    /// hot-spot cladding temperature [C]
+    /// hot-spot cladding temperature \[C\]
     pub t_clad: f64,
-    /// time spent below the MCPR safety limit (boiling transition) [s]
+    /// time spent below the MCPR safety limit (boiling transition) \[s\]
     pub bt_time: f64,
-    /// liquid temperature in the vessel [C]
+    /// liquid temperature in the vessel \[C\]
     pub t_w: f64,
-    /// water inventory in the vessel [kg]
+    /// water inventory in the vessel \[kg\]
     pub m_w: f64,
-    /// steam in the dome [kg]
+    /// steam in the dome \[kg\]
     pub m_s: f64,
-    /// dome pressure [MPa]
+    /// dome pressure \[MPa\]
     pub p: f64,
-    /// downcomer (narrow range) level [m above TAF]
+    /// downcomer (narrow range) level \[m above TAF\]
     pub level: f64,
     /// core flow fraction of rated
     pub flow: f64,
@@ -189,9 +189,9 @@ pub struct Smr {
     pub fw: [FwPump; 2],
     /// feedwater level control
     pub fwc: FwControl,
-    /// feedwater temperature [C]
+    /// feedwater temperature \[C\]
     pub t_fw: f64,
-    /// feedwater flow [kg/s]
+    /// feedwater flow \[kg/s\]
     pub w_fw: f64,
     /// condenser hotwell inventory 0..1
     pub hotwell: f64,
@@ -205,28 +205,28 @@ pub struct Smr {
     pub ads: Ads,
     /// turbine state
     pub turbine: TurbineState,
-    /// turbine speed [rpm]
+    /// turbine speed \[rpm\]
     pub turb_speed: f64,
     /// turbine control valve position 0..1
     pub tv: f64,
     /// bypass valve position 0..1
     pub bp_pos: f64,
-    /// EHC pressure set point [MPa]
+    /// EHC pressure set point \[MPa\]
     pub p_sp: f64,
     /// EHC pressure regulator integral
     pub pr_int: f64,
-    /// load set point [MWe]
+    /// load set point \[MWe\]
     pub load_sp: f64,
-    /// gross electrical output [MWe]
+    /// gross electrical output \[MWe\]
     pub p_e: f64,
-    /// steam flows: turbine, bypass, SRVs, RCIC turbine, breaks [kg/s]
+    /// steam flows: turbine, bypass, SRVs, RCIC turbine, breaks \[kg/s\]
     pub w_steam: SteamFlows,
     /// the unit carries its own auxiliaries (house load)
     pub house_load: bool,
     /// the generator carries the site electrical island
     #[serde(default)]
     pub island: bool,
-    /// governor frequency response requested by the site network [MWe]
+    /// governor frequency response requested by the site network \[MWe\]
     #[serde(default)]
     pub gov_bias: f64,
     /// condenser cooling from the site circulating water (1 = design)
@@ -239,7 +239,7 @@ pub struct Smr {
     pub was_online: bool,
     /// condenser vacuum available
     pub cond_avail: bool,
-    /// cooldown in progress: target rate [C/h]
+    /// cooldown in progress: target rate \[C/h\]
     #[serde(default)]
     pub cooldown_target: Option<f64>,
     /// emergency core cooling and related systems
@@ -285,13 +285,13 @@ pub struct Smr {
     /// process values
     #[serde(skip)]
     pub v: SmrView,
-    /// liquid and steam leaving through breaks into the drywell this step [kg/s]
+    /// liquid and steam leaving through breaks into the drywell this step \[kg/s\]
     #[serde(skip)]
     pub brk_liq: f64,
-    /// steam through breaks into the drywell this step [kg/s]
+    /// steam through breaks into the drywell this step \[kg/s\]
     #[serde(skip)]
     pub brk_steam: f64,
-    /// RHR to the containment this step: drywell spray, wetwell spray [kg/s], heat exchanger duty [W]
+    /// RHR to the containment this step: drywell spray, wetwell spray \[kg/s\], heat exchanger duty \[W\]
     #[serde(skip)]
     pub cont_spray: (f64, f64, f64),
     /// one-shot sound serial for the workstation audio
@@ -710,7 +710,7 @@ impl Smr {
         self.update_view();
     }
 
-    /// Inlet enthalpy subcooling [J/kg] from feedwater mixing in the downcomer.
+    /// Inlet enthalpy subcooling \[J/kg\] from feedwater mixing in the downcomer.
     pub(crate) fn inlet_subcooling(&self, w_core: f64, w_fw: f64, t_fw: f64) -> f64 {
         let ts = t_sat(self.p);
         let mix = (w_fw / w_core.max(1.0)).clamp(0.0, 1.0);
@@ -718,9 +718,9 @@ impl Smr {
     }
 }
 
-/// Turbine control valve capacity [kg/s per MPa] at full opening.
+/// Turbine control valve capacity \[kg/s per MPa\] at full opening.
 pub const TCV_CAP: f64 = 1.05 * W_ST_NOM / P_NOM;
-/// Bypass valve capacity [kg/s per MPa] (30 % of rated steam).
+/// Bypass valve capacity \[kg/s per MPa\] (30 % of rated steam).
 pub const BPV_CAP: f64 = 0.30 * W_ST_NOM / P_NOM;
-/// SRV capacity each [kg/s per MPa].
+/// SRV capacity each \[kg/s per MPa\].
 pub const SRV_CAP: f64 = 0.16 * W_ST_NOM / 7.7;

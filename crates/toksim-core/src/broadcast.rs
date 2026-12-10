@@ -18,7 +18,7 @@ pub const CHANNEL_JA: &str = "ときそら放送";
 pub const BULLETIN_EVERY: f64 = 300.0;
 /// JMA intensity that puts the bar on air (shindo 6-).
 pub const SHINDO_6_LOWER: f64 = 5.5;
-/// How long a strong earthquake keeps the bar on air [s].
+/// How long a strong earthquake keeps the bar on air \[s\].
 pub const QUAKE_HOLD: f64 = 3600.0;
 
 /// Why the bar is on air.
@@ -78,7 +78,7 @@ pub struct PostReading {
     pub lat: f64,
     /// longitude
     pub lon: f64,
-    /// dose rate [uSv/h]
+    /// dose rate \[uSv/h\]
     pub usv_h: f64,
 }
 
@@ -87,7 +87,7 @@ pub struct PostReading {
 pub struct Broadcast {
     /// on air
     pub active: bool,
-    /// on air since [s]
+    /// on air since \[s\]
     pub since: f64,
     /// why
     pub triggers: Vec<Trigger>,
@@ -95,7 +95,7 @@ pub struct Broadcast {
     pub serial: u64,
     /// ticker
     pub headlines: Vec<Headline>,
-    /// last bulletin read [s]
+    /// last bulletin read \[s\]
     pub last_bulletin: f64,
     /// bulletins read
     pub bulletin_serial: u64,

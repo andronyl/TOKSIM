@@ -10,15 +10,21 @@ use crate::Severity;
 use crate::config::Config;
 use crate::engine::snapshot::Snapshot;
 
+/// Alarm priority, from emergency down to low.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Priority {
+    /// Emerg.
     Emergency = 0,
+    /// High.
     High = 1,
+    /// MED.
     Medium = 2,
+    /// LOW.
     Low = 3,
 }
 
 impl Priority {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             Priority::Emergency => "EMERG",
@@ -33,29 +39,45 @@ type Cond<S> = Box<dyn Fn(&S) -> bool + Send + Sync>;
 
 /// One rationalised alarm, evaluated against a facility snapshot `S`.
 pub struct AlarmDef<S = Snapshot> {
+    /// Tag.
     pub tag: &'static str,
+    /// Priority.
     pub priority: Priority,
+    /// Group.
     pub group: &'static str,
+    /// Text.
     pub text: &'static str,
+    /// Delay.
     pub delay: f64,
+    /// Cond.
     pub cond: Cond<S>,
+    /// Cause.
     pub cause: &'static str,
+    /// Consequence.
     pub consequence: &'static str,
+    /// Response.
     pub response: &'static str,
+    /// Procedure.
     pub procedure: &'static str,
     /// plant announcer call when raised (None = no PA call)
     pub pa: Option<&'static str>,
 }
 
+/// Where an alarm is in its life cycle.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum AlarmState {
+    /// Active/unack.
     ActiveUnack,
+    /// Active/ack.
     ActiveAck,
+    /// Rtn/unack.
     RtnUnack,
+    /// Shelved.
     Shelved,
 }
 
 impl AlarmState {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             AlarmState::ActiveUnack => "ACTIVE/UNACK",
@@ -66,20 +88,31 @@ impl AlarmState {
     }
 }
 
+/// The live state of one alarm.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Alarm {
+    /// Tag.
     pub tag: String,
+    /// Time it was raised \[s\].
     pub t_raised: f64,
+    /// Whether it is active.
     pub active: bool,
+    /// Whether the operator has acknowledged it.
     pub acked: bool,
+    /// Whether it is shelved.
     pub shelved: bool,
+    /// Shelve until.
     pub shelve_until: f64,
+    /// Shelve reason.
     pub shelve_reason: String,
+    /// Time it was cleared \[s\], if any.
     pub t_cleared: Option<f64>,
+    /// Count.
     pub count: u32,
 }
 
 impl Alarm {
+    /// Current state.
     pub fn state(&self) -> AlarmState {
         if self.shelved {
             AlarmState::Shelved
@@ -91,21 +124,28 @@ impl Alarm {
     }
 }
 
+/// Evaluates alarm definitions against a plant view and keeps their state.
 #[derive(Serialize, Deserialize)]
 #[serde(bound = "")]
 pub struct AlarmManager<S = Snapshot> {
+    /// Defs.
     #[serde(skip)]
     pub defs: Vec<AlarmDef<S>>,
+    /// Alarm manager.
     pub alarms: BTreeMap<String, Alarm>,
     pending: BTreeMap<String, f64>,
+    /// Serial number.
     pub serial: u64,
     /// raise times within the last 10 minutes (for flood detection)
     recent: VecDeque<f64>,
+    /// Whether flood.
     pub flood: bool,
+    /// Raised total.
     pub raised_total: u64,
     /// tags newly raised since last drained (for the announcer)
     #[serde(skip)]
     pub new_raised: Vec<&'static str>,
+    /// Suppressed.
     pub suppressed: BTreeMap<String, bool>,
 }
 
@@ -148,24 +188,29 @@ impl<S> std::fmt::Debug for AlarmManager<S> {
 }
 
 impl AlarmManager<Snapshot> {
+    /// Create a new alarm manager.
     pub fn new(cfg: &Config) -> Self {
         Self { defs: default_alarms(cfg), ..Default::default() }
     }
 
+    /// Rebuild defs.
     pub fn rebuild_defs(&mut self, cfg: &Config) {
         self.defs = default_alarms(cfg);
     }
 }
 
 impl<S> AlarmManager<S> {
+    /// With defs.
     pub fn with_defs(defs: Vec<AlarmDef<S>>) -> Self {
         Self { defs, ..Default::default() }
     }
 
+    /// Def.
     pub fn def(&self, tag: &str) -> Option<&AlarmDef<S>> {
         self.defs.iter().find(|d| d.tag == tag)
     }
 
+    /// Evaluate.
     pub fn evaluate(&mut self, t: f64, s: &S, dt: f64, log: &mut EventLog) {
         for d in &self.defs {
             if self.suppressed.get(d.tag).copied().unwrap_or(false) {
@@ -249,6 +294,7 @@ impl<S> AlarmManager<S> {
         }
     }
 
+    /// Acknowledged.
     pub fn ack(&mut self, tag: &str) {
         if let Some(a) = self.alarms.get_mut(tag) {
             a.acked = true;
@@ -264,6 +310,7 @@ impl<S> AlarmManager<S> {
         self.alarms.get(tag).is_some_and(|a| a.active)
     }
 
+    /// Acknowledge every alarm.
     pub fn ack_all(&mut self) {
         let tags: Vec<String> = self.alarms.keys().cloned().collect();
         for t in tags {
@@ -271,6 +318,7 @@ impl<S> AlarmManager<S> {
         }
     }
 
+    /// Shelve.
     pub fn shelve(&mut self, tag: &str, on: bool, until: f64, reason: &str, t: f64, log: &mut EventLog) {
         if let Some(a) = self.alarms.get_mut(tag) {
             a.shelved = on;
@@ -289,6 +337,7 @@ impl<S> AlarmManager<S> {
         }
     }
 
+    /// Sorted.
     pub fn sorted(&self) -> Vec<(&AlarmDef<S>, &Alarm)> {
         let mut v: Vec<_> = self.alarms.values().filter_map(|a| self.def(&a.tag).map(|d| (d, a))).collect();
         v.sort_by(|x, y| x.0.priority.cmp(&y.0.priority).then(y.1.t_raised.partial_cmp(&x.1.t_raised).unwrap_or(std::cmp::Ordering::Equal)));
@@ -307,6 +356,7 @@ impl<S> AlarmManager<S> {
         self.alarms.values().filter(|a| a.active && !a.acked && !a.shelved).filter_map(|a| self.def(&a.tag).map(|d| d.priority)).min()
     }
 
+    /// Rate 10min.
     pub fn rate_10min(&self) -> usize {
         self.recent.len()
     }
@@ -335,6 +385,7 @@ macro_rules! alarm {
 
 pub(crate) use alarm;
 
+/// The tokamak's alarm definitions for a configuration.
 pub fn default_alarms(cfg: &Config) -> Vec<AlarmDef> {
     let bn_lim = cfg.machine.beta_n_limit;
     let q_lim = cfg.blanket.divertor_q_limit;

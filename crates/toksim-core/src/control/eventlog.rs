@@ -5,18 +5,27 @@ use serde::{Deserialize, Serialize};
 
 use crate::Severity;
 
+/// One entry of the event log.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct LogEntry {
+    /// Time \[s\].
     pub t: f64,
+    /// Severity.
     pub severity: Severity,
+    /// Source.
     pub source: String,
+    /// Text.
     pub text: String,
 }
 
+/// The plant event log, newest last, bounded in length.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct EventLog {
+    /// Entries.
     pub entries: VecDeque<LogEntry>,
+    /// Serial number.
     pub serial: u64,
+    /// Maxlen.
     pub maxlen: usize,
 }
 
@@ -27,6 +36,7 @@ impl Default for EventLog {
 }
 
 impl EventLog {
+    /// Add an entry.
     pub fn add(&mut self, t: f64, severity: Severity, source: &str, text: impl Into<String>) {
         self.entries.push_back(LogEntry { t, severity, source: source.to_string(), text: text.into() });
         self.serial += 1;

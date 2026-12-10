@@ -113,7 +113,7 @@ pub fn job_hazards(template: usize, snow_cm: f64) -> Vec<Hazard> {
 /// A KY (danger prediction) check held before a job is released.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct KyRecord {
-    /// time [s]
+    /// time \[s\]
     pub t: f64,
     /// KY leader
     pub leader: String,
@@ -185,7 +185,7 @@ pub struct HandoverItem {
 /// A shift handover meeting in progress or held.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct HandoverMeeting {
-    /// started at [s]
+    /// started at \[s\]
     pub started: f64,
     /// outgoing supervisor
     pub outgoing: String,
@@ -207,7 +207,7 @@ impl HandoverMeeting {
 /// A point-and-call confirmation.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct PointCall {
-    /// time [s]
+    /// time \[s\]
     pub t: f64,
     /// operator
     pub who: String,
@@ -229,7 +229,7 @@ pub struct Practice {
     pub meeting: Option<HandoverMeeting>,
     /// meetings held
     pub meetings: Vec<HandoverMeeting>,
-    /// last completed handover [s]
+    /// last completed handover \[s\]
     pub last_handover: f64,
     /// recent point-and-call confirmations
     pub calls: VecDeque<PointCall>,

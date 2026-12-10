@@ -30,32 +30,54 @@ pub use view::{COL_CHANNELS, ColView};
 mod machine;
 mod ops;
 
+/// Collider integration time step \[s\].
 pub const DT: f64 = 0.01;
+/// Ring circumference \[m\].
 pub const CIRCUMFERENCE: f64 = 18_000.0;
+/// Revolution frequency of a relativistic proton \[Hz\].
 pub const F_REV: f64 = 299_792_458.0 / CIRCUMFERENCE;
+/// Injection energy \[GeV\].
 pub const E_INJ: f64 = 450.0;
+/// Flat-top (collision) energy \[GeV\].
 pub const E_TOP: f64 = 4700.0;
-pub const SIGMA_INEL: f64 = 75e-27; // cm2 (75 mb)
+/// Cm2 (75 mb).
+pub const SIGMA_INEL: f64 = 75e-27;
+/// Tags of the eight arc sectors.
 pub const SECTOR_TAGS: [&str; 8] = ["S12", "S23", "S34", "S45", "S56", "S67", "S78", "S81"];
+/// Inputs to the beam interlock system, in display order.
 pub const BIS_INPUTS: [&str; 9] = ["PIC", "QPS", "BLM", "VAC", "RF", "LBDS", "ACCESS", "EXPERIMENTS", "SIS ORBIT"];
 
+/// The accelerator's beam mode, as broadcast to the experiments.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BeamMode {
+    /// Setup.
     Setup,
+    /// Injection physics beam.
     Injection,
+    /// Prepare ramp.
     PrepareRamp,
+    /// Ramp.
     Ramp,
+    /// Flat top.
     FlatTop,
+    /// Squeeze.
     Squeeze,
+    /// Adjust.
     Adjust,
+    /// Stable beams.
     StableBeams,
+    /// Beam dump.
     BeamDump,
+    /// Ramp down.
     RampDown,
+    /// Recovery.
     Recovery,
+    /// No beam.
     NoBeam,
 }
 
 impl BeamMode {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             BeamMode::Setup => "SETUP",
@@ -74,65 +96,95 @@ impl BeamMode {
     }
 }
 
+/// One circulating beam.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Beam {
+    /// Number of bunches.
     pub n_bunches: u32,
     /// protons per bunch
     pub n_pb: f64,
-    /// normalised emittance [um]
+    /// normalised emittance \[um\]
     pub emit: f64,
 }
 
 impl Beam {
+    /// Empty.
     pub fn empty() -> Self {
         Self { n_bunches: 0, n_pb: 0.0, emit: 2.2 }
     }
+    /// Protons.
     pub fn protons(&self) -> f64 {
         f64::from(self.n_bunches) * self.n_pb
     }
+    /// Present.
     pub fn present(&self) -> bool {
         self.protons() > 1e9
     }
 }
 
+/// State of an arc sector's magnet circuits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SectorState {
+    /// OFF.
     Off,
+    /// Ramping.
     Ramping,
+    /// Ready.
     On,
+    /// Quench.
     Quench,
+    /// Discharge.
     Discharge,
+    /// Damaged.
     Damaged,
 }
 
+/// One arc sector: its main dipole circuit, cryogenics and quench protection.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Sector {
+    /// Tag.
     pub tag: String,
+    /// Current state.
     pub state: SectorState,
     /// main dipole current as a fraction of the 4.7 TeV current
     pub current: f64,
+    /// Temperature.
     pub temp: f64,
+    /// Whether cryogenic on.
     pub cryo_on: bool,
+    /// Whether cryogenic tripped.
     pub cryo_tripped: bool,
+    /// Whether qps is healthy.
     pub qps_ok: bool,
-    /// interconnect splice resistance [nOhm] (design < 1)
+    /// interconnect splice resistance \[nOhm\] (design < 1)
     pub splice: f64,
+    /// Helium released.
     pub he_released: f64,
+    /// Oxygen.
     pub o2: f64,
+    /// Repair \[h\].
     pub repair_h: f64,
+    /// Quenches.
     pub quenches: u32,
+    /// Whether vacuum is healthy.
     pub vacuum_ok: bool,
 }
 
+/// High-voltage state of an experiment's detectors.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Hv {
+    /// OFF.
     Off,
+    /// Standby.
     Standby,
+    /// Ramping.
     Ramping,
+    /// Ready.
     On,
 }
 
 impl Hv {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             Hv::Off => "OFF",
@@ -143,42 +195,69 @@ impl Hv {
     }
 }
 
+/// Data acquisition state of an experiment.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Daq {
+    /// Stopped.
     Stopped,
+    /// Running.
     Running,
+    /// Busy.
     Busy,
 }
 
+/// A collider experiment at an interaction point.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Experiment {
+    /// Tag.
     pub tag: String,
+    /// Name.
     pub name: String,
+    /// Plasma current \[MA\].
     pub ip: u8,
     /// automatic shifter (handshakes, HV, run control) when no one is at the desk
     pub auto: bool,
+    /// High voltage.
     pub hv: Hv,
+    /// High voltage timer.
     pub hv_timer: f64,
+    /// Daq.
     pub daq: Daq,
+    /// Run no.
     pub run_no: u32,
+    /// Solenoid.
     pub solenoid: f64,
+    /// Whether solenoid on.
     pub solenoid_on: bool,
+    /// Whether inj ready.
     pub inj_ready: bool,
+    /// Beta star minimum.
     pub beta_star_min: f64,
-    /// levelling target [1e34 cm-2 s-1], 0 = no levelling
+    /// levelling target \[1e34 cm-2 s-1\], 0 = no levelling
     pub level: f64,
+    /// Luminosity.
     pub lumi: f64,
+    /// Delivered.
     pub delivered: f64,
+    /// Recorded.
     pub recorded: f64,
+    /// Damage.
     pub damage: f64,
+    /// Events.
     pub events: [f64; 4],
+    /// Gg height.
     pub h_gg: Vec<f64>,
+    /// Mumu height.
     pub h_mumu: Vec<f64>,
+    /// Significance.
     pub significance: f64,
+    /// Milestones.
     pub milestones: u8,
 }
 
+/// Number of bins in the two-photon invariant-mass histogram.
 pub const N_GG: usize = 60;
+/// Number of bins in the dimuon invariant-mass histogram.
 pub const N_MM: usize = 40;
 
 /// Poisson-distributed event count with mean `lam`.
@@ -229,54 +308,102 @@ fn experiment(tag: &str, name: &str, ip: u8, bmin: f64, level: f64) -> Experimen
     }
 }
 
+/// The HCR-18 hadron collider: magnets, beams, machine protection and experiments.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Collider {
+    /// Time \[s\].
     pub t: f64,
+    /// Plant time.
     pub plant_time: f64,
+    /// Name.
     pub name: String,
+    /// Operating mode.
     pub mode: BeamMode,
+    /// Mode time.
     pub mode_t: f64,
+    /// Energy.
     pub energy: f64,
+    /// Beta star.
     pub beta_star: f64,
+    /// Beta target.
     pub beta_target: f64,
+    /// Separation.
     pub separation: f64,
+    /// Beams.
     pub beams: [Beam; 2],
+    /// Fill bunches.
     pub fill_bunches: u32,
+    /// Fill npb.
     pub fill_npb: f64,
+    /// Whether auto fill.
     pub auto_fill: bool,
+    /// Fill no.
     pub fill_no: u32,
+    /// Fill start.
     pub fill_start: f64,
+    /// Whether it is precycled.
     pub precycled: bool,
+    /// Precycle time.
     pub precycle_t: f64,
+    /// Sectors.
     pub sectors: [Sector; 8],
+    /// Whether RF on.
     pub rf_on: bool,
+    /// Whether RF is healthy.
     pub rf_ok: bool,
+    /// Whether injector is healthy.
     pub injector_ok: bool,
+    /// Whether orbit feedback.
     pub orbit_fb: bool,
+    /// Whether tune feedback.
     pub tune_fb: bool,
+    /// Orbit rms.
     pub orbit_rms: f64,
+    /// Tune dev.
     pub tune_dev: f64,
+    /// Whether collimator is healthy.
     pub coll_ok: bool,
+    /// Whether tcdq is healthy.
     pub tcdq_ok: bool,
+    /// Beam loss monitor factor.
     pub blm_factor: f64,
+    /// Loss.
     pub loss: f64,
+    /// Loss peak.
     pub loss_peak: f64,
+    /// Ufo.
     pub ufo: f64,
+    /// Whether permit.
     pub permit: bool,
+    /// Masked.
     pub masked: BTreeSet<String>,
+    /// Bis reason.
     pub bis_reason: String,
+    /// Whether beam dump armed.
     pub lbds_armed: bool,
+    /// Dumps.
     pub dumps: u32,
+    /// Async dumps.
     pub async_dumps: u32,
+    /// Dump block temperature.
     pub tde_temp: f64,
+    /// Dump pending, if any.
     pub dump_pending: Option<(f64, String)>,
+    /// Whether access mode.
     pub access_mode: bool,
+    /// Whether patrol is healthy.
     pub patrol_ok: bool,
+    /// Patrol time.
     pub patrol_t: f64,
+    /// Whether breach.
     pub breach: bool,
+    /// Person dose.
     pub person_dose: f64,
+    /// Exps.
     pub exps: [Experiment; 4],
+    /// Power \[MW\].
     pub power_mw: f64,
+    /// Whether grid.
     pub grid: bool,
     /// fraction of the sectors' refrigeration delivered by the site cryoplant
     #[serde(default = "one")]
@@ -284,23 +411,36 @@ pub struct Collider {
     /// experiment halls' electrical feeder
     #[serde(default = "yes")]
     pub exp_feed: bool,
+    /// Uncontrolled losses.
     pub uncontrolled_losses: u32,
+    /// Stored \[MJ\].
     pub stored_mj: f64,
+    /// Active instructor faults.
     pub faults: BTreeSet<ColMalfunction>,
+    /// Info.
     pub info: PlantInfo,
+    /// Event log.
     pub log: EventLog,
+    /// Alarm manager.
     pub alarms: AlarmManager<ColView>,
+    /// Random number generator.
     pub rng: Rng,
+    /// Counters.
     pub counters: BTreeMap<String, u64>,
+    /// Sound serial.
     pub sound_serial: u64,
+    /// Sound last.
     pub sound_last: String,
+    /// Historian, if any.
     #[serde(skip)]
     pub trend: Option<Trend>,
+    /// Current view (what displays and alarms read).
     #[serde(skip)]
     pub v: ColView,
 }
 
 impl Collider {
+    /// Create a new collider.
     pub fn new(seed: u64) -> Self {
         let sectors = std::array::from_fn(|i| Sector {
             tag: SECTOR_TAGS[i].into(),
@@ -390,6 +530,7 @@ impl Collider {
         c
     }
 
+    /// Restore derived state after loading a save.
     pub fn post_load(&mut self) {
         self.alarms.defs = view::col_alarms();
         if self.trend.is_none() {
@@ -398,6 +539,7 @@ impl Collider {
         self.update_view();
     }
 
+    /// Plant clock text for time `t`.
     pub fn clock(&self, t: f64) -> String {
         crate::clock::iso(self.plant_time - self.t + t)
     }
@@ -415,20 +557,22 @@ impl Collider {
         }
     }
 
+    /// Beam present.
     pub fn beam_present(&self) -> bool {
         self.beams.iter().any(Beam::present)
     }
 
+    /// Gamma.
     pub fn gamma(&self) -> f64 {
         self.energy / 0.938272
     }
 
-    /// Stored energy per beam [MJ].
+    /// Stored energy per beam \[MJ\].
     pub fn beam_energy(&self, b: usize) -> f64 {
         self.beams[b].protons() * self.energy * 1.602e-10 / 1e6
     }
 
-    /// Luminosity at an experiment [1e34 cm-2 s-1].
+    /// Luminosity at an experiment \[1e34 cm-2 s-1\].
     fn luminosity(&self, e: &Experiment) -> f64 {
         let b1 = &self.beams[0];
         let b2 = &self.beams[1];
@@ -453,6 +597,7 @@ impl Collider {
     }
 
     // ================================================================= main step
+    /// Advance the model by one time step.
     pub fn step(&mut self, grid: bool) {
         let dt = DT;
         self.t += dt;

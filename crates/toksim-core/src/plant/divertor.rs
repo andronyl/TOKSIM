@@ -7,14 +7,19 @@ use crate::physics::geometry as geo;
 use crate::physics::radiation::Species;
 use crate::physics::scalings as sc;
 
+/// Divertor detachment state.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum DetachState {
+    /// Attached.
     Attached,
+    /// Partial.
     Partial,
+    /// Detached.
     Detached,
 }
 
 impl DetachState {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             DetachState::Attached => "ATTACHED",
@@ -24,27 +29,45 @@ impl DetachState {
     }
 }
 
+/// The divertor: heat flux, target temperature, detachment and erosion.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Divertor {
     r0: f64,
     a: f64,
     kappa: f64,
+    /// Spread.
     pub spread: f64,
+    /// Limit heat flux.
     pub q_limit: f64,
+    /// Time of cool \[s\].
     pub t_cool: f64,
+    /// Lambda heat flux.
     pub lambda_q: f64,
+    /// A wet.
     pub a_wet: f64,
+    /// Radiated fraction.
     pub f_rad: f64,
+    /// Peak heat flux.
     pub q_peak: f64,
+    /// Time of surface \[s\].
     pub t_surf: f64,
+    /// Electron temperature target.
     pub te_target: f64,
+    /// Detached.
     pub detached: DetachState,
+    /// Whether MARFE.
     pub marfe: bool,
+    /// Seed efficiency.
     pub seed_eff: f64,
+    /// Seed inv.
     pub seed_inv: f64,
+    /// Source energy.
     pub w_source: f64,
+    /// Erosion.
     pub erosion: f64,
+    /// Recryst time.
     pub recryst_time: f64,
+    /// Melt events.
     pub melt_events: u32,
     melting: bool,
     /// cumulative thermal fatigue cycles (ELMs + pulses), drives cassette cracking
@@ -54,6 +77,7 @@ pub struct Divertor {
 }
 
 impl Divertor {
+    /// Create a new divertor.
     pub fn new(cfg: &Config) -> Self {
         let b = &cfg.blanket;
         Self {
@@ -93,6 +117,7 @@ impl Divertor {
         }
     }
 
+    /// Advance the model by one time step.
     #[allow(clippy::too_many_arguments)]
     pub fn step(&mut self, dt: f64, p_sep: f64, ip: f64, n_sep: f64, seed_rate: f64, sp: Species, elm_energy: f64, elm_hif: f64) -> Vec<(Severity, String)> {
         let bp = geo::poloidal_field(ip.max(0.05), self.a, self.kappa);

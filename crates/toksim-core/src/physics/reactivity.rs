@@ -1,5 +1,5 @@
 //! Maxwellian-averaged fusion reactivities (Bosch & Hale, Nucl. Fusion 32 (1992) 611).
-//! Input ion temperature in keV, output <sigma v> in m^3/s.
+//! Input ion temperature in keV, output `<sigma v>` in m^3/s.
 
 struct Coeffs {
     bg: f64,
@@ -28,15 +28,19 @@ fn bosch_hale(t: f64, k: &Coeffs) -> f64 {
     sv_cm3 * 1.0e-6
 }
 
+/// D-T fusion reactivity `<sigma v>` \[m^3/s\] at ion temperature `t` \[keV\].
 pub fn sigv_dt(t: f64) -> f64 {
     bosch_hale(t, &DT)
 }
+/// D-D (to T and p) reactivity \[m^3/s\] at `t` \[keV\].
 pub fn sigv_dd_pt(t: f64) -> f64 {
     bosch_hale(t, &DD_PT)
 }
+/// D-D (to He-3 and n) reactivity \[m^3/s\] at `t` \[keV\].
 pub fn sigv_dd_nhe3(t: f64) -> f64 {
     bosch_hale(t, &DD_NHE3)
 }
+/// D-He3 reactivity \[m^3/s\] at `t` \[keV\].
 pub fn sigv_dhe3(t: f64) -> f64 {
     bosch_hale(t, &DHE3)
 }

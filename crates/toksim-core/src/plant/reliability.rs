@@ -4,43 +4,77 @@ use serde::{Deserialize, Serialize};
 
 use crate::rng::Rng;
 
+/// A plant component that can fail.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Comp {
+    /// NBI source.
     NbiSource,
+    /// NBI accelerator.
     NbiAccelerator,
+    /// Gyrotron.
     Gyrotron,
+    /// ICRH matching.
     IcrhMatching,
+    /// VS power supply.
     VsPowerSupply,
+    /// First wall pump A.
     FwPumpA,
+    /// First wall pump B.
     FwPumpB,
+    /// Div pump A.
     DivPumpA,
+    /// Div pump B.
     DivPumpB,
+    /// D 2 valve.
     D2Valve,
+    /// Pellet injector.
     PelletInjector,
+    /// Cryo compressor.
     CryoCompressor,
+    /// Torus cryopump.
     TorusCryopump,
+    /// Quench detection.
     QuenchDetection,
+    /// Interferometer.
     Interferometer,
+    /// Diesel A.
     DieselA,
+    /// Diesel B.
     DieselB,
+    /// Detritiation A.
     DetritiationA,
+    /// Detritiation B.
     DetritiationB,
+    /// Main transformer.
     MainTransformer,
+    /// Offsite grid.
     OffsiteGrid,
+    /// First wall pipe.
     FirstWallPipe,
+    /// Divertor cassette.
     DivertorCassette,
+    /// Port window.
     PortWindow,
+    /// Cable train A.
     CableTrainA,
+    /// Cable train B.
     CableTrainB,
+    /// Tritium processing.
     TritiumProcessing,
+    /// Turbine.
     Turbine,
+    /// Quench line relief.
     QuenchLineRelief,
+    /// H&CD power supply.
     HcdPowerSupply,
+    /// Pressuriser.
     Pressuriser,
+    /// Cryostat seal.
     CryostatSeal,
 }
 
 impl Comp {
+    /// Every variant, in display order.
     pub const ALL: [Comp; 32] = [
         Comp::NbiSource,
         Comp::NbiAccelerator,
@@ -76,7 +110,7 @@ impl Comp {
         Comp::CryostatSeal,
     ];
 
-    /// (tag, description, system, base failure rate [1/h in service], repair time [h], latent)
+    /// (tag, description, system, base failure rate \[1/h in service\], repair time \[h\], latent)
     pub fn data(self) -> (&'static str, &'static str, &'static str, f64, f64, bool) {
         match self {
             Comp::NbiSource => ("HNB-SRC-1", "NBI negative-ion source", "H&CD", 1.0 / 400.0, 72.0, false),
@@ -113,39 +147,56 @@ impl Comp {
             Comp::CryostatSeal => ("CR-SEAL", "cryostat vacuum seal", "CRYO", 1.0 / 2.0e5, 240.0, false),
         }
     }
+    /// Tag.
     pub fn tag(self) -> &'static str {
         self.data().0
     }
+    /// Description shown to the instructor.
     pub fn description(self) -> &'static str {
         self.data().1
     }
+    /// System.
     pub fn system(self) -> &'static str {
         self.data().2
     }
+    /// Repair hours.
     pub fn repair_hours(self) -> f64 {
         self.data().4
     }
+    /// Latent.
     pub fn latent(self) -> bool {
         self.data().5
     }
 }
 
+/// Reliability record of one component.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct CompRecord {
+    /// Comp.
     pub comp: Comp,
+    /// Whether it has failed.
     pub failed: bool,
+    /// Whether latent failed.
     pub latent_failed: bool,
+    /// Failure conditions.
     pub failures: u32,
+    /// Service hours.
     pub service_hours: f64,
+    /// Wear.
     pub wear: f64,
+    /// Last failure, if any.
     pub last_failure: Option<f64>,
 }
 
+/// Random component failures and their records.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Reliability {
+    /// Records.
     #[serde(deserialize_with = "de_records")]
     pub records: Vec<CompRecord>,
+    /// Multiplier.
     pub multiplier: f64,
+    /// Whether it is enabled.
     pub enabled: bool,
     acc: f64,
 }
@@ -169,12 +220,15 @@ impl Default for Reliability {
 }
 
 impl Reliability {
+    /// Rec.
     pub fn rec(&self, c: Comp) -> &CompRecord {
         &self.records[crate::keyed::slot(&Comp::ALL, c)]
     }
+    /// Mutable access to the rec.
     pub fn rec_mut(&mut self, c: Comp) -> &mut CompRecord {
         &mut self.records[crate::keyed::slot(&Comp::ALL, c)]
     }
+    /// Whether whether it has failed.
     pub fn is_failed(&self, c: Comp) -> bool {
         let r = self.rec(c);
         r.failed || r.latent_failed
@@ -230,6 +284,7 @@ impl Reliability {
         true
     }
 
+    /// Restore.
     pub fn restore(&mut self, c: Comp) {
         let r = self.rec_mut(c);
         r.failed = false;

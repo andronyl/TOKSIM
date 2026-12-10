@@ -179,11 +179,11 @@ pub struct FwControl {
     pub auto: bool,
     /// three-element (level, steam flow, feed flow) rather than level only
     pub three_element: bool,
-    /// level set point [m]
+    /// level set point \[m\]
     pub level_sp: f64,
-    /// manual feed demand [kg/s]
+    /// manual feed demand \[kg/s\]
     pub manual: f64,
-    /// controller integral [kg/s]
+    /// controller integral \[kg/s\]
     pub integral: f64,
     /// level set-down after a scram: until this time
     pub setdown_until: f64,
@@ -204,7 +204,7 @@ pub struct Srv {
     pub open: bool,
     /// control switch
     pub mode: ValveMode,
-    /// relief set point [MPa]
+    /// relief set point \[MPa\]
     pub setpoint: f64,
     /// one of the ADS valves
     pub ads: bool,
@@ -238,7 +238,7 @@ pub struct Ads {
     pub inhibit: bool,
     /// ADS valves opened
     pub actuated: bool,
-    /// sustained low-level confirmation timer [s] (bypasses the drywell signal)
+    /// sustained low-level confirmation timer \[s\] (bypasses the drywell signal)
     pub low_level_s: f64,
 }
 
@@ -356,9 +356,9 @@ pub struct Oprm {
     pub prev: f64,
     /// signal rising
     pub rising: bool,
-    /// time of the last peak [s]
+    /// time of the last peak \[s\]
     pub last_peak: f64,
-    /// last period [s]
+    /// last period \[s\]
     pub last_period: f64,
     /// successive period confirmations
     pub count: u32,
@@ -383,7 +383,7 @@ impl Default for Nms {
     }
 }
 
-/// Steam flows out of the dome [kg/s].
+/// Steam flows out of the dome \[kg/s\].
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct SteamFlows {
     /// to the turbine
@@ -416,7 +416,7 @@ pub struct InjPump {
     pub auto: bool,
     /// injection valve open
     pub inject: bool,
-    /// flow [kg/s]
+    /// flow \[kg/s\]
     pub flow: f64,
     /// suction from the suppression pool (else the CST)
     pub suction_pool: bool,
@@ -440,7 +440,7 @@ pub struct Rcic {
     pub trip_why: String,
     /// automatic initiation armed
     pub auto: bool,
-    /// flow [kg/s]
+    /// flow \[kg/s\]
     pub flow: f64,
     /// suction from the pool
     pub suction_pool: bool,
@@ -463,9 +463,9 @@ pub struct Rhr {
     pub running: bool,
     /// line-up
     pub mode: RhrMode,
-    /// flow [kg/s]
+    /// flow \[kg/s\]
     pub flow: f64,
-    /// heat exchanger duty [W]
+    /// heat exchanger duty \[W\]
     pub q_hx: f64,
 }
 
@@ -488,15 +488,15 @@ pub struct Eccs {
     pub slc_tank: f64,
     /// reactor water cleanup in service
     pub rwcu: bool,
-    /// RWCU reject to radwaste [kg/s] (level control during heat-up)
+    /// RWCU reject to radwaste \[kg/s\] (level control during heat-up)
     pub rwcu_reject: f64,
-    /// shutdown cooling heat removal this step [W]
+    /// shutdown cooling heat removal this step \[W\]
     pub q_sdc: f64,
-    /// alternative injection into the vessel this step [kg/s]
+    /// alternative injection into the vessel this step \[kg/s\]
     pub w_alt: f64,
     /// fire protection system cross-tie to RHR open (diesel fire pump)
     pub fp_crosstie: bool,
-    /// site fire main pressure [bar] (set by the site)
+    /// site fire main pressure \[bar\] (set by the site)
     #[serde(default)]
     pub fire_main_bar: f64,
 }
@@ -525,33 +525,33 @@ impl Default for Eccs {
 /// Primary containment (drywell, wetwell), reactor building and filtered vent.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Containment {
-    /// drywell nitrogen [mol]
+    /// drywell nitrogen \[mol\]
     pub dw_n2: f64,
-    /// drywell oxygen [mol]
+    /// drywell oxygen \[mol\]
     pub dw_o2: f64,
-    /// drywell steam [kg]
+    /// drywell steam \[kg\]
     pub dw_steam: f64,
-    /// drywell hydrogen [kg]
+    /// drywell hydrogen \[kg\]
     pub dw_h2: f64,
-    /// drywell gas temperature [C]
+    /// drywell gas temperature \[C\]
     pub dw_t: f64,
-    /// drywell structures temperature [C]
+    /// drywell structures temperature \[C\]
     pub dw_wall: f64,
-    /// water on the drywell floor / pedestal [m]
+    /// water on the drywell floor / pedestal \[m\]
     pub dw_floor: f64,
-    /// wetwell nitrogen [mol]
+    /// wetwell nitrogen \[mol\]
     pub ww_n2: f64,
-    /// wetwell oxygen [mol]
+    /// wetwell oxygen \[mol\]
     pub ww_o2: f64,
-    /// wetwell hydrogen [kg]
+    /// wetwell hydrogen \[kg\]
     pub ww_h2: f64,
-    /// suppression pool water [kg]
+    /// suppression pool water \[kg\]
     pub pool_m: f64,
-    /// suppression pool temperature [C]
+    /// suppression pool temperature \[C\]
     pub pool_t: f64,
-    /// drywell pressure [MPa abs]
+    /// drywell pressure \[MPa abs\]
     pub p_dw: f64,
-    /// wetwell pressure [MPa abs]
+    /// wetwell pressure \[MPa abs\]
     pub p_ww: f64,
     /// drywell coolers running
     pub dw_coolers: bool,
@@ -561,17 +561,17 @@ pub struct Containment {
     pub failed: bool,
     /// why it failed
     pub fail_why: String,
-    /// leak rate to the reactor building [1/s of the gas inventory]
+    /// leak rate to the reactor building \[1/s of the gas inventory\]
     pub leak: f64,
     /// filtered vent valves open
     pub fcvs_open: bool,
     /// vent from the drywell rather than the wetwell
     pub fcvs_dw: bool,
-    /// vent flow [kg/s]
+    /// vent flow \[kg/s\]
     pub fcvs_flow: f64,
     /// valves opened by hand (no power needed, takes time)
     pub fcvs_manual_at: Option<f64>,
-    /// reactor building hydrogen [kg]
+    /// reactor building hydrogen \[kg\]
     pub rb_h2: f64,
     /// reactor building damaged by a hydrogen explosion
     pub rb_damaged: bool,
@@ -583,11 +583,11 @@ pub struct Containment {
     pub burns: u32,
 }
 
-/// Wetwell gas space [m3] and drywell volume [m3].
+/// Wetwell gas space \[m3\] and drywell volume \[m3\].
 pub const V_WW: f64 = 3500.0;
-/// Drywell free volume [m3].
+/// Drywell free volume \[m3\].
 pub const V_DW: f64 = 5000.0;
-/// Reactor building free volume [m3].
+/// Reactor building free volume \[m3\].
 pub const V_RB: f64 = 40_000.0;
 
 impl Default for Containment {
@@ -639,7 +639,7 @@ pub struct Electrical {
     pub bus_1e: [bool; 2],
     /// emergency diesels A and B
     pub edg: [EdgState; 2],
-    /// diesel start timers [s]
+    /// diesel start timers \[s\]
     pub edg_timer: [f64; 2],
     /// diesel latent fail-to-start
     pub edg_fts: [bool; 2],
@@ -683,19 +683,19 @@ pub struct SevereState {
     pub core_damage: f64,
     /// melt has relocated to the lower plenum
     pub relocated: bool,
-    /// lower head thermal attack [s]
+    /// lower head thermal attack \[s\]
     pub lower_head: f64,
     /// reactor vessel failed
     pub vessel_failed: bool,
-    /// hydrogen in the vessel [kg]
+    /// hydrogen in the vessel \[kg\]
     pub h2_rpv: f64,
     /// core debris in the pedestal (fraction of the core)
     pub debris: f64,
-    /// concrete eroded by the debris [m]
+    /// concrete eroded by the debris \[m\]
     pub mcci: f64,
     /// severe accident guidelines entered
     pub samg: bool,
-    /// time SAMG was entered [s]
+    /// time SAMG was entered \[s\]
     pub samg_t: f64,
 }
 
@@ -749,9 +749,9 @@ impl PortTarget {
 /// Deployment state of portable equipment.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum PortState {
-    /// on the way; arrives at this time [s]
+    /// on the way; arrives at this time \[s\]
     EnRoute(f64),
-    /// hoses or cables being connected; done at this time [s]
+    /// hoses or cables being connected; done at this time \[s\]
     Connecting(f64),
     /// connected and working
     Connected,
@@ -768,11 +768,11 @@ pub struct Portable {
     pub state: PortState,
     /// where it came from
     pub from: String,
-    /// flow delivered [kg/s] (pumpers)
+    /// flow delivered \[kg/s\] (pumpers)
     pub flow: f64,
 }
 
-/// Fission products: iodine-equivalent, noble gas and caesium [Bq].
+/// Fission products: iodine-equivalent, noble gas and caesium \[Bq\].
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct SourceTerm {
     /// fraction of the core inventory released from the fuel
@@ -785,8 +785,8 @@ pub struct SourceTerm {
     pub rb: [f64; 3],
     /// released to the environment (cumulative)
     pub env: [f64; 3],
-    /// site boundary dose [mSv]
+    /// site boundary dose \[mSv\]
     pub dose_msv: f64,
-    /// site boundary dose rate [mSv/h]
+    /// site boundary dose rate \[mSv/h\]
     pub dose_rate: f64,
 }

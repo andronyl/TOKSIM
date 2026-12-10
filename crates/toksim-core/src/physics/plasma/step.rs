@@ -7,6 +7,7 @@ use super::*;
 
 impl Plasma {
     // ------------------------------------------------------------------ main step
+    /// Advance the model by one time step.
     pub fn step(&mut self, dt: f64, act: &Actuators) -> Vec<PlasmaEvent> {
         let mut ev = Vec::new();
         self.t += dt;

@@ -6,6 +6,7 @@
 use super::*;
 
 impl Site {
+    /// Execute a utilities desk command. Ok(message) on success, Err(reason) when refused.
     pub fn util_command(&mut self, cmd: UtilCommand, op: &Operator) -> Result<String, crate::error::Refused> {
         use UtilCommand::{
             AckAlarm, AckAll, Ads, Biocide, CallBrigade, CancelJob, Check, ClearSiteFaults, CloseGrid, CompReset, CompStart, CompStop, CryoFault, CryoPriority,

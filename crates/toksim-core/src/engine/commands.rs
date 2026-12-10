@@ -15,31 +15,50 @@ use crate::plant::electrical::DieselState;
 use crate::plant::magnets::TfState;
 use crate::plant::maintenance::{WoState, WorkCondition, WorkTarget};
 
+/// A heating and current drive system.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Hcd {
+    /// Neutral beam injection.
     Nbi,
+    /// Electron cyclotron heating.
     Ecrh,
+    /// Ion cyclotron heating.
     Icrh,
 }
 
+/// A parameter of the pulse programme.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum ProgParam {
+    /// Ip flattop.
     IpFlattop,
+    /// Ip ramp rate.
     IpRampRate,
+    /// Ip rampdown rate.
     IpRampdownRate,
+    /// Flattop.
     Flattop,
+    /// Density Greenwald fraction.
     DensityFg,
+    /// Tritium frac.
     TritiumFrac,
+    /// NBI power \[MW\].
     Nbi,
+    /// ECRH power \[MW\].
     Ecrh,
+    /// ICRH power \[MW\].
     Icrh,
+    /// ECRH deposition radius.
     EcrhRho,
+    /// Heating at.
     HeatingAt,
+    /// Q div target.
     QDivTarget,
+    /// Fusion power target.
     PfusTarget,
 }
 
 impl ProgParam {
+    /// Every variant, in display order.
     pub const ALL: [ProgParam; 13] = [
         ProgParam::IpFlattop,
         ProgParam::IpRampRate,
@@ -75,72 +94,132 @@ impl ProgParam {
     }
 }
 
+/// An operator command to the tokamak.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub enum Command {
     // sessions
+    /// Login.
     Login(Role),
     // plant operation
+    /// TF energise.
     TfEnergise,
+    /// TF deenergise.
     TfDeenergise,
+    /// Start pulse.
     StartPulse,
+    /// Soft stop.
     SoftStop,
+    /// Fast shutdown.
     FastShutdown,
+    /// DMS fire.
     DmsFire,
+    /// DMS arm.
     DmsArm(bool),
+    /// Set auto cycle.
     SetAutoCycle(bool),
+    /// Reset protection.
     ResetProtection,
     // alarms
+    /// Acknowledge one alarm.
     AckAlarm(crate::control::alarms::AlarmTag),
+    /// Acknowledge every alarm.
     AckAll,
-    Shelve { tag: crate::control::alarms::AlarmTag, minutes: f64, reason: String },
+    /// Shelve an alarm (supervisor).
+    Shelve {
+        /// The alarm.
+        tag: crate::control::alarms::AlarmTag,
+        /// For how long \[min\]; 0 shelves until unshelved.
+        minutes: f64,
+        /// Why (required).
+        reason: String,
+    },
+    /// Return a shelved alarm to service.
     Unshelve(crate::control::alarms::AlarmTag),
-    // pulse programme and PCS
+    /// pulse programme and PCS
     SetProgram(ProgParam, f64),
+    /// Set fuel mode.
     SetFuelMode(FuelMode),
+    /// Set seed species.
     SetSeedSpecies(Species),
+    /// Set seeding.
     SetSeeding(bool),
+    /// Set fusion power control.
     SetPfusControl(bool),
+    /// Set rmp.
     SetRmp(bool),
+    /// Loop mode.
     LoopMode(LoopTag, LoopMode),
+    /// Loop gains.
     LoopGains(LoopTag, f64, f64),
+    /// Loop manual out.
     LoopManOut(LoopTag, f64),
+    /// Set NTM control.
     SetNtmControl(bool),
+    /// Set saw control.
     SetSawControl(bool),
+    /// Set DMS auto.
     SetDmsAuto(bool),
+    /// Set DMS threshold.
     SetDmsThreshold(f64),
     // heating
+    /// H&CD enable.
     HcdEnable(Hcd, bool),
+    /// H&CD manual.
     HcdManual(Hcd, bool),
+    /// H&CD manual power.
     HcdManualPower(Hcd, f64),
+    /// H&CD reset trip.
     HcdResetTrip(Hcd),
+    /// ECRH deposition radius.
     EcrhRho(f64),
-    // cooling, electrical, confinement
+    /// cooling, electrical, confinement
     PumpStart(usize, usize),
+    /// Pump stop.
     PumpStop(usize, usize),
+    /// Loop isolate.
     LoopIsolate(usize, bool),
+    /// Diesel start.
     DieselStart(usize),
+    /// Diesel stop.
     DieselStop(usize),
+    /// Detritiation train start.
     DsTrainStart(usize),
+    /// Detritiation train stop.
     DsTrainStop(usize),
+    /// Reset ventilation.
     ResetVentilation,
+    /// Reset turbine.
     ResetTurbine,
     // vacuum
+    /// Vent vessel.
     VentVessel,
+    /// Pump down vessel.
     PumpDownVessel,
     // work management
+    /// Work release.
     WorkRelease(u32),
+    /// Work hold.
     WorkHold(u32),
+    /// Work cancel.
     WorkCancel(u32),
+    /// Surveillance.
     Surveillance(crate::engine::safety::SurvTest),
     // engineering
+    /// Bypass.
     Bypass(ProtFn, bool),
     // information
+    /// Shift note.
     ShiftNote(String),
+    /// Procedure step.
     ProcedureStep(String, usize, bool),
     // instructor
+    /// Inject malfunction.
     InjectMalfunction(Malfunction),
+    /// Clear malfunctions.
     ClearMalfunctions,
+    /// Set reliability.
     SetReliability(f64),
+    /// Complete all work.
     CompleteAllWork,
 }
 

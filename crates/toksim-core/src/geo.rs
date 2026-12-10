@@ -12,24 +12,30 @@ use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 
+/// Latitude of the site \[deg\].
 pub const LAT0: f64 = 38.05;
+/// Longitude of the site \[deg\].
 pub const LON0: f64 = 138.38;
 const KX: f64 = 111_320.0 * 0.787_642; // cos(38.05 deg)
 const KY: f64 = 110_950.0;
 
 /// The research site centre (Kosado west coast between Mano and Nishimikawa).
 pub const SITE: (f64, f64) = (-6800.0, -12600.0);
-/// Platform level of the site [m above sea level] and the seawall crest.
+/// Platform level of the site \[m above sea level\] and the seawall crest.
 pub const SITE_GRADE: f64 = 12.0;
+/// Height of the site seawall above mean sea level \[m\].
 pub const SEAWALL: f64 = 15.0;
-/// Emergency planning zones [m]: precautionary action zone and urgent
+/// Emergency planning zones \[m\]: precautionary action zone and urgent
 /// protective action planning zone.
 pub const PAZ: f64 = 5_000.0;
+/// Radius of the urgent protective action planning zone \[m\].
 pub const UPZ: f64 = 30_000.0;
 
+/// Map coordinates \[m\] to latitude and longitude \[deg\].
 pub fn to_latlon(x: f64, y: f64) -> (f64, f64) {
     (LAT0 + y / KY, LON0 + x / KX)
 }
+/// Latitude and longitude \[deg\] to map coordinates \[m\].
 pub fn from_latlon(lat: f64, lon: f64) -> (f64, f64) {
     ((lon - LON0) * KX, (lat - LAT0) * KY)
 }
@@ -37,23 +43,35 @@ pub fn from_latlon(lat: f64, lon: f64) -> (f64, f64) {
 pub fn site_to_geo(x: f64, y: f64) -> (f64, f64) {
     (SITE.0 + x, SITE.1 + y)
 }
+/// Map coordinates to coordinates relative to the site \[m\].
 pub fn geo_to_site(x: f64, y: f64) -> (f64, f64) {
     (x - SITE.0, y - SITE.1)
 }
+/// Distance of a map point from the site \[m\].
 pub fn dist_to_site(x: f64, y: f64) -> f64 {
     (x - SITE.0).hypot(y - SITE.1)
 }
 
+/// What kind of place a map place is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PlaceKind {
+    /// Town.
     Town,
+    /// Village.
     Village,
+    /// Port.
     Port,
+    /// Airport.
     Airport,
+    /// Hospital.
     Hospital,
+    /// Fire.
     Fire,
+    /// Police.
     Police,
+    /// Office.
     Office,
+    /// Peak.
     Peak,
 }
 
@@ -74,27 +92,38 @@ impl PlaceKind {
     }
 }
 
+/// A named place on the island map.
 #[derive(Clone, Debug)]
 pub struct Place {
+    /// Kind.
     pub kind: PlaceKind,
+    /// X coordinate \[m\].
     pub x: f64,
+    /// Y coordinate \[m\].
     pub y: f64,
-    /// residents (towns, villages) or elevation [m] (peaks)
+    /// residents (towns, villages) or elevation \[m\] (peaks)
     pub n: u32,
+    /// English text.
     pub en: String,
+    /// Japanese name.
     pub ja: String,
 }
 
+/// Road class, which sets speed and capacity.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RoadClass {
+    /// Trunk.
     Trunk,
+    /// Primary.
     Primary,
+    /// Secondary.
     Secondary,
+    /// Tertiary.
     Tertiary,
 }
 
 impl RoadClass {
-    /// free-flow speed [km/h]
+    /// free-flow speed \[km/h\]
     pub fn speed(self) -> f64 {
         match self {
             RoadClass::Trunk => 60.0,
@@ -114,19 +143,26 @@ impl RoadClass {
     }
 }
 
+/// A road link between two nodes of the road network.
 #[derive(Clone, Debug)]
 pub struct Edge {
+    /// Minor radius \[m\].
     pub a: usize,
+    /// B.
     pub b: usize,
+    /// Class.
     pub class: RoadClass,
+    /// Reference.
     pub reference: String,
+    /// Name.
     pub name: String,
-    /// polyline from node a to node b, end points included [m]
+    /// polyline from node a to node b, end points included \[m\]
     pub pts: Vec<(f64, f64)>,
+    /// Len.
     pub len: f64,
-    /// lowest ground along the road [m]: coastal roads flood in a tsunami
+    /// lowest ground along the road \[m\]: coastal roads flood in a tsunami
     pub min_elev: f64,
-    /// highest ground along the road [m]: mountain passes close in snow
+    /// highest ground along the road \[m\]: mountain passes close in snow
     pub max_elev: f64,
 }
 
@@ -145,25 +181,38 @@ impl Edge {
         }
         *self.pts.last().unwrap_or(&(0.0, 0.0))
     }
+    /// Other.
     pub fn other(&self, n: usize) -> usize {
         if n == self.a { self.b } else { self.a }
     }
 }
 
+/// A ferry route from the island to the mainland.
 #[derive(Clone, Debug)]
 pub struct FerryRoute {
+    /// Name.
     pub name: String,
+    /// Japanese name.
     pub ja: String,
+    /// Pts.
     pub pts: Vec<(f64, f64)>,
 }
 
+/// The island's digital elevation model.
 pub struct Dem {
+    /// Nx.
     pub nx: usize,
+    /// Ny.
     pub ny: usize,
+    /// X0.
     pub x0: f64,
+    /// Y0.
     pub y0: f64,
+    /// Cell.
     pub cell: f64,
+    /// Height.
     pub h: Vec<f32>,
+    /// Land.
     pub land: Vec<bool>,
 }
 
@@ -171,7 +220,7 @@ impl Dem {
     fn raw(&self, i: usize, j: usize) -> f64 {
         f64::from(self.h[j.min(self.ny - 1) * self.nx + i.min(self.nx - 1)])
     }
-    /// Ground (or sea floor) height [m], bilinear; the site platform is graded.
+    /// Ground (or sea floor) height \[m\], bilinear; the site platform is graded.
     pub fn height(&self, x: f64, y: f64) -> f64 {
         let fx = ((x - self.x0) / self.cell).clamp(0.0, (self.nx - 1) as f64);
         let fy = ((y - self.y0) / self.cell).clamp(0.0, (self.ny - 1) as f64);
@@ -187,6 +236,7 @@ impl Dem {
             h
         }
     }
+    /// Whether land.
     pub fn is_land(&self, x: f64, y: f64) -> bool {
         let i = ((x - self.x0) / self.cell).round();
         let j = ((y - self.y0) / self.cell).round();
@@ -197,14 +247,21 @@ impl Dem {
     }
 }
 
+/// The island geography: places, roads, ferry routes and terrain.
 pub struct Geo {
+    /// Places.
     pub places: Vec<Place>,
+    /// Coast.
     pub coast: Vec<Vec<(f64, f64)>>,
+    /// Nodes.
     pub nodes: Vec<(f64, f64)>,
+    /// Edges.
     pub edges: Vec<Edge>,
     /// edges at each node
     pub adj: Vec<Vec<usize>>,
+    /// Ferries.
     pub ferries: Vec<FerryRoute>,
+    /// Dem.
     pub dem: Dem,
 }
 
@@ -380,6 +437,7 @@ impl Geo {
         g
     }
 
+    /// Place.
     pub fn place(&self, en: &str) -> Option<&Place> {
         self.places.iter().find(|p| p.en == en)
     }
@@ -389,6 +447,7 @@ impl Geo {
         self.places.iter().filter(|p| matches!(p.kind, PlaceKind::Town | PlaceKind::Village))
     }
 
+    /// Nearest node.
     pub fn nearest_node(&self, x: f64, y: f64) -> usize {
         // prefer nodes with roads attached
         (0..self.nodes.len())

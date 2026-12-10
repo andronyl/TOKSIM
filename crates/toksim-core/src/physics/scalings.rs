@@ -1,7 +1,7 @@
 //! Empirical scalings and reduced kinetic models.
 use std::f64::consts::PI;
 
-/// IPB98(y,2) thermal energy confinement time [s].
+/// IPB98(y,2) thermal energy confinement time \[s\].
 #[allow(clippy::too_many_arguments)]
 pub fn tau_ipb98y2(ip: f64, b0: f64, p: f64, nbar19: f64, m: f64, r0: f64, eps: f64, kappa_a: f64) -> f64 {
     let p = p.max(0.05);
@@ -32,25 +32,26 @@ pub fn stix_ion_fraction(e0: f64, ec: f64) -> f64 {
     g.clamp(0.0, 1.0)
 }
 
-/// Slowing-down critical energy [keV].
+/// Slowing-down critical energy \[keV\].
 #[inline]
 pub fn critical_energy(te: f64, a_fast: f64, f_t: f64) -> f64 {
     let s = (1.0 - f_t) / 2.014 + f_t / 3.016;
     14.8 * a_fast * te.max(1.0e-3) * s.powf(2.0 / 3.0)
 }
 
+/// Coulomb logarithm for density `ne20` \[1e20 m^-3\] and electron temperature `te` \[keV\].
 #[inline]
 pub fn coulomb_log(ne20: f64, te: f64) -> f64 {
     (15.2 - 0.5 * ne20.max(1.0e-4).ln() + te.max(1.0e-3).ln()).clamp(8.0, 25.0)
 }
 
-/// Parallel Spitzer resistivity [Ohm m].
+/// Parallel Spitzer resistivity \[Ohm m\].
 #[inline]
 pub fn spitzer_resistivity(te: f64, zeff: f64, ne20: f64) -> f64 {
     1.65e-9 * zeff * coulomb_log(ne20, te) / te.max(5.0e-3).powf(1.5)
 }
 
-/// Alpha particle slowing-down time [s].
+/// Alpha particle slowing-down time \[s\].
 pub fn alpha_slowing_time(te: f64, ne20: f64) -> f64 {
     let lnl = coulomb_log(ne20, te);
     let ts = 6.27e8 * 4.0 * (1000.0 * te.max(0.05)).powf(1.5) / (4.0 * ne20.max(1e-3) * 1.0e14 * lnl);
@@ -58,7 +59,7 @@ pub fn alpha_slowing_time(te: f64, ne20: f64) -> f64 {
     ts / 3.0 * (1.0 + x.powf(1.5)).ln()
 }
 
-/// Scrape-off-layer power width [m] (Eich 2013).
+/// Scrape-off-layer power width \[m\] (Eich 2013).
 pub fn eich_lambda_q(bpol: f64) -> f64 {
     0.63e-3 * bpol.max(0.05).powf(-1.19)
 }

@@ -4,17 +4,25 @@ use serde::{Deserialize, Serialize};
 use crate::Severity;
 use crate::rng::Rng;
 
+/// A fire zone of the tokamak buildings.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum FireZone {
+    /// Main transformer yard.
     MainTransformer,
+    /// Main transformer yard.
     CableGalleryA,
+    /// Main transformer yard.
     CableGalleryB,
+    /// Main transformer yard.
     HcdPowerSupplies,
+    /// Main transformer yard.
     CryoCompressors,
+    /// Main transformer yard.
     TritiumBuilding,
 }
 
 impl FireZone {
+    /// Every variant, in display order.
     pub const ALL: [FireZone; 6] = [
         FireZone::MainTransformer,
         FireZone::CableGalleryA,
@@ -23,6 +31,7 @@ impl FireZone {
         FireZone::CryoCompressors,
         FireZone::TritiumBuilding,
     ];
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             FireZone::MainTransformer => "MAIN TRANSFORMER YARD",
@@ -33,6 +42,7 @@ impl FireZone {
             FireZone::TritiumBuilding => "TRITIUM BUILDING",
         }
     }
+    /// PA name.
     pub fn pa_name(self) -> &'static str {
         match self {
             FireZone::MainTransformer => "the main transformer yard",
@@ -45,16 +55,23 @@ impl FireZone {
     }
 }
 
+/// How far a fire has developed.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum FireState {
+    /// Normal.
     None,
+    /// Incipient.
     Incipient,
+    /// Fire.
     Developing,
+    /// Suppressed.
     Suppressed,
+    /// Burned out.
     BurnedOut,
 }
 
 impl FireState {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             FireState::None => "NORMAL",
@@ -66,18 +83,27 @@ impl FireState {
     }
 }
 
+/// Fire state of one zone.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Fire {
+    /// Zone.
     pub zone: FireZone,
+    /// Current state.
     pub state: FireState,
+    /// Timer \[s\].
     pub timer: f64,
+    /// Whether it is detected.
     pub detected: bool,
+    /// Whether suppression is healthy.
     pub suppression_ok: bool,
+    /// Whether damage done.
     pub damage_done: bool,
 }
 
+/// Fire detection and suppression for every zone.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct FireProtection {
+    /// Zones.
     #[serde(deserialize_with = "de_zones")]
     pub zones: Vec<Fire>,
 }
@@ -101,6 +127,7 @@ impl Default for FireProtection {
 }
 
 impl FireProtection {
+    /// Ignite.
     pub fn ignite(&mut self, zone: FireZone) -> bool {
         let f = &mut self.zones[crate::keyed::slot(&FireZone::ALL, zone)];
         if matches!(f.state, FireState::None | FireState::Suppressed) {
@@ -112,6 +139,7 @@ impl FireProtection {
         false
     }
 
+    /// Any active.
     pub fn any_active(&self) -> bool {
         self.zones.iter().any(|f| matches!(f.state, FireState::Incipient | FireState::Developing))
     }

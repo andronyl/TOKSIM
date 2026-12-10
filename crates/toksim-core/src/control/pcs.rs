@@ -6,35 +6,53 @@ use crate::config::Config;
 use crate::physics::geometry::{greenwald_density, plasma_volume};
 use crate::physics::scalings::tau_ipb98y2;
 
+/// A control loop of the plasma control system.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum LoopTag {
+    /// Plasma current.
     Ip,
+    /// Line-averaged density.
     Ne,
+    /// Tritium fraction.
     Ft,
+    /// Fusion power.
     Pfus,
+    /// Divertor heat flux.
     Qdiv,
 }
 
 impl LoopTag {
+    /// Every variant, in display order.
     pub const ALL: [LoopTag; 5] = [LoopTag::Ip, LoopTag::Ne, LoopTag::Ft, LoopTag::Pfus, LoopTag::Qdiv];
+    /// Index.
     pub fn index(self) -> usize {
         self as usize
     }
 }
 
+/// The plasma control system: its loops, protection and mitigation.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Pcs {
+    /// Loops.
     pub loops: Vec<Pid>,
+    /// Whether NTM control.
     pub ntm_control: bool,
+    /// Whether sawtooth control.
     pub saw_control: bool,
+    /// Whether disruption mitigation armed.
     pub dms_armed: bool,
+    /// Whether disruption mitigation auto.
     pub dms_auto: bool,
+    /// Disruption mitigation threshold.
     pub dms_threshold: f64,
+    /// Whether disruption mitigation fired.
     pub dms_fired: bool,
+    /// Nom time constant.
     pub tau_nom: f64,
 }
 
 impl Pcs {
+    /// Create a new pcs.
     pub fn new(cfg: &Config, lp_nominal: f64) -> Self {
         let f = &cfg.fuelling;
         let m = &cfg.machine;
@@ -59,12 +77,15 @@ impl Pcs {
         loops[4].reverse = true;
         Self { loops, ntm_control: true, saw_control: false, dms_armed: true, dms_auto: true, dms_threshold: 0.85, dms_fired: false, tau_nom }
     }
+    /// Values of a channel from `t_from` on.
     pub fn get(&self, t: LoopTag) -> &Pid {
         &self.loops[t.index()]
     }
+    /// Mutable access to the get.
     pub fn get_mut(&mut self, t: LoopTag) -> &mut Pid {
         &mut self.loops[t.index()]
     }
+    /// Reset the Pulse number.
     pub fn reset_pulse(&mut self) {
         for l in &mut self.loops {
             l.reset();

@@ -372,6 +372,7 @@ impl Engine {
         Ok(stem.display().to_string())
     }
 
+    /// Start the Pulse number.
     pub fn start_pulse(&mut self) -> Result<(), crate::error::Refused> {
         if self.phase != Phase::Idle {
             return Err(format!("start refused: sequencer in {}", self.phase.label()).into());
@@ -394,6 +395,7 @@ impl Engine {
         Ok(())
     }
 
+    /// Soft stop.
     pub fn soft_stop(&mut self, reason: &str) -> Result<(), crate::error::Refused> {
         match self.phase {
             Phase::RampUp | Phase::FlatTop => {
@@ -410,6 +412,7 @@ impl Engine {
         }
     }
 
+    /// Fast shutdown.
     pub fn fast_shutdown(&mut self, reason: &str) -> Result<(), crate::error::Refused> {
         if self.plasma_alive() && matches!(self.phase, Phase::RampUp | Phase::FlatTop | Phase::RampDown) {
             if self.x.fast {

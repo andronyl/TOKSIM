@@ -4,16 +4,23 @@ use serde::{Deserialize, Serialize};
 
 use crate::Severity;
 
+/// State of a coolant pump.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum PumpState {
+    /// Running.
     Running,
+    /// Stopped.
     Stopped,
+    /// Tripped.
     Tripped,
+    /// Failed.
     Failed,
+    /// Tagged out.
     TaggedOut,
 }
 
 impl PumpState {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             PumpState::Running => "RUNNING",
@@ -25,48 +32,73 @@ impl PumpState {
     }
 }
 
+/// A coolant pump.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Pump {
+    /// Tag.
     pub tag: String,
+    /// Current state.
     pub state: PumpState,
     /// supplied from the essential (diesel-backed) train
     pub essential: bool,
+    /// Speed.
     pub speed: f64,
+    /// Hours.
     pub hours: f64,
 }
 
+/// A primary cooling loop with its pumps and heat exchanger.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct CoolingLoop {
+    /// Name.
     pub name: String,
+    /// Coolant.
     pub coolant: String,
+    /// Pumps.
     pub pumps: Vec<Pump>,
+    /// Flow.
     pub flow: f64,
+    /// Design power.
     pub p_design: f64,
+    /// Pressure.
     pub pressure: f64,
+    /// Inventory.
     pub inventory: f64,
+    /// Inventory design.
     pub inventory_design: f64,
+    /// Time of in \[s\].
     pub t_in: f64,
+    /// Time of output \[s\].
     pub t_out: f64,
+    /// Time of design \[s\].
     pub t_design: f64,
-    /// in-vessel break flow [kg/s]
+    /// in-vessel break flow \[kg/s\]
     pub leak_in: f64,
-    /// ex-vessel break (into the vault / tokamak building) [kg/s]
+    /// ex-vessel break (into the vault / tokamak building) \[kg/s\]
     pub leak_ex: f64,
+    /// Whether it is isolated.
     pub isolated: bool,
-    /// break flow at design pressure: in-vessel / ex-vessel [kg/s]
+    /// break flow at design pressure: in-vessel / ex-vessel \[kg/s\]
     pub break_in: f64,
+    /// Break ex-vessel.
     pub break_ex: f64,
+    /// Component temperature.
     pub component_temp: f64,
+    /// Time of melt \[s\].
     pub t_melt: f64,
+    /// Heat capacity.
     pub heat_capacity: f64,
+    /// Load power.
     pub p_load: f64,
-    /// rated heat removal [MW] at design flow and a 200 K component-to-coolant difference
+    /// rated heat removal \[MW\] at design flow and a 200 K component-to-coolant difference
     pub p_rated: f64,
+    /// Whether pressuriser is healthy.
     pub pressuriser_ok: bool,
     low_flow_logged: bool,
 }
 
 impl CoolingLoop {
+    /// Create a new cooling loop.
     #[allow(clippy::too_many_arguments)]
     pub fn new(name: &str, prefix: &str, coolant: &str, t_in: f64, t_out: f64, inventory_t: f64, heat_capacity: f64, p_rated: f64) -> Self {
         let p_design = match coolant {
@@ -104,16 +136,18 @@ impl CoolingLoop {
         }
     }
 
+    /// Running pumps.
     pub fn running_pumps(&self) -> usize {
         self.pumps.iter().filter(|p| p.state == PumpState::Running).count()
     }
 
+    /// Whether water.
     pub fn is_water(&self) -> bool {
         self.coolant == "H2O"
     }
 
     /// `bus_normal`: class IV supply; `bus_ess`: essential train supply.
-    /// `p_heat`: heat into the loop [MW] (plasma load + nuclear + decay).
+    /// `p_heat`: heat into the loop \[MW\] (plasma load + nuclear + decay).
     pub fn step(&mut self, dt: f64, p_heat: f64, bus_normal: bool, bus_ess: bool) -> Vec<(Severity, String)> {
         let mut ev = Vec::new();
         for p in &mut self.pumps {

@@ -29,21 +29,21 @@ use crate::smr::props::{BETA_T, Kinetics};
 pub use commands::{RrCommand, RrMalfunction};
 pub use view::{RR_CHANNELS, RrView, rr_alarms};
 
-/// Integration step [s].
+/// Integration step \[s\].
 pub const DT: f64 = 0.01;
-/// Rated steady-state power [W].
+/// Rated steady-state power \[W\].
 pub const P_RATED: f64 = 2.0e6;
-/// Prompt fuel temperature coefficient [pcm/K].
+/// Prompt fuel temperature coefficient \[pcm/K\].
 pub const ALPHA_FUEL: f64 = 10.0;
-/// Fuel heat capacity [J/K] and fuel-to-pool resistance [K/W].
+/// Fuel heat capacity \[J/K\] and fuel-to-pool resistance \[K/W\].
 pub const C_FUEL: f64 = 1.2e5;
-/// Fuel to pool thermal resistance [K/W].
+/// Fuel to pool thermal resistance \[K/W\].
 pub const R_FUEL: f64 = 1.2e-4;
-/// Pool water [kg].
+/// Pool water \[kg\].
 pub const M_POOL: f64 = 1.2e5;
-/// Nominal pool level above the core [m].
+/// Nominal pool level above the core \[m\].
 pub const POOL_LEVEL: f64 = 7.0;
-/// Pool heat exchanger UA [W/K].
+/// Pool heat exchanger UA \[W/K\].
 pub const UA_HX: f64 = 0.12e6;
 
 /// Reactor operating mode.
@@ -95,7 +95,7 @@ impl Rod {
             Rod::Transient => "TRANSIENT",
         }
     }
-    /// Integral worth [$].
+    /// Integral worth \[$\].
     pub fn worth(self) -> f64 {
         match self {
             Rod::Safety => 2.8,
@@ -120,9 +120,9 @@ pub struct BeamPort {
     pub open: bool,
     /// beam area clear (interlock)
     pub area_clear: bool,
-    /// neutron flux at the sample [n/cm2/s]
+    /// neutron flux at the sample \[n/cm2/s\]
     pub flux: f64,
-    /// fluence delivered to the current experiment [n/cm2]
+    /// fluence delivered to the current experiment \[n/cm2\]
     pub fluence: f64,
     /// experiment runs completed
     pub runs: u32,
@@ -137,33 +137,33 @@ pub struct IrrPosition {
     pub flux_rel: f64,
     /// loaded product
     pub product: Option<Product>,
-    /// activity [GBq]
+    /// activity \[GBq\]
     pub gbq: f64,
-    /// loaded at [s]
+    /// loaded at \[s\]
     pub since: f64,
 }
 
 /// The last pulse.
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct PulseRecord {
-    /// inserted reactivity [$]
+    /// inserted reactivity \[$\]
     pub dollars: f64,
-    /// peak power [MW]
+    /// peak power \[MW\]
     pub peak_mw: f64,
-    /// width at half maximum [ms]
+    /// width at half maximum \[ms\]
     pub fwhm_ms: f64,
-    /// energy [MJ]
+    /// energy \[MJ\]
     pub energy_mj: f64,
-    /// peak fuel temperature [C]
+    /// peak fuel temperature \[C\]
     pub peak_fuel: f64,
-    /// fired at [s]
+    /// fired at \[s\]
     pub t: f64,
 }
 
 /// The research reactor.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ResearchReactor {
-    /// simulation time [s]
+    /// simulation time \[s\]
     pub t: f64,
     /// display name
     pub name: String,
@@ -175,11 +175,11 @@ pub struct ResearchReactor {
     pub rods: [f64; 4],
     /// automatic power control on the regulating rod
     pub auto: bool,
-    /// power demand [kW]
+    /// power demand \[kW\]
     pub demand_kw: f64,
-    /// pulse reactivity preset [$] (transient rod stroke)
+    /// pulse reactivity preset \[$\] (transient rod stroke)
     pub pulse_preset: f64,
-    /// transient rod fired at [s]
+    /// transient rod fired at \[s\]
     pub fired_at: Option<f64>,
     /// scram latched
     pub scrammed: bool,
@@ -187,15 +187,15 @@ pub struct ResearchReactor {
     pub scram_why: String,
     /// rods magnet power (lost: rods drop)
     pub magnets: bool,
-    /// excess reactivity bias [$]
+    /// excess reactivity bias \[$\]
     pub bias: f64,
-    /// reactivity [$]
+    /// reactivity \[$\]
     pub rho: f64,
-    /// fuel temperature [C]
+    /// fuel temperature \[C\]
     pub t_fuel: f64,
-    /// pool temperature [C]
+    /// pool temperature \[C\]
     pub t_pool: f64,
-    /// pool level above the core [m]
+    /// pool level above the core \[m\]
     pub level: f64,
     /// primary pump running
     pub pump: bool,
@@ -203,15 +203,15 @@ pub struct ResearchReactor {
     pub diffuser: bool,
     /// makeup water valve open
     pub makeup: bool,
-    /// site cooling water temperature [C] (set by the site)
+    /// site cooling water temperature \[C\] (set by the site)
     pub cw_temp: f64,
     /// electrical supply available (set by the site)
     pub powered: bool,
-    /// heat removed by the heat exchanger [W]
+    /// heat removed by the heat exchanger \[W\]
     pub q_hx: f64,
-    /// pool water activity [Bq/L]
+    /// pool water activity \[Bq/L\]
     pub pool_activity: f64,
-    /// Ar-41 release rate to the stack [Bq/s]
+    /// Ar-41 release rate to the stack \[Bq/s\]
     pub ar41_bq_s: f64,
     /// beam ports
     pub ports: Vec<BeamPort>,
@@ -222,7 +222,7 @@ pub struct ResearchReactor {
     pub to_lab: Vec<(Product, f64)>,
     /// activation analysis samples counted
     pub naa_samples: u32,
-    /// energy produced [MWh]
+    /// energy produced \[MWh\]
     pub mwh: f64,
     /// the last pulse
     pub last_pulse: PulseRecord,
@@ -409,13 +409,13 @@ impl ResearchReactor {
         self.faults.contains(&m)
     }
 
-    /// Integral worth of a rod at its position [$] (S-curve).
+    /// Integral worth of a rod at its position \[$\] (S-curve).
     pub fn rod_rho(rod: Rod, pos: f64) -> f64 {
         let z = pos.clamp(0.0, 1.0);
         rod.worth() * (z - (std::f64::consts::TAU * z).sin() / std::f64::consts::TAU)
     }
 
-    /// Reactivity components [$].
+    /// Reactivity components \[$\].
     pub fn reactivity_terms(&self) -> [(&'static str, f64); 5] {
         let rods: f64 = Rod::ALL.iter().map(|r| Self::rod_rho(*r, self.rods[r.idx()]) - r.worth()).sum();
         [
@@ -427,18 +427,18 @@ impl ResearchReactor {
         ]
     }
 
-    /// Thermal power [MW].
+    /// Thermal power \[MW\].
     pub fn power_mw(&self) -> f64 {
         self.kin.n * P_RATED / 1e6
     }
 
-    /// Indicated power [kW] (a drifting channel reads low).
+    /// Indicated power \[kW\] (a drifting channel reads low).
     pub fn indicated_kw(&self) -> f64 {
         let k = if self.has(RrMalfunction::ChannelDrift) { 0.8 } else { 1.0 };
         self.kin.n * P_RATED / 1e3 * k
     }
 
-    /// Reactor period [s] (infinite when steady).
+    /// Reactor period \[s\] (infinite when steady).
     pub fn period(&self) -> f64 {
         self.v.period
     }

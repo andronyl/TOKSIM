@@ -11,8 +11,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::physics::radiation::Species;
 
+/// A plant configuration that could not be read or is not valid.
 #[derive(Debug, Clone, thiserror::Error, PartialEq)]
 pub enum ConfigError {
+    /// The configuration is not valid; the message says why.
     #[error("{0}")]
     Msg(String),
 }
@@ -21,14 +23,19 @@ fn err(s: String) -> ConfigError {
     ConfigError::Msg(s)
 }
 
+/// How the plasma is fuelled.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum FuelMode {
+    /// Gas puffing only.
     Gas,
+    /// Pellets only.
     Pellet,
+    /// Gas and pellets.
     Mixed,
 }
 
 impl FuelMode {
+    /// As str.
     pub fn as_str(self) -> &'static str {
         match self {
             FuelMode::Gas => "gas",
@@ -36,6 +43,7 @@ impl FuelMode {
             FuelMode::Mixed => "mixed",
         }
     }
+    /// Parse.
     pub fn parse(s: &str) -> Option<Self> {
         match s {
             "gas" => Some(FuelMode::Gas),
@@ -148,15 +156,18 @@ impl FromToml for FuelMode {
 
 macro_rules! section {
     ($name:ident, $sec:literal { $( $field:ident : $ty:ty = $def:expr => $key:literal ),* $(,)? }) => {
+        #[doc = concat!("The `[", $sec, "]` section of a plant configuration.")]
         #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
-        pub struct $name { $( pub $field: $ty, )* }
+        pub struct $name { $( #[doc = concat!("`", $key, "` in the configuration file.")] pub $field: $ty, )* }
 
         impl Default for $name {
             fn default() -> Self { Self { $( $field: $def, )* } }
         }
 
         impl $name {
+            /// The section's name in the configuration file.
             pub const SECTION: &'static str = $sec;
+            /// The keys the section accepts.
             pub const KEYS: &'static [&'static str] = &[$($key),*];
 
             fn set(&mut self, key: &str, v: &toml::Value, src: &str) -> Result<(), ConfigError> {
@@ -294,14 +305,22 @@ section!(PulseCfg, "pulse" {
     pfus_target: f64 = 500.0 => "pfus_target",
 });
 
+/// A complete tokamak plant configuration (one of the built-in scenarios, or a TOML file).
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct Config {
+    /// Machine.
     pub machine: MachineCfg,
+    /// Magnets.
     pub magnets: MagnetCfg,
+    /// Heating.
     pub heating: HeatingCfg,
+    /// Fuelling.
     pub fuelling: FuellingCfg,
+    /// Blanket.
     pub blanket: BlanketCfg,
+    /// Site.
     pub site: SiteCfg,
+    /// Pulse number.
     pub pulse: PulseCfg,
     /// Where this configuration came from (file path or built-in name).
     pub source: String,
@@ -322,6 +341,7 @@ pub fn builtin_scenarios() -> &'static [(&'static str, &'static str)] {
     BUILTIN
 }
 
+/// Parse a configuration from TOML text; `source` names it in error messages.
 pub fn from_toml_str(text: &str, source: &str) -> Result<Config, ConfigError> {
     let table: toml::Table = text.parse().map_err(|e: toml::de::Error| err(format!("{source}: TOML syntax error: {}", e.message())))?;
     let mut cfg = Config { source: source.to_string(), ..Default::default() };
@@ -346,11 +366,13 @@ pub fn from_toml_str(text: &str, source: &str) -> Result<Config, ConfigError> {
     Ok(cfg)
 }
 
+/// Load a configuration from a TOML file.
 pub fn load(path: &Path) -> Result<Config, ConfigError> {
     let text = std::fs::read_to_string(path).map_err(|e| err(format!("{}: {e}", path.display())))?;
     from_toml_str(&text, &path.display().to_string())
 }
 
+/// Resolve a built-in scenario name or a path to a configuration.
 pub fn resolve(name_or_path: &str) -> Result<Config, ConfigError> {
     let p = Path::new(name_or_path);
     if p.extension().is_some_and(|e| e == "toml") && p.exists() {
@@ -368,6 +390,7 @@ pub fn resolve(name_or_path: &str) -> Result<Config, ConfigError> {
     Err(err(format!("scenario '{name_or_path}' not found (built-in: {})", names.join(", "))))
 }
 
+/// Write a configuration out as TOML.
 pub fn dump_toml(cfg: &Config) -> String {
     let mut s = String::new();
     cfg.machine.dump(&mut s);

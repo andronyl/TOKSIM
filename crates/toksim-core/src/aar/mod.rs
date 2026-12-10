@@ -46,7 +46,7 @@ pub const CHANNELS: [ChannelDef; 17] = [
 /// One sample of every channel.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Frame {
-    /// site time [s]
+    /// site time \[s\]
     pub t: f64,
     /// values in `CHANNELS` order
     pub v: Vec<f32>,
@@ -66,7 +66,7 @@ pub enum MarkKind {
 /// An event on the timeline.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Mark {
-    /// site time [s]
+    /// site time \[s\]
     pub t: f64,
     /// kind
     pub kind: MarkKind,
@@ -111,9 +111,9 @@ pub struct Recording {
     pub scenario: Option<String>,
     /// plant clock at the start
     pub started: String,
-    /// site time at the start [s]
+    /// site time at the start \[s\]
     pub t0: f64,
-    /// sampling interval [s]
+    /// sampling interval \[s\]
     pub interval: f64,
     /// channel keys, labels and units (as recorded)
     pub channels: Vec<(String, String, String)>,
@@ -130,7 +130,7 @@ pub struct Recording {
 }
 
 impl Recording {
-    /// Duration [s].
+    /// Duration \[s\].
     pub fn duration(&self) -> f64 {
         self.frames.last().map_or(0.0, |f| f.t - self.t0)
     }

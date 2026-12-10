@@ -4,9 +4,9 @@
 use super::props::t_sat;
 use super::{L2, L8, PortState, PortTarget, PortableKind, RhrMode, Severity, Smr, SmrMalfunction};
 
-/// Seawater temperature at the RHR heat exchangers [C].
+/// Seawater temperature at the RHR heat exchangers \[C\].
 pub const T_SEAWATER: f64 = 15.0;
-/// RHR heat exchanger UA [W/K].
+/// RHR heat exchanger UA \[W/K\].
 pub const RHR_UA: f64 = 0.12e6;
 
 fn pump_curve(design: f64, shutoff_mpa: f64, p: f64) -> f64 {

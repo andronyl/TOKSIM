@@ -5,19 +5,19 @@ use std::f64::consts::TAU;
 use super::props::{h_fg, rho_g, rho_l, t_sat};
 use super::{C_F, DT, GROUP_WORTH, ModeSwitch, N_GROUPS, NOTCH_MAX, P_FIS, P_NOM, P_RATED, R_F, Severity, Smr, SmrMalfunction, W_CORE_NOM};
 
-/// Void reactivity coefficient [pcm per % void].
+/// Void reactivity coefficient \[pcm per % void\].
 pub const VOID_COEF: f64 = 110.0;
-/// Doppler coefficient [pcm/K fuel].
+/// Doppler coefficient \[pcm/K fuel\].
 pub const DOPPLER: f64 = 2.8;
-/// Fuel temperature at the rated reference [C].
+/// Fuel temperature at the rated reference \[C\].
 pub const T_FUEL_REF: f64 = 600.0;
-/// Moderator temperature coefficient below saturation [pcm/K].
+/// Moderator temperature coefficient below saturation \[pcm/K\].
 pub const MTC: f64 = 5.0;
-/// Oscillation frequency of the density wave [Hz].
+/// Oscillation frequency of the density wave \[Hz\].
 pub const OSC_HZ: f64 = 0.5;
 
-/// Core-average void fraction for heat `q` [W] into flow `w` [kg/s] at
-/// pressure `p` [MPa] with inlet subcooling `dh_sub` [J/kg]: boiling
+/// Core-average void fraction for heat `q` \[W\] into flow `w` \[kg/s\] at
+/// pressure `p` \[MPa\] with inlet subcooling `dh_sub` \[J/kg\]: boiling
 /// boundary, linear quality rise and a slip-ratio void-quality relation.
 pub fn void_avg(q: f64, w: f64, p: f64, dh_sub: f64) -> f64 {
     if q <= 0.0 || w <= 1.0 {
@@ -59,7 +59,7 @@ pub fn irm_full_scale(range: u8) -> f64 {
 }
 
 impl Smr {
-    /// Reactivity components [pcm], without the bias.
+    /// Reactivity components \[pcm\], without the bias.
     pub fn reactivity_terms(&self) -> [(&'static str, f64); 8] {
         let rods: f64 = (0..N_GROUPS).map(|g| -GROUP_WORTH[g] * (1.0 - rod_shape(self.rods.pos[g] / NOTCH_MAX))).sum();
         let void = (self.void + self.osc.0).clamp(0.0, 0.95);
@@ -82,7 +82,7 @@ impl Smr {
         0.9 + 0.4 * spread + 0.6 * self.osc.0.abs()
     }
 
-    /// Heat to the coolant [W].
+    /// Heat to the coolant \[W\].
     pub fn q_core(&self) -> f64 {
         let n = self.kin.n * P_FIS;
         let d = self.kin.decay() * P_FIS;
@@ -198,7 +198,7 @@ impl Smr {
     }
 
     // ---------------------------------------------------------------- neutron monitoring
-    /// Source range count rate [cps].
+    /// Source range count rate \[cps\].
     pub fn srm_cps(&self) -> f64 {
         let k = if self.nms.srm_inserted { 1e10 } else { 1e3 };
         (k * self.kin.n + 0.3).clamp(0.1, 1e6)
@@ -209,22 +209,22 @@ impl Smr {
         (125.0 * self.kin.n / irm_full_scale(self.nms.irm_range[ch])).clamp(0.0, 130.0)
     }
 
-    /// APRM [% rated].
+    /// APRM \[% rated\].
     pub fn aprm(&self) -> f64 {
         (self.kin.n * 100.0).clamp(0.0, 200.0)
     }
 
-    /// APRM flow-biased scram set point [%] (RUN).
+    /// APRM flow-biased scram set point \[%\] (RUN).
     pub fn aprm_scram_sp(&self) -> f64 {
         (0.66 * self.flow * 100.0 + 71.0).min(120.0)
     }
 
-    /// APRM flow-biased rod block set point [%] (RUN).
+    /// APRM flow-biased rod block set point \[%\] (RUN).
     pub fn aprm_block_sp(&self) -> f64 {
         (0.66 * self.flow * 100.0 + 58.0).min(108.0)
     }
 
-    /// LPRM reading [% of rated local] for string 0..4, level 0..4 (A bottom .. D top).
+    /// LPRM reading \[% of rated local\] for string 0..4, level 0..4 (A bottom .. D top).
     pub fn lprm(&self, string: usize, level: usize) -> f64 {
         let axial_void = [1.18, 1.08, 0.93, 0.78];
         let axial_cold = [0.9, 1.05, 1.05, 0.9];
@@ -239,7 +239,7 @@ impl Smr {
         self.aprm() * ax * radial
     }
 
-    /// Reactor period based startup rate [decades per minute].
+    /// Reactor period based startup rate \[decades per minute\].
     pub fn startup_rate(&self) -> f64 {
         self.v.sur
     }
@@ -383,7 +383,7 @@ impl Smr {
         self.count_insert_errors();
     }
 
-    /// A sequence-ordered rod pattern giving withdrawn worth `w` [pcm].
+    /// A sequence-ordered rod pattern giving withdrawn worth `w` \[pcm\].
     pub fn pattern_for_worth(w: f64) -> [f64; N_GROUPS] {
         let mut pat = [0.0; N_GROUPS];
         let mut left = w.max(0.0);

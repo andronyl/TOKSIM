@@ -5,62 +5,115 @@ use serde::{Deserialize, Serialize};
 use super::{BeamMode, ColMalfunction, Collider, Daq, F_REV, Hv, Priority, SIGMA_INEL, SectorState};
 use crate::control::alarms::{AlarmDef, alarm};
 
+/// The collider values that displays, alarms and the historian read.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct ColView {
+    /// Time \[s\].
     pub t: f64,
+    /// Operating mode.
     pub mode: String,
+    /// Whether beam.
     pub beam: bool,
+    /// Energy.
     pub energy: f64,
+    /// Beta star.
     pub beta_star: f64,
+    /// B1 current.
     pub i_b1: f64,
+    /// B2 current.
     pub i_b2: f64,
+    /// Bunches.
     pub bunches: u32,
+    /// Emit.
     pub emit: f64,
+    /// Stored \[MJ\].
     pub stored_mj: f64,
+    /// Luminosity.
     pub lumi: [f64; 4],
+    /// Luminosity total.
     pub lumi_total: f64,
+    /// Pileup.
     pub pileup: f64,
+    /// Loss.
     pub loss: f64,
+    /// Loss peak.
     pub loss_peak: f64,
+    /// Beam loss monitor factor.
     pub blm_factor: f64,
+    /// Orbit.
     pub orbit: f64,
+    /// Tune.
     pub tune: f64,
+    /// Whether permit.
     pub permit: bool,
+    /// Masked.
     pub masked: usize,
+    /// Whether RF.
     pub rf: bool,
+    /// Whether beam dump.
     pub lbds: bool,
+    /// Dump block temperature.
     pub tde_temp: f64,
+    /// Whether dump pending.
     pub dump_pending: bool,
+    /// Sector temperature maximum.
     pub sector_temp_max: f64,
+    /// Sector temperature.
     pub sector_temp: [f64; 8],
+    /// Sector on.
     pub sector_on: [bool; 8],
+    /// Sectors quench.
     pub sectors_quench: usize,
+    /// Sectors damaged.
     pub sectors_damaged: usize,
+    /// Sectors cryogenic lost.
     pub sectors_cryo_lost: usize,
+    /// Oxygen minimum.
     pub o2_min: f64,
+    /// Whether helium release.
     pub he_release: bool,
+    /// Whether it is precycled.
     pub precycled: bool,
+    /// Whether access.
     pub access: bool,
+    /// Whether patrol is healthy.
     pub patrol_ok: bool,
+    /// Whether breach.
     pub breach: bool,
+    /// Person dose.
     pub person_dose: f64,
+    /// Whether injector is healthy.
     pub injector_ok: bool,
+    /// Whether orbit feedback.
     pub orbit_fb: bool,
+    /// Whether tune feedback.
     pub tune_fb: bool,
+    /// Whether collimator is healthy.
     pub coll_ok: bool,
+    /// Whether experiment high voltage on injection.
     pub exp_hv_on_injection: bool,
+    /// Experiment not ready.
     pub exp_not_ready: usize,
+    /// Experiment busy.
     pub exp_busy: usize,
+    /// Experiment damage.
     pub exp_damage: f64,
+    /// Whether solenoid low.
     pub solenoid_low: bool,
+    /// Delivered.
     pub delivered: f64,
+    /// Recorded.
     pub recorded: f64,
+    /// Significance.
     pub significance: f64,
+    /// Power \[MW\].
     pub power_mw: f64,
+    /// Whether grid.
     pub grid: bool,
 }
 
 impl Collider {
+    /// Update the view.
     pub fn update_view(&mut self) {
         let v = &mut self.v;
         v.t = self.t;
@@ -123,6 +176,7 @@ impl Collider {
     }
 }
 
+/// Reads one historian channel from a collider view.
 pub type ColChannelFn = fn(&ColView) -> f64;
 
 macro_rules! ch {
@@ -131,6 +185,7 @@ macro_rules! ch {
     };
 }
 
+/// Collider historian channels: (name, unit, reader).
 pub const COL_CHANNELS: &[(&str, &str, ColChannelFn)] = &[
     ch!("energy", "GeV", |v| v.energy),
     ch!("i_b1", "1e14 p", |v| v.i_b1),
@@ -153,10 +208,12 @@ pub const COL_CHANNELS: &[(&str, &str, ColChannelFn)] = &[
     ch!("tde", "C", |v| v.tde_temp),
 ];
 
+/// Index of a collider historian channel by name.
 pub fn col_channel(name: &str) -> Option<usize> {
     COL_CHANNELS.iter().position(|c| c.0 == name)
 }
 
+/// The collider's alarm definitions.
 pub fn col_alarms() -> Vec<AlarmDef<ColView>> {
     vec![
         alarm!("HCR-BLM-HI", High, "BEAM LOSS", "beam losses above 50 % of the dump threshold", 0.5, |v: &ColView| v.beam && v.loss > 0.5 * v.blm_factor,

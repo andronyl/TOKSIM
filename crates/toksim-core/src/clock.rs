@@ -7,9 +7,10 @@ use chrono::{Datelike, NaiveDateTime, Timelike};
 
 use crate::engine::PLANT_EPOCH;
 
+/// Name of the plant's time zone (Japan Standard Time).
 pub const ZONE: &str = "JST";
 
-/// JST wall-clock time at a plant time [s].
+/// JST wall-clock time at a plant time \[s\].
 pub fn wall(plant_time: f64) -> NaiveDateTime {
     let secs = PLANT_EPOCH + plant_time.floor() as i64;
     chrono::DateTime::from_timestamp(secs, 0).map(|d| d.naive_utc()).unwrap_or_default()
@@ -32,7 +33,7 @@ pub fn ja_date(plant_time: f64) -> String {
     format!("{}年{}月{}日", d.year(), d.month(), d.day())
 }
 
-/// Hour of day, JST [h].
+/// Hour of day, JST \[h\].
 pub fn hour(plant_time: f64) -> f64 {
     let d = wall(plant_time);
     f64::from(d.hour()) + f64::from(d.minute()) / 60.0 + f64::from(d.second()) / 3600.0 + plant_time.fract() / 3600.0

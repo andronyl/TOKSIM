@@ -5,30 +5,43 @@ use crate::config::{Config, SiteCfg};
 
 /// grams of tritium per 1e20 atoms
 pub const T_GRAM_PER_1E20: f64 = 1.0e20 * 3.01604928 * 1.66053906660e-24;
-/// tritium decay constant [1/s] (12.32 y half-life)
+/// tritium decay constant \[1/s\] (12.32 y half-life)
 pub const T_DECAY: f64 = std::f64::consts::LN_2 / (12.32 * 3.15576e7);
 
+/// The tokamak's tritium plant: storage, processing and inventory.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct TritiumPlant {
     s: SiteCfg,
+    /// Storage.
     pub storage: f64,
+    /// In vessel.
     pub in_vessel: f64,
+    /// Processing.
     pub processing: f64,
+    /// Blanket.
     pub blanket: f64,
-    /// tritium in primary cooling water / coolant (HTO) [g]
+    /// tritium in primary cooling water / coolant (HTO) \[g\]
     pub coolant: f64,
+    /// Burned.
     pub burned: f64,
+    /// Bred.
     pub bred: f64,
+    /// Fed.
     pub fed: f64,
+    /// Whether processing is healthy.
     pub processing_ok: bool,
+    /// Burn rate.
     pub burn_rate: f64,
+    /// Feed rate.
     pub feed_rate: f64,
+    /// Breed rate.
     pub breed_rate: f64,
-    /// leak from processing into the tritium building [g/s]
+    /// leak from processing into the tritium building \[g/s\]
     pub process_leak: f64,
 }
 
 impl TritiumPlant {
+    /// Create a new tritium plant.
     pub fn new(cfg: &Config) -> Self {
         Self {
             storage: cfg.site.t_storage,
@@ -47,6 +60,7 @@ impl TritiumPlant {
             s: cfg.site.clone(),
         }
     }
+    /// Advance the model by one time step.
     pub fn step(&mut self, dt: f64, t_feed_atoms20: f64, s_fus20: f64, tbr: f64, permeation: f64) {
         let s = &self.s;
         let mut feed = t_feed_atoms20 * T_GRAM_PER_1E20;
@@ -86,6 +100,7 @@ impl TritiumPlant {
         self.blanket *= k;
         self.coolant *= k;
     }
+    /// Total.
     pub fn total(&self) -> f64 {
         self.storage + self.in_vessel + self.processing + self.blanket + self.coolant
     }

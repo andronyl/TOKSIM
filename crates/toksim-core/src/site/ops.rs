@@ -4,18 +4,27 @@ use serde::{Deserialize, Serialize};
 
 use crate::plant::maintenance::WoState;
 
+/// Which facility a planned job is on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum JobFacility {
+    /// The LSC-1 tokamak.
     Lsc,
+    /// The HCR-18 collider.
     Hcr,
+    /// The SBR-1 reactor.
     Smr,
+    /// Cryo.
     Cryo,
+    /// Tritium.
     Tritium,
+    /// Services.
     Services,
+    /// Electrical.
     Electrical,
 }
 
 impl JobFacility {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             JobFacility::Lsc => "LSC",
@@ -32,19 +41,30 @@ impl JobFacility {
 /// Plant condition a planned job needs before it can be worked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum JobCond {
+    /// None.
     Any,
+    /// LSC: no plasma.
     LscNoPlasma,
+    /// LSC: TF de-energised.
     LscTfOff,
+    /// HCR-18: no beam.
     HcrNoBeam,
+    /// SBR-1: reactor shut down.
     SmrShutdown,
+    /// SBR-1: refuelling outage.
     SmrOutage,
+    /// Pulses.
     CompressorStopped(usize),
+    /// Flywheel MG out of service.
     FlywheelOut,
+    /// Pulses.
     TowerCellOff(usize),
+    /// ADS train B in standby.
     AdsStandby,
 }
 
 impl JobCond {
+    /// Display label.
     pub fn label(self) -> String {
         match self {
             JobCond::Any => "none".into(),
@@ -61,16 +81,26 @@ impl JobCond {
     }
 }
 
+/// What a planned job takes out of service.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum JobEffect {
+    /// Pulses.
     None,
+    /// Pulses.
     FlywheelOverhaul,
+    /// Pulses.
     CompressorOverhaul(usize),
+    /// Pulses.
     TowerOverhaul(usize),
+    /// Pulses.
     PurifierService,
+    /// Pulses.
     ColdBoxRegen,
+    /// Pulses.
     LscInspection,
+    /// Pulses.
     HcrQpsTest,
+    /// Pulses.
     SmrSgInspection,
 }
 
@@ -90,17 +120,28 @@ pub const TEMPLATES: [(&str, JobFacility, JobCond, f64, JobEffect); 12] = [
     ("ADS train B filter change", JobFacility::Tritium, JobCond::AdsStandby, 6.0, JobEffect::None),
 ];
 
+/// A planned maintenance job.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct PlannedJob {
+    /// Identifier.
     pub id: u32,
+    /// Title.
     pub title: String,
+    /// Facility.
     pub facility: JobFacility,
+    /// Cond.
     pub cond: JobCond,
+    /// Hours.
     pub hours: f64,
+    /// When it was done, and by whom \[h\].
     pub done_h: f64,
+    /// Current state.
     pub state: WoState,
+    /// Creation time \[s\].
     pub created: f64,
+    /// Completion time \[s\], if any.
     pub completed: Option<f64>,
+    /// Effect.
     pub effect: JobEffect,
     /// the LSC work order raised for it, if any
     pub tok_wo: Option<u32>,
@@ -113,35 +154,44 @@ pub struct PlannedJob {
 }
 
 impl PlannedJob {
+    /// Progress.
     pub fn progress(&self) -> f64 {
         (self.done_h / self.hours.max(1e-9)).clamp(0.0, 1.0)
     }
 }
 
+/// A shift handover report.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Handover {
+    /// Time \[s\].
     pub t: f64,
+    /// Clock.
     pub clock: String,
+    /// Author.
     pub author: String,
+    /// Team.
     pub team: String,
+    /// Text.
     pub text: String,
 }
 
+/// Kind of block on the operations schedule.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BlockKind {
     /// LSC plasma pulses
     Pulses,
-    /// HCR-18 integrated luminosity [pb-1]
+    /// HCR-18 integrated luminosity \[pb-1\]
     Luminosity,
-    /// SBR-1 electrical energy [MWh]
+    /// SBR-1 electrical energy \[MWh\]
     Energy,
-    /// isotope deliveries [GBq]
+    /// isotope deliveries \[GBq\]
     Isotopes,
-    /// HSN-1 beam on target [MWh]
+    /// HSN-1 beam on target \[MWh\]
     Neutrons,
 }
 
 impl BlockKind {
+    /// Unit.
     pub fn unit(self) -> &'static str {
         match self {
             BlockKind::Pulses => "pulses",
@@ -153,28 +203,43 @@ impl BlockKind {
     }
 }
 
+/// A block on the operations schedule.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Block {
+    /// Identifier.
     pub id: u32,
+    /// Title.
     pub title: String,
+    /// Kind.
     pub kind: BlockKind,
+    /// Start.
     pub start: f64,
+    /// End.
     pub end: f64,
+    /// Target.
     pub target: f64,
     /// counter value when the block started
     pub base: Option<f64>,
+    /// Achieved.
     pub achieved: f64,
+    /// Whether it is closed.
     pub closed: bool,
 }
 
+/// The site operating budget.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Budget {
-    /// annual operating budget [EUR]
+    /// annual operating budget \[EUR\]
     pub annual: f64,
+    /// Staff rate.
     pub staff_rate: f64,
+    /// Maintenance rate.
     pub maintenance_rate: f64,
+    /// Staff.
     pub staff: f64,
+    /// Maintenance.
     pub maintenance: f64,
+    /// Start time \[s\].
     pub started: f64,
 }
 
@@ -184,16 +249,26 @@ impl Default for Budget {
     }
 }
 
+/// Planned work, the schedule, the budget and shift handovers.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Operations {
+    /// Jobs.
     pub jobs: Vec<PlannedJob>,
+    /// Next job.
     pub next_job: u32,
+    /// Handovers.
     pub handovers: Vec<Handover>,
+    /// Shift len.
     pub shift_len: f64,
+    /// Last handover.
     pub last_handover: f64,
+    /// Blocks.
     pub blocks: Vec<Block>,
+    /// Next block.
     pub next_block: u32,
+    /// Budget.
     pub budget: Budget,
+    /// Whether it is initialised.
     pub initialised: bool,
 }
 
@@ -214,6 +289,7 @@ impl Default for Operations {
 }
 
 impl Operations {
+    /// Plan job.
     pub fn plan_job(&mut self, k: usize, t: f64) -> Result<String, crate::error::Refused> {
         let (title, facility, cond, hours, effect) = *TEMPLATES.get(k).ok_or("no such job template")?;
         if self.jobs.iter().any(|j| j.title == title && !matches!(j.state, WoState::Completed | WoState::Cancelled)) {
@@ -239,6 +315,7 @@ impl Operations {
         Ok(format!("PJ-{id:04} planned: {title}"))
     }
 
+    /// Mutable access to the job.
     pub fn job_mut(&mut self, id: u32) -> Result<&mut PlannedJob, crate::error::Refused> {
         self.jobs.iter_mut().find(|j| j.id == id).ok_or_else(|| format!("no job PJ-{id:04}").into())
     }
@@ -259,6 +336,7 @@ impl Operations {
         self.add_block("HSN-1 neutron user programme (week)".into(), BlockKind::Neutrons, d0, d0 + 7.0 * day, 110.0);
     }
 
+    /// Add block.
     pub fn add_block(&mut self, title: String, kind: BlockKind, start: f64, end: f64, target: f64) {
         let id = self.next_block;
         self.next_block += 1;

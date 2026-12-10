@@ -5,12 +5,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::Severity;
 
+/// Vacuum vessel rupture disk burst pressure \[Pa\].
 pub const RUPTURE_DISK_PA: f64 = 150.0e3;
+/// Vacuum vessel design pressure \[Pa\].
 pub const DESIGN_PA: f64 = 200.0e3;
 const R_WATER: f64 = 461.5;
 const R_H2: f64 = 4124.0;
 
-/// Saturation pressure of water [Pa] (Magnus/Tetens form, adequate to ~250 C).
+/// Saturation pressure of water \[Pa\] (Magnus/Tetens form, adequate to ~250 C).
 pub fn psat_water(t_c: f64) -> f64 {
     let t = t_c.clamp(-20.0, 370.0);
     if t < 100.0 {
@@ -21,42 +23,64 @@ pub fn psat_water(t_c: f64) -> f64 {
     }
 }
 
+/// The vacuum vessel: pressure, leaks, pumping and venting.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct VacuumVessel {
+    /// Volume \[m^3\].
     pub volume: f64,
-    /// partial pressure of permanent gases (air, D2, He) [Pa]
+    /// partial pressure of permanent gases (air, D2, He) \[Pa\]
     pub p_gas: f64,
+    /// Steam power.
     pub p_steam: f64,
+    /// Hydrogen power.
     pub p_h2: f64,
+    /// Base pressure.
     pub base_pressure: f64,
+    /// Pump speed.
     pub pump_speed: f64,
-    /// air leak into the vessel [Pa m^3/s]
+    /// air leak into the vessel \[Pa m^3/s\]
     pub air_leak: f64,
-    /// non-condensable, non-air gas ingress (helium coolant) [Pa m^3/s]
+    /// non-condensable, non-air gas ingress (helium coolant) \[Pa m^3/s\]
     pub inert_leak: f64,
-    /// coolant leak into the vessel [kg/s]
+    /// coolant leak into the vessel \[kg/s\]
     pub water_leak: f64,
+    /// Water mass.
     pub water_mass: f64,
+    /// Water total.
     pub water_total: f64,
+    /// Hydrogen mass.
     pub h2_mass: f64,
+    /// Air in.
     pub air_in: f64,
+    /// Dust.
     pub dust: f64,
+    /// Dust mobilised.
     pub dust_mobilised: f64,
+    /// Wall temperature.
     pub wall_temp: f64,
+    /// Whether rupture disk open.
     pub rupture_disk_open: bool,
+    /// Whether vvpss operable.
     pub vvpss_operable: bool,
+    /// Tank mass.
     pub tank_mass: f64,
+    /// Integrity.
     pub integrity: f64,
+    /// Whether it is breached.
     pub breached: bool,
+    /// Whether it is vented.
     pub vented: bool,
+    /// Deflagrations.
     pub deflagrations: u32,
+    /// Relief flow.
     pub relief_flow: f64,
-    /// leak from the vessel atmosphere to the vault (breach / open ports) [fraction/s]
+    /// leak from the vessel atmosphere to the vault (breach / open ports) \[fraction/s\]
     pub outleak: f64,
     hi_logged: bool,
 }
 
 impl VacuumVessel {
+    /// Create a new vacuum vessel.
     pub fn new(plasma_volume: f64) -> Self {
         let volume = (plasma_volume * 1.7).max(30.0);
         Self {
@@ -89,6 +113,7 @@ impl VacuumVessel {
         }
     }
 
+    /// Pressure.
     pub fn pressure(&self) -> f64 {
         self.p_gas + self.p_steam + self.p_h2
     }
@@ -98,11 +123,13 @@ impl VacuumVessel {
         self.pressure() < 1.0e-3 && !self.vented && !self.breached
     }
 
+    /// Hydrogen fraction.
     pub fn h2_fraction(&self) -> f64 {
         let p = self.pressure().max(1e-9);
         self.p_h2 / p
     }
 
+    /// Oxygen fraction.
     pub fn o2_fraction(&self) -> f64 {
         let p = self.pressure().max(1e-9);
         0.21 * self.p_gas.min(self.air_in / self.volume) / p

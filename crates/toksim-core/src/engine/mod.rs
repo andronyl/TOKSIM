@@ -49,28 +49,42 @@ pub use techspec::TechSpecs;
 pub use trend::Trend;
 mod derived;
 
+/// Tokamak integration time step \[s\].
 pub const DT: f64 = 0.01;
+/// Historian sample rate \[Hz\].
 pub const TREND_HZ: f64 = 10.0;
 /// Plant calendar origin: 2031-03-03 06:00:00 (plant local time)
 /// JST wall-clock time of plant time zero: 2031-01-14 06:00 JST (see `clock`).
 pub const PLANT_EPOCH: i64 = 1_926_136_800;
 
+/// The pulse sequencer's phase.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Default)]
 pub enum Phase {
+    /// Idle.
     #[default]
     Idle,
+    /// Pre-pulse checks.
     PrePulseCheck,
+    /// Gas prefill.
     GasPrefill,
+    /// Breakdown.
     Breakdown,
+    /// Current ramp-up.
     RampUp,
+    /// Flat-top.
     FlatTop,
+    /// Current ramp-down.
     RampDown,
+    /// Termination.
     Termination,
+    /// Recovering after a disruption.
     PostDisruption,
+    /// Dwell / cs recharge.
     Dwell,
 }
 
 impl Phase {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             Phase::Idle => "IDLE",
@@ -85,170 +99,298 @@ impl Phase {
             Phase::Dwell => "DWELL / CS RECHARGE",
         }
     }
+    /// In pulse.
     pub fn in_pulse(self) -> bool {
         matches!(self, Phase::PrePulseCheck | Phase::GasPrefill | Phase::Breakdown | Phase::RampUp | Phase::FlatTop | Phase::RampDown | Phase::Termination)
     }
 }
 
+/// Waveform references the sequencer is following.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Refs {
+    /// Plasma current \[MA\].
     pub ip: f64,
+    /// Ip rate.
     pub ip_rate: f64,
+    /// Electron density profile \[1e20 m^-3\].
     pub ne: f64,
+    /// Fusion power.
     pub pfus: f64,
+    /// Divertor heat flux.
     pub q_div: f64,
+    /// Tritium fraction.
     pub ft: f64,
 }
 
+/// The pulse programme: what the next pulse should do.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Prog {
+    /// NBI.
     pub nbi: f64,
+    /// ECRH.
     pub ecrh: f64,
+    /// ICRH.
     pub icrh: f64,
 }
 
+/// Measured values, as the control system sees them (with sensor noise and faults).
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Meas {
+    /// Plasma current \[MA\].
     pub ip: f64,
+    /// Line-averaged density \[1e20 m^-3\].
     pub nbar: f64,
+    /// Central electron temperature \[keV\].
     pub te0: f64,
+    /// Central ion temperature \[keV\].
     pub ti0: f64,
+    /// Radiated power \[MW\].
     pub p_rad: f64,
+    /// Fusion power \[MW\].
     pub p_fus: f64,
+    /// Stored thermal energy \[MJ\].
     pub w_th: f64,
+    /// Loop voltage.
     pub v_loop: f64,
+    /// Time fraction.
     pub f_t: f64,
+    /// Effective charge.
     pub zeff: f64,
+    /// Edge safety factor q95.
     pub q95: f64,
+    /// Normalised beta.
     pub beta_n: f64,
+    /// Risk.
     pub risk: f64,
+    /// Divertor heat flux.
     pub q_div: f64,
+    /// Time of surface \[s\].
     pub t_surf: f64,
+    /// Whether fringe jump.
     pub fringe_jump: bool,
 }
 
+/// The record of one pulse, archived when it ends.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct PulseRecord {
+    /// Pulse number.
     pub pulse: u32,
+    /// Time of start \[s\].
     pub t_start: f64,
+    /// Scenario.
     pub scenario: String,
+    /// Maximum ip.
     pub max_ip: f64,
+    /// Maximum fusion power.
     pub max_pfus: f64,
+    /// Maximum heat flux.
     pub max_q: f64,
+    /// Maximum energy.
     pub max_w: f64,
+    /// Fusion energy.
     pub e_fus: f64,
+    /// Auxiliary energy.
     pub e_aux: f64,
+    /// Time of flattop \[s\].
     pub t_flattop: f64,
+    /// Elms.
     pub elms: u64,
+    /// Disruption.
     pub disruption: String,
+    /// Reason.
     pub reason: String,
+    /// Mode time height.
     pub h_mode_time: f64,
+    /// Burn time.
     pub burn_t: f64,
+    /// Time of end \[s\].
     #[serde(default)]
     pub t_end: f64,
+    /// Duration.
     #[serde(default)]
     pub duration: f64,
+    /// Gross energy \[MWh\].
     #[serde(default)]
     pub e_gross_mwh: f64,
+    /// Archive.
     #[serde(default)]
     pub archive: String,
 }
 
+/// Counters and memories the engine keeps between steps (sounds, last disruption, ...).
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Internals {
+    /// Trend accumulator.
     pub trend_acc: f64,
+    /// H-alpha peak.
     pub halpha_peak: f64,
+    /// Fusion power scale.
     pub pfus_scale: f64,
+    /// Last disr, if any.
     pub last_disr: Option<DisruptionInfo>,
+    /// Seed command.
     pub seed_cmd: f64,
+    /// Whether fast.
     pub fast: bool,
+    /// Greenwald fraction command.
     pub fg_cmd: f64,
+    /// ELM high-intensity last.
     pub elm_hif_last: f64,
+    /// Average heat flux.
     pub q_avg: f64,
+    /// Time of vessel atm \[s\].
     pub t_vessel_atm: f64,
+    /// Relative accumulator.
     pub rel_acc: f64,
+    /// Ts accumulator.
     pub ts_acc: f64,
+    /// Grid restore.
     pub grid_restore: f64,
+    /// ELM sound.
     pub elm_sound: u32,
+    /// Sawtooth sound.
     pub saw_sound: u32,
+    /// Disruption sound.
     pub disruption_sound: u32,
+    /// Pellet count.
     pub pellet_count: u64,
+    /// Autosave accumulator.
     pub autosave_acc: f64,
 }
 
+/// The LSC-1 tokamak plant: plasma, plant systems, control, protection and plant information.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Engine {
+    /// Configuration.
     pub cfg: Config,
+    /// Random seed.
     pub seed: u64,
+    /// Time \[s\].
     pub t: f64,
-    /// accumulated plant time [s] since commissioning (persistent calendar)
+    /// accumulated plant time \[s\] since commissioning (persistent calendar)
     pub plant_time: f64,
+    /// Phase.
     pub phase: Phase,
+    /// Phase time.
     pub phase_t: f64,
+    /// Pulse no.
     pub pulse_no: u32,
+    /// Plasma, if any.
     pub plasma: Option<Plasma>,
+    /// NBI.
     pub nbi: Nbi,
+    /// ECRH.
     pub ecrh: Ecrh,
+    /// ICRH.
     pub icrh: Icrh,
+    /// Fuel.
     pub fuel: Fuelling,
+    /// Mag.
     pub mag: MagnetSystem,
+    /// Divertor.
     pub div: Divertor,
+    /// Primary heat transport.
     pub pht: PrimaryHeatTransport,
+    /// Tritium.
     pub trit: TritiumPlant,
+    /// Health.
     pub health: ComponentHealth,
+    /// Vessel.
     pub vessel: VacuumVessel,
+    /// First wall.
     pub fw: CoolingLoop,
+    /// Divc.
     pub divc: CoolingLoop,
+    /// Electrical.
     pub elec: Electrical,
+    /// Cryostat.
     pub cryostat: Cryostat,
+    /// Conf.
     pub conf: Confinement,
+    /// Fire.
     pub fire: FireProtection,
+    /// Relative.
     pub rel: Reliability,
+    /// Work.
     pub work: WorkManagement,
+    /// Plasma control system.
     pub pcs: Pcs,
+    /// Protection.
     pub protection: Protection,
+    /// Techspec.
     pub techspec: TechSpecs,
+    /// Info.
     pub info: PlantInfo,
+    /// Event log.
     pub log: EventLog,
+    /// Alarm manager.
     pub alarms: AlarmManager,
+    /// Historian.
     #[serde(skip)]
     pub trend: Trend,
+    /// Active instructor faults.
     pub faults: BTreeSet<Malfunction>,
+    /// Whether auto cycle.
     pub auto_cycle: bool,
+    /// Stop reason.
     pub stop_reason: String,
+    /// Refs.
     pub refs: Refs,
+    /// Prog.
     pub prog: Prog,
+    /// Central solenoid voltage.
     pub v_cs: f64,
+    /// Meas.
     pub meas: Meas,
+    /// Current view (what displays and alarms read).
     #[serde(skip)]
     pub v: Snapshot,
+    /// Pulses.
     pub pulses: Vec<PulseRecord>,
+    /// Cur pulse, if any.
     pub cur_pulse: Option<PulseRecord>,
+    /// Fringe offset.
     pub fringe_offset: f64,
+    /// A first wall.
     pub a_fw: f64,
+    /// X coordinate \[m\].
     pub x: Internals,
+    /// Step count.
     pub step_count: u64,
+    /// Wall time per step.
     #[serde(skip)]
     pub wall_time_per_step: f64,
+    /// Random generator sequence.
     pub rng_seq: Rng,
+    /// Random generator diag.
     pub rng_diag: Rng,
+    /// Random generator ICRH.
     pub rng_icrh: Rng,
+    /// Random generator relative.
     pub rng_rel: Rng,
+    /// Random generator accumulator.
     pub rng_acc: Rng,
+    /// Whether archive enabled.
     pub archive_enabled: bool,
+    /// Version.
     pub version: String,
 }
 
 /// Operating modes used by the technical specifications.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum OpMode {
+    /// Mode 1 plasma operation.
     PlasmaOperation,
+    /// Mode 2 magnets energised.
     MagnetsEnergised,
+    /// Mode 3 cold standby.
     ColdStandby,
+    /// Mode 4 maintenance.
     Maintenance,
 }
 
 impl OpMode {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             OpMode::PlasmaOperation => "MODE 1 PLASMA OPERATION",
@@ -257,6 +399,7 @@ impl OpMode {
             OpMode::Maintenance => "MODE 4 MAINTENANCE",
         }
     }
+    /// Number.
     pub fn number(self) -> u8 {
         match self {
             OpMode::PlasmaOperation => 1,
@@ -268,6 +411,7 @@ impl OpMode {
 }
 
 impl Engine {
+    /// Create a new engine.
     pub fn new(cfg: Config, seed: u64, archive: bool) -> Self {
         let m = &cfg.machine;
         let b = &cfg.blanket;
@@ -359,6 +503,7 @@ impl Engine {
         self.update_snapshot();
     }
 
+    /// Save the json.
     pub fn save_json(&self, path: &Path) -> std::io::Result<()> {
         let tmp = path.with_extension("tmp");
         if let Some(d) = path.parent() {
@@ -370,6 +515,7 @@ impl Engine {
         std::fs::rename(&tmp, path)
     }
 
+    /// Load the json.
     pub fn load_json(path: &Path) -> Result<Engine, crate::error::LoadError> {
         let f = std::fs::File::open(path).map_err(|source| crate::error::LoadError::Io { path: path.to_path_buf(), source })?;
         let r = std::io::BufReader::new(f);
@@ -379,6 +525,7 @@ impl Engine {
         Ok(e)
     }
 
+    /// Op mode.
     pub fn op_mode(&self) -> OpMode {
         if self.vessel.vented || self.vessel.breached {
             OpMode::Maintenance
@@ -391,18 +538,22 @@ impl Engine {
         }
     }
 
+    /// Plasma alive.
     pub fn plasma_alive(&self) -> bool {
         self.plasma.as_ref().is_some_and(|p| p.alive)
     }
 
+    /// Plasma on.
     pub fn plasma_on(&self) -> bool {
         self.plasma.as_ref().is_some_and(|p| p.alive && p.disrupt.is_none())
     }
 
+    /// Grid lost.
     pub fn grid_lost(&self) -> bool {
         !self.elec.class4
     }
 
+    /// Advance.
     pub fn advance(&mut self, seconds: f64) {
         let n = (seconds / DT).round() as u64;
         for _ in 0..n {
@@ -411,6 +562,7 @@ impl Engine {
     }
 
     // ================================================================== step
+    /// Advance the model by one time step.
     pub fn step(&mut self) {
         let t0 = std::time::Instant::now();
         let dt = DT;
@@ -666,7 +818,7 @@ impl Engine {
         self.wall_time_per_step += (el - self.wall_time_per_step) * 0.02;
     }
 
-    /// Distribute heat: (P_th to primary [MW], first wall loop load, divertor loop load)
+    /// Distribute heat: (P_th to primary \[MW\], first wall loop load, divertor loop load)
     fn heat_loads(&self) -> (f64, f64, f64) {
         let mult = self.cfg.blanket.multiplication;
         let decay = self.conf.decay_heat;
@@ -707,7 +859,7 @@ impl Engine {
         self.fuel.cryopumps = if cp_fail { 0.75 } else { 1.0 };
     }
 
-    /// Tritium release rates into the three zones [g/s].
+    /// Tritium release rates into the three zones \[g/s\].
     fn release_rates(&mut self, dt: f64) -> [f64; 3] {
         let mut r = [0.0; 3];
         // mobilisation of in-vessel inventory into the vessel atmosphere
@@ -750,10 +902,12 @@ impl Engine {
         r
     }
 
+    /// Export the csv.
     pub fn export_csv(&self, path: &Path, t_from: Option<f64>) -> std::io::Result<()> {
         archive::export_csv(&self.trend, path, t_from)
     }
 
+    /// Operating mode.
     pub fn mode(&self) -> Mode {
         self.plasma.as_ref().map(|p| p.mode).unwrap_or_default()
     }
@@ -763,6 +917,7 @@ impl Engine {
         if idx == 0 { &mut self.fw } else { &mut self.divc }
     }
 
+    /// Pump state.
     pub fn pump_state(&self, lp: usize, i: usize) -> PumpState {
         let l = if lp == 0 { &self.fw } else { &self.divc };
         l.pumps[i].state

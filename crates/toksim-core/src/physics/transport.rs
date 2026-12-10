@@ -1,14 +1,23 @@
 //! Finite-volume radial transport (1.5-D, flux-surface averaged), fully implicit.
+/// Number of radial grid points.
 pub const NR: usize = 41;
+/// Number of cell faces between grid points.
 pub const NF: usize = NR - 1;
+/// A radial profile on the grid points.
 pub type Prof = [f64; NR];
+/// A radial profile on the cell faces.
 pub type FaceProf = [f64; NF];
 
+/// The radial grid in normalised minor radius.
 #[derive(Clone, Debug)]
 pub struct RadialGrid {
+    /// Normalised minor radius.
     pub rho: Prof,
+    /// Dr.
     pub dr: f64,
+    /// Fraction radius.
     pub rho_f: FaceProf,
+    /// Volume fraction.
     pub vol_frac: Prof,
 }
 
@@ -19,6 +28,7 @@ impl Default for RadialGrid {
 }
 
 impl RadialGrid {
+    /// Create a new radial grid.
     pub fn new() -> Self {
         let dr = 1.0 / (NR - 1) as f64;
         let mut rho = [0.0; NR];
@@ -37,6 +47,7 @@ impl RadialGrid {
         }
         Self { rho, dr, rho_f, vol_frac }
     }
+    /// Volumes.
     pub fn volumes(&self, vtot: f64) -> Prof {
         let mut v = [0.0; NR];
         for i in 0..NR {
@@ -44,6 +55,7 @@ impl RadialGrid {
         }
         v
     }
+    /// Face geom.
     pub fn face_geom(&self, vtot: f64, g1: f64) -> FaceProf {
         let mut g = [0.0; NF];
         for i in 0..NF {
@@ -51,6 +63,7 @@ impl RadialGrid {
         }
         g
     }
+    /// Integrate.
     pub fn integrate(&self, f: &Prof, vtot: f64) -> f64 {
         let mut s = 0.0;
         for i in 0..NR {
@@ -58,6 +71,7 @@ impl RadialGrid {
         }
         s
     }
+    /// Face average.
     pub fn face_avg(&self, f: &Prof) -> FaceProf {
         let mut g = [0.0; NF];
         for i in 0..NF {
@@ -80,7 +94,7 @@ impl RadialGrid {
     }
 }
 
-/// Tridiagonal solve (a: sub-diagonal, a[0] unused; c: super-diagonal, c[n-1] unused).
+/// Tridiagonal solve (a: sub-diagonal, a\[0\] unused; c: super-diagonal, c\[n-1\] unused).
 pub fn thomas(a: &[f64], b: &[f64], c: &[f64], d: &[f64], x: &mut [f64]) {
     let n = d.len();
     let mut cp = [0.0f64; NR];
@@ -100,7 +114,7 @@ pub fn thomas(a: &[f64], b: &[f64], c: &[f64], d: &[f64], x: &mut [f64]) {
 }
 
 /// Advance one species temperature: 1.5 C d(nT)/dt = div(C n chi grad T) + Q - K T.
-/// Returns new temperature and the conducted power through the boundary [MW].
+/// Returns new temperature and the conducted power through the boundary \[MW\].
 #[allow(clippy::too_many_arguments)]
 pub fn solve_energy(
     g: &RadialGrid,
@@ -151,7 +165,7 @@ pub fn solve_energy(
 }
 
 /// Advance electron density with diffusion and an inward pinch.
-/// Returns new density and the outward particle flux at the boundary [1e20/s].
+/// Returns new density and the outward particle flux at the boundary \[1e20/s\].
 #[allow(clippy::too_many_arguments)]
 pub fn solve_density(g: &RadialGrid, vtot: f64, g1: f64, n_old: &Prof, d_f: &FaceProf, pinch: f64, src: &Prof, n_edge: f64, dt: f64) -> (Prof, f64) {
     let m = NR - 1;

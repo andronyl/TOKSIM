@@ -3,100 +3,182 @@ use serde::{Deserialize, Serialize};
 
 use crate::control::alarms::{AlarmDef, Priority, alarm};
 
+/// The utility values that displays, alarms and the historian read.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct UtilView {
+    /// Time \[s\].
     pub t: f64,
     // electrical
+    /// Freq.
     pub freq: f64,
+    /// Rate of change of frequency.
     pub rocof: f64,
+    /// Whether island.
     pub island: bool,
+    /// Whether dead.
     pub dead: bool,
+    /// Whether grid available.
     pub grid_avail: bool,
+    /// Whether grid circuit breaker.
     pub grid_cb: bool,
+    /// Under-frequency load shedding.
     pub ufls: u8,
+    /// Feeders tripped.
     pub feeders_tripped: usize,
+    /// Load power.
     pub p_load: f64,
+    /// Import power.
     pub p_import: f64,
+    /// SBR-1 power.
     pub p_smr: f64,
+    /// Pulse power.
     pub p_pulse: f64,
+    /// Unbuffered power.
     pub p_unbuffered: f64,
+    /// Whether first wall available.
     pub fw_avail: bool,
+    /// First wall energy.
     pub fw_energy: f64,
+    /// SBR-1 swing.
     pub smr_swing: f64,
+    /// Whether island armed.
     pub island_armed: bool,
+    /// Island margin.
     pub island_margin: f64,
     // cryo
+    /// Cryogenic cap.
     pub cryo_cap: f64,
+    /// Cryogenic demand.
     pub cryo_demand: f64,
+    /// Cryogenic deficit time.
     pub cryo_deficit_t: f64,
+    /// Components running.
     pub comps_running: usize,
+    /// Components tripped.
     pub comps_tripped: usize,
+    /// Contamination.
     pub contamination: f64,
+    /// Purifier sat.
     pub purifier_sat: f64,
+    /// Dewar fraction.
     pub dewar_frac: f64,
+    /// Circuit fraction.
     pub circuit_frac: f64,
+    /// Helium storage.
     pub he_storage: f64,
+    /// Hall oxygen.
     pub hall_o2: f64,
+    /// Collider supply.
     pub col_supply: f64,
     // tritium
+    /// Muf.
     pub muf: f64,
+    /// Room DAC.
     pub room_dac: f64,
+    /// Tritium stack.
     pub trit_stack: f64,
+    /// Whether bed leak.
     pub bed_leak: bool,
+    /// Whether iss is healthy.
     pub iss_ok: bool,
+    /// ADS running.
     pub ads_running: usize,
+    /// Tokamak time storage.
     pub tok_t_storage: f64,
+    /// Waste fill.
     pub waste_fill: f64,
     // isotopes
+    /// Whether isotope laboratory failed.
     pub iso_failed: bool,
+    /// Whether hotcell decon.
     pub hotcell_decon: bool,
+    /// Hotcell dose.
     pub hotcell_dose: f64,
     // services
+    /// Ambient.
     pub ambient: f64,
+    /// Cw temperature.
     pub cw_temp: f64,
+    /// Tower load.
     pub tower_load: f64,
+    /// Tower cap.
     pub tower_cap: f64,
+    /// Basin.
     pub basin: f64,
+    /// Legionella.
     pub legionella: f64,
+    /// Conductivity.
     pub conductivity: f64,
+    /// Fires.
     pub fires: usize,
+    /// Whether brigade output.
     pub brigade_out: bool,
+    /// Fire main.
     pub fire_main: f64,
+    /// Flood maximum.
     pub flood_max: f64,
+    /// Flood SBR-1.
     pub flood_smr: f64,
     // environment
+    /// Maximum gamma.
     pub max_gamma: f64,
+    /// Maximum dose.
     pub max_dose: f64,
+    /// Wind dir.
     pub wind_dir: f64,
+    /// Wind speed.
     pub wind_speed: f64,
+    /// Stability.
     pub stability: usize,
+    /// Sample flags.
     pub sample_flags: usize,
+    /// Monitors failed.
     pub monitors_failed: usize,
     // emergency
+    /// Recommended.
     pub recommended: u8,
+    /// Declared.
     pub declared: u8,
+    /// Overdue.
     pub overdue: usize,
+    /// Muster missing.
     pub muster_missing: u32,
+    /// Muster dose.
     pub muster_dose: f64,
     // events
+    /// Whether seismic.
     pub seismic: bool,
+    /// Whether storm.
     pub storm: bool,
+    /// Whether heatwave.
     pub heatwave: bool,
+    /// Whether flood.
     pub flood: bool,
+    /// Scada output.
     pub scada_out: usize,
     // operations
+    /// Whether handover due.
     pub handover_due: bool,
+    /// SBR-1 cycle left.
     pub smr_cycle_left: f64,
     // HSN-1
+    /// Whether spallation source tripped.
     pub sns_tripped: bool,
+    /// Spallation source power.
     pub sns_power: f64,
+    /// Spallation source target time.
     pub sns_target_t: f64,
+    /// Spallation source moderator time.
     pub sns_moderator_t: f64,
+    /// Spallation source hall dose.
     pub sns_hall_dose: f64,
+    /// Spallation source water.
     pub sns_water: f64,
+    /// Spallation source target life.
     pub sns_target_life: f64,
 }
 
+/// The utilities' alarm definitions.
 pub fn util_alarms() -> Vec<AlarmDef<UtilView>> {
     vec![
         alarm!("SITE-GRID", High, "SITE ELECTRICAL", "154 kV supply lost", 0.0, |v: &UtilView| !v.grid_avail,
@@ -311,6 +393,7 @@ macro_rules! uch {
 /// Historian channel: (name, unit, value)
 pub type UtilChannel = (&'static str, &'static str, fn(&UtilView) -> f64);
 
+/// Utility historian channels.
 pub static UTIL_CHANNELS: &[UtilChannel] = &[
     uch!("freq", "Hz", |v: &UtilView| v.freq),
     uch!("p_load", "MW", |v: &UtilView| v.p_load),
@@ -333,10 +416,12 @@ pub static UTIL_CHANNELS: &[UtilChannel] = &[
     uch!("sns_mod_t", "K", |v: &UtilView| v.sns_moderator_t),
 ];
 
+/// Index of a utility historian channel by name.
 pub fn util_channel(name: &str) -> Option<usize> {
     UTIL_CHANNELS.iter().position(|c| c.0 == name)
 }
 
+/// One historian row from a utilities view.
 pub fn snapshot_row(v: &UtilView) -> Vec<f64> {
     UTIL_CHANNELS.iter().map(|c| (c.2)(v)).collect()
 }

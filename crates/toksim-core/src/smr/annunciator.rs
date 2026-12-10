@@ -54,7 +54,7 @@ pub struct Window {
     pub cond: fn(&SmrView) -> bool,
     /// alarm response procedure entry
     pub arp: &'static str,
-    /// relay pick-up delay [s]
+    /// relay pick-up delay \[s\]
     pub delay: f64,
 }
 
@@ -76,7 +76,7 @@ pub struct Annunciator {
     pub buzz_left: f64,
     /// first-out window index once a trip has occurred
     pub first_out: Option<usize>,
-    /// lamp test time left [s]
+    /// lamp test time left \[s\]
     pub lamp_test: f64,
     /// alerts counted
     pub alerts_total: u64,

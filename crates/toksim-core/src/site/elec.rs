@@ -20,29 +20,42 @@ use crate::control::eventlog::EventLog;
 use crate::engine::Engine;
 use crate::smr::{Smr, TurbineState};
 
+/// Nominal grid frequency \[Hz\].
 pub const F_NOM: f64 = 50.0;
-/// stored energy of the SBR-1 turbine-generator at rated speed [MJ]
+/// stored energy of the SBR-1 turbine-generator at rated speed \[MJ\]
 pub const H_SMR_MJ: f64 = 240.0;
-/// grid stiffness seen at the site connection [Hz per MW of fast imbalance]
+/// grid stiffness seen at the site connection \[Hz per MW of fast imbalance\]
 pub const K_GRID: f64 = 0.004;
-/// SMR governor droop response [MW per Hz]
+/// SMR governor droop response \[MW per Hz\]
 pub const K_DROOP: f64 = 48.0 / (0.04 * F_NOM);
 
+/// A feeder of the site distribution network.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum FeederId {
+    /// Tokamak pulsed loads (via the flywheel).
     TokPulse,
+    /// Tokamak auxiliaries.
     TokAux,
+    /// Collider magnets.
     ColMagnets,
+    /// Collider experiments.
     ColExp,
+    /// F-01.
     Cryo,
+    /// F-01.
     Tritium,
+    /// F-01.
     Services,
+    /// F-01.
     Isotopes,
+    /// F-01.
     Offices,
+    /// Spallation source.
     Sns,
 }
 
 impl FeederId {
+    /// Every variant, in display order.
     pub const ALL: [FeederId; 10] = [
         FeederId::TokPulse,
         FeederId::TokAux,
@@ -56,6 +69,7 @@ impl FeederId {
         FeederId::Sns,
     ];
 
+    /// Tag.
     pub fn tag(self) -> &'static str {
         match self {
             FeederId::TokPulse => "F-01",
@@ -71,6 +85,7 @@ impl FeederId {
         }
     }
 
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             FeederId::TokPulse => "LSC pulsed power (via flywheel MG)",
@@ -103,19 +118,24 @@ impl FeederId {
     }
 }
 
+/// A feeder: breaker, load and load-shedding settings.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Feeder {
+    /// Identifier.
     pub id: FeederId,
+    /// Whether it is closed.
     pub closed: bool,
     /// opened automatically when the site islands
     pub shed_on_island: bool,
     /// under-frequency load-shedding stage (1: 49.0 Hz, 2: 48.7 Hz, 3: 48.4 Hz)
     pub ufls_stage: u8,
+    /// Load.
     pub load: f64,
     /// why it last opened automatically
     pub tripped_by: Option<String>,
 }
 
+/// Who sets the SBR-1 generator load.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Dispatch {
     /// the SMR load set point is the operator's
@@ -124,6 +144,7 @@ pub enum Dispatch {
     LoadFollow,
 }
 
+/// Governor mode of the SBR-1 generator.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GovMode {
     /// frequency-sensitive (4 % droop)
@@ -132,16 +153,22 @@ pub enum GovMode {
     Blocked,
 }
 
+/// The flywheel motor-generator that feeds pulsed loads.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Flywheel {
+    /// Whether in service.
     pub in_service: bool,
+    /// Whether it has failed.
     pub failed: bool,
-    /// stored energy [MJ]
+    /// stored energy \[MJ\]
     pub energy: f64,
+    /// Maximum energy.
     pub e_max: f64,
+    /// Maximum power.
     pub p_max: f64,
-    /// power delivered to the bus (+) or absorbed (-) [MW]
+    /// power delivered to the bus (+) or absorbed (-) \[MW\]
     pub p_out: f64,
+    /// Charging.
     pub charging: f64,
 }
 
@@ -152,6 +179,7 @@ impl Default for Flywheel {
 }
 
 impl Flywheel {
+    /// Available power.
     pub fn available(&self) -> bool {
         self.in_service && !self.failed
     }
@@ -161,57 +189,85 @@ impl Flywheel {
     }
 }
 
+/// The site electrical network: incomer, feeders, flywheel and island operation.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct SiteGrid {
+    /// Feeders.
     #[serde(deserialize_with = "de_feeders")]
     pub feeders: Vec<Feeder>,
     /// 154 kV incomer breaker
     pub grid_cb: bool,
     /// 154 kV supply present at the switchyard
     pub grid_avail: bool,
+    /// Whether island.
     pub island: bool,
+    /// Whether island armed.
     pub island_armed: bool,
     /// site bus de-energised
     pub dead: bool,
+    /// Freq.
     pub freq: f64,
+    /// Filt fraction.
     pub f_filt: f64,
+    /// Rate of change of frequency.
     pub rocof: f64,
+    /// Dispatch.
     pub dispatch: Dispatch,
+    /// Import set point.
     pub import_sp: f64,
+    /// Lf target.
     pub lf_target: f64,
+    /// Governor.
     pub gov: GovMode,
-    /// SMR generator RoCoF (loss-of-mains) relay setting [Hz/s]
+    /// SMR generator RoCoF (loss-of-mains) relay setting \[Hz/s\]
     pub rocof_set: f64,
+    /// Flywheel.
     pub flywheel: Flywheel,
+    /// Load power.
     pub p_load: f64,
+    /// SBR-1 power.
     pub p_smr: f64,
+    /// Tokgen power.
     pub p_tokgen: f64,
+    /// Import power.
     pub p_import: f64,
+    /// Pulse power.
     pub p_pulse: f64,
+    /// Pulse slow power.
     pub p_pulse_slow: f64,
     /// pulsed power reaching the bus without the flywheel's smoothing
     pub p_unbuffered: f64,
     p_unbuf_lp: f64,
+    /// Under-frequency load shedding done.
     pub ufls_done: u8,
     uf_timer: f64,
     rocof_timer: f64,
     of_timer: f64,
     ufls_timer: [f64; 3],
+    /// Energy import \[MWh\].
     pub energy_import_mwh: f64,
+    /// Energy export \[MWh\].
     pub energy_export_mwh: f64,
+    /// Cost eur.
     pub cost_eur: f64,
+    /// Price.
     pub price: f64,
+    /// SBR-1 gen trips.
     pub smr_gen_trips: u32,
+    /// Under-frequency load shedding events.
     pub ufls_events: u32,
+    /// Islandings.
     pub islandings: u32,
+    /// Collapses.
     pub collapses: u32,
-    /// frequency disturbance injected by weather [Hz], decays
+    /// frequency disturbance injected by weather \[Hz\], decays
     pub disturbance_hz: f64,
-    /// SMR turbine load swing seen in the last minute [MW] (for alarms)
+    /// SMR turbine load swing seen in the last minute \[MW\] (for alarms)
     pub smr_swing: f64,
     smr_p_lp: f64,
+    /// Dead time.
     pub dead_time: f64,
-    /// island load controller integral trim [MW]
+    /// island load controller integral trim \[MW\]
     #[serde(default)]
     pub isoc_int: f64,
 }
@@ -280,15 +336,25 @@ impl Default for SiteGrid {
 /// Electrical supply state handed to the facilities before they step.
 #[derive(Clone, Copy, Debug)]
 pub struct Supplies {
+    /// Whether tokamak.
     pub tok: bool,
+    /// Whether tokamak pulse.
     pub tok_pulse: bool,
+    /// Whether collider.
     pub col: bool,
+    /// Whether collider experiment.
     pub col_exp: bool,
+    /// Whether SBR-1.
     pub smr: bool,
+    /// Whether cryogenic.
     pub cryo: bool,
+    /// Whether tritium.
     pub tritium: bool,
+    /// Whether services.
     pub services: bool,
+    /// Whether isotopes.
     pub isotopes: bool,
+    /// Whether spallation source.
     pub sns: bool,
 }
 
@@ -303,18 +369,22 @@ impl SiteGrid {
         }
     }
 
+    /// Feeder.
     pub fn feeder(&self, id: FeederId) -> &Feeder {
         &self.feeders[crate::keyed::slot(&FeederId::ALL, id)]
     }
 
+    /// Mutable access to the feeder.
     pub fn feeder_mut(&mut self, id: FeederId) -> &mut Feeder {
         &mut self.feeders[crate::keyed::slot(&FeederId::ALL, id)]
     }
 
+    /// Fed.
     pub fn fed(&self, id: FeederId) -> bool {
         !self.dead && self.feeder(id).closed
     }
 
+    /// Connected.
     pub fn connected(&self) -> bool {
         self.grid_cb && self.grid_avail
     }
@@ -653,6 +723,7 @@ impl SiteGrid {
         Ok("154 kV incomer closed".into())
     }
 
+    /// Set the feeder.
     pub fn set_feeder(&mut self, id: FeederId, closed: bool, log: &mut EventLog, t: f64) -> Result<String, crate::error::Refused> {
         if self.dead && closed {
             return Err("site bus dead".into());
@@ -674,7 +745,7 @@ impl SiteGrid {
         self.disturbance_hz -= hz;
     }
 
-    /// Total load that would remain in an island with the current scheme [MW].
+    /// Total load that would remain in an island with the current scheme \[MW\].
     pub fn island_load_estimate(&self) -> f64 {
         self.feeders.iter().filter(|f| f.closed && !f.shed_on_island).map(|f| f.load).sum()
     }

@@ -13,9 +13,9 @@ pub enum RrCommand {
     RodStep(Rod, f64),
     /// automatic power control on the regulating rod
     Auto(bool),
-    /// power demand [kW]
+    /// power demand \[kW\]
     Demand(f64),
-    /// pulse reactivity preset [$]
+    /// pulse reactivity preset \[$\]
     PulsePreset(f64),
     /// fire the transient rod
     Fire,

@@ -7,6 +7,7 @@ use super::*;
 
 impl Plasma {
     // ------------------------------------------------------------------ sub-models
+    /// Alpha pedestal.
     pub fn alpha_ped(&self, b0: f64, q95: f64) -> f64 {
         let i0 = self.grid.rho.iter().position(|&x| x >= RHO_PED - PED_WIDTH).unwrap_or(NR - 2);
         let p = |i: usize| 2.0 * NT_TO_MJ * 1e6 * self.ne[i] * 0.5 * (self.te[i] + self.ti[i]);
@@ -14,6 +15,7 @@ impl Plasma {
         2.0 * MU0 * q95 * q95 * self.r0 / (b0 * b0) * dpdr
     }
 
+    /// Alpha critical.
     pub fn alpha_crit(&self, rmp: bool, q95: f64) -> f64 {
         let shape = 0.5 * (1.0 + self.kappa * self.kappa * (1.0 + 5.0 * self.delta * self.delta));
         let shear = (q95 / 3.2).max(1.0).powf(1.5);
@@ -166,6 +168,7 @@ impl Plasma {
         }
     }
 
+    /// Trigger the disruption.
     pub fn trigger_disruption(&mut self, cause: &str, ev: &mut Vec<PlasmaEvent>, vde: bool, mitigated: bool) {
         if self.disrupt.is_some() {
             return;

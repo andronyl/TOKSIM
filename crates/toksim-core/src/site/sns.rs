@@ -13,20 +13,28 @@ use crate::Severity;
 use crate::control::eventlog::EventLog;
 use crate::rng::Rng;
 
+/// Spallation source design beam power \[MW\].
 pub const P_MAX_MW: f64 = 1.0;
-/// target life [MWh on target] before the window is due for exchange
+/// target life \[MWh on target\] before the window is due for exchange
 pub const TARGET_LIFE_MWH: f64 = 5000.0;
 
+/// A spallation source fault the instructor can insert.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum SnsFault {
+    /// HSN-1 target cooling pump trip.
     TargetCoolingTrip,
+    /// HSN-1 target cooling pump trip.
     ModeratorRefrigerator,
+    /// HSN-1 target cooling pump trip.
     ShutterStuck,
+    /// HSN-1 target cooling pump trip.
     TargetLeak,
 }
 
 impl SnsFault {
+    /// Every variant, in display order.
     pub const ALL: [SnsFault; 4] = [SnsFault::TargetCoolingTrip, SnsFault::ModeratorRefrigerator, SnsFault::ShutterStuck, SnsFault::TargetLeak];
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             SnsFault::TargetCoolingTrip => "HSN-1 target cooling pump trip",
@@ -37,50 +45,73 @@ impl SnsFault {
     }
 }
 
+/// A neutron beamline.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Beamline {
+    /// Tag.
     pub tag: String,
+    /// Instrument.
     pub instrument: String,
     /// views the cold moderator (else the water moderator)
     pub cold: bool,
+    /// Whether shutter.
     pub shutter: bool,
+    /// Whether it is running.
     pub running: bool,
-    /// neutrons counted in this experiment [1e9]
+    /// neutrons counted in this experiment \[1e9\]
     pub counts: f64,
+    /// Experiments.
     pub experiments: u32,
 }
 
+/// The spallation neutron source.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Sns {
+    /// Whether beam on.
     pub beam_on: bool,
-    /// requested beam power [MW]
+    /// requested beam power \[MW\]
     pub p_set: f64,
+    /// Beam power.
     pub p_beam: f64,
     /// pulses go to HCR-18 for a fill
     pub injector_busy: bool,
+    /// Whether injector is healthy.
     pub injector_ok: bool,
+    /// Target time.
     pub target_t: f64,
+    /// Target flow.
     pub target_flow: f64,
+    /// Target \[MWh\].
     pub target_mwh: f64,
+    /// Moderator time.
     pub moderator_t: f64,
+    /// Whether hall open.
     pub hall_open: bool,
+    /// Beamlines.
     pub beamlines: Vec<Beamline>,
+    /// Trips.
     pub trips: u32,
+    /// Trip reason.
     pub trip_reason: String,
-    /// activity in the target cooling water [GBq]
+    /// activity in the target cooling water \[GBq\]
     pub water_gbq: f64,
-    /// release to the stack [Bq/s]
+    /// release to the stack \[Bq/s\]
     pub release_bq_s: f64,
-    /// instrument hall dose rate [uSv/h]
+    /// instrument hall dose rate \[uSv/h\]
     pub hall_dose: f64,
+    /// Whether it has power.
     pub powered: bool,
+    /// Electrical power.
     pub p_elec: f64,
-    /// refrigeration needed by the cold moderator [kW eq.]
+    /// refrigeration needed by the cold moderator \[kW eq.\]
     pub cryo_demand: f64,
     /// fraction of it delivered
     pub cryo_supply: f64,
+    /// Active instructor faults.
     pub faults: Vec<SnsFault>,
+    /// Delivered \[MWh\].
     pub delivered_mwh: f64,
+    /// Random number generator.
     pub rng: Rng,
 }
 
@@ -131,10 +162,12 @@ impl Default for Sns {
 }
 
 impl Sns {
+    /// Has.
     pub fn has(&self, f: SnsFault) -> bool {
         self.faults.contains(&f)
     }
 
+    /// Insert an instructor fault.
     pub fn inject(&mut self, f: SnsFault, log: &mut EventLog, t: f64) {
         if !self.faults.contains(&f) {
             self.faults.push(f);
@@ -142,6 +175,7 @@ impl Sns {
         log.add(t, Severity::Info, "INSTRUCTOR", format!("malfunction: {}", f.label()));
     }
 
+    /// Clear faults.
     pub fn clear_faults(&mut self) {
         self.faults.clear();
     }
@@ -155,6 +189,7 @@ impl Sns {
         }
     }
 
+    /// Beam.
     pub fn beam(&mut self, on: bool) -> Result<String, crate::error::Refused> {
         if on {
             if !self.powered {
@@ -175,6 +210,7 @@ impl Sns {
         Ok(format!("HSN-1 beam {}", if on { "ON (ramping)" } else { "OFF" }))
     }
 
+    /// Set the hall.
     pub fn set_hall(&mut self, open: bool) -> Result<String, crate::error::Refused> {
         if open && self.beam_on {
             return Err("beam on: the hall cannot be opened".into());
@@ -183,6 +219,7 @@ impl Sns {
         Ok(format!("instrument hall {}", if open { "OPEN for access" } else { "searched and locked" }))
     }
 
+    /// Shutter.
     pub fn shutter(&mut self, i: usize, open: bool) -> Result<String, crate::error::Refused> {
         let stuck = self.has(SnsFault::ShutterStuck) && i == 2;
         let b = self.beamlines.get_mut(i).ok_or("no such beamline")?;
@@ -257,6 +294,7 @@ impl Sns {
         self.p_elec = if self.powered { 2.0 + 5.5 * self.p_beam } else { 0.0 };
     }
 
+    /// Exchange target.
     pub fn exchange_target(&mut self, log: &mut EventLog, t: f64) -> Result<String, crate::error::Refused> {
         if self.beam_on || self.p_beam > 0.0 {
             return Err("beam must be off".into());

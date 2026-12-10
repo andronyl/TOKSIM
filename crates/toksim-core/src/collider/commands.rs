@@ -4,69 +4,124 @@ use serde::{Deserialize, Serialize};
 use super::{BIS_INPUTS, BeamMode, Collider, Daq, E_INJ, Hv, SectorState, Severity};
 use crate::engine::info::Role;
 
+/// An operator command to the collider.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum ColCommand {
+    /// Precycle.
     Precycle,
+    /// Power sector.
     PowerSector(usize, bool),
+    /// Switch off all main circuits.
     PowerAll(bool),
+    /// Cryo restart.
     CryoRestart(usize),
+    /// RF.
     Rf(bool),
+    /// Arm beam dump.
     ArmLbds(bool),
     /// start injection (sequencer injects trains until the filling scheme is complete)
     Inject,
+    /// Auto fill.
     AutoFill(bool),
+    /// Set fill.
     SetFill(u32, f64),
+    /// Start ramp.
     StartRamp,
+    /// Start squeeze.
     StartSqueeze,
+    /// Set beta star.
     SetBetaStar(f64),
+    /// Collide.
     Collide,
+    /// Declare stable beams.
     DeclareStableBeams,
+    /// Dump beams.
     Dump,
+    /// Orbit fb.
     OrbitFb(bool),
+    /// Tune fb.
     TuneFb(bool),
+    /// BLM factor.
     BlmFactor(f64),
+    /// Mask.
     Mask(String, bool),
+    /// Tunnel to access mode.
     AccessMode(bool),
+    /// Patrol.
     Patrol,
+    /// Repair sector.
     RepairSector(usize),
+    /// Experiment HV.
     ExpHv(usize, bool),
+    /// Experiment run.
     ExpRun(usize, bool),
+    /// Experiment resync.
     ExpResync(usize),
+    /// Experiment solenoid.
     ExpSolenoid(usize, bool),
+    /// Experiment ready.
     ExpReady(usize, bool),
+    /// Experiment auto.
     ExpAuto(usize, bool),
+    /// Experiment level.
     ExpLevel(usize, f64),
+    /// Acknowledge one alarm.
     AckAlarm(crate::control::alarms::AlarmTag),
+    /// Acknowledge every alarm.
     AckAll,
+    /// Shelve.
     Shelve(String, f64, String),
+    /// Shift note.
     ShiftNote(String),
+    /// Insert a fault (instructor).
     Inject_(ColMalfunction),
+    /// Clear malfunctions.
     ClearMalfunctions,
 }
 
+/// A collider fault the instructor can insert.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum ColMalfunction {
+    /// UFO storm.
     UfoStorm,
+    /// Training quench.
     TrainingQuench,
+    /// QPS fail.
     QpsFail,
+    /// Bad splice.
     BadSplice,
+    /// RF trip.
     RfTrip,
+    /// Cryo trip.
     CryoTrip,
+    /// Vacuum leak.
     VacuumLeak,
+    /// Kicker erratic.
     KickerErratic,
+    /// TCDQ absorber mispositioned.
     TcdqMispositioned,
+    /// Dump fail.
     DumpFail,
+    /// Orbit drift.
     OrbitDrift,
+    /// Collimator fault.
     CollimatorFault,
+    /// Access breach.
     AccessBreach,
+    /// Detector HV trip.
     DetectorHvTrip,
+    /// Solenoid quench.
     SolenoidQuench,
+    /// DAQ fault.
     DaqFault,
+    /// Injector fault.
     InjectorFault,
+    /// Power cut.
     PowerCut,
 }
 
 impl ColMalfunction {
+    /// Every variant, in display order.
     pub const ALL: [ColMalfunction; 18] = [
         ColMalfunction::UfoStorm,
         ColMalfunction::TrainingQuench,
@@ -113,21 +168,26 @@ impl ColMalfunction {
             PowerCut => ("hcr_power", "ELECTRICAL", "collider 66 kV supply lost"),
         }
     }
+    /// Short key used in saves, the protocol and the command line.
     pub fn key(self) -> &'static str {
         self.meta().0
     }
+    /// Category, for grouping in the instructor station.
     pub fn category(self) -> &'static str {
         self.meta().1
     }
+    /// Description shown to the instructor.
     pub fn description(self) -> &'static str {
         self.meta().2
     }
+    /// Parse a short key.
     pub fn from_key(k: &str) -> Option<Self> {
         Self::ALL.iter().copied().find(|m| m.key() == k)
     }
 }
 
 impl ColCommand {
+    /// Lowest role allowed to give this command.
     pub fn required_role(&self) -> Role {
         use ColCommand::{AccessMode, ArmLbds, BlmFactor, ClearMalfunctions, DeclareStableBeams, Inject_, Mask, RepairSector, Shelve};
         match self {
@@ -138,6 +198,7 @@ impl ColCommand {
         }
     }
 
+    /// Human-readable description.
     pub fn describe(&self) -> String {
         use ColCommand::{AccessMode, BlmFactor, DeclareStableBeams, Dump, ExpHv, Inject, Mask, PowerAll, StartRamp};
         match self {
@@ -154,6 +215,7 @@ impl ColCommand {
         }
     }
 
+    /// Whether the workstation asks for confirmation first.
     pub fn needs_confirm(&self) -> bool {
         use ColCommand::{AccessMode, ArmLbds, BlmFactor, DeclareStableBeams, Dump, Inject, Mask, PowerAll, StartRamp};
         matches!(self, Dump | Inject | StartRamp | DeclareStableBeams | Mask(_, true) | BlmFactor(_) | PowerAll(false) | AccessMode(true) | ArmLbds(false))
@@ -167,6 +229,7 @@ impl ColCommand {
 }
 
 impl Collider {
+    /// Execute an operator command. Ok(message) on success, Err(reason) when refused.
     pub fn command(&mut self, cmd: ColCommand, user: &str, role: Role) -> Result<String, crate::error::Refused> {
         let need = cmd.required_role();
         if role.rank() < need.rank() {
@@ -505,6 +568,7 @@ impl Collider {
         }
     }
 
+    /// Inject malfunction.
     pub fn inject_malfunction(&mut self, m: ColMalfunction) {
         use ColMalfunction::{BadSplice, CollimatorFault, CryoTrip, InjectorFault, QpsFail, RfTrip, TcdqMispositioned};
         let t = self.t;

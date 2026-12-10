@@ -304,6 +304,7 @@ impl Engine {
         }
     }
 
+    /// Start the LOCA in.
     pub fn start_loca_in(&mut self, lp: usize, size: f64, cause: &str) {
         let t = self.t;
         let l = self.loop_mut(lp);
@@ -326,6 +327,7 @@ impl Engine {
         self.work.create(t, title.into(), target, WorkCondition::VesselVented, if lp == 0 { 2880.0 } else { 720.0 }, 1);
     }
 
+    /// Start the LOCA ex-vessel.
     pub fn start_loca_ex(&mut self, lp: usize, size: f64, cause: &str) {
         let t = self.t;
         let l = self.loop_mut(lp);
@@ -345,6 +347,7 @@ impl Engine {
         );
     }
 
+    /// Start the air ingress.
     pub fn start_air_ingress(&mut self, rate: f64, cause: &str) {
         let t = self.t;
         self.vessel.air_leak = self.vessel.air_leak.max(rate);

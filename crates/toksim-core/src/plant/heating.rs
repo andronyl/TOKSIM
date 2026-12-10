@@ -4,16 +4,23 @@ use serde::{Deserialize, Serialize};
 use crate::config::Config;
 use crate::rng::Rng;
 
+/// State of a heating and current drive system.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum HcdState {
+    /// OFF.
     Off,
+    /// Standby.
     Standby,
+    /// Ready.
     Ready,
+    /// Injecting.
     Injecting,
+    /// Tripped.
     Tripped,
 }
 
 impl HcdState {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             HcdState::Off => "OFF",
@@ -28,23 +35,41 @@ impl HcdState {
 /// Generic multi-unit RF / beam system with ramp limits, trips and auto-reset.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct HeatingSystem {
+    /// Name.
     pub name: String,
+    /// Maximum power.
     pub p_max: f64,
+    /// Units.
     pub units: u32,
+    /// Whether units is healthy.
     pub units_ok: u32,
+    /// Ramp rate.
     pub ramp_rate: f64,
+    /// Efficiency.
     pub eff: f64,
+    /// Standby fraction.
     pub standby_frac: f64,
+    /// Reset time.
     pub reset_time: f64,
+    /// Whether it is enabled.
     pub enabled: bool,
+    /// Whether Manual output.
     pub manual: bool,
+    /// Manual power.
     pub p_manual: f64,
+    /// Request power.
     pub p_request: f64,
+    /// Power.
     pub p: f64,
+    /// Current state.
     pub state: HcdState,
+    /// Trip timer.
     pub trip_timer: f64,
+    /// Trip reason.
     pub trip_reason: String,
+    /// Trip count.
     pub trip_count: u32,
+    /// Energy.
     pub energy: f64,
     /// power supply available (electrical bus energised)
     pub powered: bool,
@@ -53,6 +78,7 @@ pub struct HeatingSystem {
 }
 
 impl HeatingSystem {
+    /// Create a new heating system.
     #[allow(clippy::too_many_arguments)]
     pub fn new(name: &str, p_max: f64, units: u32, ramp_rate: f64, eff: f64, standby_frac: f64, reset_time: f64) -> Self {
         Self {
@@ -78,21 +104,25 @@ impl HeatingSystem {
             tagged_out: false,
         }
     }
+    /// Installed.
     pub fn installed(&self) -> bool {
         self.p_max > 0.0
     }
+    /// Available power.
     pub fn available(&self) -> f64 {
         if !self.powered || self.tagged_out {
             return 0.0;
         }
         self.p_max * f64::from(self.units_ok) / f64::from(self.units)
     }
+    /// Setpoint.
     pub fn setpoint(&self) -> f64 {
         if !self.enabled || self.p_max <= 0.0 {
             return 0.0;
         }
         (if self.manual { self.p_manual } else { self.p_request }).min(self.available())
     }
+    /// Trip.
     pub fn trip(&mut self, reason: &str) -> bool {
         if self.state == HcdState::Tripped || self.p_max <= 0.0 {
             return false;
@@ -104,6 +134,7 @@ impl HeatingSystem {
         self.p = 0.0;
         true
     }
+    /// Advance the model by one time step.
     pub fn step(&mut self, dt: f64, plasma_ok: bool) -> Vec<String> {
         let mut ev = Vec::new();
         if self.p_max <= 0.0 {
@@ -144,6 +175,7 @@ impl HeatingSystem {
         self.energy += self.p * dt;
         ev
     }
+    /// Wallplug.
     pub fn wallplug(&self) -> f64 {
         if self.state == HcdState::Off || !self.powered {
             return 0.0;
@@ -152,16 +184,22 @@ impl HeatingSystem {
     }
 }
 
+/// Neutral beam injection.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Nbi {
+    /// Sys.
     pub sys: HeatingSystem,
+    /// Energy kev.
     pub energy_kev: f64,
+    /// Shine limit.
     pub shine_limit: f64,
+    /// Shine.
     pub shine: f64,
     shine_timer: f64,
 }
 
 impl Nbi {
+    /// Create a new NBI.
     pub fn new(cfg: &Config) -> Self {
         let h = &cfg.heating;
         Self {
@@ -172,6 +210,7 @@ impl Nbi {
             shine_timer: 0.0,
         }
     }
+    /// Check.
     pub fn check(&mut self, dt: f64, shine: f64) -> Option<String> {
         self.shine = shine;
         if self.sys.p > 0.5 && shine > self.shine_limit {
@@ -190,18 +229,26 @@ impl Nbi {
     }
 }
 
+/// Electron cyclotron resonance heating.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Ecrh {
+    /// Sys.
     pub sys: HeatingSystem,
+    /// Freq.
     pub freq: f64,
+    /// Target radius.
     pub rho_target: f64,
+    /// Normalised minor radius.
     pub rho: f64,
+    /// Auto radius, if any.
     pub rho_auto: Option<f64>,
+    /// Absorb.
     pub absorb: f64,
     stray_timer: f64,
 }
 
 impl Ecrh {
+    /// Create a new ECRH.
     pub fn new(cfg: &Config) -> Self {
         let h = &cfg.heating;
         Self {
@@ -214,11 +261,13 @@ impl Ecrh {
             stray_timer: 0.0,
         }
     }
+    /// Steer.
     pub fn steer(&mut self, dt: f64) {
         let tgt = self.rho_auto.unwrap_or(self.rho_target).clamp(0.0, 0.9);
         let step = 0.25 * dt;
         self.rho += (tgt - self.rho).clamp(-step, step);
     }
+    /// Check.
     pub fn check(&mut self, dt: f64, absorb: f64) -> Option<String> {
         self.absorb = absorb;
         if self.sys.p > 0.5 && absorb < 0.85 {
@@ -236,18 +285,24 @@ impl Ecrh {
     }
 }
 
+/// Ion cyclotron resonance heating.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Icrh {
+    /// Sys.
     pub sys: HeatingSystem,
+    /// Coupling.
     pub coupling: f64,
+    /// Vswr.
     pub vswr: f64,
 }
 
 impl Icrh {
+    /// Create a new ICRH.
     pub fn new(cfg: &Config) -> Self {
         let h = &cfg.heating;
         Self { sys: HeatingSystem::new("ICRH", h.icrh_max, 2, 10.0, h.icrh_eff, h.standby_frac, 2.0), coupling: 1.0, vswr: 1.0 }
     }
+    /// Check.
     pub fn check(&mut self, dt: f64, coupling: f64, rng: &mut Rng) -> Option<String> {
         self.coupling = coupling;
         self.vswr = 1.0 + 1.6 * (1.0 - coupling);

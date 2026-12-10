@@ -47,6 +47,7 @@ impl Engine {
         self.meas = m;
     }
 
+    /// Precheck.
     pub fn precheck(&self) -> Vec<(&'static str, bool)> {
         let c = &self.cfg;
         vec![
@@ -67,6 +68,7 @@ impl Engine {
         ]
     }
 
+    /// Set the Phase.
     pub fn set_phase(&mut self, ph: Phase) {
         if ph != self.phase {
             self.phase = ph;
@@ -82,6 +84,7 @@ impl Engine {
         crate::clock::iso(self.plant_time - self.t + t)
     }
 
+    /// Update the snapshot.
     pub fn update_snapshot(&mut self) {
         let mut v = Snapshot::default();
         let pl = self.plasma.as_ref();

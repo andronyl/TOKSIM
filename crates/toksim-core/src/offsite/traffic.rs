@@ -18,7 +18,7 @@ type Route = Vec<(usize, usize)>;
 
 /// Most vehicles shown on the roads at once.
 pub const MAX_VEHICLES: usize = 600;
-/// Ferry capacity [people].
+/// Ferry capacity \[people\].
 pub const FERRY_CAP: u32 = 1500;
 /// Island ports: Ryotsu, Ogi.
 pub const PORTS: [&str; 2] = ["Ryotsu port", "Ogi port"];
@@ -100,17 +100,17 @@ pub struct Vehicle {
     pub route: Vec<(usize, usize)>,
     /// current leg
     pub leg: usize,
-    /// distance along the current edge [m]
+    /// distance along the current edge \[m\]
     pub s: f64,
-    /// position (island coordinates) [m]
+    /// position (island coordinates) \[m\]
     pub x: f64,
-    /// position (island coordinates) [m]
+    /// position (island coordinates) \[m\]
     pub y: f64,
-    /// speed [km/h]
+    /// speed \[km/h\]
     pub kmh: f64,
-    /// time spent stopped [s]
+    /// time spent stopped \[s\]
     pub stuck: f64,
-    /// dose to one occupant [mSv]
+    /// dose to one occupant \[mSv\]
     pub dose_msv: f64,
     /// arrived
     pub done: bool,
@@ -148,7 +148,7 @@ pub struct Ferry {
     pub state: FerryState,
     /// time the state began
     pub since: f64,
-    /// crossing time [s]
+    /// crossing time \[s\]
     pub crossing: f64,
     /// evacuees aboard by community
     pub aboard: Vec<(usize, u32)>,
@@ -156,9 +156,9 @@ pub struct Ferry {
     pub carried: u32,
     /// sailings suspended
     pub suspended: bool,
-    /// position (island coordinates) [m]
+    /// position (island coordinates) \[m\]
     pub x: f64,
-    /// position (island coordinates) [m]
+    /// position (island coordinates) \[m\]
     pub y: f64,
 }
 
@@ -184,7 +184,7 @@ impl Ferry {
 pub struct Closure {
     /// edge
     pub edge: usize,
-    /// closed until [s]
+    /// closed until \[s\]
     pub until: f64,
     /// why
     pub cause: String,

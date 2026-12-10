@@ -4,34 +4,46 @@ use serde::{Deserialize, Serialize};
 use crate::Severity;
 use crate::control::eventlog::EventLog;
 
+/// Emergency classes, from normal to general emergency.
 pub const CLASSES: [&str; 4] = ["NORMAL", "ALERT", "SITE AREA EMERGENCY", "GENERAL EMERGENCY"];
 
 /// Assembly points: name and position.
 pub const ASSEMBLY: [(&str, f64, f64); 3] =
     [("AP-A north gate", 80.0, 1150.0), ("AP-B east car park", 1180.0, -90.0), ("AP-C south-west field", -880.0, -820.0)];
 
+/// An item on the emergency response checklist.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct CheckItem {
+    /// Key.
     pub key: EccTask,
+    /// Text.
     pub text: String,
     /// lowest class this item applies to
     pub class: u8,
     /// minutes after declaration
     pub deadline_min: f64,
+    /// When it was done, and by whom.
     pub done: Option<(f64, String)>,
 }
 
+/// Site muster: who is accounted for, and the dose at the assembly point.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Muster {
+    /// Ordered, if any.
     pub ordered: Option<f64>,
+    /// Point.
     pub point: usize,
+    /// On site.
     pub on_site: u32,
+    /// Accounted.
     pub accounted: u32,
+    /// Missing.
     pub missing: u32,
+    /// Injured.
     pub injured: u32,
-    /// collective dose received at the assembly point [person-mSv]
+    /// collective dose received at the assembly point \[person-mSv\]
     pub dose_person_msv: f64,
-    /// dose to one person at the assembly point [mSv]
+    /// dose to one person at the assembly point \[mSv\]
     pub dose_msv: f64,
 }
 
@@ -103,17 +115,28 @@ impl EccTask {
     }
 }
 
+/// The emergency control centre: declared class, checklist and muster.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Ecc {
+    /// Declared.
     pub declared: u8,
+    /// Declared time.
     pub declared_t: f64,
+    /// Declared by.
     pub declared_by: String,
+    /// Recommended.
     pub recommended: u8,
+    /// Reasons.
     pub reasons: Vec<String>,
+    /// Whether it is activated.
     pub activated: bool,
+    /// Checklist.
     pub checklist: Vec<CheckItem>,
+    /// Muster.
     pub muster: Muster,
+    /// Whether shelter.
     pub shelter: bool,
+    /// Maximum declared.
     pub max_declared: u8,
 }
 
@@ -149,6 +172,7 @@ const ITEMS: [(EccTask, &str, u8, f64); 11] = [
 ];
 
 impl Ecc {
+    /// Declare.
     pub fn declare(&mut self, class: u8, who: &str, t: f64, log: &mut EventLog) -> Result<String, crate::error::Refused> {
         let class = class.min(3);
         if class == self.declared {
@@ -172,6 +196,7 @@ impl Ecc {
         Ok(CLASSES[class as usize].into())
     }
 
+    /// Check.
     pub fn check(&mut self, key: EccTask, who: &str, t: f64, log: &mut EventLog) -> Result<String, crate::error::Refused> {
         let item = self.checklist.iter_mut().find(|i| i.key == key).ok_or("no such checklist item")?;
         if item.done.is_some() {
@@ -188,6 +213,7 @@ impl Ecc {
         Ok(text)
     }
 
+    /// Order muster.
     pub fn order_muster(&mut self, point: usize, t: f64, log: &mut EventLog) -> Result<String, crate::error::Refused> {
         if point >= ASSEMBLY.len() {
             return Err("no such assembly point".into());
@@ -211,7 +237,7 @@ impl Ecc {
         self.checklist.iter().filter(|i| i.done.is_none() && self.declared >= i.class && t > self.declared_t + i.deadline_min * 60.0).count()
     }
 
-    /// `dose_rate`: dose rate at the chosen assembly point [uSv/h]
+    /// `dose_rate`: dose rate at the chosen assembly point \[uSv/h\]
     pub fn step(&mut self, dt: f64, t: f64, hour: f64, dose_rate: f64, log: &mut EventLog) {
         let m = &mut self.muster;
         m.on_site = if (7.0..19.0).contains(&hour) { 380 } else { 62 };
@@ -235,6 +261,7 @@ impl Ecc {
         }
     }
 
+    /// All accounted.
     pub fn all_accounted(&self) -> bool {
         self.muster.ordered.is_some() && self.muster.missing == 0 && self.muster.accounted >= self.muster.on_site
     }

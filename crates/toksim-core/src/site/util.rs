@@ -31,31 +31,50 @@ pub use commands::*;
 mod exec;
 mod shift;
 
+/// The site utilities: grid, cryoplant, tritium, isotopes, services, environment, ECC and operations.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Utilities {
+    /// Electrical.
     pub elec: SiteGrid,
+    /// Cryogenic.
     pub cryo: Cryoplant,
+    /// Tritium.
     pub trit: TritiumFacility,
+    /// Isotope laboratory.
     pub iso: IsotopeLab,
+    /// Svc.
     pub svc: Services,
+    /// Env.
     pub env: Environment,
+    /// Emergency control centre.
     pub ecc: Ecc,
+    /// Events.
     pub events: SiteEvents,
+    /// Ops.
     pub ops: Operations,
+    /// Spallation source.
     #[serde(default)]
     pub sns: Sns,
     /// operating practice: KY, handover meetings, point-and-call
     #[serde(default)]
     pub practice: super::practice::Practice,
+    /// Event log.
     pub log: EventLog,
+    /// Alarm manager.
     pub alarms: AlarmManager<UtilView>,
+    /// Current view (what displays and alarms read).
     pub v: UtilView,
+    /// Historian, if any.
     #[serde(skip)]
     pub trend: Option<Trend>,
+    /// Last slow.
     pub last_slow: f64,
+    /// Effects SBR-1 cw.
     pub effects_smr_cw: f64,
+    /// Flood hits.
     pub flood_hits: Vec<String>,
     smr_env_last: [f64; 3],
+    /// Random number generator.
     pub rng: Rng,
 }
 
@@ -92,6 +111,7 @@ pub fn hour_of(plant_time: f64) -> f64 {
 }
 
 impl Utilities {
+    /// Restore derived state after loading a save.
     pub fn post_load(&mut self) {
         self.alarms.defs = util_alarms();
         self.elec.ensure_feeders();
@@ -412,6 +432,7 @@ impl Utilities {
         }
     }
 
+    /// Refresh the view that displays and alarms read.
     pub fn snapshot(&mut self, tok: &Engine, smr: &Smr, t: f64) {
         let e = &self.elec;
         let c = &self.cryo;

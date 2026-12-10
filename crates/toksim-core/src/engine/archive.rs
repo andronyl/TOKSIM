@@ -29,6 +29,7 @@ pub fn data_dir() -> PathBuf {
     PathBuf::from(home).join(".local").join("share").join("toksim")
 }
 
+/// Export historian data from `t_from` onwards as CSV.
 pub fn export_csv(trend: &Trend, path: &Path, t_from: Option<f64>) -> std::io::Result<()> {
     let f = std::fs::File::create(path)?;
     let mut w = std::io::BufWriter::new(f);

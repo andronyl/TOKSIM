@@ -132,7 +132,7 @@ impl CallKind {
 pub struct Call {
     /// serial
     pub id: u64,
-    /// time [s]
+    /// time \[s\]
     pub t: f64,
     /// the other party
     pub agency: Agency,

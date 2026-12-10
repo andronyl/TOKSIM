@@ -95,6 +95,7 @@ impl Collider {
         }
     }
 
+    /// Quench.
     pub fn quench(&mut self, i: usize, why: &str) {
         let s = &mut self.sectors[i];
         if !matches!(s.state, SectorState::On | SectorState::Ramping) {

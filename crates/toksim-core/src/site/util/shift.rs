@@ -78,6 +78,7 @@ impl Site {
         }
     }
 
+    /// Job cond.
     pub fn job_cond(&self, c: JobCond) -> bool {
         use crate::plant::magnets::TfState;
         match c {
@@ -169,6 +170,7 @@ impl Site {
         v
     }
 
+    /// Handover report.
     pub fn handover_report(&self, author: &str, team: &str, note: &str) -> String {
         use std::fmt::Write;
         let mut s = String::new();

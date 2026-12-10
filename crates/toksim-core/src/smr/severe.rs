@@ -5,13 +5,13 @@
 use super::props::{h_fg, t_sat};
 use super::{BAF, CORE_INV, DT, P_FIS, P_RATED, PortState, PortTarget, Portable, PortableKind, Severity, Smr, SmrMalfunction};
 
-/// Zirconium in the core [kg].
+/// Zirconium in the core \[kg\].
 pub const M_ZR: f64 = 4000.0;
-/// Heat of oxidation [J/kg Zr].
+/// Heat of oxidation \[J/kg Zr\].
 pub const H_OX: f64 = 6.5e6;
-/// Heat capacity of the core materials [J/K].
+/// Heat capacity of the core materials \[J/K\].
 pub const C_CORE: f64 = 5.0e6;
-/// Core exit temperature for SAMG entry [C].
+/// Core exit temperature for SAMG entry \[C\].
 pub const SAMG_ENTRY: f64 = 650.0;
 
 /// A severe accident management guideline and its status.
@@ -30,7 +30,7 @@ pub struct SamgItem {
 }
 
 impl Smr {
-    /// Core exit thermocouple temperature [C].
+    /// Core exit thermocouple temperature \[C\].
     pub fn cet(&self) -> f64 {
         if self.sa.uncovered > 0.01 { self.t_clad.max(self.t_w) } else { self.t_w + 3.0 }
     }

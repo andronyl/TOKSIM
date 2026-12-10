@@ -20,36 +20,54 @@ use crate::plant::tritium::T_DECAY;
 use crate::rng::Rng;
 use crate::smr::Smr;
 
-/// activity of one gram of tritium [Bq]
+/// activity of one gram of tritium \[Bq\]
 pub const BQ_PER_G: f64 = 3.57e14;
 
+/// State of a tritium storage bed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BedState {
+    /// Idle.
     Idle,
+    /// Absorbing.
     Absorbing,
+    /// Delivering.
     Delivering,
+    /// Leaking.
     Leaking,
 }
 
+/// A tritium storage bed.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Bed {
+    /// Tag.
     pub tag: String,
+    /// Grams.
     pub grams: f64,
+    /// Temperature.
     pub temp: f64,
+    /// Current state.
     pub state: BedState,
 }
 
+/// A tritium facility fault the instructor can insert.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum TritFault {
+    /// Storage bed SB-2 containment leak.
     BedLeak,
+    /// Storage bed SB-2 containment leak.
     IssUpset,
+    /// Storage bed SB-2 containment leak.
     AdsFanFail,
+    /// Storage bed SB-2 containment leak.
     InstrumentDrift,
+    /// Storage bed SB-2 containment leak.
     Permeation,
 }
 
 impl TritFault {
+    /// Every variant, in display order.
     pub const ALL: [TritFault; 5] = [TritFault::BedLeak, TritFault::IssUpset, TritFault::AdsFanFail, TritFault::InstrumentDrift, TritFault::Permeation];
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             TritFault::BedLeak => "storage bed SB-2 containment leak",
@@ -59,6 +77,7 @@ impl TritFault {
             TritFault::Permeation => "permeation into the glovebox structure",
         }
     }
+    /// Short key used in saves, the protocol and the command line.
     pub fn key(self) -> &'static str {
         match self {
             TritFault::BedLeak => "trit_bed_leak",
@@ -70,33 +89,46 @@ impl TritFault {
     }
 }
 
+/// The radioactive waste store.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Default)]
 pub struct WasteStore {
+    /// Llw drums.
     pub llw_drums: f64,
+    /// Ilw drums.
     pub ilw_drums: f64,
+    /// Tritium drums.
     pub trit_drums: f64,
-    /// stored activity [GBq]
+    /// stored activity \[GBq\]
     pub activity_gbq: f64,
+    /// Capacity.
     pub capacity: f64,
+    /// Shipments.
     pub shipments: u32,
+    /// Last ship.
     pub last_ship: f64,
+    /// Shipped drums.
     pub shipped_drums: f64,
+    /// Cost eur.
     pub cost_eur: f64,
 }
 
 impl WasteStore {
+    /// Drums.
     pub fn drums(&self) -> f64 {
         self.llw_drums + self.ilw_drums + self.trit_drums
     }
+    /// Fill.
     pub fn fill(&self) -> f64 {
         self.drums() / self.capacity.max(1.0)
     }
+    /// Add an entry.
     pub fn add(&mut self, llw: f64, ilw: f64, trit: f64, gbq: f64) {
         self.llw_drums += llw;
         self.ilw_drums += ilw;
         self.trit_drums += trit;
         self.activity_gbq += gbq;
     }
+    /// Ship.
     pub fn ship(&mut self, t: f64) -> Result<String, crate::error::Refused> {
         if t - self.last_ship < 24.0 * 3600.0 && self.shipments > 0 {
             return Err("one consignment per 24 h (transport licence)".into());
@@ -119,46 +151,68 @@ impl WasteStore {
     }
 }
 
+/// The site tritium facility: storage beds, the detritiation system and waste.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct TritiumFacility {
+    /// Beds.
     pub beds: Vec<Bed>,
-    /// isotope separation hold-up [g]
+    /// isotope separation hold-up \[g\]
     pub iss_g: f64,
+    /// Whether isotope separation system on.
     pub iss_on: bool,
-    /// LSC exhaust received and waiting for separation [g]
+    /// LSC exhaust received and waiting for separation \[g\]
     pub exhaust_g: f64,
+    /// Whether supply on.
     pub supply_on: bool,
-    /// LSC fuel-cycle storage kept at this level [g]
+    /// LSC fuel-cycle storage kept at this level \[g\]
     pub tok_target_g: f64,
+    /// Supplied acceleration.
     pub supplied_g: f64,
+    /// Recovered acceleration.
     pub recovered_g: f64,
-    /// facility room air inventory [g]
+    /// facility room air inventory \[g\]
     pub room_g: f64,
+    /// ADS on.
     pub ads_on: [bool; 2],
-    /// facility stack release rate [g/s] and total [g]
+    /// facility stack release rate \[g/s\] and total \[g\]
     pub stack_g_s: f64,
+    /// Stack total acceleration.
     pub stack_total_g: f64,
-    /// SBR-1 coolant tritium [Bq] and effluent release rate [Bq/s]
+    /// SBR-1 coolant tritium \[Bq\] and effluent release rate \[Bq/s\]
     pub smr_coolant_bq: f64,
+    /// SBR-1 release \[Bq\] \[s\].
     pub smr_release_bq_s: f64,
+    /// SBR-1 released \[Bq\].
     pub smr_released_bq: f64,
     // accountancy
+    /// Book acceleration.
     pub book_g: f64,
+    /// Measured acceleration.
     pub measured_g: f64,
+    /// Muf acceleration.
     pub muf_g: f64,
+    /// Last balance.
     pub last_balance: f64,
+    /// Balance period.
     pub balance_period: f64,
+    /// Balances.
     pub balances: Vec<(f64, f64, f64)>,
+    /// Whether it is initialised.
     pub initialised: bool,
     hidden_loss_g: f64,
     drift: f64,
     last_tok_bred: f64,
     last_tok_burned: f64,
+    /// Whether it has power.
     pub powered: bool,
+    /// Electrical power.
     pub p_elec: f64,
+    /// Active instructor faults.
     pub faults: Vec<TritFault>,
+    /// Waste.
     pub waste: WasteStore,
     last_pulses: usize,
+    /// Random number generator.
     pub rng: Rng,
 }
 
@@ -203,10 +257,12 @@ impl Default for TritiumFacility {
 }
 
 impl TritiumFacility {
+    /// Has.
     pub fn has(&self, f: TritFault) -> bool {
         self.faults.contains(&f)
     }
 
+    /// Insert an instructor fault.
     pub fn inject(&mut self, f: TritFault, log: &mut EventLog, t: f64) {
         if !self.faults.contains(&f) {
             self.faults.push(f);
@@ -217,6 +273,7 @@ impl TritiumFacility {
         log.add(t, Severity::Info, "INSTRUCTOR", format!("malfunction: {}", f.label()));
     }
 
+    /// Clear faults.
     pub fn clear_faults(&mut self) {
         self.faults.clear();
         for b in &mut self.beds {
@@ -226,6 +283,7 @@ impl TritiumFacility {
         }
     }
 
+    /// Bed total.
     pub fn bed_total(&self) -> f64 {
         self.beds.iter().map(|b| b.grams).sum()
     }
@@ -249,6 +307,7 @@ impl TritiumFacility {
         self.room_g * BQ_PER_G / 20000.0 / 8.0e5
     }
 
+    /// Advance the model by one time step.
     pub fn step(&mut self, dt: f64, t: f64, tok: &mut Engine, smr: &Smr, log: &mut EventLog) {
         let powered = self.powered;
         if !self.initialised {
@@ -377,12 +436,12 @@ impl TritiumFacility {
         self.p_elec = if powered { 2.5 + 0.8 * ads + if self.iss_on { 1.2 } else { 0.0 } } else { 0.0 };
     }
 
-    /// Physical inventory: everything the site holds [g]
+    /// Physical inventory: everything the site holds \[g\]
     pub fn physical(&self, tok: &Engine) -> f64 {
         self.bed_total() + self.iss_g + self.exhaust_g + self.room_g + tok.trit.total() + tok.conf.zones.iter().map(|z| z.tritium).sum::<f64>()
     }
 
-    /// Release rates to the environment for the plume model [Bq/s]: (facility stack, LSC stack, SBR-1 effluent)
+    /// Release rates to the environment for the plume model \[Bq/s\]: (facility stack, LSC stack, SBR-1 effluent)
     pub fn releases_bq_s(&self, tok: &Engine) -> (f64, f64, f64) {
         (self.stack_g_s * BQ_PER_G, tok.conf.stack_rate * BQ_PER_G, self.smr_release_bq_s)
     }

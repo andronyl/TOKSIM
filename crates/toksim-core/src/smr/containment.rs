@@ -9,15 +9,15 @@ use super::{CONT_FAIL_P, P_FIS, PortState, PortTarget, PortableKind, RhrMode, Se
 const R_GAS: f64 = 8.314;
 const M_H2: f64 = 0.002016;
 const M_H2O: f64 = 0.018015;
-/// Drywell structures heat capacity [J/K].
+/// Drywell structures heat capacity \[J/K\].
 const C_WALL: f64 = 2.0e8;
-/// Drywell floor area [m2].
+/// Drywell floor area \[m2\].
 const A_FLOOR: f64 = 100.0;
-/// Pool surface area [m2].
+/// Pool surface area \[m2\].
 const A_POOL: f64 = 300.0;
 
 impl Smr {
-    /// Gas temperature of the wetwell air space [C].
+    /// Gas temperature of the wetwell air space \[C\].
     pub fn ww_t(&self) -> f64 {
         self.cont.pool_t
     }

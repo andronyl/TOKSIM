@@ -75,6 +75,7 @@ impl Collider {
         self.tde_temp += (25.0 - self.tde_temp) * dt / 7200.0;
     }
 
+    /// Dump.
     pub fn dump(&mut self, forced_async: bool, why: &str) {
         if !self.beam_present() {
             return;

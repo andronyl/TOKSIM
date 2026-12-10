@@ -11,10 +11,14 @@ use crate::Severity;
 use crate::control::eventlog::EventLog;
 use crate::rng::Rng;
 
+/// A medical isotope product of the SBR-1 irradiation facility.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Product {
+    /// Molybdenum-99 (for Tc-99m generators).
     Mo99,
+    /// Lutetium-177.
     Lu177,
+    /// Iridium-192.
     Ir192,
     /// from TeO2 targets in the research reactor
     I131,
@@ -23,9 +27,11 @@ pub enum Product {
 }
 
 impl Product {
+    /// Every variant, in display order.
     pub const ALL: [Product; 5] = [Product::Mo99, Product::Lu177, Product::Ir192, Product::I131, Product::Sm153];
     /// Products made in the research reactor.
     pub const RR: [Product; 2] = [Product::I131, Product::Sm153];
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             Product::Mo99 => "Mo-99",
@@ -35,6 +41,7 @@ impl Product {
             Product::Sm153 => "Sm-153",
         }
     }
+    /// Half life \[h\].
     pub fn half_life_h(self) -> f64 {
         match self {
             Product::Mo99 => 65.94,
@@ -44,10 +51,11 @@ impl Product {
             Product::Sm153 => 46.3,
         }
     }
+    /// Lambda.
     pub fn lambda(self) -> f64 {
         std::f64::consts::LN_2 / (self.half_life_h() * 3600.0)
     }
-    /// saturation activity per target at rated flux [GBq]
+    /// saturation activity per target at rated flux \[GBq\]
     pub fn saturation_gbq(self) -> f64 {
         match self {
             Product::Mo99 => 1.6e4,
@@ -57,7 +65,7 @@ impl Product {
             Product::Sm153 => 2.5e3,
         }
     }
-    /// nominal irradiation time [h]
+    /// nominal irradiation time \[h\]
     pub fn irradiation_h(self) -> f64 {
         match self {
             Product::Mo99 => 120.0,
@@ -67,7 +75,7 @@ impl Product {
             Product::Sm153 => 60.0,
         }
     }
-    /// price per delivered GBq [EUR]
+    /// price per delivered GBq \[EUR\]
     pub fn price(self) -> f64 {
         match self {
             Product::Mo99 => 9.0,
@@ -79,23 +87,37 @@ impl Product {
     }
 }
 
+/// Where an isotope target is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Position {
+    /// Core.
     Core(usize),
+    /// Pool.
     Pool,
+    /// Hot cell.
     HotCell,
+    /// Shipped.
     Shipped,
+    /// Failed.
     Failed,
 }
 
+/// An isotope target in the irradiation facility.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Target {
+    /// Identifier.
     pub id: u32,
+    /// Product.
     pub product: Product,
+    /// Pos.
     pub pos: Position,
+    /// Loaded.
     pub loaded: f64,
+    /// Unload at.
     pub unload_at: f64,
+    /// Moved.
     pub moved: f64,
+    /// \[GBq\].
     pub gbq: f64,
     /// activity at end of irradiation
     pub eoi_gbq: f64,
@@ -103,20 +125,26 @@ pub struct Target {
     pub delivered_gbq: f64,
 }
 
+/// An isotope laboratory fault the instructor can insert.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum IsoFault {
+    /// Irradiation target cladding failure in core.
     TargetFailure,
+    /// Irradiation target cladding failure in core.
     HandlingIncident,
 }
 
 impl IsoFault {
+    /// Every variant, in display order.
     pub const ALL: [IsoFault; 2] = [IsoFault::TargetFailure, IsoFault::HandlingIncident];
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             IsoFault::TargetFailure => "irradiation target cladding failure in core",
             IsoFault::HandlingIncident => "target dropped in the hot cell",
         }
     }
+    /// Short key used in saves, the protocol and the command line.
     pub fn key(self) -> &'static str {
         match self {
             IsoFault::TargetFailure => "iso_target_fail",
@@ -125,32 +153,49 @@ impl IsoFault {
     }
 }
 
+/// A customer delivery on the isotope schedule.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct ScheduleEntry {
     /// site time of the load
     pub at: f64,
+    /// Product.
     pub product: Product,
+    /// Slot.
     pub slot: usize,
+    /// Whether When it was done, and by whom.
     pub done: bool,
 }
 
+/// Medical isotope production: targets, the hot cell and deliveries.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct IsotopeLab {
+    /// Targets.
     pub targets: Vec<Target>,
+    /// Next identifier.
     pub next_id: u32,
+    /// Schedule.
     pub schedule: Vec<ScheduleEntry>,
+    /// Whether it is in automatic.
     pub auto: bool,
-    /// hot cell contaminated after a handling incident: no processing until decontaminated [s left]
+    /// hot cell contaminated after a handling incident: no processing until decontaminated \[s left\]
     pub hotcell_decon: f64,
+    /// Hotcell dose \[uSv\] \[h\].
     pub hotcell_dose_usv_h: f64,
-    /// release from the hot-cell stack [Bq/s] (iodine-equivalent)
+    /// release from the hot-cell stack \[Bq/s\] (iodine-equivalent)
     pub release_bq_s: f64,
+    /// Operator dose \[mSv\].
     pub operator_dose_msv: f64,
+    /// Revenue.
     pub revenue: f64,
+    /// Delivered \[GBq\].
     pub delivered_gbq: f64,
+    /// Failed targets.
     pub failed_targets: u32,
+    /// Whether it has power.
     pub powered: bool,
+    /// Electrical power.
     pub p_elec: f64,
+    /// Random number generator.
     pub rng: Rng,
 }
 
@@ -175,9 +220,11 @@ impl Default for IsotopeLab {
     }
 }
 
+/// Number of irradiation slots.
 pub const SLOTS: usize = 4;
 
 impl IsotopeLab {
+    /// In core.
     pub fn in_core(&self, slot: usize) -> Option<&Target> {
         self.targets.iter().find(|x| x.pos == Position::Core(slot))
     }
@@ -206,6 +253,7 @@ impl IsotopeLab {
         self.schedule.retain(|s| !s.done || s.at > t - 14.0 * day);
     }
 
+    /// Load.
     pub fn load(&mut self, slot: usize, product: Product, t: f64, smr_n: f64) -> Result<String, crate::error::Refused> {
         if slot >= SLOTS {
             return Err("no such irradiation position".into());
@@ -232,6 +280,7 @@ impl IsotopeLab {
         Ok(format!("target T{id:04} ({}) loaded into R{}", product.label(), slot + 1))
     }
 
+    /// Unload.
     pub fn unload(&mut self, slot: usize, t: f64) -> Result<String, crate::error::Refused> {
         let x = self.targets.iter_mut().find(|x| x.pos == Position::Core(slot)).ok_or("position empty")?;
         x.pos = Position::Pool;
@@ -240,6 +289,7 @@ impl IsotopeLab {
         Ok(format!("T{:04} to the pool at {:.0} GBq", x.id, x.gbq))
     }
 
+    /// Insert an instructor fault.
     pub fn inject(&mut self, f: IsoFault, log: &mut EventLog, t: f64) -> f64 {
         log.add(t, Severity::Info, "INSTRUCTOR", format!("malfunction: {}", f.label()));
         match f {
@@ -279,6 +329,7 @@ impl IsotopeLab {
         id
     }
 
+    /// Advance the model by one time step.
     pub fn step(&mut self, dt: f64, t: f64, smr_n: f64, log: &mut EventLog) {
         let flux = smr_n.clamp(0.0, 1.2);
         let hot_ok = self.hotcell_decon <= 0.0 && self.powered;

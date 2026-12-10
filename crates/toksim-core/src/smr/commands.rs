@@ -53,9 +53,9 @@ pub enum SmrCommand {
     FwAuto(bool),
     /// three-element control (else level only)
     FwThreeElement(bool),
-    /// manual feed demand [kg/s]
+    /// manual feed demand \[kg/s\]
     FwManual(f64),
-    /// level set point [m above TAF]
+    /// level set point \[m above TAF\]
     LevelSetpoint(f64),
     /// CRD hydraulic pump
     CrdPump(bool),
@@ -63,15 +63,15 @@ pub enum SmrCommand {
     CrdMax(bool),
     /// reactor water cleanup in service
     Rwcu(bool),
-    /// RWCU reject to radwaste [kg/s]
+    /// RWCU reject to radwaste \[kg/s\]
     RwcuReject(f64),
     /// RPV head vent
     HeadVent(bool),
     /// MSIV line open / close
     Msiv(usize, bool),
-    /// EHC pressure set point [MPa]
+    /// EHC pressure set point \[MPa\]
     PressureSetpoint(f64),
-    /// cooldown through the bypass at a rate [C/h]; None stops
+    /// cooldown through the bypass at a rate \[C/h\]; None stops
     Cooldown(Option<f64>),
     /// SRV control switch
     Srv(usize, ValveMode),
@@ -83,7 +83,7 @@ pub enum SmrCommand {
     GeneratorSync,
     /// trip the turbine
     TurbineTrip,
-    /// load set point [MWe]
+    /// load set point \[MWe\]
     TurbineLoad(f64),
     /// RCIC start / stop
     Rcic(bool),
@@ -147,7 +147,7 @@ pub enum SmrCommand {
     OutageStart,
     /// sign off the outage step
     OutageAdvance,
-    /// instructor: advance the fuel cycle [EFPD]
+    /// instructor: advance the fuel cycle \[EFPD\]
     AdvanceFuel(f64),
     /// instructor: finish the outage step now
     OutageSkip,

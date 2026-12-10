@@ -4,17 +4,25 @@ use serde::{Deserialize, Serialize};
 use crate::Severity;
 use crate::config::{Config, MagnetCfg};
 
+/// State of the toroidal field magnets.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum TfState {
+    /// De-energised.
     DeEnergised,
+    /// Ramping up.
     RampingUp,
+    /// At field.
     AtField,
+    /// Ramping down.
     RampingDown,
+    /// Fast discharge.
     FastDischarge,
+    /// Quench recovery.
     QuenchRecovery,
 }
 
 impl TfState {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             TfState::DeEnergised => "DE-ENERGISED",
@@ -27,41 +35,57 @@ impl TfState {
     }
 }
 
+/// The superconducting magnets: TF, central solenoid and vertical stability.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct MagnetSystem {
     m: MagnetCfg,
+    /// B design.
     pub b_design: f64,
+    /// TF coil fraction.
     pub tf_frac: f64,
+    /// TF coil state.
     pub tf_state: TfState,
+    /// TF coil temperature.
     pub tf_temp: f64,
+    /// Recovery timer.
     pub recovery_timer: f64,
+    /// Quench count.
     pub quench_count: u32,
+    /// Central solenoid flux total.
     pub cs_flux_total: f64,
+    /// Central solenoid used.
     pub cs_used: f64,
+    /// Central solenoid voltage.
     pub cs_v: f64,
+    /// Whether vertical stability is healthy.
     pub vs_ok: bool,
+    /// Cryogenic available.
     pub cryo_avail: f64,
-    /// refrigeration allocated by the site cryoplant [kW] (None: own plant)
+    /// refrigeration allocated by the site cryoplant \[kW\] (None: own plant)
     #[serde(default)]
     pub site_cap: Option<f64>,
+    /// Cryogenic load.
     pub cryo_load: f64,
+    /// Cryogenic removed.
     pub cryo_removed: f64,
     /// TF power converter available (electrical supply)
     pub ps_powered: bool,
     /// quench detection system operable (failure leads to a late dump and arcing)
     pub qds_ok: bool,
-    /// insulation / arc damage to TF coils [0..1]
+    /// insulation / arc damage to TF coils \[0..1\]
     pub arc_damage: f64,
     /// pending quench with late detection: seconds remaining before arc
     pub undetected_quench: f64,
-    /// helium vented from the magnet cold mass in the last step [kg/s]
+    /// helium vented from the magnet cold mass in the last step \[kg/s\]
     pub he_vent_rate: f64,
     /// coil operable (not damaged)
     pub coil_ok: bool,
+    /// Events.
     pub events: Vec<(Severity, String)>,
 }
 
 impl MagnetSystem {
+    /// Create a new magnet system.
     pub fn new(cfg: &Config) -> Self {
         let m = cfg.magnets.clone();
         Self {
@@ -89,9 +113,11 @@ impl MagnetSystem {
             m,
         }
     }
+    /// Configuration.
     pub fn cfg(&self) -> &MagnetCfg {
         &self.m
     }
+    /// Energise.
     pub fn energise(&mut self) -> bool {
         if !self.coil_ok || !self.ps_powered {
             return false;
@@ -102,6 +128,7 @@ impl MagnetSystem {
         }
         false
     }
+    /// Deenergise.
     pub fn deenergise(&mut self) -> bool {
         if matches!(self.tf_state, TfState::AtField | TfState::RampingUp) {
             self.tf_state = TfState::RampingDown;
@@ -109,6 +136,7 @@ impl MagnetSystem {
         }
         false
     }
+    /// Force quench.
     pub fn force_quench(&mut self, msg: &str) {
         if self.tf_frac > 0.01 && self.tf_state != TfState::FastDischarge {
             if self.qds_ok {
@@ -132,22 +160,28 @@ impl MagnetSystem {
         self.quench_count += 1;
         self.events.push((Severity::Alarm, format!("TF {msg} - fast discharge initiated")));
     }
+    /// Toroidal field on axis \[T\].
     pub fn b0(&self) -> f64 {
         self.b_design * self.tf_frac
     }
+    /// Central solenoid remaining.
     pub fn cs_remaining(&self) -> f64 {
         self.cs_flux_total - self.cs_used
     }
+    /// Central solenoid fraction.
     pub fn cs_frac(&self) -> f64 {
         self.cs_remaining() / self.cs_flux_total
     }
+    /// TF coil margin.
     pub fn tf_margin(&self) -> f64 {
         self.m.tf_tcs - self.tf_temp
     }
+    /// Stored energy.
     pub fn stored_energy(&self) -> f64 {
         self.m.tf_stored_energy * self.tf_frac * self.tf_frac
     }
 
+    /// Advance the model by one time step.
     pub fn step(&mut self, dt: f64, p_neutron: f64, v_cs: f64, recharge: bool) {
         let m = self.m.clone();
         let ramp = dt / m.tf_ramp_time;
@@ -239,7 +273,7 @@ impl MagnetSystem {
         }
     }
 
-    /// (cryoplant electrical, magnet power supplies electrical) [MW]
+    /// (cryoplant electrical, magnet power supplies electrical) \[MW\]
     pub fn electric_power(&self) -> (f64, f64) {
         let cold = if self.cryo_avail > 0.0 { self.cryo_removed } else { 0.0 };
         let p_cryo = cold * self.m.cryo_cop / 1000.0 + 2.0;

@@ -6,15 +6,18 @@ use crate::Severity;
 use crate::control::eventlog::EventLog;
 use crate::rng::Rng;
 
+/// The weather.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Weather {
-    /// dry-bulb [C]
+    /// dry-bulb \[C\]
     pub temp: f64,
+    /// Humidity.
     pub humidity: f64,
-    /// heatwave offset [C] (event)
+    /// heatwave offset \[C\] (event)
     pub heat: f64,
+    /// Heat target.
     pub heat_target: f64,
-    /// event rain [mm/h] (storms, typhoons, flash floods)
+    /// event rain \[mm/h\] (storms, typhoons, flash floods)
     pub rain: f64,
     /// day of the year (set from the plant clock each step)
     #[serde(default)]
@@ -22,20 +25,22 @@ pub struct Weather {
     /// wind at the met mast (speed m/s, from deg), set each step
     #[serde(default)]
     pub wind: (f64, f64),
-    /// natural showers [mm/h water equivalent]
+    /// natural showers \[mm/h water equivalent\]
     #[serde(default)]
     pub showers: f64,
+    /// Shower timer.
     #[serde(default)]
     pub shower_timer: f64,
-    /// heavy-snow event: extra snowfall [cm/h]
+    /// heavy-snow event: extra snowfall \[cm/h\]
     #[serde(default)]
     pub snow_event: f64,
-    /// snowfall now [cm/h] and lying snow [cm]
+    /// snowfall now \[cm/h\] and lying snow \[cm\]
     #[serde(default)]
     pub snowfall: f64,
+    /// Snow cm.
     #[serde(default)]
     pub snow_cm: f64,
-    /// significant wave height in the strait [m]
+    /// significant wave height in the strait \[m\]
     #[serde(default)]
     pub wave_m: f64,
     /// salt deposit on outdoor insulators 0..1 (winter monsoon spray)
@@ -44,6 +49,7 @@ pub struct Weather {
 }
 
 impl Weather {
+    /// Create a new weather.
     pub fn new(doy: f64) -> Self {
         let t = super::climate::mean_temp(doy);
         Self {
@@ -64,7 +70,7 @@ impl Weather {
         }
     }
 
-    /// Total precipitation [mm/h water equivalent].
+    /// Total precipitation \[mm/h water equivalent\].
     pub fn precip(&self) -> f64 {
         self.rain + self.showers + self.snow_event
     }
@@ -108,6 +114,7 @@ impl Weather {
         self.humidity += (rh - self.humidity) * (dt / 900.0).min(1.0);
     }
 
+    /// Wet bulb.
     pub fn wet_bulb(&self) -> f64 {
         // Stull's approximation
         let t = self.temp;
@@ -117,33 +124,50 @@ impl Weather {
     }
 }
 
+/// A cooling tower cell.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct TowerCell {
+    /// Tag.
     pub tag: String,
+    /// Whether fans.
     pub fans: bool,
+    /// Whether it has failed.
     pub failed: bool,
 }
 
+/// Where the fire brigade is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BrigadeState {
+    /// Station.
     Station,
+    /// Responding.
     Responding,
+    /// On scene.
     OnScene,
+    /// Returning.
     Returning,
 }
 
+/// Where on site a fire is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SiteFireLoc {
+    /// 154 kV grid transformer SGT-1.
     Transformer,
+    /// 154 kV grid transformer SGT-1.
     CryoHall,
+    /// 154 kV grid transformer SGT-1.
     CoolingTower,
+    /// 154 kV grid transformer SGT-1.
     WasteStore,
+    /// 154 kV grid transformer SGT-1.
     HotCell,
 }
 
 impl SiteFireLoc {
+    /// Every variant, in display order.
     pub const ALL: [SiteFireLoc; 5] =
         [SiteFireLoc::Transformer, SiteFireLoc::CryoHall, SiteFireLoc::CoolingTower, SiteFireLoc::WasteStore, SiteFireLoc::HotCell];
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             SiteFireLoc::Transformer => "154 kV grid transformer SGT-1",
@@ -155,24 +179,36 @@ impl SiteFireLoc {
     }
 }
 
+/// A fire on site.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct SiteFire {
+    /// Loc.
     pub loc: SiteFireLoc,
+    /// Start time \[s\].
     pub t0: f64,
+    /// Size.
     pub size: f64,
+    /// Whether Outputs of the last step.
     pub out: bool,
 }
 
+/// A site area that can flood.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Area {
+    /// HCR-18 shaft PX-4 sump.
     ColliderShaft,
+    /// HCR-18 shaft PX-4 sump.
     SmrBasement,
+    /// HCR-18 shaft PX-4 sump.
     CryoHall,
+    /// HCR-18 shaft PX-4 sump.
     WasteStore,
 }
 
 impl Area {
+    /// Every variant, in display order.
     pub const ALL: [Area; 4] = [Area::ColliderShaft, Area::SmrBasement, Area::CryoHall, Area::WasteStore];
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             Area::ColliderShaft => "HCR-18 shaft PX-4 sump",
@@ -183,46 +219,73 @@ impl Area {
     }
 }
 
+/// Flooding in one area.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct FloodArea {
+    /// Area.
     pub area: Area,
-    /// water depth [m]
+    /// water depth \[m\]
     pub level: f64,
+    /// Whether pumps on.
     pub pumps_on: bool,
+    /// Whether pump failed.
     pub pump_failed: bool,
-    /// inflow [m/h]
+    /// inflow \[m/h\]
     pub inflow: f64,
+    /// Whether barrier.
     pub barrier: bool,
 }
 
+/// Site services: weather, cooling towers, fire brigade and flood protection.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Services {
+    /// Weather.
     pub weather: Weather,
+    /// Towers.
     pub towers: Vec<TowerCell>,
-    /// heat to reject [MW thermal]
+    /// heat to reject \[MW thermal\]
     pub heat_load: f64,
+    /// Capacity.
     pub capacity: f64,
-    /// cold water temperature [C]
+    /// cold water temperature \[C\]
     pub cw_temp: f64,
+    /// Basin.
     pub basin: f64,
+    /// Whether makeup on.
     pub makeup_on: bool,
+    /// Conductivity.
     pub conductivity: f64,
+    /// Whether biocide.
     pub biocide: bool,
+    /// Legionella.
     pub legionella: f64,
     // fire protection
+    /// Fire tank.
     pub fire_tank: f64,
+    /// Whether fire pump electrical.
     pub fire_pump_elec: bool,
+    /// Whether fire pump diesel.
     pub fire_pump_diesel: bool,
+    /// Fire main bar.
     pub fire_main_bar: f64,
+    /// Brigade.
     pub brigade: BrigadeState,
+    /// Brigade timer.
     pub brigade_timer: f64,
+    /// Brigade target.
     pub brigade_target: String,
+    /// Brigade calls.
     pub brigade_calls: u32,
+    /// Fires.
     pub fires: Vec<SiteFire>,
+    /// Floods.
     #[serde(deserialize_with = "de_floods")]
     pub floods: Vec<FloodArea>,
+    /// Whether it has power.
     pub powered: bool,
+    /// Electrical power.
     pub p_elec: f64,
+    /// Random number generator.
     pub rng: Rng,
 }
 
@@ -265,7 +328,9 @@ pub struct ServiceEffects {
     pub cryo_cooling: f64,
     /// SBR-1 basement flooded (AFW pump room) 0..1
     pub smr_basement: f64,
+    /// Collider shaft.
     pub collider_shaft: f64,
+    /// Cryogenic hall.
     pub cryo_hall: f64,
 }
 
@@ -282,13 +347,16 @@ fn de_floods<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<FloodArea>, D
 }
 
 impl Services {
+    /// Flood.
     pub fn flood(&self, a: Area) -> &FloodArea {
         &self.floods[crate::keyed::slot(&Area::ALL, a)]
     }
+    /// Mutable access to the flood.
     pub fn flood_mut(&mut self, a: Area) -> &mut FloodArea {
         &mut self.floods[crate::keyed::slot(&Area::ALL, a)]
     }
 
+    /// Ignite.
     pub fn ignite(&mut self, loc: SiteFireLoc, t: f64, log: &mut EventLog) {
         if self.fires.iter().any(|f| f.loc == loc && !f.out) {
             return;
@@ -297,6 +365,7 @@ impl Services {
         log.add(t, Severity::Alarm, "FIRE", format!("FIRE ALARM: {}", loc.label()));
     }
 
+    /// Call brigade.
     pub fn call_brigade(&mut self, target: &str, t: f64, log: &mut EventLog) -> Result<String, crate::error::Refused> {
         match self.brigade {
             BrigadeState::Station | BrigadeState::Returning => {
@@ -311,11 +380,12 @@ impl Services {
         }
     }
 
+    /// Active fires.
     pub fn active_fires(&self) -> usize {
         self.fires.iter().filter(|f| !f.out).count()
     }
 
-    /// `tok_fire`: a fire is burning in the LSC; `heat` = (SMR condenser, LSC, cryo, collider) heat to reject [MW]
+    /// `tok_fire`: a fire is burning in the LSC; `heat` = (SMR condenser, LSC, cryo, collider) heat to reject \[MW\]
     pub fn step(&mut self, dt: f64, t: f64, hour: f64, heat: [f64; 4], tok_fire: Option<String>, log: &mut EventLog) -> ServiceEffects {
         // ---- weather
         self.weather.step(dt, hour, &mut self.rng);

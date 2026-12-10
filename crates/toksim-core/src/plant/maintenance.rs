@@ -3,16 +3,23 @@ use serde::{Deserialize, Serialize};
 
 use super::reliability::Comp;
 
+/// State of a work order.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum WoState {
+    /// Open.
     Open,
+    /// Released.
     Released,
+    /// In progress.
     InProgress,
+    /// Complete.
     Completed,
+    /// Cancelled.
     Cancelled,
 }
 
 impl WoState {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             WoState::Open => "OPEN",
@@ -27,14 +34,20 @@ impl WoState {
 /// Plant condition required for the work to proceed.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum WorkCondition {
+    /// None.
     Any,
+    /// No plasma operation.
     NoPlasma,
+    /// TF de-energised.
     TfOff,
+    /// TF off, vessel vented.
     VesselVented,
+    /// Magnets warmed up.
     MagnetsWarm,
 }
 
 impl WorkCondition {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             WorkCondition::Any => "none",
@@ -46,50 +59,78 @@ impl WorkCondition {
     }
 }
 
+/// What a work order repairs.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum WorkTarget {
+    /// Component.
     Component(Comp),
+    /// Vessel.
     Vessel,
+    /// First wall.
     FirstWall,
+    /// Divertor.
     Divertor,
+    /// TF coils.
     TfCoils,
+    /// Cryostat.
     Cryostat,
+    /// Fire.
     Fire(super::fire::FireZone),
+    /// Decontamination.
     Decontamination,
+    /// Pump down.
     PumpDown,
 }
 
+/// A maintenance work order.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct WorkOrder {
+    /// Identifier.
     pub id: u32,
+    /// Title.
     pub title: String,
+    /// Target.
     pub target: WorkTarget,
+    /// Current state.
     pub state: WoState,
+    /// Condition.
     pub condition: WorkCondition,
+    /// Hours.
     pub hours: f64,
+    /// Done hours.
     pub done_hours: f64,
+    /// Creation time \[s\].
     pub created: f64,
+    /// Completion time \[s\], if any.
     pub completed: Option<f64>,
+    /// Whether isolation.
     pub isolation: bool,
+    /// Priority.
     pub priority: u8,
 }
 
 impl WorkOrder {
+    /// Tag.
     pub fn tag(&self) -> String {
         format!("WO-{:06}", self.id)
     }
+    /// Progress.
     pub fn progress(&self) -> f64 {
         (self.done_hours / self.hours.max(1e-9)).clamp(0.0, 1.0)
     }
 }
 
+/// Work orders and their progress.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct WorkManagement {
+    /// Orders.
     pub orders: Vec<WorkOrder>,
+    /// Next identifier.
     pub next_id: u32,
 }
 
 impl WorkManagement {
+    /// Create.
     pub fn create(&mut self, t: f64, title: String, target: WorkTarget, cond: WorkCondition, hours: f64, priority: u8) -> u32 {
         if let Some(o) = self.orders.iter().find(|o| o.target == target && !matches!(o.state, WoState::Completed | WoState::Cancelled)) {
             return o.id;
@@ -112,10 +153,12 @@ impl WorkManagement {
         id
     }
 
+    /// Whether it is open.
     pub fn open(&self) -> impl Iterator<Item = &WorkOrder> {
         self.orders.iter().filter(|o| !matches!(o.state, WoState::Completed | WoState::Cancelled))
     }
 
+    /// Mutable access to the get.
     pub fn get_mut(&mut self, id: u32) -> Option<&mut WorkOrder> {
         self.orders.iter_mut().find(|o| o.id == id)
     }

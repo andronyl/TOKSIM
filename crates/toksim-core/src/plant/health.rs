@@ -4,16 +4,26 @@ use serde::{Deserialize, Serialize};
 use crate::physics::constants::SECONDS_PER_YEAR;
 use crate::physics::plasma::DisruptionInfo;
 
+/// Accumulated damage to in-vessel components.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ComponentHealth {
+    /// First wall.
     pub first_wall: f64,
+    /// Divertor.
     pub divertor: f64,
+    /// Vessel.
     pub vessel: f64,
+    /// TF coil coils.
     pub tf_coils: f64,
+    /// Fluence.
     pub fluence: f64,
+    /// Disruptions.
     pub disruptions: u32,
+    /// Unmitigated.
     pub unmitigated: u32,
+    /// Runaways.
     pub runaways: u32,
+    /// Vdes.
     pub vdes: u32,
 }
 
@@ -26,19 +36,24 @@ impl Default for ComponentHealth {
 /// Damage summary from a disruption, used for accident progression.
 #[derive(Clone, Debug, Default)]
 pub struct DisruptionDamage {
+    /// First wall loss.
     pub fw_loss: f64,
+    /// Divertor loss.
     pub div_loss: f64,
+    /// Vessel loss.
     pub vessel_loss: f64,
-    /// localised runaway energy deposition [MJ]
+    /// localised runaway energy deposition \[MJ\]
     pub re_energy: f64,
     /// halo-current force factor (0..~2)
     pub halo: f64,
 }
 
 impl ComponentHealth {
+    /// Dpa.
     pub fn dpa(&self) -> f64 {
         self.fluence / SECONDS_PER_YEAR * 10.0
     }
+    /// Apply the disruption.
     pub fn apply_disruption(&mut self, d: &DisruptionInfo, a_fw: f64, w_th: f64, ip_max: f64) -> DisruptionDamage {
         let mut dmg = DisruptionDamage::default();
         self.disruptions += 1;
@@ -71,6 +86,7 @@ impl ComponentHealth {
         dmg.vessel_loss = vs0 - self.vessel;
         dmg
     }
+    /// Clamp.
     pub fn clamp(&mut self) {
         for v in [&mut self.first_wall, &mut self.divertor, &mut self.vessel, &mut self.tf_coils] {
             *v = v.clamp(0.0, 100.0);

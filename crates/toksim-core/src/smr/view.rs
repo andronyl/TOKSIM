@@ -7,33 +7,33 @@ use super::{EdgState, ModeSwitch, N_GROUPS, P_RATED, RhrMode, RpsFlags, Smr, Tur
 /// Process values (all instruments read through here).
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct SmrView {
-    /// time [s]
+    /// time \[s\]
     pub t: f64,
     /// neutron power fraction
     pub n: f64,
-    /// core thermal power to the coolant [MWt]
+    /// core thermal power to the coolant \[MWt\]
     pub p_core: f64,
     /// decay heat fraction
     pub decay: f64,
-    /// reactivity [pcm]
+    /// reactivity \[pcm\]
     pub rho: f64,
-    /// startup rate [decades per minute]
+    /// startup rate \[decades per minute\]
     pub sur: f64,
     /// mode switch
     pub mode: Option<ModeSwitch>,
-    /// SRM count rate [cps]
+    /// SRM count rate \[cps\]
     pub srm: f64,
     /// IRM readings (0-125) and ranges
     pub irm: [f64; 2],
     /// IRM ranges
     pub irm_range: [u8; 2],
-    /// APRM [%]
+    /// APRM \[%\]
     pub aprm: f64,
-    /// APRM flow-biased scram and rod block set points [%]
+    /// APRM flow-biased scram and rod block set points \[%\]
     pub aprm_scram: f64,
-    /// APRM rod block set point [%]
+    /// APRM rod block set point \[%\]
     pub aprm_block: f64,
-    /// LPRM readings [string][level]
+    /// LPRM readings, indexed \[string\]\[level\]
     pub lprm: [[f64; 4]; 4],
     /// OPRM armed, confirmation count, amplitude
     pub oprm_armed: bool,
@@ -41,7 +41,7 @@ pub struct SmrView {
     pub oprm_count: u32,
     /// OPRM peak amplitude
     pub oprm_amp: f64,
-    /// power oscillation amplitude [% peak to peak]
+    /// power oscillation amplitude \[% peak to peak\]
     pub osc_pp: f64,
     /// stability margin metric (0 stable .. 1 at the boundary)
     pub stability: f64,
@@ -61,7 +61,7 @@ pub struct SmrView {
     pub ari: bool,
     /// scram discharge volume level
     pub sdv: f64,
-    /// SLC boron [ppm] and tank level
+    /// SLC boron \[ppm\] and tank level
     pub boron: f64,
     /// SLC tank level
     pub slc_tank: f64,
@@ -71,39 +71,39 @@ pub struct SmrView {
     pub xenon: f64,
     /// samarium relative to equilibrium
     pub samarium: f64,
-    /// core average void [fraction]
+    /// core average void \[fraction\]
     pub void_frac: f64,
     /// MCPR, fraction of limits
     pub mcpr: f64,
     /// MFLCPR
     pub mflcpr: f64,
-    /// LHGR [kW/m]
+    /// LHGR \[kW/m\]
     pub lhgr: f64,
     /// MFLPD
     pub mflpd: f64,
     /// MAPRAT
     pub maprat: f64,
-    /// fuel / clad / core exit temperatures [C]
+    /// fuel / clad / core exit temperatures \[C\]
     pub t_fuel: f64,
-    /// hot spot cladding [C]
+    /// hot spot cladding \[C\]
     pub t_clad: f64,
-    /// core exit thermocouples [C]
+    /// core exit thermocouples \[C\]
     pub t_cet: f64,
-    /// RPV pressure [MPa]
+    /// RPV pressure \[MPa\]
     pub p: f64,
-    /// saturation temperature / water temperature [C]
+    /// saturation temperature / water temperature \[C\]
     pub t_sat: f64,
-    /// vessel water temperature [C]
+    /// vessel water temperature \[C\]
     pub t_w: f64,
-    /// heat-up / cooldown rate [C/h] (filtered)
+    /// heat-up / cooldown rate \[C/h\] (filtered)
     pub heat_rate: f64,
-    /// narrow-range level [m above TAF]
+    /// narrow-range level \[m above TAF\]
     pub level: f64,
-    /// wide-range / fuel-zone composite level [m above TAF] (always available)
+    /// wide-range / fuel-zone composite level \[m above TAF\] (always available)
     pub level_fz: f64,
     /// level set point
     pub level_sp: f64,
-    /// core flow [fraction]
+    /// core flow \[fraction\]
     pub flow: f64,
     /// recirculation pump speeds
     pub recirc_speed: [f64; 2],
@@ -113,7 +113,7 @@ pub struct SmrView {
     pub recirc_trip: [bool; 2],
     /// master flow control automatic
     pub flow_auto: bool,
-    /// steam flow [kg/s] total, turbine, bypass, SRVs
+    /// steam flow \[kg/s\] total, turbine, bypass, SRVs
     pub steam: f64,
     /// to the turbine
     pub steam_turbine: f64,
@@ -121,7 +121,7 @@ pub struct SmrView {
     pub steam_bypass: f64,
     /// SRVs
     pub steam_srv: f64,
-    /// feedwater flow [kg/s] and temperature [C]
+    /// feedwater flow \[kg/s\] and temperature \[C\]
     pub fw_flow: f64,
     /// feedwater temperature
     pub t_fw: f64,
@@ -137,7 +137,7 @@ pub struct SmrView {
     pub msiv: [f64; 2],
     /// SRVs open
     pub srv_open: [bool; 6],
-    /// ADS timer [s] / actuated / inhibited
+    /// ADS timer \[s\] / actuated / inhibited
     pub ads_timer: f64,
     /// ADS actuated
     pub ads: bool,
@@ -145,7 +145,7 @@ pub struct SmrView {
     pub ads_inhibit: bool,
     /// turbine state
     pub turbine: Option<TurbineState>,
-    /// turbine speed [rpm]
+    /// turbine speed \[rpm\]
     pub turb_speed: f64,
     /// TCV and bypass positions
     pub tcv: f64,
@@ -153,7 +153,7 @@ pub struct SmrView {
     pub bpv: f64,
     /// pressure set point
     pub p_sp: f64,
-    /// generator [MWe]
+    /// generator \[MWe\]
     pub p_e: f64,
     /// load set point
     pub load_sp: f64,
@@ -165,7 +165,7 @@ pub struct SmrView {
     pub hotwell: f64,
     /// ECCS initiation
     pub eccs_init: bool,
-    /// RCIC flow [kg/s], running, tripped
+    /// RCIC flow \[kg/s\], running, tripped
     pub rcic: f64,
     /// RCIC running
     pub rcic_run: bool,
@@ -185,15 +185,15 @@ pub struct SmrView {
     pub rhr_mode: [Option<RhrMode>; 3],
     /// RHR pumps running
     pub rhr_run: [bool; 3],
-    /// RHR heat exchanger duty [MW]
+    /// RHR heat exchanger duty \[MW\]
     pub rhr_q: f64,
-    /// CRD flow [kg/s]
+    /// CRD flow \[kg/s\]
     pub crd: f64,
-    /// alternative injection [kg/s]
+    /// alternative injection \[kg/s\]
     pub alt_inj: f64,
     /// CST level
     pub cst: f64,
-    /// drywell pressure [MPa abs] / temperature
+    /// drywell pressure \[MPa abs\] / temperature
     pub p_dw: f64,
     /// drywell temperature
     pub t_dw: f64,
@@ -201,11 +201,11 @@ pub struct SmrView {
     pub p_ww: f64,
     /// pool temperature / level (mass relative)
     pub pool_t: f64,
-    /// pool level relative to normal [m]
+    /// pool level relative to normal \[m\]
     pub pool_level: f64,
-    /// drywell floor water [m]
+    /// drywell floor water \[m\]
     pub dw_floor: f64,
-    /// hydrogen and oxygen in drywell / wetwell [fraction]
+    /// hydrogen and oxygen in drywell / wetwell \[fraction\]
     pub h2_dw: f64,
     /// drywell oxygen
     pub o2_dw: f64,
@@ -215,9 +215,9 @@ pub struct SmrView {
     pub o2_ww: f64,
     /// reactor building hydrogen
     pub h2_rb: f64,
-    /// containment radiation [Sv/h, indicative]
+    /// containment radiation \[Sv/h, indicative\]
     pub cont_rad: f64,
-    /// filtered vent flow [kg/s] / open
+    /// filtered vent flow \[kg/s\] / open
     pub fcvs_flow: f64,
     /// filtered vent open
     pub fcvs_open: bool,
@@ -261,15 +261,15 @@ pub struct SmrView {
     pub vessel_failed: bool,
     /// debris in pedestal
     pub debris: f64,
-    /// concrete eroded [m]
+    /// concrete eroded \[m\]
     pub mcci: f64,
     /// SAMG entered
     pub samg: bool,
     /// release and dose
     pub dose_msv: f64,
-    /// boundary dose rate [mSv/h]
+    /// boundary dose rate \[mSv/h\]
     pub dose_rate: f64,
-    /// iodine released [Bq]
+    /// iodine released \[Bq\]
     pub release_i: f64,
     /// INES estimate
     pub ines: u8,
@@ -279,7 +279,7 @@ pub struct SmrView {
     pub was_online: bool,
 }
 
-/// Heat capacity temperature limit: maximum pool temperature [C] for an RPV pressure [MPa]
+/// Heat capacity temperature limit: maximum pool temperature \[C\] for an RPV pressure \[MPa\]
 /// such that an emergency depressurisation would not overpressure the containment.
 pub fn hctl(p_rpv: f64) -> f64 {
     (120.0 - 6.0 * p_rpv.clamp(0.0, 8.0)).max(70.0)

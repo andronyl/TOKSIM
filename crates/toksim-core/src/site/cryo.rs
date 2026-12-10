@@ -12,39 +12,51 @@ use crate::Severity;
 use crate::control::eventlog::EventLog;
 use crate::rng::Rng;
 
+/// Number of cryoplant compressors.
 pub const N_COMP: usize = 4;
-/// refrigeration per running compressor at design conditions [kW eq. 4.5 K]
+/// refrigeration per running compressor at design conditions \[kW eq. 4.5 K\]
 pub const KW_PER_COMP: f64 = 34.0;
-/// electrical power per loaded compressor [MW]
+/// electrical power per loaded compressor \[MW\]
 pub const MW_PER_COMP: f64 = 8.5;
-/// helium inventory in the magnet circuits at design [kg]
+/// helium inventory in the magnet circuits at design \[kg\]
 pub const CIRCUIT_NOM: f64 = 6000.0;
-/// dewar capacity [litres of liquid helium]
+/// dewar capacity \[litres of liquid helium\]
 pub const DEWAR_MAX: f64 = 20000.0;
-/// liquid helium density [kg/L] and latent heat [kJ/kg]
+/// liquid helium density \[kg/L\] and latent heat \[kJ/kg\]
 const LHE_RHO: f64 = 0.125;
 const LHE_LATENT: f64 = 20.9;
 
+/// State of a cryoplant compressor.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CompState {
+    /// Stopped.
     Stopped,
     /// starting, unloaded, loading up (seconds left)
     Starting,
+    /// Running.
     Running,
+    /// Tripped.
     Tripped,
 }
 
+/// A cryoplant helium compressor.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Compressor {
+    /// Tag.
     pub tag: String,
+    /// Current state.
     pub state: CompState,
+    /// Timer \[s\].
     pub timer: f64,
+    /// Hours.
     pub hours: f64,
+    /// Trip reason.
     pub trip_reason: String,
-    /// discharge temperature [C]
+    /// discharge temperature \[C\]
     pub t_dis: f64,
 }
 
+/// Who gets cooling first when the cryoplant is short.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CryoPriority {
     /// share the deficit in proportion to demand
@@ -56,6 +68,7 @@ pub enum CryoPriority {
 }
 
 impl CryoPriority {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             CryoPriority::Balanced => "BALANCED",
@@ -65,16 +78,23 @@ impl CryoPriority {
     }
 }
 
+/// A cryoplant fault the instructor can insert.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum CryoFault {
+    /// Cryoplant compressor trip.
     CompressorTrip,
+    /// Cryoplant compressor trip.
     ColdBoxContamination,
+    /// Cryoplant compressor trip.
     HeliumLeak,
+    /// Cryoplant compressor trip.
     PurifierBlocked,
 }
 
 impl CryoFault {
+    /// Every variant, in display order.
     pub const ALL: [CryoFault; 4] = [CryoFault::CompressorTrip, CryoFault::ColdBoxContamination, CryoFault::HeliumLeak, CryoFault::PurifierBlocked];
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             CryoFault::CompressorTrip => "cryoplant compressor trip",
@@ -83,6 +103,7 @@ impl CryoFault {
             CryoFault::PurifierBlocked => "purifier bed blocked",
         }
     }
+    /// Short key used in saves, the protocol and the command line.
     pub fn key(self) -> &'static str {
         match self {
             CryoFault::CompressorTrip => "cryo_comp_trip",
@@ -93,52 +114,72 @@ impl CryoFault {
     }
 }
 
+/// The shared site cryoplant.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Cryoplant {
+    /// Components.
     pub comps: Vec<Compressor>,
+    /// Priority.
     pub priority: CryoPriority,
-    /// available refrigeration [kW eq.]
+    /// available refrigeration \[kW eq.\]
     pub capacity: f64,
+    /// Demand collider.
     pub demand_col: f64,
+    /// Demand tokamak.
     pub demand_tok: f64,
+    /// Allocation collider.
     pub alloc_col: f64,
+    /// Allocation tokamak.
     pub alloc_tok: f64,
     /// HSN-1 cold moderator (hydrogen safety: always served first)
     #[serde(default)]
     pub demand_sns: f64,
+    /// Allocation spallation source.
     #[serde(default)]
     pub alloc_sns: f64,
     /// impurity in the cold box (0 clean .. 1 blocked heat exchangers)
     pub contamination: f64,
     /// purifier bed saturation (two beds, one on line)
     pub purifier: [f64; 2],
+    /// Purifier online.
     pub purifier_online: usize,
-    /// remaining regeneration time of the cold box [s]
+    /// remaining regeneration time of the cold box \[s\]
     pub regen: f64,
-    /// helium in the magnet circuits [kg]
+    /// helium in the magnet circuits \[kg\]
     pub circuit_kg: f64,
-    /// helium in the gas storage tanks [kg]
+    /// helium in the gas storage tanks \[kg\]
     pub storage_kg: f64,
-    /// liquid helium in the dewar [L]
+    /// liquid helium in the dewar \[L\]
     pub dewar_l: f64,
+    /// Whether dewar support.
     pub dewar_support: bool,
-    /// refrigeration drawn from the dewar [kW]
+    /// refrigeration drawn from the dewar \[kW\]
     pub dewar_kw: f64,
+    /// Leak \[kg\] \[h\].
     pub leak_kg_h: f64,
-    /// helium released into the cryo hall [kg] (oxygen deficiency)
+    /// helium released into the cryo hall \[kg\] (oxygen deficiency)
     pub hall_he: f64,
+    /// Hall oxygen.
     pub hall_o2: f64,
+    /// Electrical power.
     pub p_elec: f64,
+    /// Whether it has power.
     pub powered: bool,
     /// aftercooler performance from the cooling towers (1 = design)
     pub cooling: f64,
+    /// Active instructor faults.
     pub faults: Vec<CryoFault>,
     /// helium deliveries on order: (arrival time, kg)
     pub orders: Vec<(f64, f64)>,
+    /// Helium bought \[kg\].
     pub helium_bought_kg: f64,
+    /// Helium cost.
     pub helium_cost: f64,
+    /// Deficit time.
     pub deficit_time: f64,
+    /// Trips.
     pub trips: u32,
+    /// Random number generator.
     pub rng: Rng,
 }
 
@@ -193,21 +234,24 @@ impl Default for Cryoplant {
 pub struct CryoSupply {
     /// fraction of the collider's demand delivered (>= 1 fully cooled)
     pub col: f64,
-    /// tokamak refrigeration [kW eq.]
+    /// tokamak refrigeration \[kW eq.\]
     pub tok_kw: f64,
     /// fraction of the HSN-1 moderator demand delivered
     pub sns: f64,
 }
 
 impl Cryoplant {
+    /// Whether it is running.
     pub fn running(&self) -> usize {
         self.comps.iter().filter(|c| c.state == CompState::Running).count()
     }
 
+    /// Has.
     pub fn has(&self, f: CryoFault) -> bool {
         self.faults.contains(&f)
     }
 
+    /// Insert an instructor fault.
     pub fn inject(&mut self, f: CryoFault, log: &mut EventLog, t: f64) {
         if !self.faults.contains(&f) {
             self.faults.push(f);
@@ -223,6 +267,7 @@ impl Cryoplant {
         }
     }
 
+    /// Clear faults.
     pub fn clear_faults(&mut self) {
         self.faults.clear();
     }
@@ -256,6 +301,7 @@ impl Cryoplant {
         }
     }
 
+    /// Start.
     pub fn start(&mut self, i: usize) -> Result<String, crate::error::Refused> {
         if !self.powered {
             return Err("cryoplant feeder de-energised".into());
@@ -272,6 +318,7 @@ impl Cryoplant {
         }
     }
 
+    /// Stop.
     pub fn stop(&mut self, i: usize) -> Result<String, crate::error::Refused> {
         let c = self.comps.get_mut(i).ok_or("no such compressor")?;
         if matches!(c.state, CompState::Running | CompState::Starting) {
@@ -282,6 +329,7 @@ impl Cryoplant {
         }
     }
 
+    /// Reset.
     pub fn reset(&mut self, i: usize) -> Result<String, crate::error::Refused> {
         let c = self.comps.get_mut(i).ok_or("no such compressor")?;
         if c.state != CompState::Tripped {
@@ -298,12 +346,14 @@ impl Cryoplant {
         Ok(format!("{} reset", c.tag))
     }
 
+    /// Switch purifier.
     pub fn switch_purifier(&mut self) -> String {
         self.purifier_online = 1 - self.purifier_online;
         self.faults.retain(|f| *f != CryoFault::PurifierBlocked);
         format!("purifier bed {} on line, bed {} to regeneration", self.purifier_online + 1, 2 - self.purifier_online)
     }
 
+    /// Regenerate.
     pub fn regenerate(&mut self) -> Result<String, crate::error::Refused> {
         if self.regen > 0.0 {
             return Err("cold box regeneration already in progress".into());
@@ -312,13 +362,14 @@ impl Cryoplant {
         Ok("cold box warm regeneration started: capacity halved for 4 h".into())
     }
 
+    /// Order helium.
     pub fn order_helium(&mut self, t: f64, kg: f64) -> String {
         self.orders.push((t + 8.0 * 3600.0, kg));
         self.helium_cost += kg * 35.0;
         format!("{kg:.0} kg of helium ordered (tanker due in 8 h, EUR {:.0})", kg * 35.0)
     }
 
-    /// Refrigeration demand from the collider (8 sectors) [kW eq.]
+    /// Refrigeration demand from the collider (8 sectors) \[kW eq.\]
     pub fn collider_demand(sector_temps: &[f64], cryo_on: &[bool]) -> f64 {
         sector_temps
             .iter()
@@ -331,6 +382,7 @@ impl Cryoplant {
             .sum()
     }
 
+    /// Advance the model by one time step.
     pub fn step(&mut self, dt: f64, t: f64, demand_col: f64, demand_tok: f64, demand_sns: f64, log: &mut EventLog) -> CryoSupply {
         // ---- compressors
         let powered = self.powered;

@@ -7,29 +7,34 @@ use serde::{Deserialize, Serialize};
 use crate::rng::Rng;
 use crate::site::Desk;
 
+/// An external event affecting the site.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SiteEvent {
     /// thunderstorm for the given number of minutes
     Storm(f64),
+    /// Lightning strike on the 154 kV line.
     Lightning,
-    /// earthquake with the given peak ground acceleration [g]
+    /// earthquake with the given peak ground acceleration \[g\]
     Earthquake(f64),
+    /// Heatwave.
     Heatwave(bool),
+    /// Flash flood.
     Flood(bool),
     /// SCADA outage at a desk
     Cyber(Desk),
+    /// Cyber restore.
     CyberRestore(Desk),
-    /// wind veers to the given direction [deg, from]
+    /// wind veers to the given direction \[deg, from\]
     WindShift(f64),
     /// heavy snow with a north-westerly gale for the given number of hours
     SnowStorm(f64),
     /// typhoon passing for the given number of hours
     Typhoon(f64),
-    /// tsunami: run-up height at the site [m], arrival after [min]
+    /// tsunami: run-up height at the site \[m\], arrival after \[min\]
     Tsunami(f64, f64),
 }
 
-/// Tsunami warning class for an expected height [m] (advisory, warning,
+/// Tsunami warning class for an expected height \[m\] (advisory, warning,
 /// major warning).
 pub fn tsunami_class(h: f64) -> u8 {
     if h < 0.2 {
@@ -43,6 +48,7 @@ pub fn tsunami_class(h: f64) -> u8 {
     }
 }
 
+/// JMA warning label for a tsunami of height `h` \[m\].
 pub fn tsunami_label(h: f64) -> &'static str {
     match tsunami_class(h) {
         0 => "no tsunami",
@@ -52,18 +58,23 @@ pub fn tsunami_label(h: f64) -> &'static str {
     }
 }
 
+/// A tsunami warning and its arrival.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Tsunami {
-    /// expected run-up at the site [m]
+    /// expected run-up at the site \[m\]
     pub height: f64,
+    /// Warned at.
     pub warned_at: f64,
+    /// Arrive at.
     pub arrive_at: f64,
     /// surges end
     pub until: f64,
+    /// Whether it is arrived.
     pub arrived: bool,
 }
 
 impl SiteEvent {
+    /// Display label.
     pub fn label(&self) -> String {
         match self {
             SiteEvent::Storm(m) => format!("thunderstorm ({m:.0} min)"),
@@ -113,35 +124,46 @@ impl SiteEvent {
     }
 }
 
+/// External events in progress: earthquakes, tsunami, storms, heatwaves.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct SiteEvents {
-    /// storm time left [s]
+    /// storm time left \[s\]
     pub storm: f64,
+    /// Next strike.
     pub next_strike: f64,
     /// 154 kV line tripped by lightning: auto-reclose at this time
     pub reclose_at: Option<f64>,
     /// switchyard damage: 154 kV back at this time
     pub repair_at: Option<f64>,
+    /// Seismic, if any.
     pub seismic: Option<(f64, f64)>,
+    /// Whether seismic alarm.
     pub seismic_alarm: bool,
+    /// Whether heatwave.
     pub heatwave: bool,
+    /// Whether flood.
     pub flood: bool,
     /// desks without SCADA displays, with outage start time
     pub scada_out: Vec<(Desk, f64)>,
+    /// History.
     pub history: Vec<(f64, String)>,
+    /// Strikes.
     pub strikes: u32,
+    /// Random number generator.
     pub rng: Rng,
-    /// heavy snow time left [s]
+    /// heavy snow time left \[s\]
     #[serde(default)]
     pub snowstorm: f64,
-    /// typhoon time left [s]
+    /// typhoon time left \[s\]
     #[serde(default)]
     pub typhoon: f64,
+    /// Tsunami, if any.
     #[serde(default)]
     pub tsunami: Option<Tsunami>,
     /// seawater intake capacity 0..1 (tsunami debris) and when it is cleared
     #[serde(default = "one")]
     pub intake: f64,
+    /// Intake clear at.
     #[serde(default)]
     pub intake_clear_at: f64,
     /// salt-contamination flashovers on the 154 kV insulators
@@ -179,6 +201,7 @@ impl Default for SiteEvents {
 }
 
 impl SiteEvents {
+    /// Scada lost.
     pub fn scada_lost(&self, desk: Desk) -> bool {
         self.scada_out.iter().any(|(d, _)| *d == desk)
     }

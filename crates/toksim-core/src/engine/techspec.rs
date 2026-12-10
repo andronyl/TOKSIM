@@ -9,15 +9,23 @@ use crate::plant::cooling::PumpState;
 use crate::plant::electrical::DieselState;
 use crate::plant::reliability::Comp;
 
+/// A limiting condition for operation from the technical specifications.
 pub struct LcoDef {
+    /// Identifier.
     pub id: &'static str,
+    /// Title.
     pub title: &'static str,
+    /// Modes.
     pub modes: &'static [u8],
+    /// Requirement.
     pub requirement: &'static str,
+    /// Action.
     pub action: &'static str,
+    /// Hours.
     pub hours: f64,
 }
 
+/// The tokamak's limiting conditions for operation.
 pub const LCOS: &[LcoDef] = &[
     LcoDef {
         id: "3.1",
@@ -101,32 +109,44 @@ pub const LCOS: &[LcoDef] = &[
     },
 ];
 
+/// Whether an LCO is entered, and since when.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct LcoStatus {
+    /// Entered, if any.
     pub entered: Option<f64>,
+    /// Whether overdue.
     pub overdue: bool,
+    /// Whether it is applicable.
     pub applicable: bool,
+    /// Whether meteorology.
     pub met: bool,
 }
 
+/// Technical specification compliance: LCOs, surveillances and the safe state.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct TechSpecs {
+    /// Status.
     pub status: Vec<LcoStatus>,
     /// latent failures revealed by surveillance tests
     pub qds_known_bad: bool,
+    /// Surveillance.
     pub surveillance: Vec<(f64, String, bool)>,
 }
 
 impl TechSpecs {
+    /// Create a new tech specs.
     pub fn new() -> Self {
         Self { status: LCOS.iter().map(|_| LcoStatus { met: true, ..Default::default() }).collect(), qds_known_bad: false, surveillance: Vec::new() }
     }
+    /// Entered count.
     pub fn entered_count(&self) -> usize {
         self.status.iter().filter(|s| s.entered.is_some() && s.applicable).count()
     }
+    /// Overdue count.
     pub fn overdue_count(&self) -> usize {
         self.status.iter().filter(|s| s.overdue && s.applicable).count()
     }
+    /// Safe state required.
     pub fn safe_state_required(&self) -> bool {
         self.overdue_count() > 0
     }

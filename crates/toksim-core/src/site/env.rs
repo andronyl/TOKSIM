@@ -14,35 +14,50 @@ use crate::rng::Rng;
 /// Pasquill stability classes A (very unstable) .. F (stable)
 pub const STAB: [&str; 6] = ["A", "B", "C", "D", "E", "F"];
 
+/// The meteorological mast.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct MetMast {
+    /// Speed.
     pub speed: f64,
+    /// Dir.
     pub dir: f64,
+    /// Dir target.
     pub dir_target: f64,
+    /// Stability.
     pub stability: usize,
+    /// Temperature.
     pub temp: f64,
+    /// Rain.
     pub rain: f64,
     /// storm: gusts and higher mean wind
     pub storm: bool,
-    /// gale from a typhoon or a winter storm: mean wind [m/s], 0 = none
+    /// gale from a typhoon or a winter storm: mean wind \[m/s\], 0 = none
     #[serde(default)]
     pub gale: f64,
 }
 
+/// A release point of the site.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SourceId {
+    /// SBR-1 stack.
     SmrStack,
+    /// Tokamak stack.
     LscStack,
+    /// SBR-1 vent stack.
     TritiumStack,
+    /// SBR-1 vent stack.
     HotCellStack,
+    /// Spallation source stack.
     SnsStack,
     /// SRR-1 research reactor stack (Ar-41)
     RrStack,
 }
 
 impl SourceId {
+    /// Every variant, in display order.
     pub const ALL: [SourceId; 6] =
         [SourceId::SmrStack, SourceId::LscStack, SourceId::TritiumStack, SourceId::HotCellStack, SourceId::SnsStack, SourceId::RrStack];
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             SourceId::SmrStack => "SBR-1 vent stack",
@@ -66,7 +81,7 @@ impl SourceId {
     }
 }
 
-/// Release rates [Bq/s] by species group.
+/// Release rates \[Bq/s\] by species group.
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct Release {
     /// noble gases (external gamma)
@@ -77,36 +92,50 @@ pub struct Release {
     pub tritium: f64,
 }
 
+/// An environmental gamma monitoring post.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Monitor {
+    /// Tag.
     pub tag: String,
+    /// X coordinate \[m\].
     pub x: f64,
+    /// Y coordinate \[m\].
     pub y: f64,
-    /// gamma dose rate [uSv/h]
+    /// gamma dose rate \[uSv/h\]
     pub gamma: f64,
-    /// air concentrations [Bq/m3]
+    /// air concentrations \[Bq/m3\]
     pub air_t: f64,
+    /// Air current.
     pub air_i: f64,
-    /// ground deposition of iodine/particulates [Bq/m2]
+    /// ground deposition of iodine/particulates \[Bq/m2\]
     pub ground: f64,
-    /// integrated dose to a person standing here [mSv]
+    /// integrated dose to a person standing here \[mSv\]
     pub dose: f64,
-    /// time-integrated concentrations for the samples [Bq s/m3]
+    /// time-integrated concentrations for the samples \[Bq s/m3\]
     pub int_t: f64,
+    /// Int current.
     pub int_i: f64,
+    /// Whether it has failed.
     pub failed: bool,
 }
 
+/// Kind of environmental sample.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SampleKind {
+    /// Air filter.
     AirFilter,
+    /// Air filter.
     Grass,
+    /// Air filter.
     Milk,
+    /// Air filter.
     Water,
 }
 
 impl SampleKind {
+    /// Every variant, in display order.
     pub const ALL: [SampleKind; 4] = [SampleKind::AirFilter, SampleKind::Grass, SampleKind::Milk, SampleKind::Water];
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             SampleKind::AirFilter => "air filter",
@@ -115,6 +144,7 @@ impl SampleKind {
             SampleKind::Water => "surface water",
         }
     }
+    /// Unit.
     pub fn unit(self) -> &'static str {
         match self {
             SampleKind::AirFilter => "Bq/m3 I-131 eq",
@@ -134,34 +164,54 @@ impl SampleKind {
     }
 }
 
+/// An environmental sample and its result.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Sample {
+    /// Identifier.
     pub id: u32,
+    /// Kind.
     pub kind: SampleKind,
+    /// Monitor.
     pub monitor: usize,
+    /// Taken.
     pub taken: f64,
+    /// Ready.
     pub ready: f64,
+    /// Value, if any.
     pub value: Option<f64>,
 }
 
+/// Weather, dispersion, monitoring posts and samples.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Environment {
+    /// Meteorology.
     pub met: MetMast,
+    /// Monitors.
     pub monitors: Vec<Monitor>,
+    /// Releases.
     pub releases: Vec<(SourceId, Release)>,
+    /// Samples.
     pub samples: Vec<Sample>,
+    /// Next sample.
     pub next_sample: u32,
+    /// Last routine.
     pub last_routine: f64,
-    /// maximum fence-line gamma [uSv/h] and dose [mSv]
+    /// maximum fence-line gamma \[uSv/h\] and dose \[mSv\]
     pub max_gamma: f64,
+    /// Maximum dose.
     pub max_dose: f64,
+    /// Released time \[Bq\].
     pub released_t_bq: f64,
+    /// Released current \[Bq\].
     pub released_i_bq: f64,
+    /// Released ng \[Bq\].
     pub released_ng_bq: f64,
+    /// Random number generator.
     pub rng: Rng,
     last: f64,
 }
 
+/// Natural background dose rate \[uSv/h\].
 pub const BACKGROUND_USV_H: f64 = 0.09;
 
 impl Default for Environment {
@@ -217,7 +267,7 @@ impl Default for Environment {
     }
 }
 
-/// Briggs open-country dispersion parameters [m] at downwind distance x [m].
+/// Briggs open-country dispersion parameters \[m\] at downwind distance x \[m\].
 pub fn sigmas(x: f64, stab: usize) -> (f64, f64) {
     let x = x.max(1.0);
     match stab.min(5) {
@@ -230,7 +280,7 @@ pub fn sigmas(x: f64, stab: usize) -> (f64, f64) {
     }
 }
 
-/// Ground-level dilution factor chi/Q [s/m3] at (x, y) from a source at
+/// Ground-level dilution factor chi/Q \[s/m3\] at (x, y) from a source at
 /// (sx, sy) of effective height h, for wind FROM `dir` degrees at `u` m/s.
 pub fn chi_q(x: f64, y: f64, sx: f64, sy: f64, h: f64, u: f64, dir: f64, stab: usize) -> f64 {
     // unit vector the plume travels along (towards dir + 180)
@@ -248,21 +298,22 @@ pub fn chi_q(x: f64, y: f64, sx: f64, sy: f64, h: f64, u: f64, dir: f64, stab: u
 }
 
 // dose conversion
-/// external gamma from a semi-infinite noble-gas cloud [Sv/s per Bq/m3]
+/// external gamma from a semi-infinite noble-gas cloud \[Sv/s per Bq/m3\]
 const DCF_CLOUD: f64 = 2.0e-15;
-/// external gamma from an iodine cloud (I-131 submersion) [Sv/s per Bq/m3]
+/// external gamma from an iodine cloud (I-131 submersion) \[Sv/s per Bq/m3\]
 const DCF_CLOUD_I: f64 = 1.7e-14;
-/// inhalation, iodine-equivalent [Sv/Bq]
+/// inhalation, iodine-equivalent \[Sv/Bq\]
 const DCF_INH_I: f64 = 7.4e-9;
-/// HTO inhalation plus skin absorption [Sv/Bq]
+/// HTO inhalation plus skin absorption \[Sv/Bq\]
 const DCF_HTO: f64 = 2.7e-11;
-/// ground shine [Sv/s per Bq/m2]
+/// ground shine \[Sv/s per Bq/m2\]
 pub const DCF_GROUND: f64 = 1.5e-16;
 const BREATHING: f64 = 3.3e-4;
-/// dry deposition velocity [m/s]
+/// dry deposition velocity \[m/s\]
 pub const V_DEP: f64 = 0.003;
 
 impl Environment {
+    /// Set the release.
     pub fn set_release(&mut self, src: SourceId, r: Release) {
         match self.releases.iter_mut().find(|(s, _)| *s == src) {
             Some(x) => x.1 = r,
@@ -270,11 +321,12 @@ impl Environment {
         }
     }
 
+    /// Release.
     pub fn release(&self, src: SourceId) -> Release {
         self.releases.iter().find(|(s, _)| *s == src).map(|x| x.1).unwrap_or_default()
     }
 
-    /// Air concentrations (noble, iodine, tritium) [Bq/m3] at a point.
+    /// Air concentrations (noble, iodine, tritium) \[Bq/m3\] at a point.
     pub fn conc_at(&self, x: f64, y: f64) -> (f64, f64, f64) {
         let m = &self.met;
         let mut c = (0.0, 0.0, 0.0);
@@ -291,19 +343,19 @@ impl Environment {
         c
     }
 
-    /// Dose rate to a person at (x, y) [uSv/h] (cloud gamma, inhalation, HTO).
+    /// Dose rate to a person at (x, y) \[uSv/h\] (cloud gamma, inhalation, HTO).
     pub fn dose_rate_at(&self, x: f64, y: f64) -> f64 {
         let (a, b, c) = self.dose_parts_at(x, y);
         a + b + c
     }
 
-    /// Dose rate parts at (x, y) [uSv/h]: cloud gamma, iodine inhalation, HTO.
+    /// Dose rate parts at (x, y) \[uSv/h\]: cloud gamma, iodine inhalation, HTO.
     pub fn dose_parts_at(&self, x: f64, y: f64) -> (f64, f64, f64) {
         let (ng, i, t) = self.conc_at(x, y);
         (ng * DCF_CLOUD * 3.6e9 + i * DCF_CLOUD_I * 3.6e9, i * DCF_INH_I * BREATHING * 3.6e9, t * DCF_HTO * BREATHING * 3.6e9)
     }
 
-    /// Dose-rate map for the display: n x n cells over [-extent, extent] m [uSv/h].
+    /// Dose-rate map for the display: n x n cells over \[-extent, extent\] m \[uSv/h\].
     pub fn map(&self, n: usize, extent: f64) -> Vec<f32> {
         let mut out = Vec::with_capacity(n * n);
         for j in 0..n {
@@ -316,6 +368,7 @@ impl Environment {
         out
     }
 
+    /// Take sample.
     pub fn take_sample(&mut self, kind: SampleKind, monitor: usize, t: f64) -> Result<String, crate::error::Refused> {
         if monitor >= self.monitors.len() {
             return Err("no such location".into());
@@ -331,6 +384,7 @@ impl Environment {
         Ok(format!("sample S{id:04} ({}) taken at {}: result in {lab:.0} h", kind.label(), self.monitors[monitor].tag))
     }
 
+    /// Advance the model by one time step.
     pub fn step(&mut self, t: f64, hour: f64, doy: f64, weather_temp: f64, rain: f64, log: &mut EventLog) {
         let dt = t - self.last;
         if dt < 1.0 {

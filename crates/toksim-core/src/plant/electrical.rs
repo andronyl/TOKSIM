@@ -5,16 +5,23 @@ use serde::{Deserialize, Serialize};
 
 use crate::Severity;
 
+/// State of an emergency diesel generator.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum DieselState {
+    /// Standby.
     Standby,
+    /// Starting.
     Starting,
+    /// Running.
     Running,
+    /// Failed.
     Failed,
+    /// Tagged out.
     TaggedOut,
 }
 
 impl DieselState {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             DieselState::Standby => "STANDBY",
@@ -26,31 +33,51 @@ impl DieselState {
     }
 }
 
+/// An emergency diesel generator.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Diesel {
+    /// Tag.
     pub tag: String,
+    /// Current state.
     pub state: DieselState,
+    /// Timer \[s\].
     pub timer: f64,
+    /// Fuel \[h\].
     pub fuel_h: f64,
+    /// Whether fail to start.
     pub fail_to_start: bool,
+    /// Run hours.
     pub run_hours: f64,
 }
 
+/// The tokamak's electrical supplies: grid, class IV/III/II buses and diesels.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Electrical {
+    /// Whether grid.
     pub grid: bool,
+    /// Main tx.
     pub main_tx: [bool; 2],
+    /// Whether class4.
     pub class4: bool,
+    /// Class3.
     pub class3: [bool; 2],
+    /// Class3 lost.
     pub class3_lost: [bool; 2],
+    /// Diesels.
     pub diesels: [Diesel; 2],
+    /// Battery.
     pub battery: f64,
+    /// Battery hours.
     pub battery_hours: f64,
+    /// Whether class2.
     pub class2: bool,
+    /// Whether station blackout.
     pub sbo: bool,
+    /// Station blackout time.
     pub sbo_time: f64,
     /// switchyard frequency/voltage disturbance (s remaining)
     pub disturbance: f64,
+    /// Load \[MW\].
     pub load_mw: f64,
     /// When the tokamak is part of the research site, the site electrical
     /// network decides whether its feeder is energised (grid or SMR island).
@@ -89,6 +116,7 @@ impl Default for Electrical {
 }
 
 impl Electrical {
+    /// Offsite.
     pub fn offsite(&self) -> bool {
         match self.site_feed {
             Some(f) => f && (self.main_tx[0] || self.main_tx[1]),
@@ -101,6 +129,7 @@ impl Electrical {
         self.grid && (self.main_tx[0] || self.main_tx[1]) && self.disturbance <= 0.0
     }
 
+    /// Advance the model by one time step.
     pub fn step(&mut self, dt: f64) -> Vec<(Severity, String)> {
         let mut ev = Vec::new();
         let was4 = self.class4;

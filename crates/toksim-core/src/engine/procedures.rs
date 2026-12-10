@@ -1,14 +1,21 @@
 //! Plant procedures: normal operating procedures (NOP), emergency operating
 //! procedures (EOP) and the generic alarm response procedure.
 
+/// An operating procedure with its steps.
 pub struct Procedure {
+    /// Identifier.
     pub id: &'static str,
+    /// Title.
     pub title: &'static str,
+    /// Kind.
     pub kind: &'static str,
+    /// Entry.
     pub entry: &'static str,
+    /// Steps.
     pub steps: &'static [&'static str],
 }
 
+/// The tokamak's operating procedures.
 pub const PROCEDURES: &[Procedure] = &[
     Procedure {
         id: "NOP-01",
@@ -224,6 +231,7 @@ pub const PROCEDURES: &[Procedure] = &[
     },
 ];
 
+/// Find a procedure by id.
 pub fn find(id: &str) -> Option<&'static Procedure> {
     PROCEDURES.iter().find(|p| p.id == id)
 }

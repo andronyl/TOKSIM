@@ -4,23 +4,34 @@ use serde::{Deserialize, Serialize};
 
 use crate::Severity;
 
+/// The cryostat and its quench line.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Cryostat {
+    /// Volume \[m^3\].
     pub volume: f64,
+    /// Pressure.
     pub pressure: f64,
+    /// Helium inside.
     pub he_inside: f64,
+    /// Air leak.
     pub air_leak: f64,
+    /// Whether burst open.
     pub burst_open: bool,
+    /// Burst setpoint.
     pub burst_setpoint: f64,
     /// quench line to the quench tanks available (otherwise He vents into the cryostat)
     pub quench_line_ok: bool,
+    /// Helium released.
     pub he_released: f64,
+    /// Helium to building rate.
     pub he_to_building_rate: f64,
+    /// Quench tank.
     pub quench_tank: f64,
     hi_logged: bool,
 }
 
 impl Cryostat {
+    /// Create a new cryostat.
     pub fn new(plasma_volume: f64) -> Self {
         Self {
             volume: (plasma_volume * 20.0).max(500.0),
@@ -37,11 +48,12 @@ impl Cryostat {
         }
     }
 
+    /// Whether vacuum is healthy.
     pub fn vacuum_ok(&self) -> bool {
         self.pressure < 1.0e-2
     }
 
-    /// `he_vent`: helium leaving the magnet cold mass [kg/s].
+    /// `he_vent`: helium leaving the magnet cold mass \[kg/s\].
     pub fn step(&mut self, dt: f64, he_vent: f64, arc: bool) -> Vec<(Severity, String)> {
         let mut ev = Vec::new();
         let into_cryostat = if self.quench_line_ok && !arc { 0.0 } else { he_vent };
@@ -69,6 +81,7 @@ impl Cryostat {
         ev
     }
 
+    /// Restore.
     pub fn restore(&mut self) {
         self.pressure = 1.0e-4;
         self.he_inside = 0.0;

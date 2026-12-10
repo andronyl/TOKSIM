@@ -140,6 +140,7 @@ impl Engine {
     }
 
     // ================================================================= instructor malfunctions
+    /// Inject malfunction.
     pub fn inject_malfunction(&mut self, m: Malfunction) {
         let t = self.t;
         self.info.audit(t, format!("instructor malfunction inserted: {}", m.description()));
@@ -268,6 +269,7 @@ impl Engine {
         self.faults.insert(m);
     }
 
+    /// Clear malfunctions.
     pub fn clear_malfunctions(&mut self) {
         let t = self.t;
         for m in std::mem::take(&mut self.faults) {

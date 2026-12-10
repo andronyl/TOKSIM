@@ -7,7 +7,7 @@ use super::{
     V_CORE, V_DOME, ValveMode, W_ST_NOM,
 };
 
-/// Free volume below the narrow-range zero for a level [m above TAF].
+/// Free volume below the narrow-range zero for a level \[m above TAF\].
 fn volume_at(level: f64) -> f64 {
     if level >= 0.0 {
         V_BELOW_BAF + V_CORE + A_UP * level
@@ -28,13 +28,13 @@ fn level_at(v: f64) -> f64 {
     }
 }
 
-/// Void volume displacing water into the downcomer [m3].
+/// Void volume displacing water into the downcomer \[m3\].
 fn void_volume(v_liq: f64, void: f64) -> f64 {
     let cover = ((v_liq - V_BELOW_BAF) / V_CORE).clamp(0.0, 1.0);
     void * V_2PH * cover
 }
 
-/// Water inventory [kg] giving a narrow-range level at temperature and voids.
+/// Water inventory \[kg\] giving a narrow-range level at temperature and voids.
 pub fn mass_for_level(level: f64, t_w: f64, void: f64) -> f64 {
     let v = volume_at(level);
     // solve v = v_liq + void_volume(v_liq)
@@ -51,19 +51,19 @@ pub fn level_of(m_w: f64, t_w: f64, void: f64) -> f64 {
     level_at(v_liq + void_volume(v_liq, void))
 }
 
-/// Dome pressure [MPa] from the steam density.
+/// Dome pressure \[MPa\] from the steam density.
 pub fn p_from_rho(rho: f64) -> f64 {
     (-5.0 + (25.0 + 0.08 * rho.max(0.0)).sqrt()) / 0.04
 }
 
 impl Smr {
-    /// Water injected into the vessel by ECCS and CRD this step [kg/s].
+    /// Water injected into the vessel by ECCS and CRD this step \[kg/s\].
     pub fn eccs_injection(&self) -> f64 {
         let e = &self.eccs;
         e.hpcf.flow + e.cs.flow + e.rcic.flow + e.rhr.iter().filter(|r| r.mode == RhrMode::Lpci).map(|r| r.flow).sum::<f64>() + e.w_alt + self.crd_flow()
     }
 
-    /// CRD hydraulic system flow into the vessel [kg/s].
+    /// CRD hydraulic system flow into the vessel \[kg/s\].
     pub fn crd_flow(&self) -> f64 {
         if self.rods.crd_pump && self.elec.bus_n { if self.counters.contains_key("crd_max") { 6.0 } else { 2.0 } } else { 0.0 }
     }
@@ -315,7 +315,7 @@ impl Smr {
         self.brk_steam = w_brk_st;
     }
 
-    /// Liquid lost through a break in the recirculation piping [kg/s].
+    /// Liquid lost through a break in the recirculation piping \[kg/s\].
     fn liquid_break(&self) -> f64 {
         let area = if self.has(SmrMalfunction::LargeLoca) {
             0.12
@@ -335,7 +335,7 @@ impl Smr {
         if liquid { 0.61 * area * (2.0 * rho_l(self.t_w) * dp).sqrt() * 0.6 } else { 0.0 }
     }
 
-    /// Steam leaving through a break above the liquid (uncovered break) [kg/s].
+    /// Steam leaving through a break above the liquid (uncovered break) \[kg/s\].
     pub(super) fn steam_break(&self) -> f64 {
         let area = if self.has(SmrMalfunction::LargeLoca) {
             0.12

@@ -2,15 +2,19 @@
 use super::constants::MU0;
 use std::f64::consts::PI;
 
+/// Plasma volume \[m^3\] of a shaped cross-section.
 pub fn plasma_volume(r0: f64, a: f64, kappa: f64, delta: f64) -> f64 {
     2.0 * PI * PI * r0 * a * a * kappa * (1.0 - 0.08 * delta)
 }
+/// Plasma surface area \[m^2\].
 pub fn plasma_surface(r0: f64, a: f64, kappa: f64) -> f64 {
     4.0 * PI * PI * r0 * a * (0.5 * (1.0 + kappa * kappa)).sqrt()
 }
+/// Poloidal cross-section area \[m^2\].
 pub fn cross_section_area(a: f64, kappa: f64) -> f64 {
     PI * a * a * kappa
 }
+/// Poloidal circumference of the boundary \[m\].
 pub fn poloidal_circumference(a: f64, kappa: f64) -> f64 {
     2.0 * PI * a * (0.5 * (1.0 + kappa * kappa)).sqrt()
 }
@@ -24,18 +28,19 @@ pub fn q95(r0: f64, a: f64, kappa: f64, delta: f64, b0: f64, ip: f64) -> f64 {
     let aspect = (1.17 - 0.65 * eps) / (1.0 - eps * eps).powi(2);
     (5.0 * a * a * b0 / (r0 * ip) * shape * aspect).min(99.0)
 }
-/// Greenwald density limit [1e20 m^-3].
+/// Greenwald density limit \[1e20 m^-3\].
 pub fn greenwald_density(ip: f64, a: f64) -> f64 {
     ip / (PI * a * a)
 }
+/// Average poloidal field at the boundary \[T\] for plasma current `ip` \[MA\].
 pub fn poloidal_field(ip: f64, a: f64, kappa: f64) -> f64 {
     MU0 * ip * 1.0e6 / poloidal_circumference(a, kappa)
 }
-/// External + internal self-inductance [H].
+/// External + internal self-inductance \[H\].
 pub fn plasma_inductance(r0: f64, a: f64, kappa: f64, li: f64) -> f64 {
     MU0 * r0 * ((8.0 * r0 / (a * kappa.sqrt())).ln() - 2.0 + 0.5 * li)
 }
-/// <|grad rho|^2> for an elliptical cross-section [1/m^2].
+/// <|grad rho|^2> for an elliptical cross-section \[1/m^2\].
 pub fn grad_rho_sq(a: f64, kappa: f64) -> f64 {
     (1.0 + kappa * kappa) / (2.0 * kappa * kappa * a * a)
 }

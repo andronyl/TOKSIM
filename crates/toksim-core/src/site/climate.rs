@@ -8,9 +8,9 @@
 //! west coast (annual mean about 13.8 C).
 use std::f64::consts::TAU;
 
-/// Monthly mean air temperature [C], January..December.
+/// Monthly mean air temperature \[C\], January..December.
 pub const MEAN_TEMP: [f64; 12] = [3.0, 2.9, 5.6, 10.6, 15.2, 19.5, 23.6, 25.6, 22.0, 16.4, 10.9, 6.1];
-/// Monthly mean diurnal half-range [C].
+/// Monthly mean diurnal half-range \[C\].
 pub const DIURNAL: [f64; 12] = [2.2, 2.5, 3.2, 4.0, 4.2, 3.8, 3.6, 3.8, 3.6, 3.4, 2.8, 2.3];
 /// Monthly chance that a given hour has precipitation.
 pub const WET_HOURS: [f64; 12] = [0.45, 0.38, 0.28, 0.20, 0.16, 0.20, 0.20, 0.15, 0.22, 0.26, 0.36, 0.45];
@@ -23,14 +23,17 @@ fn interp(tab: &[f64; 12], doy: f64) -> f64 {
     tab[i] * (1.0 - f) + tab[(i + 1) % 12] * f
 }
 
+/// Mean air temperature on the island on day-of-year `doy` \[C\].
 pub fn mean_temp(doy: f64) -> f64 {
     interp(&MEAN_TEMP, doy)
 }
 
+/// Diurnal temperature swing on day-of-year `doy` \[K\].
 pub fn diurnal(doy: f64) -> f64 {
     interp(&DIURNAL, doy)
 }
 
+/// Chance of precipitation on day-of-year `doy`.
 pub fn wet_chance(doy: f64) -> f64 {
     interp(&WET_HOURS, doy)
 }
@@ -46,7 +49,7 @@ pub fn typhoon_season(doy: f64) -> bool {
     (230.0..305.0).contains(&doy)
 }
 
-/// Prevailing wind direction [deg, from] and mean speed [m/s].
+/// Prevailing wind direction \[deg, from\] and mean speed \[m/s\].
 pub fn prevailing(doy: f64, hour: f64) -> (f64, f64) {
     let w = monsoon(doy);
     if w > 0.05 {
@@ -58,14 +61,14 @@ pub fn prevailing(doy: f64, hour: f64) -> (f64, f64) {
     }
 }
 
-/// Significant wave height [m] in the strait for a wind [m/s] from `dir`.
+/// Significant wave height \[m\] in the strait for a wind \[m/s\] from `dir`.
 /// North-westerlies blow over the long fetch of the Sea of Japan.
 pub fn wave_height(speed: f64, dir: f64) -> f64 {
     let fetch = if (250.0..=360.0).contains(&dir) || dir < 20.0 { 1.0 } else { 0.45 };
     (0.022 * speed * speed * fetch).min(12.0)
 }
 
-/// JMA instrumental seismic intensity from peak ground acceleration [g]
+/// JMA instrumental seismic intensity from peak ground acceleration \[g\]
 /// (a simplified form of the JMA formula, I = 2 log10 a + 0.94, a in gal).
 pub fn jma_intensity(pga_g: f64) -> f64 {
     let gal = (pga_g * 980.665).max(0.1);

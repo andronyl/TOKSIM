@@ -5,64 +5,113 @@
 #[allow(clippy::wildcard_imports)]
 use super::*;
 
+/// A command to the site utilities.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum UtilCommand {
     // ---- electrical
+    /// Feeder.
     Feeder(FeederId, bool),
+    /// Shed on island.
     ShedOnIsland(FeederId, bool),
+    /// UFLS stage.
     UflsStage(FeederId, u8),
+    /// CLOSE 154 kV INCOMER.
     CloseGrid,
+    /// OPEN 154 kV INCOMER.
     OpenGrid,
+    /// Island arm.
     IslandArm(bool),
+    /// Dispatch.
     Dispatch(Dispatch),
+    /// Import setpoint.
     ImportSetpoint(f64),
+    /// Governor.
     Governor(GovMode),
+    /// ROCOF setting.
     RocofSetting(f64),
+    /// Flywheel service.
     FlywheelService(bool),
     // ---- cryoplant
+    /// Comp start.
     CompStart(usize),
+    /// Comp stop.
     CompStop(usize),
+    /// Comp reset.
     CompReset(usize),
+    /// Cryo priority.
     CryoPriority(CryoPriority),
+    /// Dewar support.
     DewarSupport(bool),
+    /// Switch purifier.
     SwitchPurifier,
+    /// Regenerate cold box.
     RegenerateColdBox,
+    /// Order helium.
     OrderHelium,
     // ---- tritium and waste
+    /// Tritium supply.
     TritSupply(bool),
+    /// ISS.
     Iss(bool),
+    /// ADS.
     Ads(usize, bool),
+    /// Isolate bed.
     IsolateBed(usize),
+    /// Ship waste.
     ShipWaste,
+    /// Tritium balance.
     TritBalance,
     // ---- isotopes
+    /// Isotope auto.
     IsoAuto(bool),
+    /// Isotope load.
     IsoLoad(usize, Product),
+    /// Isotope unload.
     IsoUnload(usize),
     // ---- services
+    /// Tower fans.
     TowerFans(usize, bool),
+    /// Makeup.
     Makeup(bool),
+    /// Biocide.
     Biocide(bool),
+    /// Call brigade.
     CallBrigade,
+    /// Sump pumps.
     SumpPumps(Area, bool),
+    /// Flood barrier.
     FloodBarrier(Area, bool),
     // ---- HSN-1 spallation source
+    /// Spallation source beam.
     SnsBeam(bool),
+    /// Spallation source power.
     SnsPower(f64),
+    /// Spallation source hall.
     SnsHall(bool),
+    /// Spallation source shutter.
     SnsShutter(usize, bool),
+    /// Spallation source target exchange.
     SnsTargetExchange,
     // ---- environment
+    /// Take sample.
     TakeSample(SampleKind, usize),
     // ---- emergency control centre
+    /// Declare.
     Declare(u8),
+    /// Check.
     Check(crate::site::ecc::EccTask),
+    /// Muster.
     Muster(usize),
     // ---- operations
+    /// Plan job.
     PlanJob(usize),
+    /// Release job.
     ReleaseJob(u32),
+    /// Hold job.
     HoldJob(u32),
+    /// Cancel job.
     CancelJob(u32),
+    /// Handover.
     Handover(String),
     /// KY (danger prediction) check for a job: hazards named, countermeasure
     Ky(u32, Vec<super::super::practice::Hazard>, String),
@@ -73,26 +122,42 @@ pub enum UtilCommand {
     /// close the meeting: the incoming shift takes the watch
     HandoverComplete,
     // ---- alarms and log
+    /// Acknowledge one alarm.
     AckAlarm(crate::control::alarms::AlarmTag),
+    /// Acknowledge every alarm.
     AckAll,
+    /// Note.
     Note(String),
     // ---- engineer
+    /// SCADA restore.
     ScadaRestore(Desk),
     // ---- instructor
+    /// Event.
     Event(SiteEvent),
+    /// Cryo fault.
     CryoFault(CryoFault),
+    /// Tritium fault.
     TritFault(TritFault),
+    /// Isotope fault.
     IsoFault(IsoFault),
+    /// Flywheel fail.
     FlywheelFail,
+    /// Tower fail.
     TowerFail(usize),
+    /// Pump fail.
     PumpFail(Area),
+    /// Monitor fail.
     MonitorFail(usize),
+    /// Site fire.
     SiteFire(SiteFireLoc),
+    /// Spallation source fault.
     SnsFault(SnsFault),
+    /// Clear site faults.
     ClearSiteFaults,
 }
 
 impl UtilCommand {
+    /// Lowest role allowed to give this command.
     pub fn required_role(&self) -> Role {
         use UtilCommand::{
             CancelJob, ClearSiteFaults, CloseGrid, CryoFault, CryoPriority, Declare, Dispatch, Event, FlywheelFail, FlywheelService, Governor, IslandArm,
@@ -131,11 +196,13 @@ impl UtilCommand {
         }
     }
 
+    /// Whether the workstation asks for confirmation first.
     pub fn needs_confirm(&self) -> bool {
         use UtilCommand::{Ads, CompStop, Declare, Feeder, FlywheelService, IslandArm, OpenGrid, TritSupply};
         matches!(self, Feeder(_, false) | OpenGrid | IslandArm(false) | CompStop(_) | Declare(_) | FlywheelService(false) | TritSupply(false) | Ads(_, false))
     }
 
+    /// Human-readable description.
     pub fn describe(&self) -> String {
         use UtilCommand::{
             CloseGrid, CompReset, CompStart, CompStop, CryoPriority, Declare, DewarSupport, Dispatch, Event, Feeder, FlywheelService, Governor, ImportSetpoint,

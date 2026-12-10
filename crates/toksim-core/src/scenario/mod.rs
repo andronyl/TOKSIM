@@ -19,6 +19,7 @@ mod defs;
 mod rr;
 mod sbr;
 
+/// Kind of training scenario.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Kind {
     /// guided: steps with hints, scored lightly
@@ -28,6 +29,7 @@ pub enum Kind {
 }
 
 impl Kind {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             Kind::Training => "TRAINING",
@@ -36,6 +38,7 @@ impl Kind {
     }
 }
 
+/// How an objective is weighted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ObjKind {
     /// met the first time the check is true (the check sees the elapsed time,
@@ -47,46 +50,68 @@ pub enum ObjKind {
     AtEnd,
 }
 
+/// A step of a scenario's expected response.
 pub struct Step {
+    /// Text.
     pub text: &'static str,
+    /// Hint.
     pub hint: &'static str,
+    /// When it was done, and by whom.
     pub done: fn(&Site) -> bool,
 }
 
+/// Something the trainee must achieve.
 pub struct Objective {
+    /// Text.
     pub text: &'static str,
+    /// Points.
     pub points: u32,
+    /// Kind.
     pub kind: ObjKind,
+    /// Check.
     pub check: fn(&Site, f64) -> bool,
 }
 
+/// A condition that fails the scenario.
 pub struct Failure {
+    /// Text.
     pub text: &'static str,
+    /// Cond.
     pub cond: fn(&Site) -> bool,
 }
 
 /// A scripted scenario event: (elapsed seconds, action).
 pub type TimelineEvent = (f64, fn(&mut Site));
 
+/// A training scenario: setup, expected steps, objectives and failure conditions.
 pub struct ScenarioDef {
+    /// Identifier.
     pub id: &'static str,
+    /// Title.
     pub title: &'static str,
+    /// Kind.
     pub kind: Kind,
     /// facility shown first and the desk recommended for single-player
     pub desk: Desk,
     /// 1 (easy) .. 5 (hard)
     pub difficulty: u8,
+    /// Briefing for the trainee.
     pub brief: &'static str,
     /// seconds of plant time before the run ends on its own
     pub time_limit: f64,
+    /// Sets the site up for the scenario.
     pub setup: fn(&mut Site),
+    /// Steps.
     pub steps: &'static [Step],
+    /// Objectives.
     pub objectives: &'static [Objective],
+    /// Failure conditions.
     pub failures: &'static [Failure],
     /// scripted events: (elapsed seconds, action)
     pub timeline: &'static [TimelineEvent],
 }
 
+/// Progress on one objective.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct ObjState {
     /// time (elapsed) the objective was met
@@ -95,20 +120,26 @@ pub struct ObjState {
     pub violated: Option<f64>,
 }
 
+/// A scenario in progress, with its events and score.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct ScenarioRun {
+    /// Identifier.
     pub id: String,
     /// site time when the run started
     pub t0: f64,
     /// index of the current guided step (== steps.len() once all are done)
     pub step: usize,
+    /// Step times.
     pub step_times: Vec<f64>,
+    /// Obj.
     pub obj: Vec<ObjState>,
+    /// Whether it has failed.
     pub failed: Option<(f64, String)>,
     /// elapsed time at which the run ended
     pub finished: Option<f64>,
     /// progress messages (elapsed, text) for the instructor panel and the log
     pub events: Vec<(f64, String)>,
+    /// Last eval.
     pub last_eval: f64,
     /// ended by the trainee before the time limit
     #[serde(default)]
@@ -118,26 +149,34 @@ pub struct ScenarioRun {
     pub fired: usize,
 }
 
+/// A scenario's score.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Score {
+    /// Points.
     pub points: u32,
+    /// Maximum.
     pub max: u32,
+    /// Grade.
     pub grade: char,
 }
 
 impl ScenarioRun {
+    /// Create a new scenario run.
     pub fn new(def: &ScenarioDef, t0: f64) -> Self {
         Self { id: def.id.into(), t0, obj: vec![ObjState::default(); def.objectives.len()], last_eval: -1.0, ..Default::default() }
     }
 
+    /// Def.
     pub fn def(&self) -> Option<&'static ScenarioDef> {
         find(&self.id)
     }
 
+    /// Elapsed.
     pub fn elapsed(&self, t: f64) -> f64 {
         self.finished.unwrap_or(t - self.t0)
     }
 
+    /// Whether finished.
     pub fn is_finished(&self) -> bool {
         self.finished.is_some()
     }
@@ -209,6 +248,7 @@ impl ScenarioRun {
         self.events.push((e, format!("run ended: {} / {} points, grade {}", s.points, s.max, s.grade)));
     }
 
+    /// Abandon.
     pub fn abandon(&mut self, site: &Site) {
         let e = site.t() - self.t0;
         self.abandoned = true;
@@ -216,6 +256,7 @@ impl ScenarioRun {
         self.finish(site, e);
     }
 
+    /// Whether objective is healthy.
     pub fn objective_ok(&self, i: usize) -> Option<bool> {
         let def = self.def()?;
         let (o, st) = (def.objectives.get(i)?, self.obj.get(i)?);
@@ -234,6 +275,7 @@ impl ScenarioRun {
         }
     }
 
+    /// Score.
     pub fn score(&self) -> Score {
         let Some(def) = self.def() else { return Score { points: 0, max: 0, grade: '-' } };
         let max: u32 = def.objectives.iter().map(|o| o.points).sum();

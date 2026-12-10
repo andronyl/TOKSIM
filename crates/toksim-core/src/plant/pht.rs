@@ -4,16 +4,23 @@ use serde::{Deserialize, Serialize};
 use crate::Severity;
 use crate::config::{BlanketCfg, Config};
 
+/// State of the turbine generator.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum TurbineState {
+    /// Not installed.
     NotInstalled,
+    /// Turning gear.
     TurningGear,
+    /// Online.
     Online,
+    /// Steam bypass.
     SteamBypass,
+    /// Tripped.
     Tripped,
 }
 
 impl TurbineState {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             TurbineState::NotInstalled => "NOT INSTALLED",
@@ -25,24 +32,36 @@ impl TurbineState {
     }
 }
 
+/// Primary heat transport: steam generators and the turbine.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PrimaryHeatTransport {
     b: BlanketCfg,
+    /// Time of in \[s\].
     pub t_in: f64,
+    /// Time of output \[s\].
     pub t_out: f64,
+    /// Flow fraction.
     pub flow_frac: f64,
+    /// Flow cp.
     pub flow_cp: f64,
+    /// Thermal power.
     pub p_th: f64,
+    /// Removed power.
     pub p_removed: f64,
+    /// Turbine state.
     pub turbine_state: TurbineState,
+    /// Gross power.
     pub p_gross: f64,
+    /// Eta.
     pub eta: f64,
+    /// Gross energy.
     pub e_gross: f64,
     /// heat sink available (secondary / cooling towers)
     pub heat_sink: f64,
 }
 
 impl PrimaryHeatTransport {
+    /// Create a new primary heat transport.
     pub fn new(cfg: &Config) -> Self {
         let b = cfg.blanket.clone();
         Self {
@@ -60,9 +79,11 @@ impl PrimaryHeatTransport {
             b,
         }
     }
+    /// Time of maximum \[s\].
     pub fn t_max(&self) -> f64 {
         self.b.t_out_design + 0.25 * (self.b.t_out_design - self.b.t_in)
     }
+    /// Advance the model by one time step.
     pub fn step(&mut self, dt: f64, p_th: f64) -> Vec<(Severity, String)> {
         let b = &self.b;
         self.p_th = p_th;
@@ -97,9 +118,11 @@ impl PrimaryHeatTransport {
         }
         ev
     }
+    /// Pump power.
     pub fn pump_power(&self) -> f64 {
         self.b.pump_frac * self.b.p_th_design * (0.3 + 0.7 * self.flow_frac.powi(3)) + self.b.pump_frac * self.p_th
     }
+    /// Reset the turbine.
     pub fn reset_turbine(&mut self) {
         if self.b.conversion && self.turbine_state == TurbineState::Tripped {
             self.turbine_state = TurbineState::TurningGear;

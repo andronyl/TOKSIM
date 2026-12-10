@@ -7,40 +7,40 @@ use crate::control::alarms::{AlarmDef, Priority, alarm};
 /// Process values.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct RrView {
-    /// time [s]
+    /// time \[s\]
     pub t: f64,
     /// mode
     pub mode: Option<RrMode>,
-    /// thermal power [kW] (indicated)
+    /// thermal power \[kW\] (indicated)
     pub power_kw: f64,
     /// log power (decades of rated)
     pub log_power: f64,
-    /// period [s] (positive rising, 0 = steady)
+    /// period \[s\] (positive rising, 0 = steady)
     pub period: f64,
-    /// filtered inverse period [1/s]
+    /// filtered inverse period \[1/s\]
     #[serde(default)]
     pub inv_period: f64,
-    /// reactivity [$]
+    /// reactivity \[$\]
     pub rho: f64,
     /// rods 0..1
     pub rods: [f64; 4],
-    /// fuel temperature [C]
+    /// fuel temperature \[C\]
     pub t_fuel: f64,
-    /// pool temperature [C]
+    /// pool temperature \[C\]
     pub t_pool: f64,
-    /// pool level [m]
+    /// pool level \[m\]
     pub level: f64,
     /// pump running
     pub pump: bool,
     /// diffuser running
     pub diffuser: bool,
-    /// heat exchanger duty [kW]
+    /// heat exchanger duty \[kW\]
     pub q_hx: f64,
-    /// pool surface dose rate [uSv/h]
+    /// pool surface dose rate \[uSv/h\]
     pub pool_dose: f64,
-    /// pool water activity [Bq/L]
+    /// pool water activity \[Bq/L\]
     pub pool_activity: f64,
-    /// Ar-41 to the stack [Bq/s]
+    /// Ar-41 to the stack \[Bq/s\]
     pub ar41: f64,
     /// scram latched
     pub scrammed: bool,
@@ -50,7 +50,7 @@ pub struct RrView {
     pub shutters_open: usize,
     /// a shutter is open with people in the beam area
     pub beam_area_unsafe: bool,
-    /// last pulse peak [MW]
+    /// last pulse peak \[MW\]
     pub pulse_peak: f64,
 }
 

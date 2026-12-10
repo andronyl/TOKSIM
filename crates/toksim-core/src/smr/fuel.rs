@@ -1,9 +1,9 @@
 //! SBR-1 fuel cycle: burn-up and the refuelling outage.
 use serde::{Deserialize, Serialize};
 
-/// Reactivity consumed by burn-up over a full cycle [pcm].
+/// Reactivity consumed by burn-up over a full cycle \[pcm\].
 pub const BURN_PCM: f64 = 8400.0;
-/// Cycle length [effective full-power days].
+/// Cycle length \[effective full-power days\].
 pub const CYCLE_EFPD: f64 = 400.0;
 /// Fuel bundles moved in a reload.
 pub const RELOAD_MOVES: u32 = 24;
@@ -52,9 +52,9 @@ impl OutageStep {
 pub struct Outage {
     /// current step
     pub step: OutageStep,
-    /// outage start [s]
+    /// outage start \[s\]
     pub started: f64,
-    /// step start [s]
+    /// step start \[s\]
     pub step_started: f64,
     /// fuel moves done
     pub moves: u32,
@@ -67,7 +67,7 @@ pub struct FuelCycle {
     pub cycle: u32,
     /// effective full-power days into the cycle
     pub burnup: f64,
-    /// cycle length [EFPD]
+    /// cycle length \[EFPD\]
     pub cycle_len: f64,
     /// outage in progress
     pub outage: Option<Outage>,
@@ -82,7 +82,7 @@ impl Default for FuelCycle {
 }
 
 impl FuelCycle {
-    /// Burn-up reactivity [pcm].
+    /// Burn-up reactivity \[pcm\].
     pub fn rho(&self) -> f64 {
         -BURN_PCM * self.burnup / self.cycle_len
     }

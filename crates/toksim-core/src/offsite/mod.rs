@@ -28,9 +28,9 @@ use crate::site::env::Environment;
 pub use calls::{Agency, Call, CallKind};
 pub use traffic::{Closure, Ferry, FerryState, Vehicle, VehicleKind};
 
-/// OIL1: evacuate within hours [uSv/h].
+/// OIL1: evacuate within hours \[uSv/h\].
 pub const OIL1: f64 = 500.0;
-/// OIL2: relocate within about a day [uSv/h].
+/// OIL2: relocate within about a day \[uSv/h\].
 pub const OIL2: f64 = 20.0;
 /// Minutes between the authorities learning of a class and their order.
 pub const ORDER_DELAY_MIN: f64 = 10.0;
@@ -128,11 +128,11 @@ pub struct Community {
     pub name: String,
     /// Japanese name
     pub ja: String,
-    /// position (island coordinates) [m]
+    /// position (island coordinates) \[m\]
     pub x: f64,
-    /// position (island coordinates) [m]
+    /// position (island coordinates) \[m\]
     pub y: f64,
-    /// distance to the site [km]
+    /// distance to the site \[km\]
     pub km: f64,
     /// road node the residents leave from
     pub node: usize,
@@ -154,13 +154,13 @@ pub struct Community {
     pub action_t: f64,
     /// stable iodine
     pub iodine: Iodine,
-    /// average dose to a resident [mSv]
+    /// average dose to a resident \[mSv\]
     pub dose_msv: f64,
-    /// average thyroid dose to a child [mSv]
+    /// average thyroid dose to a child \[mSv\]
     pub thyroid_msv: f64,
-    /// dose rate at the local monitoring post [uSv/h]
+    /// dose rate at the local monitoring post \[uSv/h\]
     pub post_usv_h: f64,
-    /// ground deposition [Bq/m2]
+    /// ground deposition \[Bq/m2\]
     pub ground: f64,
     /// time the post first exceeded OIL1 / OIL2
     pub oil1_since: Option<f64>,
@@ -174,7 +174,7 @@ pub struct Community {
 /// A protective action order issued by the authorities.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Order {
-    /// time [s]
+    /// time \[s\]
     pub t: f64,
     /// who issued it
     pub by: Agency,
@@ -220,7 +220,7 @@ impl OffCommand {
 /// the site once per second.
 #[derive(Clone, Debug, Default)]
 pub struct Inputs {
-    /// site time [s]
+    /// site time \[s\]
     pub t: f64,
     /// hour of the day (JST)
     pub hour: f64,
@@ -231,15 +231,15 @@ pub struct Inputs {
     /// time the site told the regulator / the prefecture and towns (art. 10) /
     /// the government (art. 15)
     pub told: [Option<f64>; 4],
-    /// snow depth [cm]
+    /// snow depth \[cm\]
     pub snow_cm: f64,
-    /// significant wave height [m]
+    /// significant wave height \[m\]
     pub wave_m: f64,
     /// typhoon passing
     pub typhoon: bool,
     /// new earthquake: JMA intensity at the site
     pub quake: Option<f64>,
-    /// tsunami expected run-up [m] and whether it has arrived
+    /// tsunami expected run-up \[m\] and whether it has arrived
     pub tsunami: Option<(f64, bool)>,
     /// provisional INES from the plants
     pub ines_plants: u8,
@@ -278,7 +278,7 @@ pub struct OffsiteResponse {
     pub responders_spawned: usize,
     /// tsunami flooding applied to the roads
     pub tsunami_done: bool,
-    /// snow depth on the roads [cm]
+    /// snow depth on the roads \[cm\]
     pub snow_cm: f64,
     /// people carried off the island
     pub off_island: u32,
@@ -298,7 +298,7 @@ pub struct OffsiteResponse {
     pub ines_reported: Option<(u8, f64)>,
     /// highest provisional INES suggested so far
     pub ines_max: u8,
-    /// collective dose to the public [person-mSv]
+    /// collective dose to the public \[person-mSv\]
     pub collective: f64,
     /// failed monitoring posts (community indices)
     pub failed_posts: Vec<usize>,
@@ -411,12 +411,12 @@ impl OffsiteResponse {
         self.communities.iter().filter(|c| c.zone == z).map(|c| c.safe).sum()
     }
 
-    /// Highest individual (community average) dose [mSv].
+    /// Highest individual (community average) dose \[mSv\].
     pub fn max_dose(&self) -> f64 {
         self.communities.iter().map(|c| c.dose_msv).fold(0.0, f64::max)
     }
 
-    /// Highest thyroid dose [mSv].
+    /// Highest thyroid dose \[mSv\].
     pub fn max_thyroid(&self) -> f64 {
         self.communities.iter().map(|c| c.thyroid_msv).fold(0.0, f64::max)
     }
@@ -754,7 +754,7 @@ impl OffsiteResponse {
         geo::geo().places.iter().filter(|p| p.kind == kind).map(|p| (p.en.clone(), p.x, p.y)).collect()
     }
 
-    /// Projected 7-day dose [mSv] at a point (island coordinates) if the
+    /// Projected 7-day dose \[mSv\] at a point (island coordinates) if the
     /// present release and weather continued and nobody acted.
     pub fn projected_7d(env: &Environment, x: f64, y: f64) -> f64 {
         let (sx, sy) = geo::geo_to_site(x, y);
@@ -765,7 +765,7 @@ impl OffsiteResponse {
         (cloud + inh + hto + 0.5 * ground_end) * 168.0 / 1000.0
     }
 
-    /// Projected 7-day dose grid [mSv]: `n` x `n` cells over the island
+    /// Projected 7-day dose grid \[mSv\]: `n` x `n` cells over the island
     /// bounding box (row 0 north).
     pub fn projection_grid(env: &Environment, n: usize) -> (Vec<f32>, (f64, f64, f64, f64)) {
         let (x0, x1, y0, y1) = (-22000.0, 24000.0, -34000.0, 32000.0);

@@ -4,12 +4,17 @@
 //! property of the store, so every facility on the site uses the same historian.
 use super::snapshot::{CHANNELS, NCH, Snapshot};
 
+/// The historian: a time series of every channel, decimated as it grows.
 #[derive(Clone, Debug)]
 pub struct Trend {
+    /// Cap.
     pub cap: usize,
+    /// Decimation stride.
     pub stride: usize,
     skip: usize,
+    /// Nch.
     pub nch: usize,
+    /// Time \[s\].
     pub t: Vec<f64>,
     /// row-major samples, `nch` per row
     pub y: Vec<f32>,
@@ -28,18 +33,22 @@ impl Trend {
         Self::with_channels(cap, NCH)
     }
 
+    /// With channels.
     pub fn with_channels(cap: usize, nch: usize) -> Self {
         Self { cap, stride: 1, skip: 0, nch, t: Vec::with_capacity(cap.min(4096)), y: Vec::with_capacity(cap.min(4096) * nch) }
     }
 
+    /// Number of entries.
     pub fn len(&self) -> usize {
         self.t.len()
     }
 
+    /// Whether there are no entries.
     pub fn is_empty(&self) -> bool {
         self.t.is_empty()
     }
 
+    /// Clear the state.
     pub fn clear(&mut self) {
         self.t.clear();
         self.y.clear();
@@ -105,7 +114,7 @@ impl Trend {
         (self.t[i0..].to_vec(), (i0..self.t.len()).map(|i| f64::from(self.v(i, ch))).collect())
     }
 
-    /// Per-bucket envelope over [t0, t1]: (t, min, max) for non-empty buckets.
+    /// Per-bucket envelope over \[t0, t1\]: (t, min, max) for non-empty buckets.
     pub fn envelope(&self, ch: usize, t0: f64, t1: f64, buckets: usize) -> Vec<(f64, f32, f32)> {
         let mut out = Vec::with_capacity(buckets * 2);
         if self.t.is_empty() || t1 <= t0 || buckets == 0 || ch >= self.nch {
@@ -145,6 +154,7 @@ impl Trend {
         out
     }
 
+    /// Last.
     pub fn last(&self, ch: usize) -> Option<f64> {
         if self.t.is_empty() || ch >= self.nch { None } else { Some(f64::from(self.v(self.t.len() - 1, ch))) }
     }

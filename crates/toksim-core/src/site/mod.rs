@@ -43,10 +43,15 @@ pub enum Desk {
     /// shift supervisor: every facility
     #[default]
     Supervisor,
+    /// The tokamak desk.
     Tokamak,
+    /// The collider desk.
     Collider,
+    /// The experiments desk.
     Experiments,
+    /// The SBR-1 reactor desk.
     Smr,
+    /// The instructor station.
     Instructor,
     /// site utilities: electrical network, cryoplant, tritium, water, environment
     Utilities,
@@ -55,8 +60,10 @@ pub enum Desk {
 }
 
 impl Desk {
+    /// Every variant, in display order.
     pub const ALL: [Desk; 8] =
         [Desk::Supervisor, Desk::Tokamak, Desk::Collider, Desk::Experiments, Desk::Smr, Desk::ResearchReactor, Desk::Utilities, Desk::Instructor];
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             Desk::Supervisor => "SHIFT SUPERVISOR",
@@ -69,6 +76,7 @@ impl Desk {
             Desk::ResearchReactor => "SRR-1 RESEARCH REACTOR",
         }
     }
+    /// Short label.
     pub fn short(self) -> &'static str {
         match self {
             Desk::Supervisor => "SS",
@@ -81,6 +89,7 @@ impl Desk {
             Desk::ResearchReactor => "SRR",
         }
     }
+    /// Parse.
     pub fn parse(s: &str) -> Option<Desk> {
         let s = s.to_ascii_lowercase();
         Some(match s.as_str() {
@@ -97,10 +106,14 @@ impl Desk {
     }
 }
 
+/// A person at a desk: name, role, desk and team.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Operator {
+    /// Name.
     pub name: String,
+    /// Role.
     pub role: Role,
+    /// Desk.
     pub desk: Desk,
     /// crew / team the operator belongs to (multiplayer)
     #[serde(default)]
@@ -108,15 +121,20 @@ pub struct Operator {
 }
 
 impl Operator {
+    /// Local.
     pub fn local() -> Self {
         Self { name: "op1".into(), role: Role::Operator, desk: Desk::Supervisor, team: String::new() }
     }
 }
 
+/// A command to any part of the site, routed to the plant it addresses.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SiteCommand {
+    /// A tokamak command.
     Tok(Command),
+    /// A collider command.
     Col(ColCommand),
+    /// An SBR-1 command.
     Smr(SmrCommand),
     /// site utilities, emergency control centre and operations
     Util(UtilCommand),
@@ -126,8 +144,11 @@ pub enum SiteCommand {
     Off(OffCommand),
     /// intercom message; `to` = None for all desks; `team` restricts it to one team
     Chat {
+        /// To, if any.
         to: Option<Desk>,
+        /// Text.
         text: String,
+        /// Team, if any.
         #[serde(default)]
         team: Option<String>,
     },
@@ -137,10 +158,12 @@ pub enum SiteCommand {
     PointCall(String),
     /// site-wide loss of off-site power (instructor)
     SiteGridLoss,
+    /// Restore off-site power.
     SiteGridRestore,
 }
 
 impl SiteCommand {
+    /// Human-readable description.
     pub fn describe(&self) -> String {
         match self {
             SiteCommand::Tok(c) => format!("{c:?}"),
@@ -158,33 +181,52 @@ impl SiteCommand {
     }
 }
 
+/// A message in the site chat.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ChatMsg {
+    /// Identifier.
     pub id: u64,
+    /// Time \[s\].
     pub t: f64,
+    /// Sender.
     pub from: String,
+    /// Desk.
     pub desk: Desk,
+    /// To, if any.
     pub to: Option<Desk>,
+    /// Text.
     pub text: String,
+    /// Team, if any.
     #[serde(default)]
     pub team: Option<String>,
+    /// From team.
     #[serde(default)]
     pub from_team: String,
 }
 
+/// Site communications: chat and intercom.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Comms {
+    /// Chat.
     pub chat: VecDeque<ChatMsg>,
+    /// Chat serial.
     pub chat_serial: u64,
+    /// PA.
     pub pa: VecDeque<PaCall>,
+    /// PA serial.
     pub pa_serial: u64,
 }
 
+/// The whole research site: tokamak, collider, SBR-1, SRR-1, utilities and the off-site response.
 #[derive(Serialize, Deserialize)]
 pub struct Site {
+    /// Tokamak.
     pub tok: Engine,
+    /// Collider.
     pub col: Collider,
+    /// SBR-1.
     pub smr: Smr,
+    /// Comms.
     pub comms: Comms,
     /// training exercise or scored scenario in progress
     #[serde(default)]
@@ -207,22 +249,31 @@ pub struct Site {
 /// per-scenario plant file).
 #[derive(Serialize, Deserialize)]
 pub struct SiteRest {
+    /// Collider.
     pub col: Collider,
+    /// SBR-1.
     pub smr: Smr,
+    /// Comms.
     pub comms: Comms,
+    /// Scenario, if any.
     #[serde(default)]
     pub scenario: Option<ScenarioRun>,
+    /// U.
     #[serde(default)]
     pub u: Utilities,
+    /// SRR-1.
     #[serde(default)]
     pub rr: ResearchReactor,
+    /// Off.
     #[serde(default)]
     pub off: OffsiteResponse,
+    /// Bc.
     #[serde(default)]
     pub bc: crate::broadcast::Broadcast,
 }
 
 impl Site {
+    /// Create a new site.
     pub fn new(tok: Engine, seed: u64) -> Self {
         let mut col = Collider::new(seed ^ 0xC011);
         let mut smr = Smr::new(seed ^ 0x5312);
@@ -245,6 +296,7 @@ impl Site {
         }
     }
 
+    /// From parts.
     pub fn from_parts(tok: Engine, rest: SiteRest) -> Self {
         let mut s = Self { tok, col: rest.col, smr: rest.smr, comms: rest.comms, scenario: rest.scenario, u: rest.u, rr: rest.rr, off: rest.off, bc: rest.bc };
         s.rr.post_load();
@@ -254,14 +306,17 @@ impl Site {
         s
     }
 
+    /// Split.
     pub fn split(self) -> (Engine, SiteRest) {
         (self.tok, SiteRest { col: self.col, smr: self.smr, comms: self.comms, scenario: self.scenario, u: self.u, rr: self.rr, off: self.off, bc: self.bc })
     }
 
+    /// Time \[s\].
     pub fn t(&self) -> f64 {
         self.tok.t
     }
 
+    /// Plant clock text for time `t`.
     pub fn clock(&self) -> String {
         self.tok.plant_clock(self.tok.t)
     }
@@ -275,6 +330,7 @@ impl Site {
         self.u.post_load();
     }
 
+    /// Advance the model by one time step.
     pub fn step(&mut self) {
         self.util_step(|tok, col, smr, col_grid, smr_grid| {
             tok.step();
@@ -312,6 +368,7 @@ impl Site {
         }
     }
 
+    /// Advance.
     pub fn advance(&mut self, secs: f64) {
         let n = (secs / crate::engine::DT).round() as u64;
         for _ in 0..n {
@@ -319,7 +376,7 @@ impl Site {
         }
     }
 
-    /// Total off-site (site boundary) dose from all facilities [mSv].
+    /// Total off-site (site boundary) dose from all facilities \[mSv\].
     pub fn boundary_dose(&self) -> f64 {
         self.tok.v.offsite_dose + self.smr.source.dose_msv
     }
@@ -447,6 +504,7 @@ impl Site {
         if ok { Ok(()) } else { Err(format!("{} is not available at the {}", cmd.describe(), op.desk.label()).into()) }
     }
 
+    /// Execute an operator command. Ok(message) on success, Err(reason) when refused.
     pub fn command(&mut self, cmd: SiteCommand, op: &Operator) -> Result<String, crate::error::Refused> {
         Self::permitted(op, &cmd)?;
         let t = self.t();

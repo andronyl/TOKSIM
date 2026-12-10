@@ -4,15 +4,21 @@ use serde::{Deserialize, Serialize};
 
 use crate::Severity;
 
+/// A confinement zone of the tokamak buildings.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ZoneId {
+    /// Tokamak vault.
     Vault,
+    /// Tokamak vault.
     TokamakHall,
+    /// Tokamak vault.
     TritiumBuilding,
 }
 
 impl ZoneId {
+    /// Every variant, in display order.
     pub const ALL: [ZoneId; 3] = [ZoneId::Vault, ZoneId::TokamakHall, ZoneId::TritiumBuilding];
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             ZoneId::Vault => "TOKAMAK VAULT",
@@ -20,6 +26,7 @@ impl ZoneId {
             ZoneId::TritiumBuilding => "TRITIUM BUILDING",
         }
     }
+    /// PA name.
     pub fn pa_name(self) -> &'static str {
         match self {
             ZoneId::Vault => "the tokamak vault",
@@ -27,23 +34,32 @@ impl ZoneId {
             ZoneId::TritiumBuilding => "the tritium building",
         }
     }
+    /// Index.
     pub fn index(self) -> usize {
         self as usize
     }
 }
 
+/// A confinement zone: its pressure, tritium and ventilation.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Zone {
+    /// Identifier.
     pub id: ZoneId,
+    /// Volume \[m^3\].
     pub volume: f64,
-    /// airborne tritium [g]
+    /// airborne tritium \[g\]
     pub tritium: f64,
-    /// relative pressure to atmosphere [Pa] (negative = confined)
+    /// relative pressure to atmosphere \[Pa\] (negative = confined)
     pub dp: f64,
+    /// Steam.
     pub steam: f64,
+    /// Oxygen.
     pub oxygen: f64,
+    /// Whether smoke.
     pub smoke: bool,
+    /// Dose rate.
     pub dose_rate: f64,
+    /// Whether it is evacuated.
     pub evacuated: bool,
 }
 
@@ -55,15 +71,21 @@ impl Zone {
     }
 }
 
+/// State of a detritiation train.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum TrainState {
+    /// Standby.
     Standby,
+    /// Running.
     Running,
+    /// Failed.
     Failed,
+    /// Tagged out.
     TaggedOut,
 }
 
 impl TrainState {
+    /// Display label.
     pub fn label(self) -> &'static str {
         match self {
             TrainState::Standby => "STANDBY",
@@ -74,19 +96,30 @@ impl TrainState {
     }
 }
 
+/// Building confinement and detritiation.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Confinement {
+    /// Zones.
     pub zones: Vec<Zone>,
+    /// Detritiation trains.
     pub ds_trains: [TrainState; 2],
+    /// Detritiation fail to start.
     pub ds_fail_to_start: [bool; 2],
+    /// Whether normal vent.
     pub normal_vent: bool,
+    /// Stack release.
     pub stack_release: f64,
+    /// Stack rate.
     pub stack_rate: f64,
+    /// Offsite dose.
     pub offsite_dose: f64,
-    /// activation inventories (fast, slow) [MW s]
+    /// activation inventories (fast, slow) \[MW s\]
     pub act_fast: f64,
+    /// Act slow.
     pub act_slow: f64,
+    /// Decay heat.
     pub decay_heat: f64,
+    /// Helium released.
     pub he_released: f64,
     alarms: [bool; 3],
 }
@@ -96,6 +129,7 @@ const TAU_SLOW: f64 = 2.0e6;
 const DOSE_MSV_PER_G: f64 = 0.05;
 
 impl Confinement {
+    /// Create a new confinement.
     pub fn new(plasma_volume: f64) -> Self {
         let s = (plasma_volume / 830.0).max(0.02);
         let z = |id, v: f64| Zone { id, volume: v, tritium: 0.0, dp: -100.0, steam: 0.0, oxygen: 20.9, smoke: false, dose_rate: 0.1, evacuated: false };
@@ -115,22 +149,26 @@ impl Confinement {
         }
     }
 
+    /// Zone.
     pub fn zone(&self, id: ZoneId) -> &Zone {
         &self.zones[id.index()]
     }
+    /// Mutable access to the zone.
     pub fn zone_mut(&mut self, id: ZoneId) -> &mut Zone {
         &mut self.zones[id.index()]
     }
+    /// Detritiation running.
     pub fn ds_running(&self) -> usize {
         self.ds_trains.iter().filter(|t| **t == TrainState::Running).count()
     }
+    /// Detritiation operable.
     pub fn ds_operable(&self) -> usize {
         self.ds_trains.iter().filter(|t| matches!(t, TrainState::Running | TrainState::Standby)).count()
     }
 
-    /// `p_neut`: neutron power [MW]; `t_in[z]`: tritium release into each zone [g/s];
-    /// `steam_in`: steam into the vault [kg/s]; `he_in`: helium into the tokamak building [kg/s];
-    /// `ess[t]`: essential bus train available; `plasma_on`.
+    /// `p_neut`: neutron power \[MW\]; `t_in\[z\]`: tritium release into each zone \[g/s\];
+    /// `steam_in`: steam into the vault \[kg/s\]; `he_in`: helium into the tokamak building \[kg/s\];
+    /// `ess\[t\]`: essential bus train available; `plasma_on`.
     #[allow(clippy::too_many_arguments)]
     pub fn step(
         &mut self,
@@ -249,6 +287,7 @@ impl Confinement {
         ev
     }
 
+    /// Reset the ventilation.
     pub fn reset_ventilation(&mut self) {
         if self.zones.iter().all(|z| z.dac() < 0.2) {
             self.normal_vent = true;
