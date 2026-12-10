@@ -11,6 +11,8 @@ use super::St;
 use super::chart::{self, Pen, PenKind, StripOpts};
 use super::style::{self, Theme};
 use super::widgets::{self, Lvl, state_tag};
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 
 pub fn alarm_table(ui: &mut Ui, e: &Engine, st: &mut St, max_rows: usize) {
     let p = st.pal;
@@ -18,7 +20,7 @@ pub fn alarm_table(ui: &mut Ui, e: &Engine, st: &mut St, max_rows: usize) {
     egui::ScrollArea::vertical().id_salt(format!("alarms{max_rows}")).auto_shrink([false, false]).show(ui, |ui| {
         egui::Grid::new(format!("algrid{max_rows}")).num_columns(6).striped(true).spacing([8.0, 2.0]).show(ui, |ui| {
             for h in ["Prio", "Time", "Tag", "Description", "State", ""] {
-                ui.label(RichText::new(h).color(p.ink2).font(style::prop(10.5)));
+                ui.label(RichText::new(t!(h)).color(p.ink2).font(style::prop(10.5)));
             }
             ui.end_row();
             for (d, a) in list.iter().take(if max_rows == 0 { 1000 } else { max_rows * 4 }) {
@@ -42,10 +44,10 @@ pub fn alarm_table(ui: &mut Ui, e: &Engine, st: &mut St, max_rows: usize) {
                     st.selected_alarm = Some(d.tag.to_string());
                     st.disp = super::Disp::Alarms;
                 }
-                ui.label(RichText::new(d.text).font(style::prop(11.5)));
+                ui.label(RichText::new(t!(d.text)).font(style::prop(11.5)));
                 ui.label(RichText::new(a.state().label()).font(style::mono(10.5)).color(if a.active { p.ink } else { p.ink2 }));
                 ui.horizontal(|ui| {
-                    if !a.acked && ui.small_button("ACK").clicked() {
+                    if !a.acked && ui.small_button(t!("ACK")).clicked() {
                         st.cmd(Command::AckAlarm(d.tag.to_string()));
                     }
                 });
@@ -53,7 +55,7 @@ pub fn alarm_table(ui: &mut Ui, e: &Engine, st: &mut St, max_rows: usize) {
             }
         });
         if list.is_empty() {
-            ui.label(RichText::new("No alarms.").color(p.ink2));
+            ui.label(RichText::new(t!("No alarms.")).color(p.ink2));
         }
     });
 }
@@ -62,14 +64,14 @@ pub fn alarms(ui: &mut Ui, e: &Engine, st: &mut St) {
     let p = st.pal;
     ui.horizontal(|ui| {
         ui.label(
-            RichText::new(format!(
+            RichText::new(tf!(
                 "alarms raised in the last 10 min: {}   (EEMUA 191 target: < 10 per 10 min){}",
                 e.alarms.rate_10min(),
                 if e.alarms.flood { "   ALARM FLOOD" } else { "" }
             ))
             .font(style::mono(11.5)),
         );
-        if ui.button("ACKNOWLEDGE ALL").clicked() {
+        if ui.button(t!("ACKNOWLEDGE ALL")).clicked() {
             st.cmd(Command::AckAll);
         }
     });
@@ -85,16 +87,16 @@ pub fn alarms(ui: &mut Ui, e: &Engine, st: &mut St) {
             && let Some(d) = e.alarms.def(&tag)
         {
             let a = e.alarms.alarms.get(&tag);
-            b.label(RichText::new(format!("{}   {}", d.tag, d.text)).font(style::mono(13.0)).strong());
-            b.label(format!("priority {}   group {}   delay {:.1} s   procedure {}", d.priority.label(), d.group, d.delay, d.procedure));
+            b.label(RichText::new(tf!("{}   {}", d.tag, t!(d.text))).font(style::mono(13.0)).strong());
+            b.label(tf!("priority {}   group {}   delay {:.1} s   procedure {}", t!(d.priority.label()), d.group, d.delay, d.procedure));
             for (h, t) in [("Cause", d.cause), ("Consequence", d.consequence), ("Operator response", d.response)] {
-                b.label(RichText::new(h).color(p.ink2).font(style::prop(11.0)));
-                b.label(t);
+                b.label(RichText::new(t!(h)).color(p.ink2).font(style::prop(11.0)));
+                b.label(t!(t));
             }
             if let Some(a) = a {
-                b.label(format!("state {}   raised {}   occurrences {}", a.state().label(), e.plant_clock(a.t_raised), a.count));
+                b.label(tf!("state {}   raised {}   occurrences {}", a.state().label(), e.plant_clock(a.t_raised), a.count));
                 if a.shelved {
-                    b.label(format!(
+                    b.label(tf!(
                         "shelved: {} (until {})",
                         a.shelve_reason,
                         if a.shelve_until > 0.0 { e.plant_clock(a.shelve_until) } else { "unshelved".into() }
@@ -102,14 +104,14 @@ pub fn alarms(ui: &mut Ui, e: &Engine, st: &mut St) {
                 }
             }
             b.horizontal(|ui| {
-                if ui.button("ACK").clicked() {
+                if ui.button(t!("ACK")).clicked() {
                     st.cmd(Command::AckAlarm(tag.clone()));
                 }
-                if ui.button("OPEN PROCEDURE").clicked() && procedures::find(d.procedure).is_some() {
+                if ui.button(t!("OPEN PROCEDURE")).clicked() && procedures::find(d.procedure).is_some() {
                     st.proc_sel = d.procedure.into();
                     st.disp = super::Disp::Procedures;
                 }
-                if a.is_some_and(|x| x.shelved) && ui.button("UNSHELVE").clicked() {
+                if a.is_some_and(|x| x.shelved) && ui.button(t!("UNSHELVE")).clicked() {
                     st.cmd(Command::Unshelve(tag.clone()));
                 }
             });
@@ -117,14 +119,14 @@ pub fn alarms(ui: &mut Ui, e: &Engine, st: &mut St) {
                 widgets::header(b, &p, "SHELVE (shift supervisor)");
                 let mut sh = st.shelve.take().filter(|x| x.0 == tag).unwrap_or_else(|| (tag.clone(), String::new(), 60.0));
                 b.horizontal(|ui| {
-                    ui.label("reason");
+                    ui.label(t!("reason"));
                     ui.text_edit_singleline(&mut sh.1);
                 });
                 let mut go = false;
                 b.horizontal(|ui| {
-                    ui.label("duration");
+                    ui.label(t!("duration"));
                     ui.add(egui::DragValue::new(&mut sh.2).range(5.0..=1440.0).suffix(" min"));
-                    go = ui.button("SHELVE").clicked();
+                    go = ui.button(t!("SHELVE")).clicked();
                 });
                 if go {
                     st.cmd(Command::Shelve { tag: sh.0.clone(), minutes: sh.2, reason: sh.1.clone() });
@@ -138,7 +140,7 @@ pub fn alarms(ui: &mut Ui, e: &Engine, st: &mut St) {
                 if ui
                     .selectable_label(
                         st.selected_alarm.as_deref() == Some(d.tag),
-                        RichText::new(format!("{:5} {:14} {}", d.priority.label(), d.tag, d.text)).font(style::mono(11.0)),
+                        RichText::new(tf!("{:5} {:14} {}", t!(d.priority.label()), d.tag, t!(d.text))).font(style::mono(11.0)),
                     )
                     .clicked()
                 {
@@ -155,16 +157,16 @@ pub fn protection(ui: &mut Ui, e: &Engine, st: &mut St) {
         let (txt, lvl) = if e.protection.trip_latched { ("PROTECTION TRIP LATCHED", Lvl::High) } else { ("NO TRIP LATCHED", Lvl::Normal) };
         state_tag(ui, &p, txt, lvl, 220.0);
         if let Some((t, fo)) = &e.protection.first_out {
-            ui.label(RichText::new(format!("FIRST OUT {}  {}", e.plant_clock(*t), fo)).font(style::mono(12.0)).color(style::HIGH));
+            ui.label(RichText::new(tf!("FIRST OUT {}  {}", e.plant_clock(*t), fo)).font(style::mono(12.0)).color(style::HIGH));
         }
-        if ui.button("RESET PROTECTION / FIRST-OUT").clicked() {
+        if ui.button(t!("RESET PROTECTION / FIRST-OUT")).clicked() {
             st.cmd(Command::ResetProtection);
         }
     });
     widgets::header(ui, &p, "PROTECTION AND SAFETY INTERLOCK FUNCTIONS");
     egui::Grid::new("prot").num_columns(6).striped(true).spacing([10.0, 3.0]).show(ui, |ui| {
         for h in ["Function", "Condition", "Action", "Demand", "Bypass", ""] {
-            ui.label(RichText::new(h).color(p.ink2).font(style::prop(11.0)));
+            ui.label(RichText::new(t!(h)).color(p.ink2).font(style::prop(11.0)));
         }
         ui.end_row();
         for f in ProtFn::ALL {
@@ -181,7 +183,7 @@ pub fn protection(ui: &mut Ui, e: &Engine, st: &mut St) {
                     st.cmd(Command::Bypass(f, !b));
                 }
             } else {
-                ui.label(RichText::new("not bypassable").color(p.ink2).font(style::prop(10.5)));
+                ui.label(RichText::new(t!("not bypassable")).color(p.ink2).font(style::prop(10.5)));
             }
             ui.end_row();
         }
@@ -190,14 +192,14 @@ pub fn protection(ui: &mut Ui, e: &Engine, st: &mut St) {
     for (name, ok) in e.precheck() {
         ui.horizontal(|ui| {
             state_tag(ui, &p, if ok { "SATISFIED" } else { "BLOCKING" }, if ok { Lvl::Normal } else { Lvl::Med }, 80.0);
-            ui.label(name);
+            ui.label(t!(name));
         });
     }
     widgets::header(ui, &p, "PROTECTION HISTORY");
     for (t, f, acted) in e.protection.history.iter().rev().take(30) {
         let (tag, what, act, _) = f.data();
         ui.label(
-            RichText::new(format!("{}  {:7} {}  -> {}{}", e.plant_clock(*t), tag, what, act, if *acted { "" } else { "  (BYPASSED - no action)" }))
+            RichText::new(tf!("{}  {:7} {}  -> {}{}", e.plant_clock(*t), tag, what, act, if *acted { "" } else { "  (BYPASSED - no action)" }))
                 .font(style::mono(11.0)),
         );
     }
@@ -208,33 +210,33 @@ pub fn maintenance(ui: &mut Ui, e: &Engine, st: &mut St) {
     widgets::header(ui, &p, "WORK ORDERS");
     egui::Grid::new("wo").num_columns(8).striped(true).spacing([8.0, 3.0]).show(ui, |ui| {
         for h in ["WO", "Title", "State", "Requires", "Progress", "Created", "", ""] {
-            ui.label(RichText::new(h).color(p.ink2).font(style::prop(11.0)));
+            ui.label(RichText::new(t!(h)).color(p.ink2).font(style::prop(11.0)));
         }
         ui.end_row();
         let mut orders: Vec<_> = e.work.orders.iter().collect();
         orders.sort_by_key(|o| (matches!(o.state, WoState::Completed | WoState::Cancelled), o.priority, o.id));
         for o in orders.iter().take(60) {
             ui.label(RichText::new(o.tag()).font(style::mono(11.5)));
-            ui.label(&o.title);
+            ui.label(t!(o.title));
             let lvl = match o.state {
                 WoState::Open => Lvl::Low,
                 _ => Lvl::Normal,
             };
             state_tag(ui, &p, o.state.label(), lvl, 92.0);
-            ui.label(RichText::new(o.condition.label()).font(style::prop(11.0)));
+            ui.label(RichText::new(t!(o.condition.label())).font(style::prop(11.0)));
             widgets::bar(ui, &p, o.progress(), &format!("{:.0}/{:.0} h", o.done_hours, o.hours), 120.0);
             ui.label(RichText::new(e.plant_clock(o.created).get(..16).unwrap_or("").to_string()).font(style::mono(10.5)));
             match o.state {
                 WoState::Open => {
-                    if ui.small_button("release").clicked() {
+                    if ui.small_button(t!("release")).clicked() {
                         st.cmd(Command::WorkRelease(o.id));
                     }
-                    if ui.small_button("cancel").clicked() {
+                    if ui.small_button(t!("cancel")).clicked() {
                         st.cmd(Command::WorkCancel(o.id));
                     }
                 }
                 WoState::Released | WoState::InProgress => {
-                    if ui.small_button("hold").clicked() {
+                    if ui.small_button(t!("hold")).clicked() {
                         st.cmd(Command::WorkHold(o.id));
                     }
                     ui.label("");
@@ -248,10 +250,10 @@ pub fn maintenance(ui: &mut Ui, e: &Engine, st: &mut St) {
         }
     });
     if e.work.orders.is_empty() {
-        ui.label(RichText::new("No work orders.").color(p.ink2));
+        ui.label(RichText::new(t!("No work orders.")).color(p.ink2));
     }
     ui.horizontal(|ui| {
-        ui.label(RichText::new("In-vessel work requires the vessel vented (VACUUM display) with TF off; work progresses in plant time.").color(p.ink2));
+        ui.label(RichText::new(t!("In-vessel work requires the vessel vented (VACUUM display) with TF off; work progresses in plant time.")).color(p.ink2));
     });
     widgets::header(ui, &p, "SURVEILLANCE TESTS");
     ui.horizontal_wrapped(|ui| {
@@ -263,14 +265,14 @@ pub fn maintenance(ui: &mut Ui, e: &Engine, st: &mut St) {
             ("ds_b", "DS-B start"),
             ("quench_line", "quench line relief"),
         ] {
-            if ui.button(n).clicked() {
+            if ui.button(t!(n)).clicked() {
                 st.cmd(Command::Surveillance(k.into()));
             }
         }
     });
     for (t, n, ok) in e.techspec.surveillance.iter().rev().take(8) {
         ui.label(
-            RichText::new(format!("{}  {}  {}", e.plant_clock(*t), n, if *ok { "SATISFACTORY" } else { "UNSATISFACTORY" }))
+            RichText::new(tf!("{}  {}  {}", e.plant_clock(*t), n, if *ok { "SATISFACTORY" } else { "UNSATISFACTORY" }))
                 .font(style::mono(11.0))
                 .color(if *ok { p.ink } else { style::HIGH }),
         );
@@ -278,7 +280,7 @@ pub fn maintenance(ui: &mut Ui, e: &Engine, st: &mut St) {
     widgets::header(ui, &p, "EQUIPMENT RELIABILITY");
     egui::Grid::new("rel").num_columns(6).striped(true).spacing([10.0, 2.0]).show(ui, |ui| {
         for h in ["Tag", "Equipment", "System", "Status", "Service h", "Failures"] {
-            ui.label(RichText::new(h).color(p.ink2).font(style::prop(11.0)));
+            ui.label(RichText::new(t!(h)).color(p.ink2).font(style::prop(11.0)));
         }
         ui.end_row();
         for r in &e.rel.records {
@@ -289,8 +291,8 @@ pub fn maintenance(ui: &mut Ui, e: &Engine, st: &mut St) {
             // latent failures are not shown: they are unknown until revealed
             let (txt, lvl) = if r.failed { ("FAILED", Lvl::High) } else { ("available", Lvl::Normal) };
             state_tag(ui, &p, txt, lvl, 70.0);
-            ui.label(RichText::new(format!("{:.1}", r.service_hours)).font(style::mono(11.0)));
-            ui.label(RichText::new(format!("{}", r.failures)).font(style::mono(11.0)));
+            ui.label(RichText::new(tf!("{:.1}", r.service_hours)).font(style::mono(11.0)));
+            ui.label(RichText::new(tf!("{}", r.failures)).font(style::mono(11.0)));
             ui.end_row();
         }
     });
@@ -298,20 +300,20 @@ pub fn maintenance(ui: &mut Ui, e: &Engine, st: &mut St) {
 
 pub fn techspecs(ui: &mut Ui, e: &Engine, st: &mut St) {
     let p = st.pal;
-    ui.label(RichText::new(format!("Current operating mode: {}", e.op_mode().label())).font(style::mono(13.0)).strong());
+    ui.label(RichText::new(tf!("Current operating mode: {}", e.op_mode().label())).font(style::mono(13.0)).strong());
     if e.techspec.safe_state_required() {
-        ui.label(RichText::new("LCO COMPLETION TIME EXCEEDED - PLASMA OPERATION NOT PERMITTED").color(style::EMERG).strong());
+        ui.label(RichText::new(t!("LCO COMPLETION TIME EXCEEDED - PLASMA OPERATION NOT PERMITTED")).color(style::EMERG).strong());
     }
     egui::Grid::new("lco").num_columns(6).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
         for h in ["LCO", "Title", "Modes", "Status", "Time remaining", "Required action"] {
-            ui.label(RichText::new(h).color(p.ink2).font(style::prop(11.0)));
+            ui.label(RichText::new(t!(h)).color(p.ink2).font(style::prop(11.0)));
         }
         ui.end_row();
         for (i, l) in LCOS.iter().enumerate() {
             let s = &e.techspec.status[i];
             ui.label(RichText::new(l.id).font(style::mono(12.0)));
-            ui.label(l.title).on_hover_text(l.requirement);
-            ui.label(RichText::new(format!("{:?}", l.modes)).font(style::mono(10.5)));
+            ui.label(t!(l.title)).on_hover_text(t!(l.requirement));
+            ui.label(RichText::new(tf!("{:?}", l.modes)).font(style::mono(10.5)));
             let (txt, lvl) = if !s.applicable {
                 ("not applicable", Lvl::Normal)
             } else if s.overdue {
@@ -339,14 +341,14 @@ pub fn procedures(ui: &mut Ui, e: &Engine, st: &mut St) {
         for kind in ["NORMAL", "EMERGENCY"] {
             widgets::header(a, &p, &format!("{kind} OPERATING PROCEDURES"));
             for pr in PROCEDURES.iter().filter(|x| x.kind == kind) {
-                if a.selectable_label(st.proc_sel == pr.id, RichText::new(format!("{}  {}", pr.id, pr.title)).font(style::prop(12.0))).clicked() {
+                if a.selectable_label(st.proc_sel == pr.id, RichText::new(tf!("{}  {}", pr.id, t!(pr.title))).font(style::prop(12.0))).clicked() {
                     st.proc_sel = pr.id.into();
                 }
             }
         }
         if let Some(pr) = procedures::find(&st.proc_sel) {
-            b.label(RichText::new(format!("{}  {}", pr.id, pr.title)).font(style::prop(15.0)).strong());
-            b.label(RichText::new(format!("Entry conditions: {}", pr.entry)).color(p.ink2));
+            b.label(RichText::new(tf!("{}  {}", pr.id, t!(pr.title))).font(style::prop(15.0)).strong());
+            b.label(RichText::new(tf!("Entry conditions: {}", pr.entry)).color(p.ink2));
             b.add_space(6.0);
             let prog = e.info.procedures.get(pr.id);
             for (i, step) in pr.steps.iter().enumerate() {
@@ -356,11 +358,11 @@ pub fn procedures(ui: &mut Ui, e: &Engine, st: &mut St) {
                     if ui.checkbox(&mut d, "").changed() {
                         st.cmd(Command::ProcedureStep(pr.id.into(), i, d));
                     }
-                    ui.label(RichText::new(format!("{:2}. {step}", i + 1)).color(if done { p.ink2 } else { p.ink }));
+                    ui.label(RichText::new(tf!("{:2}. {step}", i + 1)).color(if done { p.ink2 } else { p.ink }));
                 });
             }
             b.add_space(4.0);
-            b.label(RichText::new("Step sign-offs are recorded in the shift log.").color(p.ink2).font(style::prop(11.0)));
+            b.label(RichText::new(t!("Step sign-offs are recorded in the shift log.")).color(p.ink2).font(style::prop(11.0)));
         }
     });
 }
@@ -374,7 +376,7 @@ pub fn logs(ui: &mut Ui, e: &Engine, st: &mut St) {
         widgets::header(a, &p, "SHIFT LOG");
         a.horizontal(|ui| {
             ui.text_edit_singleline(&mut st.shift_text);
-            if ui.button("ADD ENTRY").clicked() && !st.shift_text.trim().is_empty() {
+            if ui.button(t!("ADD ENTRY")).clicked() && !st.shift_text.trim().is_empty() {
                 let t = std::mem::take(&mut st.shift_text);
                 st.cmd(Command::ShiftNote(t));
             }
@@ -382,7 +384,7 @@ pub fn logs(ui: &mut Ui, e: &Engine, st: &mut St) {
         egui::ScrollArea::vertical().id_salt("shiftlog").max_height(520.0).stick_to_bottom(true).show(a, |ui| {
             for s in e.info.shift_log.iter().rev().take(300).collect::<Vec<_>>().into_iter().rev() {
                 ui.label(
-                    RichText::new(format!("{}  {:8} {}", e.plant_clock(s.t).get(5..16).unwrap_or(""), s.author, s.text))
+                    RichText::new(tf!("{}  {:8} {}", e.plant_clock(s.t).get(5..16).unwrap_or(""), s.author, t!(s.text)))
                         .font(style::mono(11.0))
                         .color(if s.auto { p.ink2 } else { p.ink }),
                 );
@@ -408,7 +410,7 @@ pub fn logs(ui: &mut Ui, e: &Engine, st: &mut St) {
         egui::ScrollArea::vertical().id_salt("audit").max_height(360.0).stick_to_bottom(true).show(b, |ui| {
             for x in e.info.audit.iter().rev().take(300).collect::<Vec<_>>().into_iter().rev() {
                 ui.label(
-                    RichText::new(format!("{}  {:5} {:16} {}", e.plant_clock(x.t).get(5..19).unwrap_or(""), x.user, x.role.label(), x.action))
+                    RichText::new(tf!("{}  {:5} {:16} {}", e.plant_clock(x.t).get(5..19).unwrap_or(""), x.user, t!(x.role.label()), x.action))
                         .font(style::mono(10.5)),
                 );
             }
@@ -425,7 +427,7 @@ pub fn reports(ui: &mut Ui, e: &Engine, st: &mut St) {
 pub fn report_list(ui: &mut Ui, reports: &[toksim_core::engine::info::EventReport], clock: &dyn Fn(f64) -> String, st: &mut St) {
     let p = st.pal;
     if reports.is_empty() {
-        ui.label(RichText::new("No event reports. Reports are drafted automatically after trips, disruptions and plant events.").color(p.ink2));
+        ui.label(RichText::new(t!("No event reports. Reports are drafted automatically after trips, disruptions and plant events.")).color(p.ink2));
         return;
     }
     ui.columns(2, |c| {
@@ -435,7 +437,7 @@ pub fn report_list(ui: &mut Ui, reports: &[toksim_core::engine::info::EventRepor
         for (i, r) in reports.iter().enumerate().rev() {
             if a.selectable_label(
                 st.report_sel == i,
-                RichText::new(format!("{}  {}  {}", r.id, r.clock.get(..16).unwrap_or(""), r.title)).font(style::mono(11.5)),
+                RichText::new(tf!("{}  {}  {}", r.id, r.clock.get(..16).unwrap_or(""), t!(r.title))).font(style::mono(11.5)),
             )
             .clicked()
             {
@@ -444,9 +446,9 @@ pub fn report_list(ui: &mut Ui, reports: &[toksim_core::engine::info::EventRepor
         }
         let i = st.report_sel.min(reports.len() - 1);
         let r = &reports[i];
-        b.label(RichText::new(format!("EVENT REPORT {}", r.id)).font(style::prop(15.0)).strong());
-        b.label(format!("{} - {}", r.clock, r.title));
-        b.label(RichText::new(format!("Plant state: {}", r.plant_state)).color(p.ink2));
+        b.label(RichText::new(tf!("EVENT REPORT {}", r.id)).font(style::prop(15.0)).strong());
+        b.label(tf!("{} - {}", r.clock, t!(r.title)));
+        b.label(RichText::new(tf!("Plant state: {}", r.plant_state)).color(p.ink2));
         for (h, items) in [
             ("Initiating event", vec![r.initiating.clone()]),
             ("Causes", r.causes.clone()),
@@ -456,16 +458,16 @@ pub fn report_list(ui: &mut Ui, reports: &[toksim_core::engine::info::EventRepor
         ] {
             widgets::header(b, &p, h);
             if items.is_empty() {
-                b.label(RichText::new("none recorded").color(p.ink2));
+                b.label(RichText::new(t!("none recorded")).color(p.ink2));
             }
             for it in items {
-                b.label(format!("- {it}"));
+                b.label(tf!("- {it}"));
             }
         }
         widgets::header(b, &p, "Sequence of events");
         egui::ScrollArea::vertical().id_salt("rseq").max_height(320.0).show(b, |ui| {
             for (t, src, txt) in &r.sequence {
-                ui.label(RichText::new(format!("{}  {:12} {}", clock(*t).get(11..).unwrap_or(""), src, txt)).font(style::mono(10.5)));
+                ui.label(RichText::new(tf!("{}  {:12} {}", clock(*t).get(11..).unwrap_or(""), src, txt)).font(style::mono(10.5)));
             }
         });
     });
@@ -474,14 +476,14 @@ pub fn report_list(ui: &mut Ui, reports: &[toksim_core::engine::info::EventRepor
 pub fn historian(ui: &mut Ui, e: &Engine, st: &mut St) {
     let p = st.pal;
     ui.horizontal(|ui| {
-        ui.label("window");
+        ui.label(t!("window"));
         for (lab, w) in [("10 min", Some(600.0)), ("1 h", Some(3600.0)), ("8 h", Some(28800.0)), ("session", None)] {
-            if ui.selectable_label(st.hist_window == w, lab).clicked() {
+            if ui.selectable_label(st.hist_window == w, t!(lab)).clicked() {
                 st.hist_window = w;
             }
         }
         ui.separator();
-        if ui.button("export session CSV").clicked() {
+        if ui.button(t!("export session CSV")).clicked() {
             let dir = toksim_core::engine::archive::data_dir().join("exports");
             let _ = std::fs::create_dir_all(&dir);
             let path = dir.join(format!("historian_{}.csv", chrono::Local::now().format("%Y%m%dT%H%M%S")));
@@ -490,7 +492,7 @@ pub fn historian(ui: &mut Ui, e: &Engine, st: &mut St) {
                 Err(err) => st.msg(format!("export failed: {err}"), true),
             }
         }
-        ui.label(RichText::new(format!("{} samples, resolution {:.1} s", e.trend.len(), e.trend.stride as f64 * 0.1)).color(p.ink2));
+        ui.label(RichText::new(tf!("{} samples, resolution {:.1} s", e.trend.len(), e.trend.stride as f64 * 0.1)).color(p.ink2));
     });
     ui.columns(2, |c| {
         let (a, b) = c.split_at_mut(1);
@@ -515,7 +517,7 @@ pub fn historian(ui: &mut Ui, e: &Engine, st: &mut St) {
         egui::ScrollArea::vertical().id_salt("histtags").max_height(620.0).show(b, |ui| {
             for (i, c) in CHANNELS.iter().enumerate() {
                 let mut on = st.hist_pens.contains(&i);
-                if ui.checkbox(&mut on, RichText::new(format!("{:18} [{}]", c.0, c.1)).font(style::mono(11.0))).changed() {
+                if ui.checkbox(&mut on, RichText::new(tf!("{:18} [{}]", c.0, c.1)).font(style::mono(11.0))).changed() {
                     if on && st.hist_pens.len() < 8 {
                         st.hist_pens.push(i);
                     } else {
@@ -532,7 +534,7 @@ pub fn settings(ui: &mut Ui, e: &Engine, st: &mut St) {
     widgets::header(ui, &p, "DISPLAY");
     ui.horizontal(|ui| {
         for (t, n) in [(Theme::Day, "Day (ISA-101 grey)"), (Theme::Night, "Night"), (Theme::Contrast, "High contrast")] {
-            if ui.selectable_label(st.theme == t, n).clicked() {
+            if ui.selectable_label(st.theme == t, t!(n)).clicked() {
                 st.theme = t;
                 st.pal = style::pal(t);
                 style::apply(ui.ctx(), t);
@@ -540,21 +542,21 @@ pub fn settings(ui: &mut Ui, e: &Engine, st: &mut St) {
         }
     });
     let mut cvd = style::cvd();
-    if ui.checkbox(&mut cvd, "colour-blind-safe alarm and trend colours (Okabe-Ito)").changed() {
+    if ui.checkbox(&mut cvd, t!("colour-blind-safe alarm and trend colours (Okabe-Ito)")).changed() {
         style::set_cvd(cvd);
         st.pal = style::pal(st.theme);
     }
-    ui.checkbox(&mut st.pc_prompts, "point-and-call (指差呼称) prompts before critical operations");
+    ui.checkbox(&mut st.pc_prompts, t!("point-and-call (指差呼称) prompts before critical operations"));
     widgets::header(ui, &p, "AUDIO");
-    ui.checkbox(&mut st.audio_mute, "mute all audio");
+    ui.checkbox(&mut st.audio_mute, t!("mute all audio"));
     for (i, n) in ["plant ambience", "alarms and sirens", "plant announcer"].iter().enumerate() {
         ui.horizontal(|ui| {
-            ui.label(format!("{n:20}"));
+            ui.label(tf!("{n:20}"));
             ui.add(egui::Slider::new(&mut st.audio_volume[i], 0.0..=1.0));
         });
     }
-    ui.checkbox(&mut st.announcer_narrator, "announcer: explanatory narrator mode (instead of plant PA calls)");
-    ui.label(RichText::new(format!("voice: {}", st.voice)).font(style::mono(11.0)));
+    ui.checkbox(&mut st.announcer_narrator, t!("announcer: explanatory narrator mode (instead of plant PA calls)"));
+    ui.label(RichText::new(tf!("voice: {}", st.voice)).font(style::mono(11.0)));
     widgets::header(ui, &p, "DATA");
     let d = toksim_core::engine::archive::data_dir();
     for (n, x) in [
@@ -563,7 +565,7 @@ pub fn settings(ui: &mut Ui, e: &Engine, st: &mut St) {
         ("IC library", d.join("ics")),
         ("exports", d.join("exports")),
     ] {
-        ui.label(RichText::new(format!("{n:14} {}", x.display())).font(style::mono(11.0)));
+        ui.label(RichText::new(tf!("{n:14} {}", x.display())).font(style::mono(11.0)));
     }
-    ui.label(RichText::new(format!("scenario: {}", e.cfg.source)).font(style::mono(11.0)));
+    ui.label(RichText::new(tf!("scenario: {}", e.cfg.source)).font(style::mono(11.0)));
 }

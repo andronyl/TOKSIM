@@ -85,8 +85,8 @@ fn rods(ui: &mut Ui, s: &Smr, st: &mut St) {
         let full_in = v.rods[g] <= 0.0;
         painter.rect_filled(bar, 0.0, if full_in { super::run_color(false) } else { style::HIGH.gamma_multiply(0.8) });
         painter.rect_stroke(egui::Rect::from_min_max(egui::pos2(x0 + 4.0, r.top() + 14.0), egui::pos2(x0 + bw - 4.0, r.top() + 94.0)), 0.0, Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
-        painter.text(egui::pos2(x0 + bw / 2.0, r.top() + 2.0), Align2::CENTER_TOP, format!("{:02.0}", v.rods[g]), style::mono(9.5), p.ink);
-        painter.text(egui::pos2(x0 + bw / 2.0, r.bottom() - 2.0), Align2::CENTER_BOTTOM, format!("G{}", g + 1), style::mono(9.5), if g == v.rod_sel { p.select } else { p.ink2 });
+        painter.text(egui::pos2(x0 + bw / 2.0, r.top() + 2.0), Align2::CENTER_TOP, tf!("{:02.0}", v.rods[g]), style::mono(9.5), p.ink);
+        painter.text(egui::pos2(x0 + bw / 2.0, r.bottom() - 2.0), Align2::CENTER_BOTTOM, tf!("G{}", g + 1), style::mono(9.5), if g == v.rod_sel { p.select } else { p.ink2 });
         if g == v.rod_sel {
             painter.rect_stroke(egui::Rect::from_min_max(egui::pos2(x0 + 1.0, r.top()), egui::pos2(x0 + bw - 1.0, r.bottom())), 0.0, Stroke::new(2.0, p.select), egui::StrokeKind::Inside);
         }
@@ -169,7 +169,7 @@ fn nms(ui: &mut Ui, s: &Smr, st: &mut St) {
                 ui.label(RichText::new(tf!("string {}", string + 1)).font(style::mono(9.5)).color(p.ink2));
                 for level in (0..4).rev() {
                     let x = v.lprm[string][level];
-                    ui.label(RichText::new(format!("{}{:5.0}", ["A", "B", "C", "D"][level], x)).font(style::mono(10.0)).color(if x < 3.0 && v.aprm > 20.0 { style::MED } else { p.ink }));
+                    ui.label(RichText::new(tf!("{}{:5.0}", ["A", "B", "C", "D"][level], x)).font(style::mono(10.0)).color(if x < 3.0 && v.aprm > 20.0 { style::MED } else { p.ink }));
                 }
             });
         }

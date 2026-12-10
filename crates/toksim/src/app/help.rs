@@ -153,13 +153,13 @@ pub fn manual(ui: &mut Ui, st: &mut St) {
         egui::ScrollArea::vertical().id_salt("man_toc").show(a, |ui| {
             for (i, (title, _)) in secs.iter().enumerate() {
                 let t = if title.is_empty() { t!("Introduction") } else { title.clone() };
-                if ui.selectable_label(st.manual_sec == i, t).clicked() {
+                if ui.selectable_label(st.manual_sec == i, t!(t)).clicked() {
                     st.manual_sec = i;
                 }
             }
         });
         if let Some((title, body)) = secs.get(st.manual_sec) {
-            b.label(RichText::new(title).font(style::prop(17.0)).strong());
+            b.label(RichText::new(t!(title)).font(style::prop(17.0)).strong());
             egui::ScrollArea::vertical().id_salt("man_body").show(b, |ui| {
                 render(ui, body);
             });

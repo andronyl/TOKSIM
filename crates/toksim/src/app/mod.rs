@@ -13,6 +13,8 @@ mod disp_util;
 mod aar;
 mod bcast;
 mod help;
+#[cfg(test)]
+pub use help::context as help_context;
 mod map3d;
 mod offsite;
 mod practice;
@@ -44,6 +46,8 @@ use instructor::Action;
 use sim::{Sim, SimControl, SimCtrl};
 use style::{Pal, Theme};
 use widgets::{Lvl, fmt, grade, state_tag};
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Fac {
@@ -253,6 +257,17 @@ impl Disp {
         }
     }
 
+    /// Every display reachable from the facility menus.
+    pub fn all() -> Vec<Disp> {
+        let mut v = Vec::new();
+        for f in Fac::ALL {
+            for (_, ds) in Disp::groups(f) {
+                v.extend(ds.iter().copied());
+            }
+        }
+        v
+    }
+
     pub fn fac(self) -> Fac {
         use Disp::*;
         match self {
@@ -265,7 +280,7 @@ impl Disp {
         }
     }
 
-    fn groups(f: Fac) -> &'static [(&'static str, &'static [Disp])] {
+    pub(crate) fn groups(f: Fac) -> &'static [(&'static str, &'static [Disp])] {
         use Disp::*;
         match f {
             Fac::Site => &[("SITE", &[SiteOverview, Comms]), ("EMERGENCY", &[Ecc, Offsite, Map3d]), ("ORGANISATION", &[Ops, Training, Aar, Manual])],
@@ -701,12 +716,12 @@ impl TokApp {
     fn top_bar(&mut self, ui: &mut Ui, s: &Site, rows: &[disp_site::AlarmRow]) {
         let p = self.st.pal;
         ui.horizontal(|ui| {
-            ui.label(RichText::new("TOKSIM").strong().font(style::prop(14.0)));
-            ui.label(RichText::new("RESEARCH SITE").font(style::prop(11.5)).color(p.ink2));
+            ui.label(RichText::new(t!("TOKSIM")).strong().font(style::prop(14.0)));
+            ui.label(RichText::new(t!("RESEARCH SITE")).font(style::prop(11.5)).color(p.ink2));
             ui.separator();
             for f in Fac::ALL {
                 let unack = rows.iter().filter(|r| !r.acked && (f == Fac::Site || r.fac == f)).map(|r| r.prio).min();
-                let mut text = RichText::new(f.label()).font(style::prop(12.5));
+                let mut text = RichText::new(t!(f.label())).font(style::prop(12.5));
                 if self.st.fac() == f {
                     text = text.strong();
                 }
@@ -738,13 +753,13 @@ impl TokApp {
                     170.0,
                 );
             }
-            ui.label(RichText::new(format!("{} JST", crate::i18n::datetime(s.tok.plant_time))).font(style::mono(12.5)).strong());
+            ui.label(RichText::new(tf!("{} JST", crate::i18n::datetime(s.tok.plant_time))).font(style::mono(12.5)).strong());
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if self.st.local {
                     let mut role = self.st.op.role;
-                    egui::ComboBox::from_id_salt("role").width(150.0).selected_text(format!("{} ({})", role.label(), self.st.op.name)).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt("role").width(150.0).selected_text(tf!("{} ({})", t!(role.label()), self.st.op.name)).show_ui(ui, |ui| {
                         for r in Role::ALL {
-                            ui.selectable_value(&mut role, r, r.label());
+                            ui.selectable_value(&mut role, r, t!(r.label()));
                         }
                     });
                     if role != self.st.op.role {
@@ -752,13 +767,13 @@ impl TokApp {
                         self.link.update_identity(&self.st.op);
                     }
                 } else {
-                    ui.label(RichText::new(format!("{} ({})", self.st.op.role.label(), self.st.op.name)).font(style::mono(11.5)));
+                    ui.label(RichText::new(tf!("{} ({})", t!(self.st.op.role.label()), self.st.op.name)).font(style::mono(11.5)));
                 }
                 ui.label(RichText::new(self.st.op.desk.short()).color(p.ink2).font(style::prop(10.5)));
-                if ui.button("ACK ALL").on_hover_text("Shift+F9: acknowledge every alarm of the facility on display").clicked() {
+                if ui.button(t!("ACK ALL")).on_hover_text(t!("Shift+F9: acknowledge every alarm of the facility on display")).clicked() {
                     self.ack_all();
                 }
-                if ui.button("SILENCE").on_hover_text("F9 - silences horns and bells without acknowledging").clicked() {
+                if ui.button(t!("SILENCE")).on_hover_text(t!("F9 - silences horns and bells without acknowledging")).clicked() {
                     self.silence();
                 }
             });
@@ -777,7 +792,7 @@ impl TokApp {
                 painter.text(
                     rect.left_center() + Vec2::new(6.0, 0.0),
                     Align2::LEFT_CENTER,
-                    format!("{:5}  {:4}  {:13}  {}   [{t}]", r.prio.label(), r.fac.short(), r.tag, r.text),
+                    format!("{:5}  {:4}  {:13}  {}   [{t}]", t!(r.prio.label()), r.fac.short(), r.tag, t!(r.text)),
                     style::mono(12.5),
                     style::on_color(c),
                 );
@@ -785,7 +800,7 @@ impl TokApp {
             None => {
                 painter.rect_filled(rect, 0.0, p.surface);
                 painter.rect_stroke(rect, 0.0, Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
-                painter.text(rect.left_center() + Vec2::new(6.0, 0.0), Align2::LEFT_CENTER, "NO UNACKNOWLEDGED ALARMS ON THE SITE", style::mono(12.0), p.ink2);
+                painter.text(rect.left_center() + Vec2::new(6.0, 0.0), Align2::LEFT_CENTER, t!("NO UNACKNOWLEDGED ALARMS ON THE SITE"), style::mono(12.0), p.ink2);
             }
         }
         painter.text(
@@ -851,7 +866,7 @@ impl TokApp {
                         ("FIRE DMS", Command::DmsFire, "F8"),
                     ] {
                         let danger = matches!(c, Command::FastShutdown | Command::DmsFire);
-                        let mut b = egui::Button::new(RichText::new(txt).font(style::prop(12.0)));
+                        let mut b = egui::Button::new(RichText::new(t!(txt)).font(style::prop(12.0)));
                         if danger {
                             b = b.stroke(Stroke::new(1.5, style::EMERG));
                         }
@@ -862,7 +877,7 @@ impl TokApp {
                         }
                     }
                     let mut auto = s.tok.auto_cycle;
-                    if ui.checkbox(&mut auto, "auto pulse cycling").changed() {
+                    if ui.checkbox(&mut auto, t!("auto pulse cycling")).changed() {
                         self.st.cmd(Command::SetAutoCycle(auto));
                     }
                     ui.separator();
@@ -874,7 +889,7 @@ impl TokApp {
                         ("STABLE BEAMS", ColCommand::DeclareStableBeams, false),
                         ("DUMP", ColCommand::Dump, true),
                     ] {
-                        let mut b = egui::Button::new(RichText::new(txt).font(style::prop(12.0)));
+                        let mut b = egui::Button::new(RichText::new(t!(txt)).font(style::prop(12.0)));
                         if danger {
                             b = b.stroke(Stroke::new(1.5, style::EMERG));
                         }
@@ -882,7 +897,7 @@ impl TokApp {
                             self.st.col(c);
                         }
                     }
-                    ui.label(RichText::new(s.col.mode.label()).font(style::mono(12.0)).strong());
+                    ui.label(RichText::new(t!(s.col.mode.label())).font(style::mono(12.0)).strong());
                     ui.separator();
                 }
                 Fac::Smr => {
@@ -890,7 +905,7 @@ impl TokApp {
                         self.st.smr(SmrCommand::ManualScram);
                     }
                     for (txt, c) in [("ANN SILENCE", SmrCommand::AnnSilence), ("ANN ACK", SmrCommand::AnnAck), ("ANN RESET", SmrCommand::AnnReset)] {
-                        if ui.button(RichText::new(txt).font(style::prop(12.0))).clicked() {
+                        if ui.button(RichText::new(t!(txt)).font(style::prop(12.0))).clicked() {
                             self.st.smr(c);
                         }
                     }
@@ -898,7 +913,7 @@ impl TokApp {
                 }
                 Fac::Util => {
                     let e = &s.u.elec;
-                    ui.label(RichText::new(format!("{:.2} Hz  load {:.0} MW  SBR-1 {:.1} MWe  import {:+.0} MW", e.f_filt, e.p_load, e.p_smr, e.p_import)).font(style::mono(12.0)).strong());
+                    ui.label(RichText::new(tf!("{:.2} Hz  load {:.0} MW  SBR-1 {:.1} MWe  import {:+.0} MW", e.f_filt, e.p_load, e.p_smr, e.p_import)).font(style::mono(12.0)).strong());
                     ui.separator();
                 }
                 Fac::Rr => {
@@ -927,9 +942,9 @@ impl TokApp {
                 }
             }
             for (g, ds) in Disp::groups(f) {
-                ui.label(RichText::new(*g).font(style::prop(9.5)).color(self.st.pal.ink2));
+                ui.label(RichText::new(t!(g)).font(style::prop(9.5)).color(self.st.pal.ink2));
                 for d in *ds {
-                    if ui.selectable_label(self.st.disp == *d, RichText::new(d.title()).font(style::prop(11.5))).clicked() {
+                    if ui.selectable_label(self.st.disp == *d, RichText::new(t!(d.title())).font(style::prop(11.5))).clicked() {
                         self.st.disp = *d;
                     }
                 }
@@ -1077,14 +1092,14 @@ impl TokApp {
         ui.horizontal(|ui| {
             let new_chat = s.comms.chat.back().map(|m| m.from != self.st.op.name && s.t() - m.t < 30.0).unwrap_or(false);
             for (i, t) in ["SITE ALARM SUMMARY", "EVENT LOG", "SEQUENCE OF EVENTS", if new_chat { "INTERCOM *" } else { "INTERCOM" }].iter().enumerate() {
-                if ui.selectable_label(self.st.bottom_tab == i, *t).clicked() {
+                if ui.selectable_label(self.st.bottom_tab == i, t!(t)).clicked() {
                     self.st.bottom_tab = i;
                 }
             }
             if self.st.bottom_tab == 1 {
                 ui.separator();
                 for (i, t) in ["ALL", "WARN+", "ALARM"].iter().enumerate() {
-                    if ui.selectable_label(self.st.log_filter == i, *t).clicked() {
+                    if ui.selectable_label(self.st.log_filter == i, t!(t)).clicked() {
                         self.st.log_filter = i;
                     }
                 }
@@ -1112,13 +1127,13 @@ impl TokApp {
                             _ => p.ink2,
                         };
                         ui.label(
-                            RichText::new(format!(
+                            RichText::new(tf!(
                                 "{}  {:4} {:5}  {:12} {}",
                                 clock(l.t).get(11..).unwrap_or(""),
                                 fac.short(),
-                                l.severity.label(),
+                                t!(l.severity.label()),
                                 l.source,
-                                l.text
+                                t!(l.text)
                             ))
                             .font(style::mono(11.5))
                             .color(c),
@@ -1137,7 +1152,7 @@ impl TokApp {
                             e.tag,
                             e.text
                         );
-                        ui.label(RichText::new(txt).font(style::mono(11.5)).color(if e.first_out { style::HIGH } else { p.ink }));
+                        ui.label(RichText::new(t!(txt)).font(style::mono(11.5)).color(if e.first_out { style::HIGH } else { p.ink }));
                     }
                 });
             }
@@ -1156,7 +1171,7 @@ impl TokApp {
                         }
                         let to = m.to.map(|d| format!(" -> {}", d.short())).unwrap_or_default();
                         ui.label(
-                            RichText::new(format!("{}  {:5} {:10}{}: {}", s.tok.plant_clock(m.t).get(11..).unwrap_or(""), m.desk.short(), m.from, to, m.text))
+                            RichText::new(tf!("{}  {:5} {:10}{}: {}", s.tok.plant_clock(m.t).get(11..).unwrap_or(""), m.desk.short(), m.from, to, t!(m.text)))
                                 .font(style::mono(11.5)),
                         );
                     }
@@ -1165,9 +1180,9 @@ impl TokApp {
                     let r = ui.add(
                         egui::TextEdit::singleline(&mut self.st.chat_text)
                             .desired_width(ui.available_width() - 70.0)
-                            .hint_text("intercom message to all desks"),
+                            .hint_text(t!("intercom message to all desks")),
                     );
-                    if (ui.button("SEND").clicked() || (r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)))) && !self.st.chat_text.trim().is_empty() {
+                    if (ui.button(t!("SEND")).clicked() || (r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)))) && !self.st.chat_text.trim().is_empty() {
                         let text = std::mem::take(&mut self.st.chat_text);
                         self.st.site(SiteCommand::Chat { to: None, text, team: None });
                     }
@@ -1235,16 +1250,16 @@ impl TokApp {
         let Some(c) = self.st.confirm.clone() else { return };
         let mut close = false;
         let mut run = false;
-        egui::Window::new("COMMAND CONFIRMATION").collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
-            ui.label("Selected command:");
+        egui::Window::new(t!("COMMAND CONFIRMATION")).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
+            ui.label(t!("Selected command:"));
             ui.label(RichText::new(describe(&c)).font(style::mono(15.0)).strong());
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                if ui.add(egui::Button::new(RichText::new("EXECUTE").strong()).stroke(Stroke::new(1.5, style::HIGH)).min_size(Vec2::new(110.0, 26.0))).clicked()
+                if ui.add(egui::Button::new(RichText::new(t!("EXECUTE")).strong()).stroke(Stroke::new(1.5, style::HIGH)).min_size(Vec2::new(110.0, 26.0))).clicked()
                 {
                     run = true;
                 }
-                if ui.add(egui::Button::new("CANCEL").min_size(Vec2::new(110.0, 26.0))).clicked() || ui.input(|i| i.key_pressed(Key::Escape)) {
+                if ui.add(egui::Button::new(t!("CANCEL")).min_size(Vec2::new(110.0, 26.0))).clicked() || ui.input(|i| i.key_pressed(Key::Escape)) {
                     close = true;
                 }
             });
@@ -1262,7 +1277,7 @@ impl TokApp {
         let p = self.st.pal;
         ui.painter().rect_filled(ui.max_rect(), 0.0, p.bg);
         ui.horizontal(|ui| {
-            ui.label(RichText::new(format!("{}  /  {}", self.st.fac().label(), self.st.disp.title())).font(style::prop(14.0)).strong());
+            ui.label(RichText::new(tf!("{}  /  {}", self.st.fac().label(), t!(self.st.disp.title()))).font(style::prop(14.0)).strong());
             if self.st.disp.has_window() {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     for (lab, w) in [
@@ -1274,11 +1289,11 @@ impl TokApp {
                         ("2 min", Some(120.0)),
                         ("1 min", Some(60.0)),
                     ] {
-                        if ui.selectable_label(self.st.window == w, lab).clicked() {
+                        if ui.selectable_label(self.st.window == w, t!(lab)).clicked() {
                             self.st.window = w;
                         }
                     }
-                    ui.label(RichText::new("TREND WINDOW").font(style::prop(10.0)).color(p.ink2));
+                    ui.label(RichText::new(t!("TREND WINDOW")).font(style::prop(10.0)).color(p.ink2));
                 });
             }
         });
@@ -1291,10 +1306,10 @@ impl TokApp {
         if scada_lost && !matches!(st.disp, Disp::SmrAnnunciator | Disp::Comms | Disp::Ecc | Disp::Training) {
             ui.add_space(40.0);
             ui.vertical_centered(|ui| {
-                ui.label(RichText::new("SCADA LINK LOST").font(style::prop(28.0)).color(style::EMERG).strong());
-                ui.label(RichText::new("No data from the process network at this desk. Use hard-wired indications and the intercom.").font(style::prop(13.0)));
-                ui.label(RichText::new("An engineer can restore the link from the Site Utilities desk after network forensics (10 min).").font(style::prop(12.0)).color(p.ink2));
-                if ui.button("REQUEST SCADA RESTORE").clicked() {
+                ui.label(RichText::new(t!("SCADA LINK LOST")).font(style::prop(28.0)).color(style::EMERG).strong());
+                ui.label(RichText::new(t!("No data from the process network at this desk. Use hard-wired indications and the intercom.")).font(style::prop(13.0)));
+                ui.label(RichText::new(t!("An engineer can restore the link from the Site Utilities desk after network forensics (10 min).")).font(style::prop(12.0)).color(p.ink2));
+                if ui.button(t!("REQUEST SCADA RESTORE")).clicked() {
                     let d = st.op.desk;
                     st.site(SiteCommand::Util(toksim_core::site::UtilCommand::ScadaRestore(d)));
                 }
@@ -1564,27 +1579,27 @@ impl eframe::App for TokApp {
                         .font(style::mono(10.5))
                         .color(if c.frozen { style::HIGH } else { p.ink2 }),
                 );
-                ui.label(RichText::new(format!("step {:5.1} us", c.step_us)).font(style::mono(10.5)).color(p.ink2));
+                ui.label(RichText::new(tf!("step {:5.1} us", c.step_us)).font(style::mono(10.5)).color(p.ink2));
                 ui.label(RichText::new(&self.st.link_status).font(style::mono(10.5)).color(if self.link.connection_lost() { style::EMERG } else { p.ink2 }));
                 if let Some(a) = self.audio.as_ref() {
                     ui.label(RichText::new(a.status_line()).font(style::mono(10.5)).color(p.ink2));
                 } else {
-                    ui.label(RichText::new("audio off").font(style::mono(10.5)).color(p.ink2));
+                    ui.label(RichText::new(t!("audio off")).font(style::mono(10.5)).color(p.ink2));
                 }
                 if let Some((t, m, err)) = self.st.status.as_ref()
                     && t.elapsed().as_secs_f32() < 8.0
                 {
-                    ui.label(RichText::new(m).font(style::mono(11.0)).color(if *err { style::HIGH } else { p.ink }));
+                    ui.label(RichText::new(crate::i18n::tr(m)).font(style::mono(11.0)).color(if *err { style::HIGH } else { p.ink }));
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(RichText::new(self.st.op.desk.label()).font(style::mono(10.0)).color(p.ink2));
-                    if ui.small_button("MAIN MENU").on_hover_text("save and leave the station").clicked() {
+                    ui.label(RichText::new(t!(self.st.op.desk.label())).font(style::mono(10.0)).color(p.ink2));
+                    if ui.small_button(t!("MAIN MENU")).on_hover_text(t!("save and leave the station")).clicked() {
                         self.st.leave = true;
                     }
-                    if ui.small_button("INSTRUCTOR STATION").on_hover_text("Ctrl+Shift+I").clicked() {
+                    if ui.small_button(t!("INSTRUCTOR STATION")).on_hover_text(t!("Ctrl+Shift+I")).clicked() {
                         self.st.instructor_open = true;
                     }
-                    if ui.small_button("INTERCOM").clicked() {
+                    if ui.small_button(t!("INTERCOM")).clicked() {
                         self.st.disp = Disp::Comms;
                     }
                 });
@@ -1594,7 +1609,7 @@ impl eframe::App for TokApp {
             self.bottom(ui, s, &rows);
         });
         egui::Panel::right("keyparams").resizable(true).default_size(320.0).show(ui, |ui| {
-            ui.label(RichText::new(format!("KEY PARAMETERS - {}", self.st.fac().label())).font(style::prop(11.0)).color(self.st.pal.ink2));
+            ui.label(RichText::new(tf!("KEY PARAMETERS - {}", self.st.fac().label())).font(style::prop(11.0)).color(self.st.pal.ink2));
             self.key_params(ui, s);
         });
         egui::CentralPanel::default().show(ui, |ui| {

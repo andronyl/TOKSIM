@@ -16,6 +16,8 @@ use super::mimic::{Canvas, Eq};
 use super::style;
 use super::widgets::{self, Lvl, fmt, grade, state_tag};
 use super::{Disp, St};
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 
 fn u(st: &mut St, c: UtilCommand) {
     st.site(SiteCommand::Util(c));
@@ -42,7 +44,7 @@ pub fn electrical(ui: &mut Ui, s: &Site, st: &mut St) {
         let fl = if e.dead { Lvl::Emerg } else { grade((e.f_filt - 50.0).abs(), 0.2, 0.5, false) };
         state_tag(ui, &p, &format!("{:.3} Hz", e.f_filt), fl, 100.0);
         state_tag(ui, &p, &format!("RoCoF {:+.2} Hz/s", e.rocof), grade(e.rocof.abs(), 0.25, e.rocof_set, false), 140.0);
-        ui.label(RichText::new(format!("load {:.1} MW   SBR-1 {:.1} MWe   import {:+.1} MW   price {:.0} EUR/MWh", e.p_load, e.p_smr, e.p_import, e.price)).font(style::mono(12.0)));
+        ui.label(RichText::new(tf!("load {:.1} MW   SBR-1 {:.1} MWe   import {:+.1} MW   price {:.0} EUR/MWh", e.p_load, e.p_smr, e.p_import, e.price)).font(style::mono(12.0)));
     });
     ui.add_space(4.0);
     let h = (ui.available_height() * 0.58).max(330.0);
@@ -136,22 +138,22 @@ pub fn electrical(ui: &mut Ui, s: &Site, st: &mut St) {
         widgets::header(a, &p, "LOAD-SHEDDING PANEL");
         egui::Grid::new("feeders").num_columns(6).striped(true).spacing([6.0, 2.0]).show(a, |ui| {
             for h in ["Feeder", "", "MW", "Breaker", "Island", "UFLS"] {
-                ui.label(RichText::new(h).color(p.ink2).font(style::prop(10.5)));
+                ui.label(RichText::new(t!(h)).color(p.ink2).font(style::prop(10.5)));
             }
             ui.end_row();
             for f in &e.feeders {
                 ui.label(RichText::new(f.id.tag()).font(style::mono(11.0)));
-                ui.label(RichText::new(f.id.label()).font(style::prop(10.5)));
-                ui.label(RichText::new(format!("{:.1}", f.load)).font(style::mono(11.0)));
+                ui.label(RichText::new(t!(f.id.label())).font(style::prop(10.5)));
+                ui.label(RichText::new(tf!("{:.1}", f.load)).font(style::mono(11.0)));
                 if f.closed {
-                    if ui.small_button("OPEN").clicked() {
+                    if ui.small_button(t!("OPEN")).clicked() {
                         u(st, UtilCommand::Feeder(f.id, false));
                     }
-                } else if ui.small_button("CLOSE").clicked() {
+                } else if ui.small_button(t!("CLOSE")).clicked() {
                     u(st, UtilCommand::Feeder(f.id, true));
                 }
                 let mut shed = f.shed_on_island;
-                if ui.checkbox(&mut shed, "shed").changed() {
+                if ui.checkbox(&mut shed, t!("shed")).changed() {
                     u(st, UtilCommand::ShedOnIsland(f.id, shed));
                 }
                 let mut stage = f.ufls_stage;
@@ -168,52 +170,52 @@ pub fn electrical(ui: &mut Ui, s: &Site, st: &mut St) {
         widgets::header(b, &p, "GRID / GENERATION");
         b.horizontal_wrapped(|ui| {
             if e.grid_cb {
-                if ui.button("OPEN CB-400 (island)").clicked() {
+                if ui.button(t!("OPEN CB-400 (island)")).clicked() {
                     u(st, UtilCommand::OpenGrid);
                 }
-            } else if ui.button("CLOSE CB-400 (sync check)").clicked() {
+            } else if ui.button(t!("CLOSE CB-400 (sync check)")).clicked() {
                 u(st, UtilCommand::CloseGrid);
             }
             let mut armed = e.island_armed;
-            if ui.checkbox(&mut armed, "island scheme armed").changed() {
+            if ui.checkbox(&mut armed, t!("island scheme armed")).changed() {
                 u(st, UtilCommand::IslandArm(armed));
             }
         });
         b.horizontal_wrapped(|ui| {
-            ui.label("SBR-1 dispatch");
-            if ui.selectable_label(e.dispatch == Dispatch::Manual, "MANUAL").clicked() {
+            ui.label(t!("SBR-1 dispatch"));
+            if ui.selectable_label(e.dispatch == Dispatch::Manual, t!("MANUAL")).clicked() {
                 u(st, UtilCommand::Dispatch(Dispatch::Manual));
             }
-            if ui.selectable_label(e.dispatch == Dispatch::LoadFollow, "LOAD-FOLLOW").clicked() {
+            if ui.selectable_label(e.dispatch == Dispatch::LoadFollow, t!("LOAD-FOLLOW")).clicked() {
                 u(st, UtilCommand::Dispatch(Dispatch::LoadFollow));
             }
             let mut imp = e.import_sp;
-            ui.label("import set point");
+            ui.label(t!("import set point"));
             if ui.add(egui::DragValue::new(&mut imp).range(-40.0..=300.0).suffix(" MW").speed(1.0)).changed() {
                 u(st, UtilCommand::ImportSetpoint(imp));
             }
         });
         b.horizontal_wrapped(|ui| {
-            ui.label("governor");
-            if ui.selectable_label(e.gov == GovMode::Droop, "DROOP 4 %").clicked() {
+            ui.label(t!("governor"));
+            if ui.selectable_label(e.gov == GovMode::Droop, t!("DROOP 4 %")).clicked() {
                 u(st, UtilCommand::Governor(GovMode::Droop));
             }
-            if ui.selectable_label(e.gov == GovMode::Blocked, "LOAD LIMIT").clicked() {
+            if ui.selectable_label(e.gov == GovMode::Blocked, t!("LOAD LIMIT")).clicked() {
                 u(st, UtilCommand::Governor(GovMode::Blocked));
             }
             let mut r = e.rocof_set;
-            ui.label("RoCoF relay");
+            ui.label(t!("RoCoF relay"));
             if ui.add(egui::DragValue::new(&mut r).range(0.2..=2.0).speed(0.05).suffix(" Hz/s")).changed() {
                 u(st, UtilCommand::RocofSetting(r));
             }
         });
         b.horizontal_wrapped(|ui| {
-            ui.label("flywheel MG");
+            ui.label(t!("flywheel MG"));
             if fw.in_service {
-                if ui.button("TAKE OUT OF SERVICE").clicked() {
+                if ui.button(t!("TAKE OUT OF SERVICE")).clicked() {
                     u(st, UtilCommand::FlywheelService(false));
                 }
-            } else if ui.button("RETURN TO SERVICE").clicked() {
+            } else if ui.button(t!("RETURN TO SERVICE")).clicked() {
                 u(st, UtilCommand::FlywheelService(true));
             }
         });
@@ -337,16 +339,16 @@ pub fn cryo(ui: &mut Ui, s: &Site, st: &mut St) {
         egui::Grid::new("comps").num_columns(5).striped(true).show(a, |ui| {
             for (i, k) in c.comps.iter().enumerate() {
                 ui.label(RichText::new(&k.tag).font(style::mono(11.5)));
-                ui.label(RichText::new(format!("{:?}", k.state).to_uppercase()).font(style::mono(11.0)).color(if k.state == CompState::Tripped { style::HIGH } else { p.ink }));
-                ui.label(RichText::new(format!("{:.0} h", k.hours)).font(style::mono(10.5)).color(p.ink2));
+                ui.label(RichText::new(tf!("{:?}", k.state).to_uppercase()).font(style::mono(11.0)).color(if k.state == CompState::Tripped { style::HIGH } else { p.ink }));
+                ui.label(RichText::new(tf!("{:.0} h", k.hours)).font(style::mono(10.5)).color(p.ink2));
                 ui.horizontal(|ui| {
-                    if ui.small_button("START").clicked() {
+                    if ui.small_button(t!("START")).clicked() {
                         u(st, UtilCommand::CompStart(i));
                     }
-                    if ui.small_button("STOP").clicked() {
+                    if ui.small_button(t!("STOP")).clicked() {
                         u(st, UtilCommand::CompStop(i));
                     }
-                    if k.state == CompState::Tripped && ui.small_button("RESET").clicked() {
+                    if k.state == CompState::Tripped && ui.small_button(t!("RESET")).clicked() {
                         u(st, UtilCommand::CompReset(i));
                     }
                 });
@@ -356,25 +358,25 @@ pub fn cryo(ui: &mut Ui, s: &Site, st: &mut St) {
         });
         widgets::header(b, &p, "ALLOCATION AND INVENTORY");
         b.horizontal(|ui| {
-            ui.label("protect:");
+            ui.label(t!("protect:"));
             for pr in [CryoPriority::Balanced, CryoPriority::Collider, CryoPriority::Tokamak] {
-                if ui.selectable_label(c.priority == pr, pr.label()).clicked() {
+                if ui.selectable_label(c.priority == pr, t!(pr.label())).clicked() {
                     u(st, UtilCommand::CryoPriority(pr));
                 }
             }
         });
         b.horizontal_wrapped(|ui| {
             let mut d = c.dewar_support;
-            if ui.checkbox(&mut d, "dewar support").changed() {
+            if ui.checkbox(&mut d, t!("dewar support")).changed() {
                 u(st, UtilCommand::DewarSupport(d));
             }
-            if ui.button("SWITCH PURIFIER").clicked() {
+            if ui.button(t!("SWITCH PURIFIER")).clicked() {
                 u(st, UtilCommand::SwitchPurifier);
             }
-            if ui.button("REGENERATE COLD BOX").clicked() {
+            if ui.button(t!("REGENERATE COLD BOX")).clicked() {
                 u(st, UtilCommand::RegenerateColdBox);
             }
-            if ui.button("ORDER HELIUM (1500 kg)").clicked() {
+            if ui.button(t!("ORDER HELIUM (1500 kg)")).clicked() {
                 u(st, UtilCommand::OrderHelium);
             }
         });
@@ -407,10 +409,10 @@ pub fn tritium(ui: &mut Ui, s: &Site, st: &mut St) {
         egui::Grid::new("beds").num_columns(5).striped(true).show(a, |ui| {
             for (i, bd) in tr.beds.iter().enumerate() {
                 ui.label(RichText::new(&bd.tag).font(style::mono(11.5)));
-                ui.label(RichText::new(format!("{:8.1} g", bd.grams)).font(style::mono(11.5)));
-                ui.label(RichText::new(format!("{:4.0} C", bd.temp)).font(style::mono(11.0)).color(p.ink2));
+                ui.label(RichText::new(tf!("{:8.1} g", bd.grams)).font(style::mono(11.5)));
+                ui.label(RichText::new(tf!("{:4.0} C", bd.temp)).font(style::mono(11.0)).color(p.ink2));
                 state_tag(ui, &p, &format!("{:?}", bd.state).to_uppercase(), lvl_of(bd.state == BedState::Leaking, Lvl::High), 90.0);
-                if ui.small_button("ISOLATE").clicked() {
+                if ui.small_button(t!("ISOLATE")).clicked() {
                     u(st, UtilCommand::IsolateBed(i));
                 }
                 ui.end_row();
@@ -430,16 +432,16 @@ pub fn tritium(ui: &mut Ui, s: &Site, st: &mut St) {
         );
         a.horizontal_wrapped(|ui| {
             let mut sup = tr.supply_on;
-            if ui.checkbox(&mut sup, "LSC fuel supply line").changed() {
+            if ui.checkbox(&mut sup, t!("LSC fuel supply line")).changed() {
                 u(st, UtilCommand::TritSupply(sup));
             }
             let mut iss = tr.iss_on;
-            if ui.checkbox(&mut iss, "ISS running").changed() {
+            if ui.checkbox(&mut iss, t!("ISS running")).changed() {
                 u(st, UtilCommand::Iss(iss));
             }
             for k in 0..2 {
                 let mut on = tr.ads_on[k];
-                if ui.checkbox(&mut on, format!("ADS train {}", ['A', 'B'][k])).changed() {
+                if ui.checkbox(&mut on, tf!("ADS train {}", ['A', 'B'][k])).changed() {
                     u(st, UtilCommand::Ads(k, on));
                 }
             }
@@ -469,12 +471,12 @@ pub fn tritium(ui: &mut Ui, s: &Site, st: &mut St) {
                 ("Next balance in".into(), format!("{:.0}", ((tr.last_balance + tr.balance_period - s.t()) / 60.0).max(0.0)), "min", Lvl::Normal),
             ],
         );
-        if b.button("REQUEST SPECIAL BALANCE").clicked() {
+        if b.button(t!("REQUEST SPECIAL BALANCE")).clicked() {
             u(st, UtilCommand::TritBalance);
         }
         egui::ScrollArea::vertical().id_salt("bal").max_height(120.0).show(b, |ui| {
             for (t, book, meas) in tr.balances.iter().rev().take(20) {
-                ui.label(RichText::new(format!("{}  book {:8.2}  measured {:8.2}  MUF {:+6.2}", s.tok.plant_clock(*t).get(5..16).unwrap_or(""), book, meas, book - meas)).font(style::mono(10.5)));
+                ui.label(RichText::new(tf!("{}  book {:8.2}  measured {:8.2}  MUF {:+6.2}", s.tok.plant_clock(*t).get(5..16).unwrap_or(""), book, meas, book - meas)).font(style::mono(10.5)));
             }
         });
         widgets::header(b, &p, "RADIOACTIVE WASTE STORE");
@@ -492,7 +494,7 @@ pub fn tritium(ui: &mut Ui, s: &Site, st: &mut St) {
                 ("Shipments".into(), format!("{} ({:.0} drums)", w.shipments, w.shipped_drums), "", Lvl::Normal),
             ],
         );
-        if b.button("SHIP CONSIGNMENT").clicked() {
+        if b.button(t!("SHIP CONSIGNMENT")).clicked() {
             u(st, UtilCommand::ShipWaste);
         }
     });
@@ -506,10 +508,10 @@ pub fn isotopes(ui: &mut Ui, s: &Site, st: &mut St) {
     ui.horizontal(|ui| {
         state_tag(ui, &p, if iso.auto { "PROGRAMME AUTO" } else { "PROGRAMME MANUAL" }, Lvl::Normal, 150.0);
         let mut a = iso.auto;
-        if ui.checkbox(&mut a, "automatic programme").changed() {
+        if ui.checkbox(&mut a, t!("automatic programme")).changed() {
             u(st, UtilCommand::IsoAuto(a));
         }
-        ui.label(RichText::new(format!("SBR-1 flux {:.0} %   delivered {:.0} GBq   revenue EUR {:.0}", s.smr.kin.n * 100.0, iso.delivered_gbq, iso.revenue)).font(style::mono(12.0)));
+        ui.label(RichText::new(tf!("SBR-1 flux {:.0} %   delivered {:.0} GBq   revenue EUR {:.0}", s.smr.kin.n * 100.0, iso.delivered_gbq, iso.revenue)).font(style::mono(12.0)));
         if iso.hotcell_decon > 0.0 {
             state_tag(ui, &p, &format!("HOT CELL DECON {:.1} h", iso.hotcell_decon / 3600.0), Lvl::High, 180.0);
         }
@@ -517,24 +519,24 @@ pub fn isotopes(ui: &mut Ui, s: &Site, st: &mut St) {
     widgets::header(ui, &p, "IRRADIATION POSITIONS (SBR-1 REFLECTOR)");
     egui::Grid::new("slots").num_columns(6).striped(true).show(ui, |ui| {
         for slot in 0..SLOTS {
-            ui.label(RichText::new(format!("R{}", slot + 1)).font(style::mono(12.0)));
+            ui.label(RichText::new(tf!("R{}", slot + 1)).font(style::mono(12.0)));
             match iso.in_core(slot) {
                 Some(x) => {
-                    ui.label(RichText::new(format!("T{:04} {}", x.id, x.product.label())).font(style::mono(11.5)));
-                    ui.label(RichText::new(format!("{:8.0} GBq", x.gbq)).font(style::mono(11.5)));
+                    ui.label(RichText::new(tf!("T{:04} {}", x.id, t!(x.product.label()))).font(style::mono(11.5)));
+                    ui.label(RichText::new(tf!("{:8.0} GBq", x.gbq)).font(style::mono(11.5)));
                     let left = (x.unload_at - s.t()) / 3600.0;
-                    ui.label(RichText::new(format!("{left:5.1} h to unload")).font(style::mono(11.0)).color(p.ink2));
-                    if ui.small_button("UNLOAD").clicked() {
+                    ui.label(RichText::new(tf!("{left:5.1} h to unload")).font(style::mono(11.0)).color(p.ink2));
+                    if ui.small_button(t!("UNLOAD")).clicked() {
                         u(st, UtilCommand::IsoUnload(slot));
                     }
                     ui.label("");
                 }
                 None => {
-                    ui.label(RichText::new("empty").color(p.ink2));
+                    ui.label(RichText::new(t!("empty")).color(p.ink2));
                     ui.label("");
                     ui.label("");
                     for pr in Product::ALL {
-                        if ui.small_button(format!("LOAD {}", pr.label())).clicked() {
+                        if ui.small_button(tf!("LOAD {}", t!(pr.label()))).clicked() {
                             u(st, UtilCommand::IsoLoad(slot, pr));
                         }
                     }
@@ -558,7 +560,7 @@ pub fn isotopes(ui: &mut Ui, s: &Site, st: &mut St) {
                     Position::Failed => "FAILED".into(),
                 };
                 ui.label(
-                    RichText::new(format!("T{:04} {:7} {:9} {:9.0} GBq  EOI {:8.0}  delivered {:8.0}", x.id, x.product.label(), pos, x.gbq, x.eoi_gbq, x.delivered_gbq))
+                    RichText::new(tf!("T{:04} {:7} {:9} {:9.0} GBq  EOI {:8.0}  delivered {:8.0}", x.id, t!(x.product.label()), pos, x.gbq, x.eoi_gbq, x.delivered_gbq))
                         .font(style::mono(10.5))
                         .color(if x.pos == Position::Failed { style::HIGH } else { p.ink }),
                 );
@@ -567,7 +569,7 @@ pub fn isotopes(ui: &mut Ui, s: &Site, st: &mut St) {
         widgets::header(b, &p, "SCHEDULE");
         egui::ScrollArea::vertical().id_salt("sch").max_height(260.0).show(b, |ui| {
             for e in iso.schedule.iter().filter(|e| !e.done) {
-                ui.label(RichText::new(format!("{}  {:7} -> R{}", s.tok.plant_clock(e.at).get(5..16).unwrap_or(""), e.product.label(), e.slot + 1)).font(style::mono(10.5)));
+                ui.label(RichText::new(tf!("{}  {:7} -> R{}", s.tok.plant_clock(e.at).get(5..16).unwrap_or(""), t!(e.product.label()), e.slot + 1)).font(style::mono(10.5)));
             }
         });
     });
@@ -580,7 +582,7 @@ pub fn services(ui: &mut Ui, s: &Site, st: &mut St) {
     let sv = &s.u.svc;
     let w = &sv.weather;
     ui.horizontal(|ui| {
-        ui.label(RichText::new(format!("ambient {:.1} C  RH {:.0} %  wet bulb {:.1} C  rain {:.0} mm/h", w.temp, w.humidity, w.wet_bulb(), w.rain)).font(style::mono(12.0)));
+        ui.label(RichText::new(tf!("ambient {:.1} C  RH {:.0} %  wet bulb {:.1} C  rain {:.0} mm/h", w.temp, w.humidity, w.wet_bulb(), w.rain)).font(style::mono(12.0)));
         if s.u.events.heatwave {
             state_tag(ui, &p, "HEATWAVE", Lvl::Med, 100.0);
         }
@@ -617,11 +619,11 @@ pub fn services(ui: &mut Ui, s: &Site, st: &mut St) {
         );
         a.horizontal(|ui| {
             let mut m = sv.makeup_on;
-            if ui.checkbox(&mut m, "make-up").changed() {
+            if ui.checkbox(&mut m, t!("make-up")).changed() {
                 u(st, UtilCommand::Makeup(m));
             }
             let mut bi = sv.biocide;
-            if ui.checkbox(&mut bi, "biocide dosing").changed() {
+            if ui.checkbox(&mut bi, t!("biocide dosing")).changed() {
                 u(st, UtilCommand::Biocide(bi));
             }
         });
@@ -648,26 +650,26 @@ pub fn services(ui: &mut Ui, s: &Site, st: &mut St) {
                 ),
             ],
         );
-        if b.button("TURN OUT FIRE BRIGADE").clicked() {
+        if b.button(t!("TURN OUT FIRE BRIGADE")).clicked() {
             u(st, UtilCommand::CallBrigade);
         }
         for f in sv.fires.iter() {
-            b.label(RichText::new(format!("{} {}  size {:.0} %", if f.out { "OUT " } else { "FIRE" }, f.loc.label(), f.size * 100.0)).font(style::mono(11.0)).color(if f.out { p.ink2 } else { style::HIGH }));
+            b.label(RichText::new(tf!("{} {}  size {:.0} %", if f.out { "OUT " } else { "FIRE" }, t!(f.loc.label()), f.size * 100.0)).font(style::mono(11.0)).color(if f.out { p.ink2 } else { style::HIGH }));
         }
         for z in s.tok.fire.zones.iter().filter(|z| z.state != toksim_core::plant::fire::FireState::None) {
-            b.label(RichText::new(format!("LSC {}  {}", z.zone.label(), z.state.label())).font(style::mono(11.0)));
+            b.label(RichText::new(tf!("LSC {}  {}", t!(z.zone.label()), t!(z.state.label()))).font(style::mono(11.0)));
         }
         widgets::header(c, &p, "LOW AREAS / FLOODING");
         egui::Grid::new("fl").num_columns(4).show(c, |ui| {
             for f in &sv.floods {
-                ui.label(RichText::new(f.area.label()).font(style::prop(10.5)));
-                ui.label(RichText::new(format!("{:.2} m", f.level)).font(style::mono(11.0)).color(if f.level > 0.3 { style::HIGH } else { p.ink }));
+                ui.label(RichText::new(t!(f.area.label())).font(style::prop(10.5)));
+                ui.label(RichText::new(tf!("{:.2} m", f.level)).font(style::mono(11.0)).color(if f.level > 0.3 { style::HIGH } else { p.ink }));
                 let mut pumps = f.pumps_on;
                 if ui.checkbox(&mut pumps, if f.pump_failed { "pumps (FAILED)" } else { "pumps" }).changed() {
                     u(st, UtilCommand::SumpPumps(f.area, pumps));
                 }
                 let mut bar = f.barrier;
-                if ui.checkbox(&mut bar, "barrier").changed() {
+                if ui.checkbox(&mut bar, t!("barrier")).changed() {
                     u(st, UtilCommand::FloodBarrier(f.area, bar));
                 }
                 ui.end_row();
@@ -675,7 +677,7 @@ pub fn services(ui: &mut Ui, s: &Site, st: &mut St) {
         });
         let _ = Area::ALL;
         widgets::header(c, &p, "ELECTRICAL LOAD");
-        c.label(RichText::new(format!("services feeder {:.1} MW", sv.p_elec)).font(style::mono(11.0)));
+        c.label(RichText::new(tf!("services feeder {:.1} MW", sv.p_elec)).font(style::mono(11.0)));
     });
 }
 
@@ -696,7 +698,7 @@ pub fn environment(ui: &mut Ui, s: &Site, st: &mut St) {
     let en = &s.u.env;
     let m = &en.met;
     ui.horizontal(|ui| {
-        ui.label(RichText::new(format!("wind {:.0} deg  {:.1} m/s   stability {}   {:.1} C   rain {:.0} mm/h", m.dir, m.speed, STAB[m.stability], m.temp, m.rain)).font(style::mono(12.0)));
+        ui.label(RichText::new(tf!("wind {:.0} deg  {:.1} m/s   stability {}   {:.1} C   rain {:.0} mm/h", m.dir, m.speed, STAB[m.stability], m.temp, m.rain)).font(style::mono(12.0)));
         state_tag(ui, &p, &format!("FENCE MAX {:.2} uSv/h", en.max_gamma), grade(en.max_gamma, 0.5, 1.0, false), 170.0);
         state_tag(ui, &p, &format!("DOSE {:.4} mSv", en.max_dose), grade(en.max_dose, 0.01, 0.1, false), 140.0);
     });
@@ -730,11 +732,11 @@ pub fn environment(ui: &mut Ui, s: &Site, st: &mut St) {
         for r in [950.0, 2000.0, 3000.0] {
             pa.circle_stroke(to(0.0, 0.0), (r / (2.0 * ext)) as f32 * side, Stroke::new(if r == 950.0 { 1.5 } else { 0.7 }, p.axis));
         }
-        pa.text(to(0.0, 950.0), Align2::CENTER_BOTTOM, "site fence", style::mono(9.0), p.ink2);
+        pa.text(to(0.0, 950.0), Align2::CENTER_BOTTOM, t!("site fence"), style::mono(9.0), p.ink2);
         // facilities
         for (lab, x, y) in [("LSC", 160.0, -120.0), ("HCR-18 ring", 0.0, -450.0), ("SBR-1", -320.0, 180.0), ("TRITIUM", 330.0, 60.0), ("HOT CELLS", -220.0, 330.0), ("CRYO", 120.0, 250.0)] {
             pa.rect_filled(egui::Rect::from_center_size(to(x, y), Vec2::splat(7.0)), 0.0, p.equip);
-            pa.text(to(x, y) + Vec2::new(6.0, 0.0), Align2::LEFT_CENTER, lab, style::mono(9.5), p.ink);
+            pa.text(to(x, y) + Vec2::new(6.0, 0.0), Align2::LEFT_CENTER, t!(lab), style::mono(9.5), p.ink);
         }
         pa.circle_stroke(to(0.0, -450.0), (430.0 / (2.0 * ext)) as f32 * side, Stroke::new(1.0, p.equip));
         for src in SourceId::ALL {
@@ -763,14 +765,14 @@ pub fn environment(ui: &mut Ui, s: &Site, st: &mut St) {
         let d = Vec2::new(a.sin(), -a.cos()) * 30.0;
         pa.circle_stroke(c0, 34.0, Stroke::new(1.0, p.axis));
         pa.arrow(c0 - d, d * 2.0, Stroke::new(2.5, p.ink));
-        pa.text(c0 + Vec2::new(0.0, 38.0), Align2::CENTER_TOP, format!("{:.0} deg {:.1} m/s", m.dir, m.speed), style::mono(9.5), p.ink2);
-        pa.text(rect.left_bottom() + Vec2::new(6.0, -6.0), Align2::LEFT_BOTTOM, "dose rate uSv/h (cloud + inhalation)  0.02 .. 200, log scale", style::mono(9.0), p.ink2);
+        pa.text(c0 + Vec2::new(0.0, 38.0), Align2::CENTER_TOP, tf!("{:.0} deg {:.1} m/s", m.dir, m.speed), style::mono(9.5), p.ink2);
+        pa.text(rect.left_bottom() + Vec2::new(6.0, -6.0), Align2::LEFT_BOTTOM, t!("dose rate uSv/h (cloud + inhalation)  0.02 .. 200, log scale"), style::mono(9.0), p.ink2);
         ui.vertical(|ui| {
             widgets::header(ui, &p, "FENCE-LINE AND OFF-SITE MONITORS");
             egui::ScrollArea::vertical().id_salt("mon").max_height(side * 0.5).show(ui, |ui| {
                 egui::Grid::new("mons").num_columns(5).striped(true).show(ui, |ui| {
                     for h in ["Monitor", "gamma uSv/h", "H-3 Bq/m3", "I Bq/m3", "dose mSv"] {
-                        ui.label(RichText::new(h).color(p.ink2).font(style::prop(10.0)));
+                        ui.label(RichText::new(t!(h)).color(p.ink2).font(style::prop(10.0)));
                     }
                     ui.end_row();
                     for mo in &en.monitors {
@@ -778,25 +780,25 @@ pub fn environment(ui: &mut Ui, s: &Site, st: &mut St) {
                         ui.label(RichText::new(if mo.failed { "FAILED".into() } else { format!("{:.3}", mo.gamma) }).font(style::mono(10.5)).color(if mo.gamma > 1.0 { style::HIGH } else { p.ink }));
                         ui.label(RichText::new(fmt(mo.air_t)).font(style::mono(10.5)));
                         ui.label(RichText::new(fmt(mo.air_i)).font(style::mono(10.5)));
-                        ui.label(RichText::new(format!("{:.5}", mo.dose)).font(style::mono(10.5)));
+                        ui.label(RichText::new(tf!("{:.5}", mo.dose)).font(style::mono(10.5)));
                         ui.end_row();
                     }
                 });
             });
             widgets::header(ui, &p, "ENVIRONMENTAL SAMPLING");
             ui.horizontal(|ui| {
-                egui::ComboBox::from_id_salt("skind").width(110.0).selected_text(st.sample_kind.label()).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("skind").width(110.0).selected_text(t!(st.sample_kind.label())).show_ui(ui, |ui| {
                     for k in SampleKind::ALL {
-                        ui.selectable_value(&mut st.sample_kind, k, k.label());
+                        ui.selectable_value(&mut st.sample_kind, k, t!(k.label()));
                     }
                 });
                 let names: Vec<String> = en.monitors.iter().map(|m| m.tag.clone()).collect();
                 egui::ComboBox::from_id_salt("smon").width(80.0).selected_text(names.get(st.sample_mon).cloned().unwrap_or_default()).show_ui(ui, |ui| {
                     for (i, n) in names.iter().enumerate() {
-                        ui.selectable_value(&mut st.sample_mon, i, n);
+                        ui.selectable_value(&mut st.sample_mon, i, t!(n));
                     }
                 });
-                if ui.button("TAKE SAMPLE").clicked() {
+                if ui.button(t!("TAKE SAMPLE")).clicked() {
                     let (k, mo) = (st.sample_kind, st.sample_mon);
                     u(st, UtilCommand::TakeSample(k, mo));
                 }
@@ -809,7 +811,7 @@ pub fn environment(ui: &mut Ui, s: &Site, st: &mut St) {
                         None => format!("lab, {:.1} h", ((x.ready - s.t()) / 3600.0).max(0.0)),
                     };
                     let hi = x.value.is_some_and(|v| v > x.kind.action_level());
-                    ui.label(RichText::new(format!("S{:04} {:12} {:7} {}", x.id, x.kind.label(), mo.tag, v)).font(style::mono(10.5)).color(if hi { style::HIGH } else { p.ink }));
+                    ui.label(RichText::new(tf!("S{:04} {:12} {:7} {}", x.id, t!(x.kind.label()), mo.tag, v)).font(style::mono(10.5)).color(if hi { style::HIGH } else { p.ink }));
                 }
             });
             widgets::kv_table(
@@ -843,9 +845,9 @@ pub fn sns(ui: &mut Ui, s: &Site, st: &mut St) {
             ("BEAM TRIPPED", Lvl::High)
         };
         state_tag(ui, &p, txt, l, 170.0);
-        ui.label(RichText::new(format!("{:.2} MW  (set {:.2})   {:.0} MWh delivered", n.p_beam, n.p_set, n.delivered_mwh)).font(style::mono(12.0)));
+        ui.label(RichText::new(tf!("{:.2} MW  (set {:.2})   {:.0} MWh delivered", n.p_beam, n.p_set, n.delivered_mwh)).font(style::mono(12.0)));
         if !n.trip_reason.is_empty() {
-            ui.label(RichText::new(format!("last trip: {}", n.trip_reason)).color(style::HIGH));
+            ui.label(RichText::new(tf!("last trip: {}", n.trip_reason)).color(style::HIGH));
         }
     });
     let h = (ui.available_height() * 0.5).max(280.0);
@@ -915,7 +917,7 @@ pub fn sns(ui: &mut Ui, s: &Site, st: &mut St) {
                 u(st, UtilCommand::SnsBeam(!n.beam_on));
             }
             let mut pw = n.p_set;
-            ui.label("power");
+            ui.label(t!("power"));
             if ui.add(egui::Slider::new(&mut pw, 0.0..=P_MAX_MW).suffix(" MW")).changed() {
                 u(st, UtilCommand::SnsPower(pw));
             }
@@ -924,15 +926,15 @@ pub fn sns(ui: &mut Ui, s: &Site, st: &mut St) {
             if ui.button(if n.hall_open { "SEARCH AND LOCK HALL" } else { "OPEN HALL FOR ACCESS" }).clicked() {
                 u(st, UtilCommand::SnsHall(!n.hall_open));
             }
-            if ui.button("EXCHANGE TARGET").clicked() {
+            if ui.button(t!("EXCHANGE TARGET")).clicked() {
                 u(st, UtilCommand::SnsTargetExchange);
             }
         });
         widgets::header(b, &p, "INSTRUMENT SHUTTERS");
         egui::Grid::new("bls").num_columns(3).show(b, |ui| {
             for (i, bl) in n.beamlines.iter().enumerate() {
-                ui.label(RichText::new(format!("{} {}", bl.tag, bl.instrument)).font(style::prop(11.0)));
-                ui.label(RichText::new(format!("{} experiments", bl.experiments)).font(style::mono(10.5)).color(p.ink2));
+                ui.label(RichText::new(tf!("{} {}", bl.tag, t!(bl.instrument))).font(style::prop(11.0)));
+                ui.label(RichText::new(tf!("{} experiments", bl.experiments)).font(style::mono(10.5)).color(p.ink2));
                 if ui.small_button(if bl.shutter { "CLOSE" } else { "OPEN" }).clicked() {
                     u(st, UtilCommand::SnsShutter(i, !bl.shutter));
                 }

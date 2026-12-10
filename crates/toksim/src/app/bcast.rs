@@ -14,7 +14,7 @@ use toksim_core::site::Site;
 
 use super::offsite::dose_color;
 use super::style;
-use crate::i18n::t;
+use crate::i18n::{t, tf};
 
 /// Bar state on this workstation.
 #[derive(Default)]
@@ -96,9 +96,9 @@ pub fn bar(ui: &mut Ui, s: &Site, st: &mut BarState) {
     pt.rect_filled(badge, 0.0, Color32::from_rgb(0xC8, 0x10, 0x2E));
     pt.text(badge.center_top() + Vec2::new(0.0, 4.0), Align2::CENTER_TOP, CHANNEL_JA, style::prop(16.0), Color32::WHITE);
     if !st.small {
-        pt.text(badge.center_top() + Vec2::new(0.0, 26.0), Align2::CENTER_TOP, "TSB", style::prop(26.0), Color32::WHITE);
+        pt.text(badge.center_top() + Vec2::new(0.0, 26.0), Align2::CENTER_TOP, t!("TSB"), style::prop(26.0), Color32::WHITE);
         pt.text(badge.center_top() + Vec2::new(0.0, 60.0), Align2::CENTER_TOP, "緊急放送", style::prop(15.0), Color32::from_rgb(0xFF, 0xF0, 0xA0));
-        pt.text(badge.center_top() + Vec2::new(0.0, 80.0), Align2::CENTER_TOP, "EMERGENCY", style::prop(11.0), Color32::from_rgb(0xFF, 0xF0, 0xA0));
+        pt.text(badge.center_top() + Vec2::new(0.0, 80.0), Align2::CENTER_TOP, t!("EMERGENCY"), style::prop(11.0), Color32::from_rgb(0xFF, 0xF0, 0xA0));
         pt.text(badge.center_bottom() - Vec2::new(0.0, 6.0), Align2::CENTER_BOTTOM, crate::i18n::datetime(s.tok.plant_time).get(11..16).unwrap_or(""), style::mono(18.0), Color32::WHITE);
     }
     // map
@@ -148,6 +148,8 @@ pub fn bar(ui: &mut Ui, s: &Site, st: &mut BarState) {
 }
 
 fn map(pt: &egui::Painter, rect: Rect, s: &Site, st: &BarState) {
+    // everything stays inside the map box (the coast must not spill into the ticker)
+    let pt = &pt.with_clip_rect(rect);
     let bc = &s.bc;
     pt.rect_filled(rect, 0.0, Color32::from_rgb(0x14, 0x3C, 0x6E));
     // zoom from Japan to Sado and Niigata over 6 s
@@ -220,7 +222,7 @@ fn map(pt: &egui::Painter, rect: Rect, s: &Site, st: &BarState) {
         pt.rect_filled(r, 1.0, shindo_color(p.i));
         pt.rect_stroke(r, 1.0, Stroke::new(0.8, Color32::BLACK), egui::StrokeKind::Inside);
         let lab = toksim_core::site::climate::shindo(p.i).replace("lower", "-").replace("upper", "+").replace(' ', "");
-        pt.text(q, Align2::CENTER_CENTER, lab, style::prop(8.5), if p.i >= 4.5 && p.i < 6.0 { Color32::BLACK } else { Color32::WHITE });
+        pt.text(q, Align2::CENTER_CENTER, t!(lab), style::prop(8.5), if p.i >= 4.5 && p.i < 6.0 { Color32::BLACK } else { Color32::WHITE });
     }
     // monitoring posts (once zoomed in)
     if km > 2.5 {
@@ -229,9 +231,9 @@ fn map(pt: &egui::Painter, rect: Rect, s: &Site, st: &BarState) {
             pt.circle_filled(q, 3.2, dose_color(p.usv_h));
             pt.circle_stroke(q, 3.2, Stroke::new(0.5, Color32::BLACK));
             if p.usv_h >= 1.0 && km > 6.0 {
-                pt.text(q + Vec2::new(4.0, 0.0), Align2::LEFT_CENTER, format!("{:.1}", p.usv_h), style::mono(8.5), Color32::WHITE);
+                pt.text(q + Vec2::new(4.0, 0.0), Align2::LEFT_CENTER, tf!("{:.1}", p.usv_h), style::mono(8.5), Color32::WHITE);
             }
         }
     }
-    pt.text(rect.left_bottom() + Vec2::new(3.0, -2.0), Align2::LEFT_BOTTOM, "Natural Earth", style::prop(7.5), Color32::from_gray(180));
+    pt.text(rect.left_bottom() + Vec2::new(3.0, -2.0), Align2::LEFT_BOTTOM, t!("Natural Earth"), style::prop(7.5), Color32::from_gray(180));
 }

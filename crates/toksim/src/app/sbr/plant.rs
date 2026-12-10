@@ -154,7 +154,7 @@ pub fn steam(ui: &mut Ui, s: &Smr, st: &mut St) {
                 st.smr(SmrCommand::AdsInhibit(!inh));
             }
             let txt = if v.ads { t!("ADS ACTUATED") } else if v.ads_timer > 0.0 { tf!("ADS timer {:3.0} / 120 s", v.ads_timer) } else { t!("ADS ready") };
-            ui.label(RichText::new(txt).font(style::mono(11.0)).color(if v.ads || v.ads_timer > 0.0 { style::HIGH } else { p.ink2 }));
+            ui.label(RichText::new(t!(txt)).font(style::mono(11.0)).color(if v.ads || v.ads_timer > 0.0 { style::HIGH } else { p.ink2 }));
         });
         widgets::header(b, &p, &t!("PRESSURE CONTROL (EHC)"));
         b.horizontal(|ui| {

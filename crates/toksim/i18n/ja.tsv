@@ -1,2 +1,3255 @@
 # TOKSIM Japanese catalogue: English<TAB>Japanese. {} placeholders; {0} {1} reorder.
 ENGLISH	英語
+   ALARM FLOOD	   警報フラッド
+   EVIDENCE	   根拠
+   OBSERVATION	   観察
+   hint: {}	   ヒント：{}
+  (BYPASSED - no action)	  （バイパス中 - 動作なし）
+  FAILED	  故障
+  FLOOD	  フラッド
+  H&CD	  加熱・電流駆動
+  OUT OF SERVICE	  使用不能
+  coolant pumps	  冷却材ポンプ
+  cryoplant	  冷凍設備
+  magnet supplies	  磁石電源
+  neutrons / alphas	  中性子／アルファ
+  police traffic control	  警察の交通整理
+  safety systems	  安全系
+  site base load	  所内基本負荷
+  tritium plant	  トリチウム施設
+ (pool suction)	 （プール水源）
+ + iodine	 ＋ヨウ素剤
+ ON	 入
+ | HORN SILENCED	 | ホーン消音中
+(set when joining: toksim join ... --desk)	（参加時に指定：toksim join ... --desk）
++{} EFPD	+{} EFPD
+- {}	- {}
+1-element	単要素
+1. What hazards are there in this work? (tick every one)	1. この作業にはどんな危険がありますか？（すべてチェック）
+125 V DC {}   battery {} %	125 V 直流 {}   蓄電池 {} %
+154 kV GRID	154 kV 系統
+154 kV lost with the island scheme armed.	アイランド方式を作動させたまま 154 kV を喪失。
+154 kV supply lost	154 kV 受電喪失
+2. What will we do about them? (the team's countermeasure, called with 'yoshi!')	2. それにどう対策しますか？（チームの対策、「ヨシ！」で唱和）
+2/1 island grew beyond the rotation-locking width.	2/1 磁気島が回転ロック幅を超えて成長。
+3-ELEMENT	3要素
+3-element	3要素
+33 kV SITE BUS	33 kV 所内母線
+3D map of Sado Island: terrain, roads (closed sections in red), the plume, evacuees' cars and buses, emergency vehicles and the ferries. Drag to orbit, right-drag to pan, scroll to zoom; FOLLOW locks the camera onto a vehicle.	佐渡島の3D地図：地形、道路（通行止め区間は赤）、プルーム、避難者の自家用車とバス、緊急車両、フェリー。ドラッグで回転、右ドラッグで移動、スクロールでズーム。「追跡」でカメラを車両に固定します。
+50 % power reached	出力 50 % 到達
+50 % power: 28 MWe	出力 50 %：28 MWe
+6.9 kV NORMAL	6.9 kV 常用
+6.9 kV NORMAL BUS LOST	6.9 kV 常用母線喪失
+; collider, SMR and site utilities restored	；加速器、SMR、所内ユーティリティ復旧
+A January night. SBR-1 lost all AC power and its core is melting; the plant team is working the SAMGs. You run the emergency control centre. Classify and declare, make the Article 10 and Article 15 notifications on time (the regulator watches the plant data link), get buses, stable iodine and police traffic control moving for the PAZ and UPZ, keep the callers informed and report a provisional INES rating. 30 cm of snow on the roads; the mountain passes are closing.	1月の夜。SBR-1 は全交流電源を喪失し、炉心が溶融しつつあります。プラント側は SAMG で対応中です。あなたは緊急時対策所を運営します。事象を区分して宣言し、第10条・第15条通報を期限内に行い（規制当局はプラントデータ伝送を監視しています）、PAZ と UPZ のためにバス、安定ヨウ素剤、警察の交通整理を手配し、問い合わせに対応し、暫定 INES 評価を報告してください。道路には 30 cm の積雪があり、峠は通行止めになりつつあります。
+A leak would go to the stack.	漏えいは排気筒へ向かう。
+A line fault has taken the 154 kV grid. The island scheme held: SBR-1 is carrying the site, but the scheme was left with the offices and hot cells in it and the island is overloaded and sagging towards the under-frequency relays. Hold 50 Hz, keep the cryoplant and the tritium facility supplied, and when the grid comes back resynchronise and restore the site.	送電線事故で 154 kV 系統を喪失。アイランド方式は成立し SBR-1 が所内を負っていますが、事務所とホットセルが系統に残ったため過負荷となり、周波数が低周波数リレーへ向けて低下しています。50 Hz を維持し、冷凍設備とトリチウム施設への給電を保ち、系統復旧後は再同期して所内を復旧してください。
+A masked failure will not dump the beam.	マスクされた故障ではビームはダンプされない。
+A normal afternoon: SBR-1 at full power, LSC with the TF coils at field, HCR-18 cold and ready. Seismologists have just issued a warning. When it comes, run the site emergency: classify, muster and account for everyone, keep SBR-1 cooled on its own diesel, and deal with what the shaking breaks.	平常の午後：SBR-1 は定格出力、LSC は TF コイル励磁中、HCR-18 は冷却済みで待機中。地震学者が警報を発表しました。揺れが来たら所内の緊急時対応を行ってください：区分、全員の集合と人員確認、SBR-1 を自所のディーゼルで冷却維持、揺れで壊れたものへの対処。
+A storage bed in the tritium facility has lost its secondary containment and both detritiation fans have tripped: facility air is going up the stack. The wind is south-westerly but the forecast says it will veer north-easterly within the half hour. Stop the release, classify the event, muster the site somewhere the plume is not, get samples from the downwind fence - and keep watching the met mast.	トリチウム施設の貯蔵ベッドが二次閉じ込めを失い、トリチウム除去ファン2台がトリップ：施設の空気が排気筒から放出されています。風は南西ですが、予報では30分以内に北東へ変わります。放出を止め、事象を区分し、プルームのない場所に所員を集合させ、風下の周辺監視区域境界で試料を採取し、気象観測塔を注視し続けてください。
+ACCESS MODE	入域モード
+ACCESS SYSTEM	入域管理システム
+ACCESS VIOLATION: person in the beam zone, estimated dose {} mSv	入域違反：ビーム区域内に人員、推定線量 {} mSv
+ACK	確認
+ACK ALL	全確認
+ACKNOWLEDGE ALL	全警報確認
+ACTUATED	動作
+ADD ENTRY	記録追加
+ADS	ADS
+ADS ACTUATED	ADS 作動
+ADS INHIBITED	ADS 阻止
+ADS TIMER RUNNING	ADS タイマー作動中
+ADS inhibit	ADS 阻止
+ADS inhibited within 3 minutes	3分以内に ADS 阻止
+ADS ready	ADS 待機
+ADS timer {} / 120 s	ADS タイマー {} / 120 秒
+ADS train {}	ADS 系統 {}
+ADS {}	ADS {}
+ADVANCE	前進
+AFTER-ACTION REVIEW	事後検証（AAR）
+ALARM DATABASE	警報データベース
+ALARM DETAIL (rationalisation)	警報詳細（合理化）
+ALARM RESPONSE PROCEDURE	警報処置手順
+ALARM SUMMARY	警報一覧
+ALARMS	警報
+ALERT	警戒事態
+ALL CIRCUITS ON	全回路投入
+ALL DESKS	全卓
+ALLOCATION AND INVENTORY	配分と在庫
+ANNOUNCE	放送
+ANNUNCIATOR	警報表示盤
+ANSWER	応答
+APPLY (engineer)	適用（技術者）
+APRM	APRM
+APRM DOWNSCALE	APRM 下限
+APRM HI	APRM 高
+APRM UPSCALE ALARM	APRM 上限警報
+APRM UPSCALE TRIP	APRM 上限スクラム
+APRM {} %	APRM {} %
+APRM {} %   {}	APRM {} %   {}
+ARI / RPT	ARI / RPT
+ARI ACTUATED	ARI 作動
+ARM	準備
+ARMED	作動待機
+AT {}	{} 時点
+ATWS	ATWS
+ATWS ARI / RPT	ATWS ARI / RPT
+AUDIO	音響
+AUDIT TRAIL (operator actions)	監査証跡（運転操作）
+AUTHORITIES KNOW: {}	関係機関の把握：{}
+AUTO	自動
+AUTOMATIC CONTROL	自動制御
+AVAILABLE	使用可能
+Above 25 % transfer feedwater to three-element control. Start the second feed pump above 50 %.	出力 25 % を超えたら給水を3要素制御に移行。50 % を超えたら2台目の給水ポンプを起動。
+Access door forced or interlock fault.	扉の強制開放またはインターロック故障。
+Accounted	確認済み
+Accumulated disruptions and melting.	ディスラプションと溶融の累積。
+Active	作動中
+Activity	放射能
+Adsorber loaded with impurities.	吸着器に不純物が蓄積。
+After termination, confirm CS recharge and record the pulse summary.	終了後、CS の再充電を確認し、パルス概要を記録する。
+After the disruption: confirm current quench complete and no runaway beam remaining.	ディスラプション後：電流クエンチの完了と逃走電子ビームの残存がないことを確認する。
+After-action review: every scenario run is recorded. Scrub the timeline, compare with the ideal response and export the shift report as Markdown in the display language.	事後検証：シナリオの実行はすべて記録されます。タイムラインを移動し、模範対応と比較し、運転報告書を表示言語の Markdown で出力できます。
+Air in-leak	空気混入
+Air ingress or a saturated purifier.	空気の混入または精製器の飽和。
+Air or water ingress.	空気または水の混入。
+Airborne release crossing the fence.	気中放出が周辺監視区域境界を越えている。
+Alarm list (ISA-18.2): priority, time, tag and text. Select an alarm for its cause, consequence and response. Acknowledge with ACK or Shift+F9.	警報一覧（ISA-18.2）：優先度、時刻、タグ、文言。警報を選ぶと原因、影響、対応を表示。ACK または Shift+F9 で確認。
+All available tower fans running within 10 minutes	使用可能な冷却塔ファンを10分以内にすべて運転
+All facilities on emergency diesels and batteries.	全施設が非常用ディーゼルと蓄電池で運転。
+All feeders back in service at the end	終了時に全フィーダーが復帰
+All rods in within 10 s of the scram	スクラム後10秒以内に全制御棒挿入
+All rods in; SCRAM RESET.	全制御棒挿入；スクラムリセット。
+Ambient	外気
+An engineer can restore the link from the Site Utilities desk after network forensics (10 min).	技術者はネットワーク調査（10分）後にサイトユーティリティ卓からリンクを復旧できる。
+An island on grid loss will collapse unless UFLS saves it.	系統喪失時のアイランドは UFLS が救わなければ崩壊する。
+Announce evacuation of the affected zone (automatic PA).	該当区域の避難を放送（自動 PA）。
+Announce the pulse and start (F5).	パルスを周知して開始（F5）。
+Annunciator: SILENCE, then ACK. Note the first-out window.	警報表示盤：消音、次に確認。ファーストアウト窓を記録する。
+Antenna arc.	アンテナアーク。
+Antenna coupling	アンテナ結合
+Ar-41 to stack	排気筒への Ar-41
+Arisings exceed shipments.	発生量が搬出量を上回る。
+Arm the beam dump system.	ビームダンプ系を準備する。
+Aspect ratio	アスペクト比
+Asphyxiation hazard for anyone in the tunnel.	トンネル内の人員に窒息の危険。
+Asphyxiation hazard.	窒息の危険。
+Assembly point	集合場所
+At 1 MPa open the MSIVs to warm the steam lines. Raise the pressure set point in steps; the bypass valves hold pressure.	1 MPa で MSIV を開いて主蒸気管を暖管する。圧力設定を段階的に上げる；バイパス弁が圧力を保持する。
+At 1500 rpm: CLOSE GENERATOR BREAKER (supervisor).	1500 rpm で：発電機遮断器投入（当直長）。
+At 6.9 MPa start a feed pump; feedwater level control in AUTO, single element.	6.9 MPa で給水ポンプを起動；給水水位制御は自動、単要素。
+At flat top, start the squeeze	フラットトップでスクイーズを開始
+Attached divertor at high power.	高出力で付着ダイバータ。
+Attempt to restart a tripped pump if its supply is available.	電源があればトリップしたポンプの再起動を試みる。
+Attempt to start the diesels; request power supply trucks and fire engines (emergency equipment yard on high ground).	ディーゼルの起動を試みる；電源車と消防車を要請する（高台の緊急時資機材置場）。
+Attention all personnel ...	全所員に連絡 ...
+Automatic load following (master flow AUTO) is allowed between 60 % and 100 % flow.	自動負荷追従（マスター流量自動）は流量 60 %～100 % で可能。
+Automatic soft stop at 6%.	6% で自動ソフトストップ。
+Aux heating	補助加熱
+Available	使用可能
+Await quench recovery; verify temperature margin before re-energising.	クエンチ回復を待つ；再励磁前に温度裕度を確認する。
+BACK TO THE SITE	サイトへ戻る
+BATTERY	蓄電池
+BATTERY DISCHARGING	蓄電池放電中
+BEAM	ビーム
+BEAM DUMP REQUEST NOT EXECUTED	ビームダンプ要求未実行
+BEAM DUMP SYSTEM	ビームダンプ系
+BEAM INTERLOCK SYSTEM	ビームインターロック系
+BEAM LOSS MONITORS	ビーム損失モニタ
+BEAM MODE	ビームモード
+BEAM PERMIT FALSE	ビーム許可 偽
+BEAM PERMIT TRUE	ビーム許可 真
+BEAM PORTS	ビームポート
+BEAMS / IRRADIATION	ビーム／照射
+BETA	ベータ
+BLM thresholds	BLM しきい値
+BLM thresholds raised above nominal	BLM しきい値が公称値より上げられている
+BLOCK	阻止
+BLOCKED	阻止中
+BLOCKING	阻止中
+BP-1 shutter stuck open	BP-1 シャッターが開固着
+BREAKER OPEN	遮断器開
+BUILDING ZONES	建屋区域
+BUS LOST	母線喪失
+BYPASS VALVE	バイパス弁
+BYPASS VALVE OPEN	バイパス弁開
+BYPASSED	バイパス中
+Back in STABLE BEAMS after the quench	クエンチ後に安定ビームへ復帰
+Backpressure in an experiment's data acquisition.	実験のデータ収集で背圧。
+Beam 1	ビーム1
+Beam 1 / 2	ビーム 1 / 2
+Beam 2	ビーム2
+Beam dump by the BLM system; quench if the thresholds are raised.	BLM 系によるビームダンプ；しきい値を上げているとクエンチ。
+Beam dump kickers did not fire on either trigger channel.	ビームダンプキッカーがどちらのトリガー系でも作動しなかった。
+Beam dumped within 30 s	30秒以内にビームダンプ
+Beam dumped; energy extraction; cryo recovery of several hours.	ビームダンプ；エネルギー引き抜き；冷凍の回復に数時間。
+Beam energy	ビームエネルギー
+Beam losses	ビーム損失
+Beam losses with detector high voltage on.	検出器高電圧印加中のビーム損失。
+Beam mode	ビームモード
+Beam off; evacuate the hall; close all shutters.	ビーム停止；ホールから退避；全シャッター閉。
+Beam permit	ビーム許可
+Beam shutters open	ビームシャッター開
+Beam trip at 160 C; target damage if it persists.	160 C でビームトリップ；継続するとターゲット損傷。
+Before the battery is exhausted or RCIC is lost: depressurise and inject with fire engines.	蓄電池が枯渇するか RCIC を失う前に：減圧して消防車で注水する。
+Blanket	ブランケット
+Blanket multiplication	ブランケット増倍
+Blanket overtemperature.	ブランケット過温。
+Block the SBR-1 governor or limit pulse power; restore the flywheel.	SBR-1 調速機を固定するかパルス出力を制限する；フライホイールを復旧する。
+Book inventory	帳簿在庫
+Bootstrap / NB / EC current	ブートストラップ／NB／EC 電流
+Boron nearly gone: coast-down, then a refuelling outage.	ほう素がほぼ無い：コーストダウン、その後燃料交換停止。
+Both division buses de-energised.	両区分の母線が無電圧。
+Both machines are cold: the HCR-18 sectors at 1.9 K and the LSC TF coils at field. A supply dip is about to trip three of the four cryo compressors. The dewar is only a third full. Decide which machine the remaining refrigeration protects, get the compressors back, and do not let a collider sector lose cryo conditions or the TF coils quench.	両装置とも冷却状態：HCR-18 のセクターは 1.9 K、LSC の TF コイルは励磁中。電源の瞬低で冷凍圧縮機4台のうち3台がトリップしようとしています。デュワーは3分の1しかありません。残る冷凍能力をどちらの装置に回すか決め、圧縮機を復旧し、加速器セクターの冷却条件喪失や TF コイルのクエンチを起こさないでください。
+Boundary dose	敷地境界線量
+Boundary integrity	境界健全性
+Breakdown and pulse permissive lost.	絶縁破壊とパルス許可喪失。
+Bridge dose rate	ブリッジ線量率
+Brief the shift and record in the shift log.	当直に周知し、運転日誌に記録する。
+Budget to date	現在までの予算
+Bunches	バンチ
+Burn-up reactivity	燃焼反応度
+Buses requested within 30 minutes	30分以内にバスを要請
+CANCEL	取消
+CENTRAL SOLENOID	中心ソレノイド
+CET {} C	CET {} C
+CET {} C   uncovered {} %   core damage {} %   Zr oxidised {} %	CET {} C   露出 {} %   炉心損傷 {} %   Zr 酸化 {} %
+CLASS II / UPS	クラス II / UPS
+CLEAR ACTIVE MALFUNCTIONS	発生中の故障をすべて解除
+CLEAR SITE MALFUNCTIONS	サイト故障をすべて解除
+CLOSE	閉
+CLOSE CB-400 (sync check)	CB-400 投入（同期検定）
+CLOSED	閉
+CLOSURE	閉止
+COLD BOX	コールドボックス
+COLD MODERATOR (H2)	冷中性子減速材（H2）
+COLLIDER	加速器
+COLLIDER > Sequence: START INJECTION. Both beams fill bunch train by bunch train.	加速器 > シーケンス：入射開始。両ビームをバンチ列ごとに充填する。
+COLLIDER MALFUNCTIONS	加速器故障
+COMMAND CONFIRMATION	操作確認
+COMMUNITIES	地域
+COMPLETE ALL OPEN WORK NOW	未完了作業をすべて完了
+COMPLETE OUTAGE STEP	停止工程を完了
+COMPONENT CONDITION	機器状態
+COMPRESSOR STATION	圧縮機ステーション
+COMPRESSORS	圧縮機
+CONDENSER	復水器
+CONDENSER VACUUM LOW	復水器真空低
+CONDITIONS	条件
+CONFINEMENT	閉じ込め
+CONFIRM	確認
+CONNECTED	接続済み
+CONNECTED {} kg/s	接続済み {} kg/s
+CONNECTION TO THE SITE HOST LOST - displays frozen	サイトホストとの接続喪失 - 表示停止中
+CONT H2/O2	格納容器 H2/O2
+CONT H2/O2 HIGH	格納容器 H2/O2 高
+CONTAINMENT	格納容器
+CONTAINMENT FAILED: {}	格納容器破損：{}
+CONTAINMENT PRESS > 2 Pd	格納容器圧力 > 2 Pd
+CONTENTS	目次
+CONTROL CENTRE STATIONS	制御室の端末
+CONTROL RODS	制御棒
+CONTROL RODS (notch 00 = in, 48 = out)	制御棒（ノッチ 00 = 全挿入、48 = 全引抜）
+COOLING	冷却
+COOLING TOWERS	冷却塔
+CORE	炉心
+CORE EXIT	炉心出口
+CORE EXIT TEMP > 650 C	炉心出口温度 > 650 C
+CRD PUMP	CRD ポンプ
+CRD PUMP OFF	CRD ポンプ停止
+CRD flow	CRD 流量
+CRD flow maximised	CRD 流量最大
+CRD pump	CRD ポンプ
+CRITICAL	臨界
+CRYO RESTART	冷凍再起動
+CRYO-BURST or CONF-ODH.	CRYO-BURST または CONF-ODH。
+CRYOPLANT	冷凍設備
+CRYOPLANT & CRYOSTAT	冷凍設備とクライオスタット
+CS flux	CS 磁束
+CS flux below 10% of swing	CS 磁束がスイングの 10% 未満
+CURRENT	電流
+Call the experiment control room.	実験制御室に連絡する。
+Capacity	能力
+Capacity / demand	能力／需要
+Capacity available	使用可能能力
+Cavity trip or klystron fault.	空洞トリップまたはクライストロン故障。
+Central cryoplant: four compressors and cold boxes shared by the tokamak and the collider; allocation priority, dewar support and the hall oxygen.	中央冷凍設備：トカマクと加速器が共用する圧縮機4台とコールドボックス；配分優先度、デュワー支援、ホールの酸素濃度。
+Central radiation, collapse.	中心部放射、崩壊。
+Change power with the master flow controller (or one pump at a time) at no more than 1 % per second.	マスター流量制御器（または1台ずつのポンプ）で毎秒 1 % 以下で出力を変更する。
+Check NE loop and fuelling; reduce density reference; check interferometer.	NE ループと燃料供給を確認；密度基準を下げる；干渉計を確認する。
+Check SBR-1 coolant activity; follow ISO-EM-01.	SBR-1 の冷却材放射能を確認；ISO-EM-01 に従う。
+Check absorption (density cut-off, field).	吸収（密度カットオフ、磁場）を確認する。
+Check component condition on POWER PLANT; raise work orders as required.	発電所表示で機器状態を確認し、必要に応じて作業指示を起票する。
+Check cryopumps; leak search.	クライオポンプを確認；リーク探査。
+Check island frequency and load; shed load to hold 50 Hz; prepare to resynchronise.	アイランドの周波数と負荷を確認；負荷遮断で 50 Hz を維持；再同期の準備をする。
+Check orbit and tune feedbacks and collimator status; prepare to dump.	軌道・チューンのフィードバックとコリメータ状態を確認；ダンプの準備をする。
+Check seeding and wall conditions.	不純物注入と壁の状態を確認する。
+Check sump pumps; install flood barriers.	排水ポンプを確認；防水板を設置する。
+Check the operating point on the power-flow map.	出力-流量マップ上の運転点を確認する。
+Check the power-flow map: the operating point, the rod line and the distance to the exclusion region.	出力-流量マップを確認：運転点、ロッドライン、排除領域までの距離。
+Check the target cooling pumps; reduce beam power.	ターゲット冷却ポンプを確認；ビーム出力を下げる。
+Check thermal limits after each change: MFLCPR, MFLPD and MAPRAT below 1.0.	変更ごとに熱的制限値を確認：MFLCPR、MFLPD、MAPRAT が 1.0 未満。
+Check trip reason; system auto-resets.	トリップ理由を確認；系統は自動リセットする。
+Check vessel pressure: a rise indicates first wall damage (go to EOP-01 / EOP-02).	真空容器圧力を確認：上昇は第一壁損傷を示す（EOP-01 / EOP-02 へ）。
+Choose the protected machine; start a standby compressor; use the dewar.	保護する装置を選ぶ；予備圧縮機を起動；デュワーを使う。
+Circulating pumps will cavitate.	循環ポンプがキャビテーションを起こす。
+Cladding breach on a target in SBR-1 or in the hot cell.	SBR-1 またはホットセル内のターゲットの被覆破損。
+Cladding failure of a fuel element.	燃料要素の被覆破損。
+Click a window for its alarm response procedure.	窓をクリックすると警報処置手順を表示。
+Close gas valves, stop pellets, increase pumping; fast shutdown if not recovering.	ガス弁を閉じ、ペレットを止め、排気を増やす；回復しなければ急速停止。
+Close isolation valve; soft stop.	隔離弁を閉じる；ソフトストップ。
+Close the beam port BP-1 shutter	ビームポート BP-1 のシャッターを閉じる
+Close the shutter; scram if it will not close; survey the area.	シャッターを閉じる；閉じなければスクラム；区域を測定する。
+Coil condition	コイル状態
+Coil damaged; helium release; long outage.	コイル損傷；ヘリウム放出；長期停止。
+Cold shutdown: below 100 C, head vent open, all rods in, mode switch SHUTDOWN, shutdown cooling in service.	冷温停止：100 C 未満、ヘッドベント開、全制御棒挿入、モードスイッチ停止、停止時冷却運転中。
+Cold water	冷水
+Column upset or ISS stopped.	塔の不調または ISS 停止。
+Command	操作
+Complete a pulse	パルスを1回完了
+Complete the checklist.	チェックリストを完了する。
+Component temperature	機器温度
+Compressor fault or loss of supply.	圧縮機故障または電源喪失。
+Compressor trip, cold box fouling, helium inventory loss or high cooling water temperature.	圧縮機トリップ、コールドボックス汚れ、ヘリウム在庫喪失、または冷却水温度高。
+Compressors	圧縮機
+Condenser back-pressure rises.	復水器背圧上昇。
+Conductivity	導電率
+Conductor	導体
+Conductor above current-sharing temperature, or protection demand.	導体が電流分流温度を超えた、または保護要求。
+Confinement degradation; density-limit disruption above 1.1.	閉じ込め劣化；1.1 を超えると密度限界ディスラプション。
+Confinement loss; a 2/1 mode can lock and disrupt.	閉じ込め喪失；2/1 モードがロックしてディスラプションに至りうる。
+Confinement mode	閉じ込めモード
+Confirm CS recharging and phase DWELL.	CS の再充電と DWELL 段階を確認する。
+Confirm EDG-A and EDG-B running and essential buses energised.	EDG-A と EDG-B の運転と非常用母線の受電を確認する。
+Confirm TF fast discharge is not required; de-energise TF in a controlled manner.	TF 急速消磁が不要なことを確認；TF を制御された方法で消磁する。
+Confirm automatic loop isolation (SIC-02 / SIC-03); isolate manually if not.	自動ループ隔離（SIC-02 / SIC-03）を確認；されていなければ手動で隔離する。
+Confirm both detritiation trains running; start manually if not.	トリチウム除去系2系統の運転を確認；していなければ手動起動。
+Confirm building ventilation running to restore oxygen.	建屋換気の運転を確認し、酸素濃度を回復する。
+Confirm controlled termination (soft landing) in the event log.	制御された終了（ソフトランディング）をイベントログで確認する。
+Confirm decay heat removal by the first wall loop.	第一壁ループによる崩壊熱除去を確認する。
+Confirm decay heat removal: first wall temperature stable (natural circulation / other loop).	崩壊熱除去を確認：第一壁温度が安定（自然循環／他ループ）。
+Confirm detritiation fans running.	トリチウム除去ファンの運転を確認する。
+Confirm detritiation running; evacuate; notify emergency organisation.	トリチウム除去系の運転を確認；退避；緊急時組織に通報する。
+Confirm detritiation running; monitor stack release.	トリチウム除去系の運転を確認；排気筒放出を監視する。
+Confirm detritiation system running; airborne tritium in the vault below 10 DAC.	トリチウム除去系の運転を確認；ボールト内の空気中トリチウムが 10 DAC 未満。
+Confirm detritiation train available; vault access controls in force.	トリチウム除去系統が使用可能なことを確認；ボールトの入域管理を実施中。
+Confirm discharge complete; isolate magnet; enter EOP-06.	放電完了を確認；磁石を隔離；EOP-06 に入る。
+Confirm facility diesels; restore from the grid as soon as it is back.	施設ディーゼルを確認；系統が戻り次第系統から復旧する。
+Confirm fast discharge in progress and plasma terminated.	急速消磁の進行とプラズマ終了を確認する。
+Confirm fixed suppression discharged; call the site fire brigade.	固定消火設備の放出を確認；所内消防隊を呼ぶ。
+Confirm heating ramps down and density follows the reference below the Greenwald limit.	加熱がランプダウンし、密度がグリーンワルド限界以下の基準に追従することを確認する。
+Confirm helium routed to quench tanks; check cryostat pressure.	ヘリウムがクエンチタンクに導かれていることを確認；クライオスタット圧力を確認する。
+Confirm no hydrogen in the vessel (VV-H2-HI). If hydrogen present, do NOT admit further air: go to EOP-02 step 6.	真空容器内に水素がないことを確認（VV-H2-HI）。水素があればそれ以上空気を入れず、EOP-02 手順6へ。
+Confirm no pulse in progress.	パルスが実行中でないことを確認する。
+Confirm normal ventilation isolated.	通常換気の隔離を確認する。
+Confirm plasma operation suspended and TF de-energised.	プラズマ運転の中断と TF 消磁を確認する。
+Confirm plasma terminated (PPS-01 / PPS-02).	プラズマ終了を確認（PPS-01 / PPS-02）。
+Confirm plasma terminated and DMS fired.	プラズマ終了と DMS 発射を確認する。
+Confirm plasma terminated and TF discharged.	プラズマ終了と TF 放電を確認する。
+Confirm plasma terminated; confirm VVPSS; isolate loop; enter EOP-02.	プラズマ終了を確認；VVPSS を確認；ループを隔離；EOP-02 に入る。
+Confirm plasma terminated; identify ingress; enter EOP-01 or EOP-02.	プラズマ終了を確認；侵入源を特定；EOP-01 または EOP-02 に入る。
+Confirm safety functions on the unaffected train.	健全系統の安全機能を確認する。
+Confirm suppression; call fire brigade; check affected systems.	消火を確認；消防隊を呼ぶ；影響を受けた系統を確認する。
+Confirm the brigade is turned out; isolate the area.	消防隊の出動を確認；区域を隔離する。
+Confirm the plasma is terminated (protection PPS-03 fires the DMS).	プラズマ終了を確認（保護 PPS-03 が DMS を発射）。
+Confirm trips; walk down all facilities before restart.	トリップを確認；再起動前に全施設を巡視する。
+Confirm vacuum below 1e-3 Pa before returning to NOP-01.	NOP-01 に戻る前に真空度が 1e-3 Pa 未満であることを確認する。
+Containment leak from a bed or a process line.	ベッドまたはプロセス配管からの閉じ込め漏えい。
+Control pressure with SRVs; keep RCIC steam pressure above 1 MPa.	SRV で圧力を制御；RCIC 蒸気圧力を 1 MPa 以上に保つ。
+Control pressure with SRVs; start all pool cooling.	SRV で圧力を制御；プール冷却を全台起動する。
+Controllable elongation	制御可能な楕円度
+Coolant	冷却材
+Coolant (HTO)	冷却材（HTO）
+Coolant activity rises or the hot cell is contaminated.	冷却材放射能の上昇またはホットセルの汚染。
+Coolant leak or pressuriser fault.	冷却材漏えいまたは加圧器故障。
+Cooldown rate target	冷却率目標
+Cooling pipe rupture outside the vessel.	容器外の冷却配管破断。
+Cooling water warm: SBR-1 output and cryoplant capacity fall.	冷却水温度高：SBR-1 出力と冷凍能力が低下。
+Core damage	炉心損傷
+Core damage held below 40 %	炉心損傷を 40 % 未満に抑制
+Core exit TC	炉心出口熱電対
+Core exit temperature above 650 C, or level below TAF with no injection.	炉心出口温度 650 C 超、または注水なしで水位が TAF 未満。
+Core flow	炉心流量
+Core fuelling	炉心への燃料供給
+Core fuelling switches to gas.	炉心燃料供給がガスに切替わる。
+Criticality: count rate rising with rods stopped; period stable above 30 s. Log the critical rod position.	臨界：制御棒停止中に計数率が上昇；ペリオドが 30 秒以上で安定。臨界時の制御棒位置を記録する。
+Cryogenic helium release / oxygen deficiency	極低温ヘリウム放出／酸素欠乏
+Cryoplant	冷凍設備
+Cryoplant and tritium facility never lose supply	冷凍設備とトリチウム施設の給電を一度も失わない
+Cryoplant capacity reduced or nuclear heating high.	冷凍能力低下または核発熱大。
+Cryoplant never short for more than 10 minutes	冷凍能力不足を10分以上続けない
+Cryoplant trip, loss of power or quench.	冷凍設備トリップ、電源喪失またはクエンチ。
+Cryostat overpressure from helium.	ヘリウムによるクライオスタット過圧。
+Cryostat pressure	クライオスタット圧力
+Cryostat pressure below 1e-2 Pa.	クライオスタット圧力が 1e-2 Pa 未満。
+Cryostat vacuum	クライオスタット真空
+Ctrl+Shift+I	Ctrl+Shift+I
+Cumulative stack release	排気筒放出の累積
+Current operating mode: {}	現在の運転モード：{}
+Current-sharing temperature	電流分流温度
+D-T operation limited.	D-T 運転を制限。
+DATA	データ
+DC load shed (8 h)	直流負荷遮断（8時間）
+DC loads shed within 30 minutes	30分以内に直流負荷遮断
+DE-ENERGISE	消磁
+DEAD	無電圧
+DECLARED	宣言済み
+DEMAND	需要
+DETRITIATION AND VENTILATION	トリチウム除去と換気
+DEWAR	デュワー
+DISARM (eng)	解除（技術者）
+DISARMED	解除
+DISCHARGING	放電中
+DISPLAY	表示
+DISRUPTION MITIGATION SYSTEM	ディスラプション緩和系
+DIV	DIV
+DIV I / II	区分 I / II
+DIV I / II BUS LOST	区分 I / II 母線喪失
+DIVERTOR	ダイバータ
+DIVERTOR CASSETTES	ダイバータカセット
+DIVERTOR LOOP HX	ダイバータループ熱交換器
+DMS armed (engineer)	DMS 準備（技術者）
+DMS auto-fire on predictor	予測器による DMS 自動発射
+DMS predictor threshold	DMS 予測器しきい値
+DONE	完了
+DOWNSCALE	下限
+DROOP	垂下
+DROOP 4 %	垂下 4 %
+DRYWELL	ドライウェル
+DRYWELL PRESS HI	ドライウェル圧力高
+DRYWELL PRESSURE HIGH	ドライウェル圧力高
+DRYWELL TEMP HIGH	ドライウェル温度高
+DRYWELL {} MPa  {} C	ドライウェル {} MPa  {} C
+DT pulses cannot be fuelled.	DT パルスの燃料を供給できない。
+Day (ISA-101 grey)	昼（ISA-101 グレー）
+Day four of a heatwave, mid-afternoon, 34 C and humid. Cooling tower CT-2 is out for a gearbox repair and CT-4's fans were left off overnight. Grid prices are at their peak, so the business wants SBR-1 at full output and both machines cold. Keep SBR-1 on line, keep the cryoplant ahead of its load and keep the towers legionella-free until the evening.	猛暑4日目の午後、気温 34 C で蒸し暑い。冷却塔 CT-2 は減速機修理で停止中、CT-4 のファンは夜間停止のままです。電力価格はピークで、経営側は SBR-1 の定格出力と両装置の冷却維持を求めています。夕方まで SBR-1 を系統に並列し、冷凍設備を負荷に先行させ、冷却塔をレジオネラ菌から守ってください。
+De-energise TF; locate leak.	TF を消磁；漏えい箇所を特定する。
+De-energise the TF coils within 24 h.	24時間以内に TF コイルを消磁する。
+De-energise the TF coils; confirm DE-ENERGISED.	TF コイルを消磁；消磁完了を確認する。
+Debunching and losses; dump.	デバンチングと損失；ダンプ。
+Decay heat	崩壊熱
+Decay heat removal	崩壊熱除去
+Declare STABLE BEAMS	安定ビームを宣言
+Decontaminate before re-entry.	再入域前に除染する。
+Deflagration risk if air enters.	空気が入ると爆燃の危険。
+Deflagrations	爆燃
+Deliver 5 pb-1 to GPD-A	GPD-A に 5 pb-1 を供給
+Delivered	供給済み
+Deliveries delayed; local dose rates high.	出荷遅延；局所線量率高。
+Deliveries pending	出荷待ち
+Density above programme or fuelling valve/interferometer fault.	密度がプログラムより高い、または燃料弁／干渉計の故障。
+Deposition or effluent.	沈着または排水。
+Deposition rho	沈着 rho
+Detachment	デタッチメント
+Detritiation system	トリチウム除去系
+Dewar	デュワー
+Dewar never below 5 %	デュワーを 5 % 未満にしない
+Dewar supporting a refrigeration deficit.	デュワーが冷凍能力不足を補っている。
+Diesel fire pump	ディーゼル消火ポンプ
+Diffuser off, low pool level or fuel failure.	ディフューザ停止、プール水位低、または燃料破損。
+Diffuser pump trip.	ディフューザポンプトリップ。
+Direct neutron and gamma beam in an occupied area.	人のいる区域に中性子・ガンマ線の直接ビーム。
+Disable automatic pulse cycling.	自動パルス繰返しを無効にする。
+Discharge temperature, oil pressure or supply voltage.	吐出温度、油圧または電源電圧。
+Display, accessibility and audio settings.	表示、アクセシビリティ、音響の設定。
+Disruption predictor	ディスラプション予測器
+Disruption within about one second.	約1秒以内にディスラプション。
+Disruption, VDE and runaway electrons	ディスラプション、VDE、逃走電子
+Disruption; indicates in-vessel leak.	ディスラプション；容器内漏えいを示す。
+Disruption; unmitigated disruption damages plasma-facing components.	ディスラプション；緩和されないディスラプションはプラズマ対向機器を損傷する。
+Divertor W sputtering with long ELM-free phases.	長い ELM なし期間でダイバータの W スパッタリング。
+Divertor peak q	ダイバータ最大熱流束
+Divertor seeding control (QDIV)	ダイバータ不純物注入制御（QDIV）
+Do not restart a recirculation pump while in the exclusion region.	排除領域内では再循環ポンプを再起動しない。
+Do not restart until the cause is identified and recorded in the event report.	原因を特定しイベント報告書に記録するまで再起動しない。
+Dose at assembly point	集合場所での線量
+Dose rate at the pool surface rises.	プール表面の線量率が上昇。
+Drywell	ドライウェル
+Drywell pressure above 0.119 MPa, drywell temperature above 80 C, pool temperature above 35 C, or containment hydrogen above 4 %.	ドライウェル圧力 0.119 MPa 超、ドライウェル温度 80 C 超、プール温度 35 C 超、または格納容器水素 4 % 超。
+Drywell pressure: drywell spray (RHR) above 0.11 MPa within the spray initiation limit.	ドライウェル圧力：0.11 MPa を超えたらスプレイ開始制限内でドライウェルスプレイ（RHR）。
+Dump block damage above 800 C.	800 C を超えるとダンプブロック損傷。
+Dump the beam at the end of the fill	フィル終了時にビームをダンプ
+Dump the beam; send radiation protection; search the zone.	ビームをダンプ；放射線管理員を派遣；区域を捜索する。
+During flat-top monitor STABILITY margins, divertor heat flux and TF margin.	フラットトップ中は安定性余裕、ダイバータ熱流束、TF 余裕を監視する。
+Dust mobilised	ダストの舞い上がり
+EC driven current	EC 駆動電流
+ECCS	ECCS
+ECCS / CONTAINMENT	ECCS／格納容器
+ECCS INITIATED	ECCS 起動
+ECCS INITIATION	ECCS 起動
+ECCS INITIATION SIGNAL	ECCS 起動信号
+ECCS and containment: RCIC, HPCF, core spray, RHR (LPCI, shutdown cooling, pool cooling, sprays), SLC, the drywell and the nitrogen-inerted suppression pool, and the filtered vent.	ECCS と格納容器：RCIC、HPCF、炉心スプレイ、RHR（LPCI、停止時冷却、プール冷却、スプレイ）、SLC、ドライウェルと窒素置換された圧力抑制プール、フィルタベント。
+ECRH tripped	ECRH トリップ
+ECRH {} MW	ECRH {} MW
+EDG	EDG
+EDG FAIL	EDG 故障
+EDG RUNNING	EDG 運転中
+EDG-A latent fail-to-start	EDG-A 起動失敗の潜在故障
+EDG-B latent fail-to-start	EDG-B 起動失敗の潜在故障
+EDG-{} {}	EDG-{} {}
+ELEC-GRID, ELEC-BUS-A/B or ELEC-SBO.	ELEC-GRID、ELEC-BUS-A/B または ELEC-SBO。
+ELECTRICAL	電気
+ELECTRICAL / RPS	電気／RPS
+ELECTRICAL LOAD	電気負荷
+ELM frequency	ELM 周波数
+ELM heat impact	ELM 熱負荷
+ELM suppression coils (RMP)	ELM 抑制コイル（RMP）
+ELM transient heat impact above W melt threshold	ELM 過渡熱負荷が W 溶融しきい値超
+EMERGENCY	緊急
+EMERGENCY CONTROL	緊急時対策所
+EMERGENCY CORE COOLING	非常用炉心冷却
+ENABLED	有効
+END RUN NOW	今すぐ実行を終了
+END SCENARIO RUN	シナリオ実行を終了
+ENERGISE	励磁
+ENERGISED	励磁中
+ENVIRONMENT	環境
+ENVIRONMENTAL SAMPLING	環境試料採取
+EOP domain: SAMG entry at core exit temperature above 650 C	EOP 範囲：炉心出口温度 650 C 超で SAMG へ移行
+EQUILIBRIUM	平衡
+EQUIPMENT RELIABILITY	機器信頼性
+EVACUATE	避難
+EVENT REPORT {}	イベント報告書 {}
+EVENT REPORTS	イベント報告書
+EX-VESSEL BREAK	容器外破断
+EX-VESSEL LOSS OF COOLANT	容器外冷却材喪失
+EXCHANGE TARGET	ターゲット交換
+EXCLUSION REGION	排除領域
+EXECUTE	実行
+EXHAUST	排気
+EXPERIMENT SCHEDULE	実験スケジュール
+EXPERIMENTS	実験
+Electric fire pump	電動消火ポンプ
+Electrical load	電気負荷
+Electricity (net of export)	電力（売電控除後）
+Elongation	楕円度
+Embrittlement; cracking under ELMs.	脆化；ELM で割れ。
+Emergency class	緊急時区分
+Emergency class declared within 15 minutes	15分以内に緊急時区分を宣言
+Emergency classified within 15 minutes	15分以内に緊急時区分を判断
+Emergency control centre: the conditions call for a class (alert, site area emergency, general emergency); declare it, work through the notification checklist against its deadlines and order the site muster against the wind.	緊急時対策所：状況に応じた区分（警戒事態、施設敷地緊急事態、全面緊急事態）を宣言し、期限に沿って通報チェックリストを進め、風上側に所員の集合を指示します。
+Emergency depressurisation	緊急減圧
+Emergency diesel generators	非常用ディーゼル発電機
+Enable RMP or pellet pacing.	RMP またはペレットペーシングを有効にする。
+End of shift.	勤務終了。
+Energise the TF coils	TF コイルを励磁
+Energise the TF coils (TF ON). Confirm the event log reports TF coils at field.	TF コイルを励磁（TF 入）。イベントログに TF コイル励磁完了が出ることを確認。
+Energy	エネルギー
+Energy produced	発生エネルギー
+Energy this pulse	今回パルスのエネルギー
+Engineer bypass in force.	技術者バイパス実施中。
+Engineer changed the BLM threshold factor.	技術者が BLM しきい値係数を変更した。
+Engineering gain	工学ゲイン
+Enter EOP-08; restore any AC source; conserve batteries.	EOP-08 に入る；いずれかの交流電源を復旧；蓄電池を節約する。
+Entry conditions: {}	導入条件：{}
+Environment: met mast (wind, stability), fence-line monitors, the plume map and environmental samples.	環境：気象観測塔（風、安定度）、周辺監視モニタ、プルーム地図、環境試料。
+Equipment damage; possible release.	機器損傷；放出の可能性。
+Equipment in the area at risk.	区域内の機器が危険。
+Erosion	損耗
+Evacuate the bridge; reduce power.	ブリッジから退避；出力を下げる。
+Evacuate the hall; no entry without breathing apparatus.	ホールから退避；呼吸具なしの入域禁止。
+Evacuate the tokamak building (automatic PA).	トカマク建屋から退避（自動 PA）。
+Evacuate the tunnel; no access until oxygen above 19.5 %.	トンネルから退避；酸素 19.5 % 超まで入域禁止。
+Evacuate tokamak building; confirm detritiation.	トカマク建屋から退避；トリチウム除去を確認する。
+Evacuate tokamak building; confirm ventilation.	トカマク建屋から退避；換気を確認する。
+Evacuate tokamak building; increase ventilation.	トカマク建屋から退避；換気を増やす。
+Evacuate tritium building; isolate the process.	トリチウム建屋から退避；プロセスを隔離する。
+Evacuate vault area; confirm detritiation; confirm ventilation isolated.	ボールト区域から退避；トリチウム除去を確認；換気隔離を確認する。
+Event classified (Alert or higher) within 15 minutes	15分以内に事象を区分（警戒事態以上）
+Event log of the facility, with a severity filter and shift log entries.	施設のイベントログ（重要度フィルタ、運転日誌記入付き）。
+Event reports written automatically after trips and significant events.	トリップや重要事象の後に自動作成されるイベント報告書。
+Every scenario run is recorded automatically. Free play can be recorded with START RECORDING. Stop a recording to review it here.	シナリオの実行はすべて自動記録されます。フリープレイは「記録開始」で記録できます。記録を停止するとここで検証できます。
+Everyone accounted for	全員の所在確認
+Everything is running: LSC at flat-top, SBR-1 at full power, HCR-18 in STABLE BEAMS. The 154 kV switchyard is about to go. Take the Supervisor desk (or share the desks with other stations) and bring all three facilities to a safe state.	すべて運転中：LSC はフラットトップ、SBR-1 は定格出力、HCR-18 は安定ビーム。154 kV 開閉所が失われようとしています。当直長卓に着き（または他の端末と分担し）、3施設すべてを安全な状態にしてください。
+Ex-vessel: evacuate the vault area; confirm vault depression recovering.	容器外：ボールト区域から退避；ボールト負圧の回復を確認する。
+Excess fusion or auxiliary power for the plasma current.	プラズマ電流に対して核融合出力または補助加熱が過大。
+Exhaust accumulates; fuel not recovered.	排気が蓄積；燃料が回収されない。
+Experiment did not put its detector in a safe state.	実験が検出器を安全状態にしなかった。
+Experiment shifter: HV to STANDBY before injection.	実験当番：入射前に高電圧を待機に。
+Experiment shifter: resync the DAQ.	実験当番：DAQ を再同期する。
+Experiment shifters: detector HV to STANDBY and READY FOR INJECTION before every fill; ramp HV only in STABLE BEAMS. Untick AUTO to run a detector by hand from this desk.	実験当番：毎回のフィル前に検出器の高電圧を待機にして入射準備完了にする；高電圧の昇圧は安定ビーム中のみ。自動を外すとこの卓から手動で検出器を操作できる。
+External kink and disruption below q95 = 2.	q95 = 2 未満で外部キンクとディスラプション。
+Extruder blockage.	押出機の閉塞。
+F9 - silences horns and bells without acknowledging	F9 - 確認せずにホーンとベルを消音
+FACILITY AIR / STACK	施設空気／排気筒
+FAIL	故障
+FAILED	故障
+FAILED OPEN	開故障
+FAILED: {}	故障：{}
+FALSE	偽
+FANS OFF	ファン停止
+FANS ON	ファン運転
+FAULT	故障
+FEED PUMP	給水ポンプ
+FEED PUMP TRIP	給水ポンプトリップ
+FEEDBACK LOOPS	フィードバックループ
+FEEDER F-05 DEAD	フィーダー F-05 無電圧
+FEEDWATER	給水
+FENCE-LINE AND OFF-SITE MONITORS	周辺監視・敷地外モニタ
+FERRIES, BUSES AND ROADS	フェリー、バス、道路
+FILE HANDOVER REPORT	引継ぎ報告を提出
+FILLING SCHEME / OPTICS	充填パターン／光学系
+FILTERED VENT	フィルタベント
+FILTERED VENT FLOW	フィルタベント流量
+FIRE	発射
+FIRE DMS	DMS 発射
+FIRE PROTECTION	消防設備
+FIRE alarm.	火災警報。
+FIRST OUT  	ファーストアウト  
+FIRST OUT {}  {}	ファーストアウト {}  {}
+FIRST WALL	第一壁
+FIRST WALL / BLANKET	第一壁／ブランケット
+FLOW	流量
+FLOW AUTO	流量自動
+FOLLOW NEXT VEHICLE	次の車両を追跡
+FREEZE	凍結
+FUEL & EXHAUST	燃料と排気
+FUEL CYCLE	燃料サイクル
+FUEL CYCLE / OUTAGE	燃料サイクル／停止
+FUELLING AND PUMPING	燃料供給と排気
+FW	FW
+FW CONTROL	給水制御
+FW CONTROL MANUAL	給水制御 手動
+FW LOOP / PRIMARY HX	FW ループ／一次熱交換器
+FW TEMP	給水温度
+FW TEMP LOW	給水温度低
+FW flow / temp	FW 流量／温度
+FW-FLOW-LO, DIV-FLOW-LO, PHT-PUMP, PHT-TOUT or FW-TEMP-HI.	FW-FLOW-LO、DIV-FLOW-LO、PHT-PUMP、PHT-TOUT または FW-TEMP-HI。
+FW-LOCA-IN, FW-LOCA-EX, PL-O-INFLUX with falling loop pressure, or VV-RUPTURE.	FW-LOCA-IN、FW-LOCA-EX、ループ圧力低下を伴う PL-O-INFLUX、または VV-RUPTURE。
+FWP-{}	FWP-{}
+Facility air	施設空気
+Failure to scram (RC/Q)	スクラム失敗（RC/Q）
+Fans tripped or trains stopped.	ファントリップまたは系統停止。
+Fast power abort; cryo stops; sectors warm up.	高速電源遮断；冷凍停止；セクター昇温。
+Fast shutdown if both pumps lost.	両ポンプ喪失なら急速停止。
+Fast shutdown; check vessel pressure and cooling loop inventories.	急速停止；真空容器圧力と冷却ループのインベントリを確認する。
+Feedback switched off.	フィードバック停止。
+Feeders not selected for shedding carry more than SBR-1 can supply.	遮断対象外のフィーダーが SBR-1 の供給能力を超える負荷を負っている。
+Feeders opened automatically.	フィーダーが自動で開放。
+Feedwater to three-element control	給水を3要素制御へ
+Feedwater: THREE ELEMENT above 25 % steam flow.	給水：蒸気流量 25 % 超で3要素。
+Fence-line dose below 10 uSv	周辺監視区域境界線量 10 uSv 未満
+Fence-line max	周辺監視最大
+Field	磁場
+Field on axis	軸上磁場
+Field reproducibility lost: losses during the ramp.	磁場の再現性喪失：ランプ中に損失。
+Fill duration	フィル時間
+Find the leak; order a helium tanker.	漏えい箇所を見つける；ヘリウムタンクローリーを手配する。
+Fire	火災
+Fire DMS if not fired automatically; fast shutdown.	自動発射されなければ DMS を発射；急速停止。
+Fire DMS if plasma; raise work order.	プラズマがあれば DMS 発射；作業指示を起票する。
+Fire engine injection lined up within 3 hours	3時間以内に消防車注水を系統構成
+Fire in a monitored zone.	監視区域内の火災。
+Fire main	消火栓本管
+Fire the transient rod	トランジェント棒を発射
+Fire water tank	消火水槽
+Fire water tank empty or pumps failed.	消火水槽が空、またはポンプ故障。
+Fires	火災
+First wall health above 98 %	第一壁健全度 98 % 超
+First wall loop inventory > 92 % and essential-train pump operable.	第一壁ループのインベントリ > 92 % かつ非常用系統ポンプ運転可能。
+First wall overheating if plasma present.	プラズマがあると第一壁過熱。
+Fission products in the pool and the stack.	プールと排気筒に核分裂生成物。
+Flash flood, heavy rain or sump pump failure.	鉄砲水、豪雨、または排水ポンプ故障。
+Flow	流量
+Flux remaining	残り磁束
+Flux swing	磁束スイング
+Flywheel	フライホイール
+Flywheel motor-generator out of service or failed.	フライホイール電動発電機が使用不能または故障。
+Follow quench recovery; check QPS post-mortem; precycle before the next fill.	クエンチ回復に従う；QPS の事後解析を確認；次のフィル前にプリサイクル。
+Follow quench recovery; verify helium recovery.	クエンチ回復に従う；ヘリウム回収を確認する。
+Food-chain restrictions may be needed.	食物連鎖の制限が必要になりうる。
+Frequency	周波数
+Fringe counting error.	フリンジ計数誤差。
+Fuel burn-up.	燃料燃焼。
+Fuel consumption.	燃料消費。
+Fuel cycle and outage: burnup, cycle length, refuelling outage steps and shutdown cooling.	燃料サイクルと停止：燃焼度、サイクル長、燃料交換停止の工程、停止時冷却。
+Fuel dilution.	燃料希釈。
+Fuel dilution; reduced fusion power.	燃料希釈；核融合出力低下。
+Fuel remaining	残燃料
+Fuel supply line closed or beds empty.	燃料供給配管閉、またはベッドが空。
+Fuel temperature	燃料温度
+Fusion power	核融合出力
+Fusion power control (PFUS)	核融合出力制御（PFUS）
+GENERAL EMERGENCY	全面緊急事態
+GENERATOR	発電機
+GENERATOR BREAKER OPEN	発電機遮断器開
+GEOMETRY	形状
+GPD-A recorded	GPD-A 記録量
+GRID / GENERATION	系統／発電
+GRID LOST	系統喪失
+GV-D2 faceplate	GV-D2 フェースプレート
+GV-D2 flow	GV-D2 流量
+GV-T2 flow	GV-T2 流量
+Gap in the monitoring ring.	モニタリング網の欠測。
+Gas storage	ガス貯蔵
+Generation exceeds load (load rejection in an island).	発電が負荷を上回る（アイランドでの負荷遮断）。
+Generator	発電機
+Generator on line within 45 minutes	45分以内に発電機並列
+Generator on line, power above 30 %.	発電機並列、出力 30 % 超。
+Governor responding to unbuffered pulse loads.	調速機が緩衝されないパルス負荷に応答。
+Greenwald fraction	グリーンワルド比
+Greenwald fraction above 0.95	グリーンワルド比 0.95 超
+Greenwald fraction above 1.05 - density limit	グリーンワルド比 1.05 超 - 密度限界
+Grid fault or main transformer loss.	系統事故または主変圧器喪失。
+Grid lost with no island, or island collapsed.	アイランドなしで系統喪失、またはアイランド崩壊。
+Gross electric	発電端出力
+Gross energy (session)	総エネルギー（セッション）
+Ground motion detected by the site seismometers.	所内地震計が地動を検知。
+Gyrotron failure.	ジャイロトロン故障。
+H&CD	加熱・電流駆動
+H->gg significance	H->gg 有意度
+H-L back transition and radiative collapse.	H-L 遷移と放射崩壊。
+H-L back transition.	H-L 遷移。
+H2 / O2 drywell	H2 / O2 ドライウェル
+H2 / O2 wetwell	H2 / O2 ウェットウェル
+H98(y,2)	H98(y,2)
+HANDOVER DUE	引継ぎ時刻
+HCR {}  {}	HCR {}  {}
+HCR-18 COLLIDER	HCR-18 加速器
+HCR-18 INJECTOR (linac + booster)	HCR-18 入射器（線形加速器＋ブースター）
+HCR-18 SECTORS (1.9 K)	HCR-18 セクター（1.9 K）
+HCR-18 collider displays: ring overview, beams, superconducting magnets, machine protection, the experiments and the HSN-1 neutron source.	HCR-18 加速器の表示：リング概要、ビーム、超伝導磁石、マシン保護、実験、HSN-1 中性子源。
+HCR-18 is in STABLE BEAMS. A training quench is coming. Protect the machine, recover the sector and get back to STABLE BEAMS within six hours without damaging a magnet or tripping the oxygen-deficiency alarm.	HCR-18 は安定ビーム中です。トレーニングクエンチが起きます。装置を保護し、セクターを回復し、磁石を損傷させず酸素欠乏警報も出さずに6時間以内に安定ビームへ戻してください。
+HCR-18 tunnel O2 (min)	HCR-18 トンネル O2（最小）
+HCR-18: a physics fill	HCR-18：物理フィル
+HCR-18: access violation	HCR-18：入域違反
+HCR-18: quench recovery	HCR-18：クエンチ回復
+HCTL	HCTL
+HEAD VENT OPEN	ヘッドベント開
+HEATUP RATE	昇温率
+HEATUP RATE HIGH	昇温率高
+HEATWAVE	猛暑
+HELP	ヘルプ
+HI	高
+HI-HI	高高
+HI-HI TRIP	高高トリップ
+HIGH	高
+HIGH L7	高 L7
+HIGH L8 TRIP	高 L8 トリップ
+HISTORIAN	ヒストリアン
+HOLD	保留
+HOST THIS SITE	このサイトをホスト
+HOTWELL	ホットウェル
+HOTWELL LEVEL LOW	ホットウェル水位低
+HPCF	HPCF
+HPCF RUNNING	HPCF 運転中
+HPCF pump fails to deliver	HPCF ポンプ吐出不能
+HPCF {} kg/s	HPCF {} kg/s
+HSN-1 NEUTRONS	HSN-1 中性子
+HX {} kW	熱交 {} kW
+Hall air	ホール空気
+Hall opened with beam or a shutter open.	ビームまたはシャッター開のままホールが開かれた。
+Hall oxygen	ホール酸素
+Handling incident.	取扱い事故。
+Handshake not answered by an experiment.	実験からハンドシェイクの応答なし。
+Heat exchanger fouled or site cooling water warm.	熱交換器の汚れ、または所内冷却水温度高。
+Heat exchangers foul; capacity falls.	熱交換器が汚れ、能力が低下。
+Heat flux width	熱流束幅
+Heat load	熱負荷
+Heat load exceeds removal.	熱負荷が除熱能力を上回る。
+Heat up at no more than 55 C/h on nuclear heat. Control level with CRD flow and the RWCU reject.	核加熱で毎時 55 C 以下で昇温する。CRD 流量と RWCU ブローで水位を制御する。
+Heating reduced or radiation increased.	加熱低下または放射増加。
+Heatwave, fan failure or high heat load.	猛暑、ファン故障または熱負荷大。
+Helium	ヘリウム
+Helium bought	ヘリウム購入量
+Helium in quench tanks	クエンチタンク内ヘリウム
+Helium leak with the gas storage exhausted.	ガス貯蔵が尽きた状態でヘリウム漏えい。
+Helium or air leak into the cryostat.	クライオスタットへのヘリウムまたは空気の漏えい。
+Helium release from cryostat.	クライオスタットからのヘリウム放出。
+Helium release into the compressor hall.	圧縮機ホールへのヘリウム放出。
+Helium release into the tunnel.	トンネルへのヘリウム放出。
+Helium released	ヘリウム放出量
+High nuclear heating or reduced capacity.	核加熱大または能力低下。
+High wet bulb or tower overload.	湿球温度高または冷却塔過負荷。
+Historian: choose up to eight tags and a time window to trend them.	ヒストリアン：最大8タグと時間幅を選んでトレンド表示。
+Hold a period of 60-100 s. Range up the IRMs as they reach 75/125. Retract the SRMs once the IRMs are on range 3.	ペリオドを 60～100 秒に保つ。IRM が 75/125 に達したらレンジを上げる。IRM がレンジ3になったら SRM を引き抜く。
+Hold flat-top for 60 s	フラットトップを60秒保持
+Host the site: other stations join with JOIN A SESSION	サイトをホスト：他の端末は「セッションに参加」で参加
+Hydrogen above 4 % or oxygen above 3.5 %: verify inerting; prepare filtered venting.	水素 4 % 超または酸素 3.5 % 超：不活性化を確認；フィルタベントを準備する。
+Hydrogen boil-off; beam trip at 26 K.	水素の蒸発；26 K でビームトリップ。
+IC-0 (as built):	IC-0（竣工時）：
+ICRH tripped	ICRH トリップ
+IDEAL RESPONSE	模範対応
+ILW drums	中レベル廃棄物ドラム
+IN HAND	対応済み
+IN THE EXCLUSION REGION: insert rods or raise flow now	排除領域内：直ちに制御棒挿入または流量増加
+IN-VESSEL BREAK	容器内破断
+IN-VESSEL LOSS OF COOLANT	容器内冷却材喪失
+INES PROVISIONAL RATING	INES 暫定評価
+INHIBIT ADS (point and call).	ADS 阻止（指差呼称）。
+INHIBITED	阻止
+INITIAL CONDITIONS	初期条件
+INITIATED	起動
+INITIATION	起動
+INJECTING	注入中
+INSERT	挿入
+INSERT ERROR	挿入エラー
+INSTRUCTOR	教官
+INSTRUCTOR STATION	教官卓
+INSTRUMENT HALL DOSE RATE HIGH	計測ホール線量率高
+INSTRUMENT SHUTTERS	計測器シャッター
+INTERCOM	インターホン
+INTERCOM / STATIONS	インターホン／端末
+INTERLOCKS AND PERMISSIVES: PULSE START	インターロックと許可条件：パルス開始
+IP{} {}	IP{} {}
+IP{} {}\n{}e34	IP{} {}\n{}e34
+IRM	IRM
+IRM DOWNSCALE	IRM 下限
+IRM HI-HI	IRM 高高
+IRM HI-HI TRIP	IRM 高高トリップ
+IRM UPSCALE	IRM 上限
+IRM {} range {}  {} /125	IRM {} レンジ {}  {} /125
+IRM: bypassed in RUN (detectors withdrawn)	IRM：RUN ではバイパス（検出器引抜）
+IRRADIATION POSITIONS	照射位置
+IRRADIATION POSITIONS (SBR-1 REFLECTOR)	照射位置（SBR-1 反射体）
+ISL	ISL
+ISLAND (SBR-1)	アイランド（SBR-1）
+ISLAND MAP 3D	島の3D地図
+ISOLATE	隔離
+ISOLATE LOOP	ループ隔離
+ISOLATED	隔離済み
+ISOTOPES	同位体
+ISS hold-up	ISS 滞留量
+ISS running	ISS 運転中
+Ideal MHD disruption at the beta limit.	ベータ限界での理想 MHD ディスラプション。
+Identify leak location; isolate loop if ex-vessel.	漏えい箇所を特定；容器外ならループを隔離する。
+Identify limit on STABILITY display; act or fire DMS.	安定性表示で限界を特定；対処するか DMS を発射する。
+Identify the break: vessel pressure rising = in-vessel; vault pressure rising = ex-vessel.	破断箇所を特定：真空容器圧力上昇 = 容器内；ボールト圧力上昇 = 容器外。
+Identify the source; consider emergency classification.	放出源を特定；緊急時区分の判断を検討する。
+Identify the zone on ELECTRICAL / SAFETY displays.	電気／安全の表示で区域を特定する。
+If LPRM oscillations exceed 15 % peak to peak or the OPRM confirmation count is rising: MANUAL SCRAM.	LPRM の振動が 15 % p-p を超えるか OPRM 確認カウントが増えていれば：手動スクラム。
+If a diesel failed to start, attempt a manual start.	ディーゼルが起動しなかった場合は手動起動を試みる。
+If arc indicated: isolate the TF converters and do not re-energise.	アークの兆候があれば：TF 変換器を隔離し再励磁しない。
+If both pumps unavailable, confirm natural circulation and monitor first wall temperature.	両ポンプが使用不能なら自然循環を確認し第一壁温度を監視する。
+If containment pressure approaches 2 Pd (0.62 MPa): filtered vent through the wetwell (pool scrubbing).	格納容器圧力が 2 Pd（0.62 MPa）に近づいたら：ウェットウェル経由でフィルタベント（プールスクラビング）。
+If first wall temperature exceeds 600 C, prepare for in-vessel leak (EOP-02).	第一壁温度が 600 C を超えたら容器内漏えい（EOP-02）に備える。
+If in the exclusion region: IMMEDIATELY insert control rods (deep rods first, groups 12, 11, 10) until below the 60 % rod line.	排除領域内なら：直ちに制御棒を挿入（深い制御棒から、グループ 12、11、10）し 60 % ロッドライン未満にする。
+If rods still out: drive groups in individually (RMCS emergency in).	制御棒が残っていれば：グループごとに挿入（RMCS 緊急挿入）。
+If the pool temperature cannot be held below the HCTL: emergency depressurisation.	プール温度を HCTL 未満に保てなければ：緊急減圧。
+If the predictor is high and plasma present: fire the DMS (F8).	予測値が高くプラズマがあれば：DMS 発射（F8）。
+Import	受電
+Impurities pass to the cold box.	不純物がコールドボックスへ流入。
+Impurity accumulation (W, seed) or over-seeding.	不純物の蓄積（W、注入ガス）または過剰注入。
+Impurity content high.	不純物含有量高。
+In-vessel cooling channel failure.	容器内冷却流路の故障。
+In-vessel maintenance outage	容器内保守停止
+In-vessel tritium inventory	容器内トリチウム在庫
+In-vessel tritium inventory within the administrative limit.	容器内トリチウム在庫が管理上の制限内。
+In-vessel work requires the vessel vented (VACUUM display) with TF off; work progresses in plant time.	容器内作業には TF 消磁で真空容器のベント（真空表示）が必要；作業はプラント時間で進む。
+In-vessel: confirm VVPSS rupture disk opened above 150 kPa and vessel pressure stabilised.	容器内：VVPSS 破裂板が 150 kPa 超で開き、真空容器圧力が安定したことを確認する。
+Incoming shift without a written handover.	書面の引継ぎなしで交代勤務に入った。
+Increase auxiliary heating or reduce seeding.	補助加熱を増やすか不純物注入を減らす。
+Increase seeding (QDIV setpoint); reduce heating.	不純物注入を増やす（QDIV 設定値）；加熱を減らす。
+Increase seeding to cool target; pace ELMs with pellets.	注入を増やしてターゲットを冷やす；ペレットで ELM をペーシング。
+Increase seeding; reduce heating; soft stop if not recovering.	注入を増やす；加熱を減らす；回復しなければソフトストップ。
+Increased leak probability.	漏えい確率が増加。
+Inductive flux consumed.	誘導磁束消費。
+Initiate soft stop (F6) if not automatic.	自動でなければソフトストップ（F6）。
+Injection ends by itself when both rings are full.	両リングが満杯になると入射は自動で終了する。
+Injection inhibited (BIS EXPERIMENTS input).	入射阻止（BIS 実験入力）。
+Injection losses can damage silicon trackers.	入射損失はシリコン飛跡検出器を損傷しうる。
+Injection restored within 15 minutes (RCIC or low pressure)	15分以内に注水回復（RCIC または低圧）
+Injured	負傷者
+Inlet / outlet	入口／出口
+Installed power	設備出力
+Insufficient detachment.	デタッチメント不足。
+Insufficient helium pumping.	ヘリウム排気不足。
+Integral	積分
+Integrated beam on target.	ターゲットへの積算ビーム。
+Intercom and stations: messages to one desk, a team or everyone, and the site PA. In multiplayer the roster shows who is at which desk.	インターホンと端末：特定の卓、チーム、全員へのメッセージ、所内放送。マルチプレイでは誰がどの卓にいるか表示。
+Interconnect splice resistances were last measured at installation. Splices above about 50 nOhm can burn through at high current.	相互接続スプライス抵抗の最後の測定は据付時。約 50 nΩ を超えるスプライスは大電流で焼損しうる。
+Interlock bypass or shutter stuck.	インターロックバイパスまたはシャッター固着。
+Interlock inputs masked by an engineer.	技術者がインターロック入力をマスク。
+Interlock or HV breakdown.	インターロックまたは高電圧絶縁破壊。
+Interlocks: stop blocked while plasma present	インターロック：プラズマ中は停止阻止
+Internal inductance li(3)	内部インダクタンス li(3)
+Internal inductance too high for the elongation.	楕円度に対して内部インダクタンスが高すぎる。
+Introduction	はじめに
+Inventory	在庫
+Investigate, reset and restart; check cooling water.	調査し、リセットして再起動；冷却水を確認する。
+Ion source failure.	イオン源故障。
+Island frequency back within 0.2 Hz of 50 within 5 minutes	5分以内にアイランド周波数を 50 Hz ±0.2 Hz に回復
+Island scheme, UFLS or operator action.	アイランド方式、UFLS または運転員操作。
+Island width	磁気島幅
+Isolate the affected loop; confirm detritiation; evacuate vault area.	影響ループを隔離；トリチウム除去を確認；ボールト区域から退避。
+Isolate the source: tritium process line, cooling loop, or vessel.	放出源を隔離：トリチウムプロセス配管、冷却ループ、または真空容器。
+Isolate the vessel from the torus pumping if the leak rate is high.	漏えい率が大きければ真空容器をトーラス排気から隔離する。
+Isolation	隔離
+Isotope laboratory: targets from SBR-1 and SRR-1, the hot cell, decay and dispatch to the hospitals.	同位体ラボ：SBR-1 と SRR-1 からのターゲット、ホットセル、減衰、病院への出荷。
+Isotope revenue	同位体収入
+Isotope separation fault.	同位体分離の故障。
+Isotopes delivered	同位体出荷量
+JAMMED	固着
+JP: high (	JP：高（
+KEY PARAMETERS - {}	主要パラメータ - {}
+KY	KY
+KY (DANGER PREDICTION) BEFORE RELEASE	作業許可前の KY（危険予知）
+KY held by {}: {} hazards named, {} missed	KY 実施者 {}：危険 {} 件を指摘、{} 件見落とし
+Keep load below SBR-1 capability; watch frequency; resynchronise when the grid returns.	負荷を SBR-1 の能力以下に保つ；周波数を監視；系統復旧時に再同期する。
+Keys: F1 help, F9 silence, Shift+F9 acknowledge, Ctrl+F2..F7 facilities, Tab / Shift+Tab move between controls, Enter or Space to press, Esc closes dialogs.	キー：F1 ヘルプ、F9 消音、Shift+F9 確認、Ctrl+F2..F7 施設切替、Tab / Shift+Tab で操作部品移動、Enter または Space で押下、Esc でダイアログを閉じる。
+Ki	Ki
+Kp	Kp
+L1.5 / L1	L1.5 / L1
+LATE NOTIFICATIONS {}	通報遅延 {}
+LBDS disarmed.	LBDS 解除。
+LCO COMPLETION TIME EXCEEDED - PLASMA OPERATION NOT PERMITTED	LCO 完了時間超過 - プラズマ運転不可
+LCO completion time exceeded - safe state required	LCO 完了時間超過 - 安全状態が必要
+LEAK	漏えい
+LEVEL HIGH	水位高
+LEVEL LOW	水位低
+LHGR	LHGR
+LHGR MAPLHGR LIMIT	LHGR MAPLHGR 制限
+LIMIT	制限
+LIST SAVED RECORDINGS	保存された記録の一覧
+LLW drums	低レベル廃棄物ドラム
+LOAD	装荷
+LOAD LIMIT	負荷制限
+LOAD {}	負荷 {}
+LOAD-FOLLOW	負荷追従
+LOAD-SHEDDING PANEL	負荷遮断盤
+LOG	ログ
+LOGBOOK	運転日誌
+LOSS OF OFF-SITE POWER (whole site)	外部電源喪失（サイト全体）
+LOST	喪失
+LOW	低
+LOW AREAS / FLOODING	低所／浸水
+LOW L3	低 L3
+LOW L4	低 L4
+LOW-LOW L2	低低 L2
+LPCI / CS	LPCI / CS
+LPCI / CS INJECTING	LPCI / CS 注水中
+LPCI {}  CS {} kg/s	LPCI {}  CS {} kg/s
+LPRM	LPRM
+LPRM 3B fails low	LPRM 3B 低側故障
+LPRM DOWNSCALE	LPRM 下限
+LSC TF / PF COILS (4.5 K)	LSC TF / PF コイル（4.5 K）
+LSC exhaust accumulates.	LSC 排気が蓄積。
+LSC exhaust waiting	LSC 排気待ち
+LSC fuel storage	LSC 燃料貯蔵
+LSC fuel storage below 500 g	LSC 燃料貯蔵 500 g 未満
+LSC fuel supply line	LSC 燃料供給配管
+LSC is at flat-top. Engineering left PPS-01 (first-wall coolant flow low) bypassed after a sensor problem. Both first-wall cooling pumps are about to trip. Nothing will shut the plasma down for you.	LSC はフラットトップ中。センサー不具合の後、技術部門が PPS-01（第一壁冷却材流量低）をバイパスしたままです。第一壁冷却ポンプ2台がトリップしようとしています。プラズマを自動で止めてくれるものはありません。
+LSC plasma current	LSC プラズマ電流
+LSC pulse completed	LSC パルス完了
+LSC pulse loads appear on the bus as frequency transients; SBR-1 governor swings.	LSC のパルス負荷が母線に周波数過渡として現れ、SBR-1 調速機が揺れる。
+LSC tokamak plant overview: the machine, its supplies and the pulse cycle.	LSC トカマク発電所概要：装置、電源、パルスサイクル。
+LSC {}  {}	LSC {}  {}
+LSC-1 TOKAMAK	LSC-1 トカマク
+LSC-1 tokamak   HCR-18 collider   SBR-1 reactor   site utilities	LSC-1 トカマク   HCR-18 加速器   SBR-1 原子炉   所内ユーティリティ
+LSC-1: first pulse	LSC-1：初回パルス
+LSC-1: loss of flow at flat-top	LSC-1：フラットトップでの流量喪失
+Large unmitigated type-I ELMs.	緩和されない大型タイプ I ELM。
+Last ELM energy	最新 ELM エネルギー
+Last ELM heat impact	最新 ELM 熱負荷
+Last pulse	最新パルス
+Latch the turbine and roll it to 1500 rpm. Synchronise the generator; load to 5 MWe.	タービンをラッチし 1500 rpm まで昇速。発電機を同期並列し 5 MWe まで負荷をとる。
+Latch the turbine and roll it to speed	タービンをラッチして昇速
+Late classification is a regulatory finding.	区分の遅れは規制上の指摘事項となる。
+Leak from the pool liner or the primary loop.	プールライナーまたは一次系からの漏えい。
+Leak rate	漏えい率
+Leaking bed isolated within 15 minutes	15分以内に漏えいベッドを隔離
+Legionella	レジオネラ
+Legionella below 1000 CFU/L	レジオネラ 1000 CFU/L 未満
+Level (fuel zone)	水位（燃料域）
+Level back above L3 on feedwater	給水で水位を L3 以上に回復
+Level between L1 and L8 at the end	終了時に水位が L1 と L8 の間
+Level cannot be held above TAF, pool above the HCTL, or containment pressure cannot be held below the limit.	TAF 以上の水位を保てない、プールが HCTL 超、または格納容器圧力を制限以下に保てない。
+Level never above L8	水位が L8 を一度も超えない
+Level never below L2	水位が L2 を一度も下回らない
+Licence limit: D-T operation suspended.	許認可制限：D-T 運転停止。
+Limit fuelling; raise work order.	燃料供給を制限；作業指示を起票する。
+Line fault, lightning, switchyard or grid transformer failure.	送電線事故、雷、開閉所または系統変圧器の故障。
+Line-avg density	線平均密度
+Load exceeds generation in an island, or a large unbuffered load step.	アイランドで負荷が発電を上回る、または緩衝されない大きな負荷変化。
+Load shedding; magnets discharged; plasma terminated.	負荷遮断；磁石放電；プラズマ終了。
+Load to 10 MWe	10 MWe まで負荷上昇
+Loop flow	ループ流量
+Loop voltage	ループ電圧
+Loss of I&C and monitoring.	計装制御と監視の喪失。
+Loss of coolant accident (in-vessel or ex-vessel)	冷却材喪失事故（容器内または容器外）
+Loss of coolant accident.	冷却材喪失事故。
+Loss of equipment; possible loss of power trains.	機器喪失；動力系統喪失の可能性。
+Loss of field; plasma terminated.	磁場喪失；プラズマ終了。
+Loss of flow / loss of heat sink	流量喪失／最終ヒートシンク喪失
+Loss of flow or heat sink.	流量喪失または最終ヒートシンク喪失。
+Loss of heating and NTM control.	加熱と NTM 制御の喪失。
+Loss of heating and torque.	加熱とトルクの喪失。
+Loss of off-site power / station blackout	外部電源喪失／全交流電源喪失
+Loss of off-site power and both diesels.	外部電源と両ディーゼルの喪失。
+Loss of vacuum / air ingress	真空喪失／空気侵入
+Losses	損失
+Losses can quench magnets before the beam is dumped.	ビームダンプ前に損失で磁石がクエンチしうる。
+Losses rise; software interlock at 300 um at high energy.	損失増加；高エネルギーでは 300 um でソフトウェアインターロック。
+Lower RPV level to reduce power: stop and prevent injection except SLC, CRD and RCIC; hold level between TAF and L2.	原子炉水位を下げて出力を下げる：SLC、CRD、RCIC 以外の注水を停止・防止；水位を TAF と L2 の間に保つ。
+Luminosity	ルミノシティ
+Luminosity GPD-A	ルミノシティ GPD-A
+Luminosity GPD-B	ルミノシティ GPD-B
+Luminosity levels itself; this takes about half an hour of plant time.	ルミノシティは自動で平準化；プラント時間で約30分かかる。
+Luminosity not recorded.	ルミノシティを記録できない。
+MACHINE PROTECTION	マシン保護
+MAG-TF-QUENCH, MAG-TF-ARC, CRYO-CRYOSTAT.	MAG-TF-QUENCH、MAG-TF-ARC、CRYO-CRYOSTAT。
+MAGNETS & CRYO	磁石と冷凍
+MAIN MENU	メインメニュー
+MAIN STEAM ISOLATION VALVES	主蒸気隔離弁
+MAINTENANCE	保守
+MAINTENANCE PLAN (ALL FACILITIES)	保守計画（全施設）
+MAN	手動
+MANUAL	マニュアル
+MANUAL /	手動 /
+MANUAL / MODE SW	手動／モードスイッチ
+MANUAL SCRAM	手動スクラム
+MAPLHGR LIMIT	MAPLHGR 制限
+MAPRAT	MAPRAT
+MASKED	マスク中
+MASTER FLOW AUTO (load following)	マスター流量自動（負荷追従）
+MCPR	MCPR
+MCPR LIMIT	MCPR 制限
+MCPR safety limit never violated	MCPR 安全限界を一度も逸脱しない
+MCPR {}	MCPR {}
+MFLCPR	MFLCPR
+MFLCPR (OLMCPR 1.30)	MFLCPR（OLMCPR 1.30）
+MFLPD (44 kW/m)	MFLPD（44 kW/m）
+MHD STATUS	MHD 状態
+MISSED	不在
+MODE	モード
+MODE SW	モードスイッチ
+MODE SWITCH	モードスイッチ
+MODE {}	モード {}
+MSIV	MSIV
+MSIV CLOSURE	MSIV 閉
+MSIV line {}  {} %	MSIV {} 系  {} %
+MSL	MSL
+MSL RADIATION HIGH	主蒸気管放射線高
+MUF	MUF
+MUSTER AT {}	{} に集合
+MW manual	MW 手動
+MY TEAM ({})	自チーム（{}）
+Machine protection: target, moderator, cooling, hall access or injector.	マシン保護：ターゲット、減速材、冷却、ホール入域、入射器。
+Magnet circuits	磁石回路
+Magnet quench, arc or cryostat vacuum loss	磁石クエンチ、アーク、クライオスタット真空喪失
+Magnets were discharged since the last precycle.	前回のプリサイクル以降に磁石が放電された。
+Maintenance	保守
+Major radius R0	大半径 R0
+Make-up for losses.	損失分の補給。
+Make-up lost.	補給喪失。
+Manual dump from both LBDS consoles; abort ramp; no further action possible.	両 LBDS 操作卓から手動ダンプ；ランプ中止；それ以上の措置は不可能。
+Margin	裕度
+Masked inputs	マスクされた入力
+Measured (last balance)	測定値（前回収支）
+Melt events	溶融事象
+Melt stopped in the vessel (no vessel failure)	容器内で溶融を停止（容器破損なし）
+Minor radius a	小半径 a
+Missing	行方不明
+Mode	モード
+Mode locked	モードロック
+Mode switch	モードスイッチ
+Mode switch STEADY STATE.	モードスイッチを定常運転へ。
+Mode switch to RUN	モードスイッチを RUN へ
+Mode switch to SHUTDOWN	モードスイッチを停止へ
+Mode switch to STARTUP (point and call). Reset the scram; verify the SDV is drained.	モードスイッチを起動へ（指差呼称）。スクラムをリセット；SDV の排水を確認する。
+Moderator refrigeration short (cryoplant or circulator).	減速材の冷凍不足（冷凍設備または循環機）。
+Monitor breakdown and current ramp-up; confirm L-H transition at access density.	絶縁破壊と電流立上げを監視；アクセス密度での L-H 遷移を確認する。
+Monitor first wall temperature under natural circulation.	自然循環時の第一壁温度を監視する。
+Monitor stack release and off-site dose estimate.	排気筒放出と敷地外線量の推定を監視する。
+Monitor tank and vessel pressure; enter EOP-02.	タンクと真空容器の圧力を監視；EOP-02 に入る。
+Monitor the pool temperature and the containment: filtered venting per SAMG if needed.	プール温度と格納容器を監視：必要なら SAMG に従いフィルタベント。
+Monitor vessel hydrogen. Keep the vessel isolated from air while hydrogen is above 4 %.	真空容器の水素を監視する。水素 4 % 超の間は真空容器を空気から隔離しておく。
+Monthly, or when operability of standby equipment is in doubt.	毎月、または待機機器の運転可能性に疑いがあるとき。
+Months of repair; no beam.	数か月の修理；ビームなし。
+Mustered staff dose below 0.3 uSv	集合した所員の線量 0.3 uSv 未満
+N-16 diffuser	N-16 ディフューザ
+N-16 diffuser off at power	出力運転中に N-16 ディフューザ停止
+N-16 diffuser pump trip	N-16 ディフューザポンプトリップ
+NB driven current	NB 駆動電流
+NBI injector out of service	NBI 入射器使用不能
+NBI tripped	NBI トリップ
+NE loop driven by wrong measurement.	誤った測定値で NE ループが駆動。
+NEEDED	必要
+NEUTRON MONITORING	中性子計装
+NO	いいえ
+NO DC	直流なし
+NO SUPPLY	電源なし
+NO UNACKNOWLEDGED ALARMS ON THE SITE	サイトに未確認警報なし
+NORMAL	平常
+NORMAL VENTILATION ISOLATED	通常換気隔離
+NORMAL VENTILATION RUNNING	通常換気運転中
+NOT AVAILABLE	使用不能
+NOT MET	未達
+NOT OK	不良
+NOT READY	準備未完
+NOTIFICATION CHECKLIST	通報チェックリスト
+NOW	今
+NTM suppression by ECCD (steer to q = m/n)	ECCD による NTM 抑制（q = m/n に照準）
+NUCLEAR INSTRUMENTATION	核計装
+NUCLEAR MATERIAL ACCOUNTANCY	核物質計量管理
+Natural Earth	Natural Earth
+Natural convection only: scram above 300 kW.	自然対流のみ：300 kW 超でスクラム。
+Net electric	送電端出力
+Network outage or cyber incident.	ネットワーク障害またはサイバー事案。
+Neutron wall load	中性子壁負荷
+Never critical with the pool below 6.3 m	プール 6.3 m 未満で臨界にしない
+Never in the exclusion region	排除領域に入らない
+Never reduce flow below 40 % on a rod line above 60 %: insert rods first.	60 % を超えるロッドラインで流量を 40 % 未満に下げない：先に制御棒を挿入する。
+Next balance in	次回収支まで
+Night	夜
+No ECCS initiation	ECCS 起動なし
+No LSC TF quench	LSC TF クエンチなし
+No OPRM scram (stability controlled by hand)	OPRM スクラムなし（手動で安定性を制御）
+No SBR-1 core uncovery	SBR-1 炉心露出なし
+No alarms on the site.	サイトに警報なし。
+No alarms.	警報なし。
+No beam lost before the target	ターゲット手前でビームを失わない
+No buffer left for the next transient.	次の過渡に対する余裕がない。
+No call left ringing out	鳴りっぱなしの電話を残さない
+No collider magnet damage	加速器磁石の損傷なし
+No collider sector above 2.15 K	2.15 K を超える加速器セクターなし
+No core uncovery	炉心露出なし
+No data from the process network at this desk. Use hard-wired indications and the intercom.	この卓にはプロセスネットワークからのデータがない。ハードワイヤ指示とインターホンを使う。
+No disruption	ディスラプションなし
+No emergency declared.	緊急事態の宣言なし。
+No emergency found by the regulator before the site reported it	サイトが通報する前に規制当局に事態を発見されない
+No entry without oxygen monitors until oxygen above 19.5 %.	酸素 19.5 % 超になるまで酸素モニタなしでの入域禁止。
+No event reports. Reports are drafted automatically after trips, disruptions and plant events.	イベント報告書なし。報告書はトリップ、ディスラプション、プラント事象の後に自動作成される。
+No fuel damage	燃料損傷なし
+No further pulses planned.	予定されたパルスはもうない。
+No injection permitted.	入射不可。
+No injection; circulating beam is dumped.	入射不可；周回ビームはダンプされる。
+No island collapse	アイランド崩壊なし
+No magnet damage	磁石損傷なし
+No magnet quench	磁石クエンチなし
+No neutrons for the instruments.	計測器に中性子が届かない。
+No open jobs. Plan a job, then hold its KY here before releasing it.	未着手の作業なし。作業を計画し、許可前にここで KY を行う。
+No outage in progress.	停止作業なし。
+No oxygen-deficiency alarm	酸素欠乏警報なし
+No plasma: profile diagnostics idle.	プラズマなし：分布計測は待機中。
+No protection function bypassed.	保護機能のバイパスなし。
+No pulse with a beam shutter open	ビームシャッター開でのパルスなし
+No reactor building hydrogen explosion	原子炉建屋の水素爆発なし
+No reserve for leaks.	漏えいへの余裕なし。
+No scram	スクラムなし
+No unmitigated disruption	緩和されないディスラプションなし
+No unmitigated tokamak disruption	緩和されないトカマクのディスラプションなし
+No unnecessary depressurisation (ADS) while RCIC can be restored	RCIC を復旧できる間は不要な減圧（ADS）をしない
+No water for fire fighting.	消火用水なし。
+No work orders.	作業指示なし。
+Non-inductive fraction	非誘導電流割合
+None; auto-reset.	なし；自動リセット。
+Normalised emittance	規格化エミッタンス
+Notification not made in time.	通報が期限内に行われなかった。
+Notify emergency organisation; minimise release.	緊急時組織に通報；放出を最小化する。
+Notify the emergency organisation if stack release exceeds the daily limit.	排気筒放出が1日の制限を超えたら緊急時組織に通報する。
+Notify the emergency organisation; follow the site emergency plan.	緊急時組織に通報；サイト緊急時計画に従う。
+OBJECTIVES	目標
+OFF	切
+OFF-SITE RESPONSE	敷地外対応
+OK	正常
+ON	入
+OPEN	開
+OPEN CB-400 (island)	CB-400 開（アイランド）
+OPEN HANDOVER MEETING	引継ぎ会議を開始
+OPEN ISOLATION	隔離解除
+OPEN PROCEDURE	手順を開く
+OPEN THE MANUAL	マニュアルを開く
+OPERABLE	運転可能
+OPERATIONS	運用
+OPRM	OPRM
+OPRM ENABLED	OPRM 有効
+OPRM TRIP	OPRM トリップ
+ORDER HELIUM (1500 kg)	ヘリウム発注（1500 kg）
+OSCILLATION	振動
+OUT	引抜
+OUT 	引抜 
+OVERDUE	期限超過
+OXYGEN DEFICIENCY in the cryo hall	冷凍ホールで酸素欠乏
+Off-site dose estimate	敷地外線量推定
+Off-site dose.	敷地外線量。
+Off-site power and diesel A lost.	外部電源とディーゼル A を喪失。
+Off-site power and diesel B lost.	外部電源とディーゼル B を喪失。
+Off-site response: PAZ (5 km) and UPZ (30 km) communities with their protective actions, monitoring posts and doses; answer the telephone, ask the prefecture for buses and stable iodine, the police for traffic control, the ferry operator for a charter, and report a provisional INES rating.	敷地外対応：PAZ（5 km）と UPZ（30 km）の地域の防護措置、モニタリングポスト、線量。電話に応答し、県にバスと安定ヨウ素剤を、警察に交通整理を、フェリー会社に臨時便を要請し、暫定 INES 評価を報告します。
+Off-site response: snow, a melt and the island's people	敷地外対応：雪、炉心溶融、島の人々
+On any protection trip, confirm plasma terminated and record first-out.	保護トリップのたびにプラズマ終了を確認し、ファーストアウトを記録する。
+On completion, start vessel pump-down, leak test and bake-out.	完了後、真空容器の排気、リーク試験、ベーキングを開始する。
+On site	所内
+Once out of the region: restart one pump at minimum speed; raise flow above 40 %.	領域を出たら：1台のポンプを最低速度で再起動；流量を 40 % 超に上げる。
+One or both recirculation pumps tripped, or the OPRM armed with LPRM oscillations.	再循環ポンプ1台または2台がトリップ、または LPRM 振動で OPRM が作動待機。
+One or more interlock inputs not OK.	インターロック入力の1つ以上が不良。
+One train inoperable: restore within 168 h. Both: suspend plasma operation within 1 h.	1系統運転不能：168 時間以内に復旧。両系統：1時間以内にプラズマ運転停止。
+Only battery-backed I&C; no forced cooling.	蓄電池バックアップの計装制御のみ；強制冷却なし。
+Open makeup; isolate the primary loop; find the leak.	補給を開ける；一次系を隔離する；漏えい箇所を探す。
+Open the ADS valves (or SRVs one at a time if DC is limited).	ADS 弁を開く（直流が限られていれば SRV を1台ずつ）。
+Open the supply line.	供給配管を開く。
+Open work orders	未完了の作業指示
+Operations must stop when the store is full.	貯蔵庫が満杯になったら運転を止める必要がある。
+Operations: maintenance plan (hold the KY danger prediction before releasing a job), experiment schedule, budget and the shift handover meeting.	運用：保守計画（作業許可前に KY 危険予知を実施）、実験スケジュール、予算、交代時の引継ぎ会議。
+Operators at that desk are blind except for hard-wired panels.	その卓の運転員はハードワイヤ盤以外見えない。
+Orbit RMS	軌道 RMS
+Orbit and tune drift during the ramp and squeeze.	ランプとスクイーズ中の軌道とチューンのずれ。
+Orbit feedback off or failed; magnet drift.	軌道フィードバック停止または故障；磁石のドリフト。
+Orbit or tune excursion, collimator setting, UFO activity or RF problem.	軌道またはチューンの逸脱、コリメータ設定、UFO 事象または RF の問題。
+Order helium.	ヘリウムを発注する。
+Other stations: toksim join <this-machine>[:port] --desk smr --name alice. On NixOS open the port in the firewall (networking.firewall.allowedTCPPorts).	他の端末：toksim join <このマシン>[:port] --desk smr --name alice。NixOS ではファイアウォールでポートを開ける（networking.firewall.allowedTCPPorts）。
+Out of the exclusion region within 3 minutes (or shut down)	3分以内に排除領域を出る（または停止）
+Outages completed	完了した停止
+Output	出力
+Outward leakage path.	外部への漏えい経路。
+Over-frequency generator trip at 51.5 Hz.	51.5 Hz で過周波数による発電機トリップ。
+Overpressure or deflagration.	過圧または爆燃。
+Oxygen-deficiency hazard in the tokamak building.	トカマク建屋で酸素欠乏の危険。
+P {} MPa	P {} MPa
+PATROL	巡視
+PATROL REQUIRED	巡視必要
+PATROLLED	巡視済み
+PAZ residents left	PAZ 住民の退去
+PAZ residents on their way out by the end	終了時に PAZ 住民が避難途上
+PERIOD SHORT	ペリオド短
+PHONE RINGING ({})	電話着信中（{}）
+PHYSICS	物理
+PJ-{} {}	PJ-{} {}
+PL-DISR-RISK, PL-LOCKED, PL-VS, MAG-VS-PS or an actual disruption.	PL-DISR-RISK、PL-LOCKED、PL-VS、MAG-VS-PS、または実際のディスラプション。
+PLAN JOB	作業を計画
+PLANNING ZONES	計画区域
+PLANT	プラント
+PLANT MIMIC	プラント系統図
+PLANT OVERVIEW	プラント概要
+PLASMA	プラズマ
+POINT AND CALL	指差呼称
+POOL	プール
+POOL  level {} m above core  {} C	プール  炉心上 {} m  {} C
+POOL AND COOLING	プールと冷却
+PORTABLE EQUIPMENT (emergency equipment yard, high ground)	可搬型設備（高台の緊急時資機材置場）
+POWER	出力
+POWER BALANCE	出力収支
+POWER CONVERSION	電力変換
+POWER OSCILLATION	出力振動
+POWER PLANT	発電所
+POWER-FLOW MAP	出力-流量マップ
+PRE-PULSE CHECKLIST	パルス前チェックリスト
+PRECYCLE	プリサイクル
+PRECYCLE REQUIRED	プリサイクル必要
+PRECYCLED	プリサイクル済み
+PRESS > 2 Pd	圧力 > 2 Pd
+PRESS HI	圧力高
+PRESSURE CONTROL (EHC)	圧力制御（EHC）
+PRESSURE HIGH	圧力高
+PRIMARY CONTAINMENT (N2 inerted)	原子炉格納容器（N2 置換）
+PRIMARY PUMP	一次ポンプ
+PROCEDURES	手順書
+PROFILES	分布
+PROGRAMME AUTO	プログラム自動
+PROGRAMME MANUAL	プログラム手動
+PROJECTED 7-DAY DOSE (present release and weather)	7日間予測線量（現在の放出と気象）
+PROTECTION	保護
+PROTECTION & TECH SPECS	保護と保安規定
+PROTECTION / ENERGY	保護／エネルギー
+PROTECTION AND SAFETY INTERLOCK FUNCTIONS	保護・安全インターロック機能
+PROTECTION HISTORY	保護履歴
+PROTECTIVE ACTION ORDERS	防護措置の指示
+PROXIMITY TO OPERATIONAL LIMITS	運転制限への接近
+PULSE	パルス
+PULSE / PCS	パルス／PCS
+PULSE HISTORY	パルス履歴
+PULSE LOG	パルス記録
+PULSE PROGRAMME (shift supervisor)	パルスプログラム（当直長）
+PURIFIER	精製器
+P_sep within 10% of L-H threshold in H-mode	H モードで P_sep が L-H しきい値の 10% 以内
+Particle outflux	粒子流出
+Peak fuel temperature below 600 C	最高燃料温度 600 C 未満
+Peak heat flux	最大熱流束
+Pedestal alpha / crit	ペデスタル alpha / crit
+Pellet frequency	ペレット頻度
+Pellet size	ペレットサイズ
+Pellets fired	ペレット発射数
+Perform EDG-A start test.	EDG-A 起動試験を実施する。
+Perform EDG-B start test.	EDG-B 起動試験を実施する。
+Perform TF quench detection channel test (TF energised).	TF クエンチ検出チャンネル試験を実施する（TF 励磁中）。
+Perform detritiation train A start test.	トリチウム除去系統 A の起動試験を実施する。
+Perform detritiation train B start test.	トリチウム除去系統 B の起動試験を実施する。
+Perform quench line relief valve stroke test.	クエンチライン逃がし弁の作動試験を実施する。
+Perform the quench detection surveillance test before return to service.	運転復帰前にクエンチ検出のサーベイランス試験を実施する。
+Period	ペリオド
+Periodic surveillance tests	定期サーベイランス試験
+Permanent loss of detector channels.	検出器チャンネルの恒久的喪失。
+Permissives: class IV available, cryostat vacuum, coils undamaged	許可条件：クラス IV 使用可能、クライオスタット真空、コイル健全
+Person dose below 1 mSv	個人線量 1 mSv 未満
+Personnel exposure on the reactor bridge.	原子炉ブリッジで作業者が被ばく。
+Personnel exposure.	作業者の被ばく。
+Personnel exposure; potential release.	作業者の被ばく；放出の可能性。
+Phase	段階
+Physics gain Q	物理ゲイン Q
+Pile-up	パイルアップ
+Pile-up (GPD)	パイルアップ（GPD）
+Place plant in safe state.	プラントを安全状態にする。
+Plan D-D operation or delivery.	D-D 運転または出荷を計画する。
+Plan the refuelling outage.	燃料交換停止を計画する。
+Plant in MODE 2 with TF at field; pre-pulse checklist complete.	プラントはモード2で TF 励磁中；パルス前チェックリスト完了。
+Plant in MODE 3, vacuum vessel below 1e-3 Pa, cryostat vacuum established.	プラントはモード3、真空容器 1e-3 Pa 未満、クライオスタット真空確立。
+Plant or environmental conditions.	プラントまたは環境の条件。
+Plant start-up from cold standby to magnets energised	冷態待機から磁石励磁までのプラント起動
+Plant state: {}	プラント状態：{}
+Plasma approaching an operational limit.	プラズマが運転制限に接近。
+Plasma current	プラズマ電流
+Plasma current too high for the toroidal field, or field reduced.	トロイダル磁場に対してプラズマ電流が高すぎる、または磁場が低下。
+Plasma inductance	プラズマインダクタンス
+Plasma operation impossible; tritium and dust mobilisation.	プラズマ運転不可能；トリチウムとダストの移行。
+Plasma operation not permitted.	プラズマ運転不可。
+Plasma protection functions	プラズマ保護機能
+Plasma pulse	プラズマパルス
+Plasma shutdown started within 20 s	20秒以内にプラズマ停止開始
+Plasma terminated.	プラズマ終了。
+Plasma volume	プラズマ体積
+Point at the control and the indication, call the operation aloud, then confirm.	操作器と指示を指差し、操作を声に出して呼称し、確認する。
+Poloidal cross-section	ポロイダル断面
+Pool activity	プール放射能
+Pool below 40 C at the end	終了時にプール 40 C 未満
+Pool cooling started within 10 minutes	10分以内にプール冷却開始
+Pool level	プール水位
+Pool level back above 6.8 m at the end	終了時にプール水位を 6.8 m 以上に回復
+Pool makeup on within 10 min of the leak	漏えいから10分以内にプール補給開始
+Pool never above the HCTL	プールが HCTL を一度も超えない
+Pool temperature	プール温度
+Pool temperature: start RHR pool cooling. Above 43 C at power: scram. Keep below the HCTL curve.	プール温度：RHR プール冷却を起動。出力運転中に 43 C を超えたら：スクラム。HCTL 曲線未満に保つ。
+Power	出力
+Power across separatrix	セパラトリクス通過パワー
+Power changes with recirculation flow	再循環流量で出力を変える
+Power or detector failure.	電源または検出器の故障。
+Power supply truck connected within 2 hours	2時間以内に電源車を接続
+Power supply truck connected: restore DC charging, then one division I pump.	電源車接続：直流充電を復旧し、次に区分 I のポンプを1台。
+Power too high or pool cooling degraded.	出力過大またはプール冷却の劣化。
+Powering interlock: circuits discharge; no beam until recovered.	励磁インターロック：回路放電；回復までビームなし。
+Prepare alternative injection: fire protection cross-tie, fire engines on the LPCI connection.	代替注水を準備：消火系連絡、LPCI 接続口への消防車。
+Prepare ramp-down.	ランプダウンを準備する。
+Pressure	圧力
+Pressure controlled without the SRVs	SRV を使わずに圧力を制御
+Prevent air ingress; keep vessel isolated; inert if possible.	空気侵入を防ぐ；真空容器を隔離したまま；可能なら不活性化。
+Primary containment control	原子炉格納容器制御
+Primary loop isolated within 10 min of the leak	漏えいから10分以内に一次系を隔離
+Process value	プロセス値
+Processing	処理中
+Programme request	プログラム要求
+Programmed end of flat-top, CS flux reserve, or operator soft stop.	フラットトップの予定終了、CS 磁束余裕、または運転員のソフトストップ。
+Prolonged station blackout.	長時間の全交流電源喪失。
+Protection function demanded a plasma termination.	保護機能がプラズマ終了を要求。
+Protection system or manual scram.	保護系または手動スクラム。
+Protection trips the plasma; establish decay-heat removal.	保護がプラズマをトリップ；崩壊熱除去を確立する。
+Provisional INES reported within one level	暫定 INES を1レベル以内で報告
+Psep / P_LH	Psep / P_LH
+Public exposure.	公衆の被ばく。
+Pulse complete: machine in dwell	パルス完了：装置は休止中
+Pulse peak above 500 MW	パルスピーク 500 MW 超
+Pulse termination and dwell	パルス終了と休止
+Pump trip or failure.	ポンプトリップまたは故障。
+Pump trip or operator action.	ポンプトリップまたは運転員操作。
+Pump trips or leak.	ポンプトリップまたは漏えい。
+Pump trips, loss of inventory, or isolation.	ポンプトリップ、インベントリ喪失、または隔離。
+Pumping (relative)	排気（相対）
+Put NE loop in MAN; reset counter.	NE ループを手動に；カウンタをリセットする。
+Put the SBR-1 governor on load limit; check the flywheel.	SBR-1 調速機を負荷制限に；フライホイールを確認する。
+QDS SURVEILLANCE	QDS サーベイランス
+Quench detection	クエンチ検出
+Quench detection operable (verified by surveillance).	クエンチ検出が運転可能（サーベイランスで確認）。
+Quench line relief	クエンチライン逃がし
+Quench not detected; normal zone heated until insulation failed.	クエンチ未検出；絶縁が破損するまで常電導部が加熱。
+Quench.	クエンチ。
+Quenches	クエンチ
+R/B HYDROGEN	R/B 水素
+R/B HYDROGEN HIGH	R/B 水素高
+RADIATION / SITE BOUNDARY	放射線／敷地境界
+RADIATION HIGH	放射線高
+RADIOACTIVE WASTE STORE	放射性廃棄物貯蔵庫
+RC/L (level): restore level between L3 and L8 with feedwater, RCIC, HPCF or CRD. If it cannot be held above TAF: emergency depressurisation (SBR-EOP-ED).	RC/L（水位）：給水、RCIC、HPCF または CRD で水位を L3～L8 に回復する。TAF 以上を保てなければ：緊急減圧（SBR-EOP-ED）。
+RC/P (pressure): control pressure with the bypass valves or SRVs (open one at a time). Cool down at no more than 55 C/h.	RC/P（圧力）：バイパス弁または SRV（1台ずつ開く）で圧力を制御。冷却は毎時 55 C 以下。
+RC/Q (power): verify all rods in. If not: ATWS - go to SBR-EOP-ATWS.	RC/Q（出力）：全制御棒挿入を確認。挿入されていなければ：ATWS - SBR-EOP-ATWS へ。
+RCIC	RCIC
+RCIC RUNNING	RCIC 運転中
+RCIC TRIP	RCIC トリップ
+RCIC trips on mechanical overspeed when it starts	RCIC が起動時に機械式過速度トリップ
+RCIC {}  HPCF {} kg/s	RCIC {}  HPCF {} kg/s
+RCIC {} kg/s{}	RCIC {} kg/s{}
+REACTOR	原子炉
+REACTOR / POOL	原子炉／プール
+REACTOR BUILDING DAMAGED BY A HYDROGEN EXPLOSION	原子炉建屋が水素爆発で損傷
+REACTOR PRESSURE VESSEL	原子炉圧力容器
+REACTOR PROTECTION	原子炉保護
+READY	準備完了
+RECIRC	再循環
+RECIRC FLOW AUTO	再循環流量自動
+RECIRC PUMP	再循環ポンプ
+RECIRC PUMP TRIP	再循環ポンプトリップ
+RECIRCULATION (jet pumps)	再循環（ジェットポンプ）
+RECORD KY	KY を記録
+REFUELLING OUTAGE	燃料交換停止
+REG	調整棒
+REGENERATE COLD BOX	コールドボックス再生
+RELEASE	許可
+RELEASE JOB	作業を許可
+RELIABILITY	信頼性
+REPAIR	修理
+REPORT TO THE REGULATOR	規制当局に報告
+REQUEST SCADA RESTORE	SCADA 復旧を要請
+REQUEST SPECIAL BALANCE	特別収支を要請
+REQUIRED	要
+RESEARCH	研究
+RESEARCH SITE	研究サイト
+RESEARCH SITE SIMULATOR	研究サイトシミュレータ
+RESET	リセット
+RESET PROTECTION / FIRST-OUT	保護／ファーストアウトをリセット
+RESET TRIP	トリップリセット
+RESET VIEW	視点リセット
+RESTORE NORMAL VENTILATION	通常換気を復旧
+RESTORE OFF-SITE POWER	外部電源を復旧
+RESTRICT	制限
+RESYNC	再同期
+RETURN TO SERVICE	運転復帰
+RF off or tripped with beam	ビーム周回中に RF 停止またはトリップ
+RHR-A pump motor failure	RHR-A ポンプ電動機故障
+RING OVERVIEW	リング概要
+RIP-{}	RIP-{}
+RIP-{} {}%	RIP-{} {}%
+ROD	制御棒
+ROD BLOCK	制御棒引抜阻止
+ROD BLOCK: {}	制御棒引抜阻止：{}
+ROLLING	昇速中
+RPS scram solenoids fail to de-energise (ATWS; ARI still works)	RPS スクラム電磁弁が消磁しない（ATWS；ARI は作動する）
+RPV	RPV
+RPV / RECIRC / FEED	RPV／再循環／給水
+RPV LEVEL	原子炉水位
+RPV LEVEL HIGH L7	原子炉水位高 L7
+RPV LEVEL HIGH L8 TRIP	原子炉水位高 L8 トリップ
+RPV LEVEL L1.5 / L1	原子炉水位 L1.5 / L1
+RPV LEVEL LOW L3	原子炉水位低 L3
+RPV LEVEL LOW L4	原子炉水位低 L4
+RPV LEVEL LOW-LOW L2	原子炉水位低低 L2
+RPV PRESS	原子炉圧力
+RPV PRESS HI	原子炉圧力高
+RPV PRESS HIGH	原子炉圧力高
+RPV control (level, pressure, power)	RPV 制御（水位、圧力、出力）
+RPV level below L3, pressure above 7.48 MPa, drywell pressure high, a scram condition with power above 5 %, or MSIV closure.	原子炉水位 L3 未満、圧力 7.48 MPa 超、ドライウェル圧力高、出力 5 % 超でのスクラム条件、または MSIV 閉。
+RPV pressure	原子炉圧力
+RPV water temperature	原子炉水温度
+RPV, recirculation and feedwater: level (L1 to L8) and pressure, recirculation pumps and jet pumps, 3-element feedwater control.	RPV、再循環、給水：水位（L1～L8）と圧力、再循環ポンプとジェットポンプ、3要素給水制御。
+RPV: the level shrinks below L3 after the scram; feedwater recovers it. Do not overfeed to L8.	RPV：スクラム後に水位が L3 未満に縮小し、給水で回復する。L8 まで過給水しない。
+RUN LOG	運転記録
+RUNNING	運転中
+RWCU	RWCU
+RWCU IN SERVICE	RWCU 運転中
+RWCU ISOLATED	RWCU 隔離
+RWCU isolated	RWCU 隔離
+RWM	RWM
+RWM ACTIVE, insert errors {}	RWM 作動中、挿入エラー {}
+RWM INSERT ERROR	RWM 挿入エラー
+RWM bypass	RWM バイパス
+RWM not active (power above 10 %)	RWM 非作動（出力 10 % 超）
+Radiated fraction	放射割合
+Radiated power	放射パワー
+Radiation exposure if beam is present.	ビームがあると放射線被ばく。
+Radiation exposure of people in the hall.	ホール内人員の放射線被ばく。
+Radiative collapse and disruption within seconds.	数秒以内に放射崩壊とディスラプション。
+Raise a work order to locate and repair the vacuum boundary.	真空境界の特定と修理の作業指示を起票する。
+Raise decontamination work order once airborne tritium is decreasing.	空気中トリチウムが減少し始めたら除染の作業指示を起票する。
+Raise fire damage work order once extinguished.	鎮火後に火災損傷の作業指示を起票する。
+Raise power above 5 % with rods	制御棒で出力を 5 % 超に上げる
+Raise power with rods to the 60 % rod line, then with recirculation flow. Keep out of the exclusion region of the power-flow map.	制御棒で 60 % ロッドラインまで出力を上げ、その後は再循環流量で上げる。出力-流量マップの排除領域に入らない。
+Raise repair work orders; record an event report.	修理の作業指示を起票；イベント報告書を記録する。
+Raise the load set point; withdraw rods so the reactor makes the steam.	負荷設定を上げる；原子炉が蒸気を作るよう制御棒を引き抜く。
+Raise work order to replace the cryostat burst disk.	クライオスタット破裂板交換の作業指示を起票する。
+Raise work order.	作業指示を起票する。
+Raise work orders for any unsatisfactory result; check TECH SPECS.	不合格の結果には作業指示を起票；保安規定を確認する。
+Re-enable feedbacks before ramp.	ランプ前にフィードバックを再有効化する。
+Re-enable orbit feedback; correct the orbit.	軌道フィードバックを再有効化；軌道を補正する。
+Reach flat-top within 10 minutes	10分以内にフラットトップ到達
+Reactivity	反応度
+Reactor below 1 MPa at the end	終了時に原子炉 1 MPa 未満
+Reactor below 1 MPa within 20 minutes (SAG-1)	20分以内に原子炉 1 MPa 未満（SAG-1）
+Reactor below 5 % within 20 minutes	20分以内に原子炉出力 5 % 未満
+Reactor scrammed before the pool reached 43 C	プールが 43 C に達する前に原子炉スクラム
+Reactor startup from cold shutdown	冷温停止からの原子炉起動
+Reactor trip above 0.08 g; walk-downs required.	0.08 g 超で原子炉トリップ；巡視点検が必要。
+Reactor: mode switch RUN (supervisor). Needs APRMs above 5 % and 5.9 MPa.	原子炉：モードスイッチを RUN（当直長）。APRM 5 % 超かつ 5.9 MPa が必要。
+Reactor: mode switch SHUTDOWN (point and call). Prevents rod withdrawal.	原子炉：モードスイッチを停止（指差呼称）。制御棒引抜を防止。
+Reactor: withdraw the selected group notch by notch; APRMs above 5 %.	原子炉：選択グループを1ノッチずつ引抜；APRM 5 % 超。
+Read the BIS display for the failing input.	BIS 表示で故障入力を確認する。
+Read the trip reason; clear the cause; beam on again.	トリップ理由を読み、原因を除去し、ビームを再投入する。
+Recirculating	再循環中
+Recirculation pump trip / power oscillations	再循環ポンプトリップ／出力振動
+Recirculation restored above 40 % flow at the end	終了時に再循環流量を 40 % 超に回復
+Reclose when capacity allows.	能力が許せば再投入する。
+Record shutdown in the shift log.	運転日誌に停止を記録する。
+Record start-up in the shift log.	運転日誌に起動を記録する。
+Record the event: core engineer to review thermal limits.	事象を記録：炉心技術者が熱的制限値を確認する。
+Recovered by ISS	ISS で回収
+Recrystallisation and melting of W monoblocks.	W モノブロックの再結晶と溶融。
+Reduce SBR-1 load set point; reconnect load.	SBR-1 負荷設定を下げる；負荷を再接続する。
+Reduce auxiliary heating; enable fusion power control.	補助加熱を減らす；核融合出力制御を有効にする。
+Reduce fusion power; restore cryoplant.	核融合出力を下げる；冷凍設備を復旧する。
+Reduce heat flux immediately.	直ちに熱流束を下げる。
+Reduce li (current ramp), fast shutdown, DMS.	li を下げる（電流ランプ）、急速停止、DMS。
+Reduce plasma current reference or verify TF field; prepare fast shutdown.	プラズマ電流基準を下げるか TF 磁場を確認；急速停止を準備する。
+Reduce power.	出力を下げる。
+Reduce power; check the heat exchanger.	出力を下げる；熱交換器を確認する。
+Reduce power; check the pool temperature and the pump.	出力を下げる；プール温度とポンプを確認する。
+Reduce power; plan a target exchange.	出力を下げる；ターゲット交換を計画する。
+Reduce power; restore flow.	出力を下げる；流量を回復する。
+Reduce seeding; check W source; increase heating.	注入を減らす；W 源を確認；加熱を増やす。
+Reduce the demand; insert the regulating rod.	要求値を下げる；調整棒を挿入する。
+Reduced ECRH capacity.	ECRH 能力低下。
+Reduced NBI capacity.	NBI 能力低下。
+Reduced confinement capability.	閉じ込め能力低下。
+Reduced first wall cooling.	第一壁冷却低下。
+Reduced protection.	保護機能低下。
+Refrigeration back above demand within 20 minutes	20分以内に冷凍能力を需要以上に回復
+Refrigeration capacity falls with inventory.	冷凍能力が在庫とともに低下。
+Refrigeration capacity reduced by a quarter.	冷凍能力が4分の1低下。
+Regulatory finding.	規制上の指摘事項。
+Regulatory reporting; off-site dose.	規制当局への報告；敷地外線量。
+Release below 1e14 Bq iodine-131 equivalent	放出量をヨウ素131等価で 1e14 Bq 未満
+Release from the vault or vessel.	ボールトまたは真空容器からの放出。
+Release path for tritium and dust to the vault.	トリチウムとダストのボールトへの放出経路。
+Release the in-vessel work orders (MAINTENANCE).	容器内作業指示を許可する（保守）。
+Release through ventilation.	換気経由の放出。
+Released H-3	放出 H-3
+Released iodine	放出ヨウ素
+Released noble gas	放出希ガス
+Relief flow	逃がし流量
+Remaining	残り
+Remove bypass when no longer required.	不要になったらバイパスを解除する。
+Remove the bypass within 1 h or terminate plasma operation.	1時間以内にバイパスを解除するかプラズマ運転を終了する。
+Repeat the balance; check bed calorimetry; inspect gloveboxes.	収支をやり直す；ベッドの熱量測定を確認；グローブボックスを点検する。
+Repeated high-energy dumps.	高エネルギーダンプの繰返し。
+Reportable to the regulator above 20 g.	20 g 超は規制当局へ報告。
+Request county fire service tankers.	郡消防の給水車を要請する。
+Requested	要請済み
+Required action not completed in time.	要求措置が期限内に完了しなかった。
+Required actions with completion times.	完了時間付きの要求措置。
+Resample; inform the regulator.	再採取；規制当局に連絡する。
+Reset the RF; dump the beam if losses rise.	RF をリセット；損失が増えたらビームをダンプする。
+Reset the scram (ATWS bypass, engineer), drain the scram discharge volume, then scram again.	スクラムをリセット（ATWS バイパス、技術者）、スクラム排出容器を排水し、再度スクラム。
+Restart the cryoplant; recovery from 4.5 K takes hours.	冷凍設備を再起動；4.5 K からの回復には数時間かかる。
+Restart the diffuser; clear the bridge.	ディフューザを再起動；ブリッジから退避させる。
+Restart the pump or reduce power below 300 kW.	ポンプを再起動するか出力を 300 kW 未満に下げる。
+Restore VVPSS within 72 h or place the plant in MODE 3.	72時間以内に VVPSS を復旧するかプラントをモード3にする。
+Restore capacity so the dewar can refill.	デュワーが再充填できるよう能力を回復する。
+Restore diesel A or off-site power.	ディーゼル A または外部電源を復旧する。
+Restore diesel B or off-site power.	ディーゼル B または外部電源を復旧する。
+Restore level above TAF; then control between L3 and L8.	水位を TAF 以上に回復し、その後 L3～L8 で制御する。
+Restore make-up water.	補給水を復旧する。
+Restore nominal thresholds unless covered by an approved MD procedure.	承認された MD 手順でなければ公称しきい値に戻す。
+Restore refrigeration; reduce beam power.	冷凍を回復；ビーム出力を下げる。
+Restore the ADS; isolate the source.	ADS を復旧；放出源を隔離する。
+Restore the ISS.	ISS を復旧する。
+Restore the heat sink or reduce decay heat by remaining shut down.	最終ヒートシンクを回復するか、停止を維持して崩壊熱を減らす。
+Restore train; see TS 3.2.	系統を復旧；TS 3.2 参照。
+Restore within 1 h; suspend plasma operation.	1時間以内に復旧；プラズマ運転を停止する。
+Restore within 24 h.	24時間以内に復旧する。
+Restore within 4 h; suspend plasma operation.	4時間以内に復旧；プラズマ運転を停止する。
+Restore within 72 h or suspend plasma operation.	72時間以内に復旧するかプラズマ運転を停止する。
+Restore within 8 h or de-energise the magnets.	8時間以内に復旧するか磁石を消磁する。
+Resynchronised within 10 minutes of the grid's return	系統復旧から10分以内に再同期
+Retention in co-deposits.	共堆積層への保持。
+Return to STEADY STATE mode	定常運転モードに戻す
+Review first-out on the protection display.	保護表示でファーストアウトを確認する。
+Review handshake procedure.	ハンドシェイク手順を見直す。
+Review the pulse programme on PULSE / PCS with the shift supervisor.	当直長とともにパルス／PCS でパルスプログラムを確認する。
+Rising risk of a cladding breach.	被覆破損の危険が増大。
+RoCoF relay	RoCoF リレー
+Rod pattern withdrawn	制御棒パターン引抜
+Rod withdrawal or controller fault.	制御棒引抜または制御器故障。
+Rod withdrawal too fast.	制御棒の引抜が速すぎる。
+Rods dropped, pumps stopped.	制御棒落下、ポンプ停止。
+Rods inserted, power falling on the delayed neutrons.	制御棒挿入、遅発中性子で出力低下。
+Rods to the 60 % rod line, then recirculation flow up. Watch the power-flow map.	制御棒で 60 % ロッドラインまで、その後再循環流量を上げる。出力-流量マップを注視する。
+Room air vented without detritiation.	トリチウム除去なしで室内空気を放出。
+Run hours	運転時間
+Run the precycle.	プリサイクルを実行する。
+SAFETY	安全
+SAFETY RELIEF VALVES (to the suppression pool)	主蒸気逃がし安全弁（圧力抑制プールへ）
+SAG-1: depressurise the RPV (prevent high-pressure melt ejection).	SAG-1：RPV を減圧する（高圧溶融物噴出を防ぐ）。
+SAG-2: inject into the RPV by any means (fire engines, cross-ties).	SAG-2：あらゆる手段で RPV に注水する（消防車、連絡配管）。
+SAG-3: flood the drywell pedestal if relocation or vessel failure is suspected.	SAG-3：溶融物移行または容器破損の疑いがあればドライウェルのペデスタルに注水する。
+SAG-4 / SAG-5: control containment pressure and hydrogen: sprays, filtered vent (wetwell path first), reactor building top vent.	SAG-4 / SAG-5：格納容器圧力と水素を制御：スプレイ、フィルタベント（ウェットウェル経由を優先）、原子炉建屋頂部ベント。
+SAG-6: restore power (power supply trucks).	SAG-6：電源を復旧する（電源車）。
+SAMG	SAMG
+SAMG / PORTABLE	SAMG／可搬型設備
+SAMG ENTERED at {}	SAMG 移行 {}
+SATISFACTORY	良好
+SATISFIED	満足
+SAVE IC	IC 保存
+SBR-1	SBR-1
+SBR-1 (BWR)	SBR-1（BWR）
+SBR-1 > Reactor: rod display all 00, APRMs downscale. If not, ATWS procedure.	SBR-1 > 原子炉：制御棒表示が全て 00、APRM 下限。そうでなければ ATWS 手順へ。
+SBR-1 APRM	SBR-1 APRM
+SBR-1 MALFUNCTIONS	SBR-1 故障
+SBR-1 REACTOR	SBR-1 原子炉
+SBR-1 RPV level	SBR-1 原子炉水位
+SBR-1 at rated power on the 100 % rod line. Both recirculation pumps are about to trip on a drive power supply fault. On natural circulation the operating point lands deep in the exclusion region of the power-flow map, where density-wave oscillations grow. Get out of the region before the oscillations reach the OPRM trip, or scram.	SBR-1 は 100 % ロッドラインの定格出力。駆動電源の故障で再循環ポンプ2台がトリップしようとしています。自然循環では運転点が出力-流量マップの排除領域の奥に入り、密度波振動が成長します。振動が OPRM トリップに達する前に領域を出るか、スクラムしてください。
+SBR-1 at rated power. An SRV is about to lift and stay open, dumping steam into the suppression pool. Keep the pool inside its limits: pool cooling, a scram before the pool reaches 43 C, a controlled cooldown and depressurisation before the pool reaches the heat capacity temperature limit.	SBR-1 は定格出力。SRV が吹き出して開いたままとなり、蒸気を圧力抑制プールへ放出します。プールを制限内に保ってください：プール冷却、プール 43 C 到達前のスクラム、熱容量温度制限に達する前の制御された冷却と減圧。
+SBR-1 at rated power. Both feed pumps are about to trip, RCIC will trip on overspeed when it starts and HPCF is out for maintenance. Restore high-pressure injection (reset RCIC at the trip throttle valve) or, if level cannot be held above the top of the fuel, depressurise with ADS and inject at low pressure.	SBR-1 は定格出力。給水ポンプ2台がトリップしようとしており、RCIC は起動時に過速度トリップし、HPCF は保守中です。高圧注水を回復する（トリップスロットル弁で RCIC をリセット）か、燃料頂部以上の水位を保てなければ ADS で減圧して低圧注水してください。
+SBR-1 at rated power. Off-site power is about to go and neither diesel will start. RCIC on the battery is all you have. Shed DC loads, keep the core covered, get a power supply truck and a fire engine from the emergency equipment yard on the high ground, and depressurise to fire engine injection before RCIC or the battery gives out.	SBR-1 は定格出力。外部電源が失われようとしており、ディーゼルはどちらも起動しません。頼れるのは蓄電池での RCIC だけです。直流負荷を遮断し、炉心を冠水させ、高台の緊急時資機材置場から電源車と消防車を呼び、RCIC か蓄電池が尽きる前に消防車注水へ減圧してください。
+SBR-1 at rated power. The MSIVs are about to close and the scram discharge volume is full: the rods will not go in. Pressure goes to the SRVs and the energy into the suppression pool. Inhibit ADS, inject standby liquid control before the pool reaches the boron injection temperature, lower the level to cut power, reset and drain for a second scram, and keep the pool under the heat capacity temperature limit.	SBR-1 は定格出力。MSIV が閉じようとしており、スクラム排出容器は満水：制御棒は入りません。圧力は SRV へ、エネルギーは圧力抑制プールへ向かいます。ADS を阻止し、プールがほう酸注入温度に達する前にほう酸水注入系を注入し、水位を下げて出力を下げ、リセットと排水で2回目のスクラムを行い、プールを熱容量温度制限未満に保ってください。
+SBR-1 carries all site load; little reserve.	SBR-1 が所内負荷をすべて負う；余裕はわずか。
+SBR-1 condenser	SBR-1 復水器
+SBR-1 coolant H-3	SBR-1 冷却材 H-3
+SBR-1 core damage	SBR-1 炉心損傷
+SBR-1 dispatch	SBR-1 給電指令
+SBR-1 drywell pressure	SBR-1 ドライウェル圧力
+SBR-1 effluent H-3	SBR-1 排水 H-3
+SBR-1 electrical and RPS: off-site supply, the 1E divisions and their diesels, DC batteries, the reactor protection system logic and the mode switch.	SBR-1 電気と RPS：外部電源、1E 区分と各ディーゼル、直流蓄電池、原子炉保護系の論理、モードスイッチ。
+SBR-1 emergency diesel running within 5 minutes	5分以内に SBR-1 非常用ディーゼル運転
+SBR-1 flux {} %   delivered {} GBq   revenue EUR {}	SBR-1 中性子束 {} %   出荷 {} GBq   収入 EUR {}
+SBR-1 fuel damage	SBR-1 燃料損傷
+SBR-1 fuel damage beyond 5 %	SBR-1 燃料損傷 5 % 超
+SBR-1 generator	SBR-1 発電機
+SBR-1 generator stays on line	SBR-1 発電機が並列を維持
+SBR-1 hard-wired annunciator: red windows are major faults, amber minor, white status. SILENCE stops the bell, ACK steadies the windows, RESET clears those whose condition has gone. The first-out window shows the trip cause.	SBR-1 ハードワイヤ警報表示盤：赤窓は重故障、黄窓は軽故障、白窓は状態表示。消音でベルが止まり、確認で窓が点灯に変わり、リセットで条件の消えた窓が消える。ファーストアウト窓がトリップ原因を示す。
+SBR-1 is at rated power in RUN. The turbine is about to trip. Carry out the immediate actions of the RPV control procedure: verify the scram (all rods in), place the mode switch in SHUTDOWN, watch the level shrink and recover on feedwater, check that the bypass valves are holding pressure and deal with the annunciator.	SBR-1 は RUN で定格出力。タービンがトリップしようとしています。RPV 制御手順の初期操作を行ってください：スクラムの確認（全制御棒挿入）、モードスイッチを停止に、水位の縮小と給水による回復を監視、バイパス弁が圧力を保持していることを確認し、警報表示盤に対処する。
+SBR-1 is critical at about 3 % in STARTUP, at 7 MPa with the bypass valves taking the steam and one feed pump on single-element control. Roll and synchronise the turbine, switch to RUN, then raise power with control rods and recirculation flow to 50 % (28 MWe) without entering the exclusion region of the power-flow map.	SBR-1 は起動モードで約 3 % の臨界、7 MPa でバイパス弁が蒸気を受け、給水ポンプ1台が単要素制御。タービンを昇速・同期し、RUN に切り替え、出力-流量マップの排除領域に入らずに制御棒と再循環流量で 50 %（28 MWe）まで上げてください。
+SBR-1 load swings kept below 4 MW	SBR-1 の負荷変動を 4 MW 未満に保つ
+SBR-1 operating and emergency procedures with their steps.	SBR-1 の運転・緊急時手順と各手順。
+SBR-1 plant mimic (Japanese convention: red = running or open, green = stopped or closed): reactor, recirculation, steam to the turbine, feedwater, ECCS and containment.	SBR-1 プラント系統図（日本式：赤 = 運転・開、緑 = 停止・閉）：原子炉、再循環、タービンへの蒸気、給水、ECCS、格納容器。
+SBR-1 reactor pressure	SBR-1 原子炉圧力
+SBR-1 reactor: control rods (RWM and RSCS sequence), SRM, IRM, APRM and LPRM monitoring with range switching, the power-flow map with rod lines and the instability exclusion region, OPRM and the thermal limits (MCPR, LHGR, MAPLHGR).	SBR-1 原子炉：制御棒（RWM と RSCS の手順）、レンジ切替付き SRM・IRM・APRM・LPRM 監視、ロッドラインと不安定排除領域を示す出力-流量マップ、OPRM と熱的制限値（MCPR、LHGR、MAPLHGR）。
+SBR-1 stable at the end (level between L3 and L8, pressure below 7.4 MPa)	終了時に SBR-1 が安定（水位 L3～L8、圧力 7.4 MPa 未満）
+SBR-1 stays on line	SBR-1 が並列を維持
+SBR-1 suppression pool	SBR-1 圧力抑制プール
+SBR-1 turbine load swings above 3 MW	SBR-1 タービン負荷変動 3 MW 超
+SBR-1 within 30 EFPD of end of cycle	SBR-1 サイクル末期まで 30 EFPD 以内
+SBR-1: MSIV closure with failure to scram	SBR-1：スクラム失敗を伴う MSIV 閉
+SBR-1: loss of feedwater, RCIC trips	SBR-1：給水喪失、RCIC トリップ
+SBR-1: recirculation pump trip into the instability region	SBR-1：再循環ポンプトリップで不安定領域へ
+SBR-1: recover from a melt in progress	SBR-1：進行中の炉心溶融からの回復
+SBR-1: startup from hot standby to 50 %	SBR-1：高温待機から 50 % への起動
+SBR-1: station blackout	SBR-1：全交流電源喪失
+SBR-1: stuck-open safety relief valve	SBR-1：逃がし安全弁の開固着
+SBR-1: turbine trip and scram response	SBR-1：タービントリップとスクラム対応
+SCADA LINK LOST	SCADA リンク喪失
+SCADA link lost at a desk	ある卓で SCADA リンク喪失
+SCENARIOS	シナリオ
+SCG-1: minimise releases; keep off-site authorities informed (Article 15 report).	SCG-1：放出を最小化；敷地外関係機関に情報提供を続ける（第15条報告）。
+SCHEDULE	スケジュール
+SCRAM	スクラム
+SCRAM DISCH VOL	スクラム排出容器
+SCRAM DISCH VOL LEVEL HIGH	スクラム排出容器水位高
+SCRAMMED	スクラム済み
+SDV {} %	SDV {} %
+SEISMIC EVENT	地震
+SEND	送信
+SERVICES	サービス
+SESSION LOG (instructor actions)	セッションログ（教官操作）
+SET	設定
+SET DEMAND	要求値設定
+SETTINGS	設定
+SEVERE ACCIDENT MANAGEMENT GUIDELINES	シビアアクシデント管理ガイドライン
+SGT-1 400/33 kV	SGT-1 400/33 kV
+SHELVE	棚上げ
+SHELVE (shift supervisor)	棚上げ（当直長）
+SHIFT HANDOVER	引継ぎ
+SHIFT HANDOVER SUMMARY	引継ぎ概要
+SHIFT LOG	運転日誌
+SHIM	シム棒
+SHIP CONSIGNMENT	出荷
+SHUTDOWN	停止
+SHUTDOWN COOLING / COOLDOWN	停止時冷却／冷却
+SIGN OFF STEP	手順完了
+SILENCE	消音
+SIMULATION	シミュレーション
+SIMULATOR FROZEN	シミュレータ凍結中
+SITE	サイト
+SITE 33 kV BUS DEAD	所内 33 kV 母線 無電圧
+SITE AREA EMERGENCY	施設敷地緊急事態
+SITE BUDGET	サイト予算
+SITE ELECTRICAL	所内電気
+SITE EVENT LOG	サイトイベントログ
+SITE EVENTS	サイト事象
+SITE ISLAND: the generator carries the site; flow control holds pressure	所内アイランド：発電機が所内を負う；流量制御で圧力を保持
+SITE MUSTER	所内集合
+SITE OVERVIEW	サイト概要
+SITE PA ANNOUNCEMENT (shift supervisor)	所内放送（当直長）
+SITE UTILITIES	所内ユーティリティ
+SITE UTILITY MALFUNCTIONS	所内ユーティリティ故障
+SLC	SLC
+SLC INJECTING	SLC 注入中
+SLC injecting before the pool reaches 49 C	プールが 49 C に達する前に SLC 注入
+SLC squib valves fail to fire	SLC 爆破弁が作動しない
+SMR control room	SMR 制御室
+SMR {}  {}	SMR {}  {}
+SOUNDING	吹鳴中
+SRM	SRM
+SRM INSERTED	SRM 挿入
+SRM PERIOD SHORT	SRM ペリオド短
+SRM RETRACTED	SRM 引抜
+SRM UPSCALE	SRM 上限
+SRM {} cps   period rate {} dpm	SRM {} cps   ペリオド {} dpm
+SRR-1 > Experiments: BP-1 shutter CLOSE.	SRR-1 > 実験：BP-1 シャッター閉。
+SRR-1 > Reactor: FIRE (supervisor). Power below 1 kW.	SRR-1 > 原子炉：発射（当直長）。出力 1 kW 未満。
+SRR-1 > Reactor: pulse preset $2.00.	SRR-1 > 原子炉：パルス設定 $2.00。
+SRR-1 RESEARCH REACTOR	SRR-1 研究炉
+SRR-1 core shielding lost (pool below 4 m)	SRR-1 炉心遮蔽喪失（プール 4 m 未満）
+SRR-1 experiments: beam ports with their area interlock and shutters, the irradiation positions for I-131 and Sm-153 targets (sent to the isotope laboratory when unloaded) and the pneumatic rabbit.	SRR-1 実験：区域インターロックとシャッター付きビームポート、I-131 と Sm-153 ターゲットの照射位置（取出し時に同位体ラボへ送られる）、気送管ラビット。
+SRR-1 fuel damage	SRR-1 燃料損傷
+SRR-1 is at 2 MW with an I-131 target in the central thimble and Sm-153 in the rotary rack. The primary loop runs under the reactor hall floor. Respond to anything that happens: protect the core and the people on the reactor bridge, and leave the pool full.	SRR-1 は 2 MW 運転中、中央実験孔に I-131 ターゲット、回転ラックに Sm-153。一次系は原子炉ホールの床下を通っています。起きることに対応してください：炉心と原子炉ブリッジ上の人を守り、プールを満水のまま保つこと。
+SRR-1 is in PULSE mode at source level, just subcritical. A fuel-temperature experiment needs one $2.00 pulse. Beam port BP-1 is still open for radiography: close it first, since a pulse with a beam shutter open would expose the beam area. Set the preset, fire the transient rod (point and call), verify the scram at the end of the pulse, reset it and return the reactor to STEADY STATE.	SRR-1 はパルスモードで線源レベル、わずかに未臨界。燃料温度実験で $2.00 のパルスが1回必要です。ビームポート BP-1 がラジオグラフィのため開いたままです：シャッター開でパルスを撃つとビーム区域が照射されるので、まず閉じてください。設定値をセットし、トランジェント棒を発射（指差呼称）、パルス終了時のスクラムを確認してリセットし、原子炉を定常運転に戻してください。
+SRR-1 pool level	SRR-1 プール水位
+SRR-1 power	SRR-1 出力
+SRR-1 research reactor: mode switch (shutdown, steady state, pulse), rods and the automatic power controller, the wide-range power meter and period, the pulse panel (fire from below 1 kW) and the pool cooling mimic.	SRR-1 研究炉：モードスイッチ（停止、定常、パルス）、制御棒と自動出力制御、広域出力計とペリオド、パルス盤（1 kW 未満から発射）、プール冷却系統図。
+SRR-1: a $2.00 pulse	SRR-1：$2.00 パルス
+SRR-1: pool level falling	SRR-1：プール水位低下
+SRV	SRV
+SRV OPEN	SRV 開
+SRV {}/6	SRV {}/6
+SRV-4 sticks open	SRV-4 開固着
+STABILITY	安定性
+STABLE BEAMS within 75 minutes	75分以内に安定ビーム
+STABLE BEAMS. Someone has just forced a door into the tunnel. The interlock should dump the beam. Make sure it does, and keep that person's dose as low as you can.	安定ビーム中。誰かがトンネルの扉をこじ開けたところです。インターロックがビームをダンプするはずです。確実にダンプさせ、その人の線量をできるだけ低く抑えてください。
+START	起動
+START HOSTING	ホスト開始
+START PUMP-DOWN	排気開始
+START RECORDING	記録開始
+START REFUELLING OUTAGE	燃料交換停止を開始
+STATION BLACKOUT	全交流電源喪失
+STATIONS	端末
+STBY	待機
+STEADY STATE	定常運転
+STEAM / TURBINE	蒸気／タービン
+STEPS	手順
+STOP	停止
+STOP (return to standby)	停止（待機に戻す）
+STOP AND REVIEW	停止して検証
+STOP FOLLOWING	追跡終了
+STOP HOSTING	ホスト終了
+STOP VALVE	主蒸気止め弁
+STORAGE BEDS / ISOTOPE SEPARATION / FUEL SUPPLY	貯蔵ベッド／同位体分離／燃料供給
+STUCK	固着
+SUMMARY	概要
+SUPERVISORY CONTROL	監視制御
+SUPP POOL	抑制プール
+SUPP POOL HCTL	抑制プール HCTL
+SUPP POOL TEMP 43 C SCRAM	抑制プール温度 43 C スクラム
+SUPP POOL TEMP HIGH 35 C	抑制プール温度高 35 C
+SUPPLY LOST	電源喪失
+SUPPRESSION POOL / WETWELL	圧力抑制プール／ウェットウェル
+SURVEILLANCE TEST	サーベイランス試験
+SURVEILLANCE TESTS	サーベイランス試験
+SUSPENDED	停止中
+SWITCH PURIFIER	精製器切替
+SYSTEM	系統
+Safety-relevant equipment inoperable.	安全上重要な機器が運転不能。
+Sample taken at a downwind fence monitor	風下の周辺監視モニタで試料を採取
+Sawtooth pacing by ECCD at q = 1	q = 1 での ECCD による鋸歯状振動ペーシング
+Sawtooth period	鋸歯状振動周期
+Sawtooth-seeded magnetic island at high beta_N.	高 beta_N で鋸歯状振動を種とした磁気島。
+Scenarios are started by the hosting station.	シナリオはホスト端末が開始する。
+Schedule a target exchange.	ターゲット交換を計画する。
+Schedule maintenance.	保守を計画する。
+Schedule wall conditioning / detritiation.	壁コンディショニング／トリチウム除去を計画する。
+Scram at 110 %.	110 % でスクラム。
+Scram at 3 s.	3秒でスクラム。
+Scram at 50 C; demineraliser resin damaged above 60 C.	50 C でスクラム；60 C 超で脱塩器樹脂が損傷。
+Scram at 600 C (steady state).	600 C でスクラム（定常運転）。
+Scram demanded with power above 5 % or rods not inserted.	出力 5 % 超でスクラム要求、または制御棒未挿入。
+Sectors damaged	損傷セクター
+Secure the sector; ODH evacuation; open repair work.	セクターを安全化；酸欠退避；修理作業を開始する。
+See TECH SPECS display.	保安規定表示を参照。
+See the fire panel.	火災受信盤を参照。
+Seed impurity	注入不純物
+Seed species / rate	注入種／注入率
+Select more feeders for island shedding or stop cryo compressors.	アイランド遮断のフィーダーを追加選択するか冷凍圧縮機を止める。
+Selected command:	選択された操作：
+Send a technician; use mobile monitoring.	技術者を派遣；可搬型モニタを使う。
+Sequence of events	事象の時系列
+Sequence: DUMP. Both beams go to the dump block.	シーケンス：ダンプ。両ビームをダンプブロックへ。
+Sequence: START RAMP. Watch the beam loss monitors and the sector temperatures.	シーケンス：ランプ開始。ビーム損失モニタとセクター温度を監視する。
+Sequence: START SQUEEZE reduces beta* at the interaction points.	シーケンス：スクイーズ開始で衝突点の beta* を下げる。
+Sequencer: SOFT STOP ramps the current down under control.	シーケンサ：ソフトストップで電流を制御下でランプダウン。
+Set the pulse preset to $2.00	パルス設定を $2.00 にする
+Setpoint	設定値
+Severe accident management (entry and priorities)	シビアアクシデント管理（移行と優先順位）
+Severe accident management: SAMG status (SAG-1 to SAG-6, SCG-1), portable fire engines and power trucks, containment flooding, filtered venting and hydrogen control.	シビアアクシデント管理：SAMG の状態（SAG-1～SAG-6、SCG-1）、可搬型消防車と電源車、格納容器注水、フィルタベント、水素制御。
+Shed DC loads within 30 minutes to extend the battery to 8 hours.	30分以内に直流負荷を遮断し、蓄電池を8時間に延ばす。
+Shed load now; check governor response.	直ちに負荷遮断；調速機の応答を確認する。
+Shed non-essential DC loads; restore AC.	不要な直流負荷を遮断；交流を復旧する。
+Shielding reduced; scram at 6.0 m; core uncovered below 0 m.	遮蔽低下；6.0 m でスクラム；0 m 未満で炉心露出。
+Shift handover and pre-job briefing complete; KY (danger prediction) for the startup recorded.	引継ぎと作業前ブリーフィング完了；起動の KY（危険予知）を記録。
+Shift supervisor: classify the event now.	当直長：直ちに事象を区分せよ。
+Shift+F9: acknowledge every alarm of the facility on display	Shift+F9：表示中施設の全警報を確認
+Ship a consignment.	出荷する。
+Shipments	出荷
+Shock-dose biocide; towers out of service until clear.	ショック投与の殺菌剤；清浄化まで冷却塔停止。
+Shut down; sample the pool; identify the element (sipping).	停止；プール水を採取；要素を特定（シッピング）。
+Shutdown cooling	停止時冷却
+Shutdown cooling duty	停止時冷却負荷
+Shutdown to cold standby	冷態待機への停止
+Silence and acknowledge the annunciator	警報表示盤を消音・確認する
+Simulator functions for the whole site. Nothing on this window is visible to the operator displays.	サイト全体のシミュレータ機能。この画面の内容は運転員の表示には見えない。
+Site 154 kV grid lost.	所内 154 kV 系統喪失。
+Site electrical network: the 154 kV incomer, SBR-1 as the site power station, the flywheel MG for tokamak pulses, feeders, island mode and under-frequency load shedding. 50 Hz.	所内電気網：154 kV 受電、所内発電所としての SBR-1、トカマクパルス用フライホイール MG、フィーダー、アイランドモード、低周波数負荷遮断。50 Hz。
+Site feeder F-08 open or site bus dead.	所内フィーダー F-08 開、または所内母線無電圧。
+Site frequency	所内周波数
+Site frequency fell through a UFLS stage.	所内周波数が UFLS の段を下回った。
+Site inventory (beds)	サイト在庫（ベッド）
+Site islanded on SBR-1 if armed and on line, otherwise site bus dead.	作動待機かつ並列中なら SBR-1 でアイランド運転、そうでなければ所内母線無電圧。
+Site load	所内負荷
+Site muster ordered within 15 minutes	15分以内に所内集合を指示
+Site: LSC pulse with the flywheel failed	サイト：フライホイール故障での LSC パルス
+Site: cryoplant trip with both machines cold	サイト：両装置冷却中の冷凍設備トリップ
+Site: earthquake	サイト：地震
+Site: heatwave summer peak	サイト：夏の猛暑ピーク
+Site: island-mode recovery after grid loss	サイト：系統喪失後のアイランドモード回復
+Site: loss of off-site power	サイト：外部電源喪失
+Site: tritium release with changing wind	サイト：風向変化を伴うトリチウム放出
+Small leak or cryopump unavailable.	小漏えいまたはクライオポンプ使用不能。
+Soft stop; start standby compressor.	ソフトストップ；予備圧縮機を起動する。
+Spallation products vented to the stack.	核破砕生成物を排気筒へ放出。
+Speed	速度
+Splice burn-through, undetected quench or uncontrolled beam loss.	スプライス焼損、未検出クエンチ、または制御されないビーム損失。
+Stabilise frequency before reclosing any feeder.	フィーダーを再投入する前に周波数を安定させる。
+Stability	安定性
+Stack release	排気筒放出
+Stack release rate	排気筒放出率
+Stack total	排気筒合計
+Staff	人件費
+Start SLC (both pumps) BEFORE the pool reaches the boron injection initiation temperature (49 C) / the HCTL.	プールがほう酸注入開始温度（49 C）／HCTL に達する前に SLC（両ポンプ）を起動する。
+Start a fresh site? The saved site is kept as a backup.	新しいサイトで始めますか？保存済みのサイトはバックアップとして残ります。
+Start a pulse	パルスを開始
+Start all fans; consider load reduction.	全ファンを起動；負荷低減を検討する。
+Start all fans; reduce heat load.	全ファンを起動；熱負荷を下げる。
+Start an ADS train.	ADS 系統を1つ起動する。
+Start both ADS trains; isolate the leaking bed.	ADS 両系統を起動；漏えいベッドを隔離する。
+Start injection	入射開始
+Start the energy ramp	エネルギーランプ開始
+State	状態
+Station batteries	所内蓄電池
+Station battery charge at least 80 %.	所内蓄電池の充電率 80 % 以上。
+Station blackout	全交流電源喪失
+Station blackout with RCIC lost: the core has been uncovered and is melting. The technical support centre hands you the plant at SAMG entry. Depressurise, get water into the vessel with fire engines and the fire protection cross-tie, restore power with the trucks, flood the pedestal if the melt reaches the lower head, and protect the containment with the filtered vent. Every minute counts.	RCIC を失った全交流電源喪失：炉心は露出し溶融しつつあります。技術支援センターから SAMG 移行時点でプラントを引き継ぎます。減圧し、消防車と消火系連絡で圧力容器に注水し、電源車で電源を復旧し、溶融物が下部ヘッドに達したらペデスタルに注水し、フィルタベントで格納容器を守ってください。一刻を争います。
+Station blackout: shed non-essential DC loads, monitor battery charge.	全交流電源喪失：不要な直流負荷を遮断し、蓄電池の充電率を監視する。
+Status	状態
+Steam / H2 partial	蒸気／H2 分圧
+Steam and turbine: MSIVs, turbine control and bypass valves, SRVs and ADS, condenser and generator.	蒸気とタービン：MSIV、タービン加減弁とバイパス弁、SRV と ADS、復水器と発電機。
+Steam generator level and pressure transients, risk of a turbine trip.	蒸気発生器の水位・圧力過渡、タービントリップの危険。
+Steam reacting with hot first wall.	高温の第一壁と蒸気が反応。
+Steam: LATCH TURBINE (supervisor). It rolls to 1500 rpm in about 10 minutes.	蒸気：タービンラッチ（当直長）。約10分で 1500 rpm まで昇速する。
+Steam: the bypass valves hold the pressure set point; cold feedwater pulls pressure down. No SRV open.	蒸気：バイパス弁が圧力設定を保持；低温の給水で圧力が下がる。SRV は開かない。
+Steering	誘導
+Step sign-offs are recorded in the SBR-1 log.	手順の完了記録は SBR-1 ログに残る。
+Step sign-offs are recorded in the shift log.	手順の完了記録は運転日誌に残る。
+Stop shutdown cooling; line up RHR for LPCI standby. Close the RPV head vent below 100 C.	停止時冷却を止める；RHR を LPCI 待機に系統構成する。100 C 未満で RPV ヘッドベントを閉じる。
+Stop the pulse (SOFT STOP)	パルスを止める（ソフトストップ）
+Stop withdrawing; insert the regulating rod.	引抜を止める；調整棒を挿入する。
+Storage	貯蔵
+Stored energy	蓄積エネルギー
+Stored energy (both)	蓄積エネルギー（両方）
+Stray radiation interlock or supply loss.	迷放射線インターロックまたは電源喪失。
+Structural damage and leaks above ~600 C.	約 600 C 超で構造損傷と漏えい。
+Supplied to LSC	LSC へ供給
+Supply	供給
+Suppression pool	圧力抑制プール
+Suppression tank	抑制タンク
+Surface temperature	表面温度
+Suspend D-T operation within 24 h; perform wall detritiation.	24時間以内に D-T 運転を停止；壁のトリチウム除去を行う。
+Sustained heat flux above design.	設計値を超える熱流束の継続。
+Switch purifier beds; plan a cold box regeneration.	精製器ベッドを切り替える；コールドボックス再生を計画する。
+Switch to the regenerated bed.	再生済みベッドに切り替える。
+Synchronise the generator	発電機を同期並列
+TAKE OUT OF SERVICE	使用停止
+TAKE SAMPLE	試料採取
+TAKE THE WATCH (incoming supervisor)	当直を引き継ぐ（交代者）
+TAKEN	服用済み
+TARGET (W, water)	ターゲット（W、水）
+TARGETS	ターゲット
+TCP port	TCP ポート
+TECH SPECS	保安規定
+TELEPHONE	電話
+TEMP 43 C SCRAM	温度 43 C スクラム
+TEMP > 650 C	温度 > 650 C
+TEMP HIGH	温度高
+TEMP HIGH 35 C	温度高 35 C
+TF coil arc - winding pack damaged	TF コイルアーク - 巻線部損傷
+TF coil quench	TF コイルクエンチ
+TF coil quench / fast discharge	TF コイルクエンチ／急速放電
+TF faceplate	TF フェースプレート
+TF margin	TF 裕度
+TF quench detection	TF クエンチ検出
+TF quench if load exceeds capacity.	負荷が能力を超えると TF クエンチ。
+TF temperature margin below 0.8 K	TF 温度裕度 0.8 K 未満
+TF temperature rise.	TF 温度上昇。
+THERMAL	熱
+THERMAL LIMITS	熱的制限値
+THIS STATION	この端末
+THUNDERSTORM	雷雨
+TIMELINE (click to jump)	タイムライン（クリックで移動）
+TIMER RUNNING	タイマー作動中
+TOK {}  {}	TOK {}  {}
+TOKAMAK	トカマク
+TOKAMAK > Magnets: ENERGISE TF. The field ramps for about half a minute.	トカマク > 磁石：TF 励磁。磁場は約30秒で立ち上がる。
+TOKAMAK > Sequencer: START PULSE. The pre-pulse check must be all green.	トカマク > シーケンサ：パルス開始。パルス前チェックはすべて緑であること。
+TOKAMAK MALFUNCTIONS	トカマク故障
+TOKSIM	TOKSIM
+TOROIDAL FIELD	トロイダル磁場
+TORUS CRYOPUMPS	トーラスクライオポンプ
+TRAIN LOST	系統喪失
+TRAINING / SCENARIOS	訓練／シナリオ
+TRAINING EXERCISES AND SCENARIOS	訓練演習とシナリオ
+TRANSIENT	トランジェント棒
+TREND GROUP (select up to 8 tags)	トレンドグループ（最大8タグ選択）
+TREND WINDOW	トレンド時間幅
+TRIP	トリップ
+TRIPPED	トリップ
+TRIPPED: {}	トリップ：{}
+TRIT-VAULT, TRIT-HALL, TRIT-TBLD, VV-BREACH or CONF-STACK.	TRIT-VAULT、TRIT-HALL、TRIT-TBLD、VV-BREACH または CONF-STACK。
+TRITIUM	トリチウム
+TRITIUM & WASTE	トリチウムと廃棄物
+TRITIUM INVENTORY	トリチウム在庫
+TRITIUM PLANT	トリチウム施設
+TRUE	真
+TSB	TSB
+TURBINE	タービン
+TURBINE ROLLING	タービン昇速中
+TURBINE STOP VALVE	タービン主蒸気止め弁
+TURBINE TRIP	タービントリップ
+TURBINE-GENERATOR	タービン発電機
+TURN OUT FIRE BRIGADE	消防隊出動
+Target Te	目標 Te
+Target cladding breach.	ターゲット被覆破損。
+Target cooling flow low.	ターゲット冷却流量低。
+Target overheating with plasma.	プラズマによるターゲット過熱。
+Target overheating.	ターゲット過熱。
+Target surface	ターゲット表面
+Te keV	Te keV
+Te(0) / Ti(0)	Te(0) / Ti(0)
+Technical support centre takes over the strategy; the control room executes.	技術支援センターが戦略を担い、制御室が実行する。
+Temperature margin	温度裕度
+Temporary loss of ICRF power.	ICRF 出力の一時喪失。
+Terminate plasma if the fire affects H&CD supplies or essential trains.	火災が加熱・電流駆動電源または非常用系統に及ぶならプラズマを終了する。
+Terminate plasma.	プラズマを終了する。
+Terminate plasma; restore cooling.	プラズマを終了；冷却を回復する。
+The LSC tokamak is cold and idle, TF coils de-energised. Take it through one complete pulse: energise the toroidal field, start a pulse from the sequencer, hold flat-top for a minute, stop it cleanly and leave the machine in dwell. Watch plasma current, density and the protection panel while you do it.	LSC トカマクは冷態で待機中、TF コイルは消磁。パルスを1回通しで実施してください：トロイダル磁場を励磁し、シーケンサからパルスを開始し、フラットトップを1分保持し、きれいに停止して装置を休止状態にする。その間、プラズマ電流、密度、保護盤を監視してください。
+The collider is cold, at injection field, with no beam. Run one physics fill: inject both beams, ramp to collision energy, squeeze, declare STABLE BEAMS once the experiments are ready, deliver 5 pb-1 to GPD-A and dump the beam. The experiment shifters are on automatic; at the Supervisor desk you can also run them yourself.	加速器は冷却済みで入射磁場、ビームなし。物理フィルを1回実施してください：両ビームを入射し、衝突エネルギーまでランプし、スクイーズし、実験の準備ができたら安定ビームを宣言し、GPD-A に 5 pb-1 を供給してビームをダンプする。実験当番は自動運転中；当直長卓から自分で操作することもできる。
+The facility on that feeder is on its own emergency supplies.	そのフィーダーの施設は自所の非常用電源で運転中。
+The flywheel motor-generator that buffers the LSC pulse loads tripped on bearing vibration last night. Physics wants one more pulse today. Without the flywheel the pulse edges reach the site bus directly: SBR-1's governor will chase them and its loss-of-mains (RoCoF) relay may see them as a grid fault. Get the pulse done without losing SBR-1.	LSC のパルス負荷を緩衝するフライホイール電動発電機が昨夜軸受振動でトリップしました。物理チームは今日もう1回パルスを望んでいます。フライホイールなしではパルスの立上り・立下りが直接所内母線に現れます：SBR-1 の調速機がそれを追い、単独運転検出（RoCoF）リレーが系統事故と見なすかもしれません。SBR-1 を失わずにパルスを実施してください。
+The magnet panel shows AT FIELD when the ramp is complete.	ランプが完了すると磁石盤に励磁完了と表示される。
+The manual: the README, in English or Japanese.	マニュアル：README の英語版または日本語版。
+The pulse is archived and the sequencer goes to DWELL.	パルスはアーカイブされ、シーケンサは休止へ移る。
+The unprotected machine warms up: collider slow aborts, tokamak TF margin falls.	保護されない装置が昇温する：加速器はスロー停止、トカマクは TF 裕度低下。
+The whole site at a glance: each facility's state, the site electrical network, the emergency class and the environment. Click a block to open its facility.	サイト全体の一覧：各施設の状態、所内電気網、緊急時区分、環境。ブロックをクリックするとその施設を開く。
+Thermal fatigue index	熱疲労指数
+Thermal limits respected (MFLCPR below 1.0)	熱的制限値を満足（MFLCPR 1.0 未満）
+Thermal power	熱出力
+Thermal shield load; magnets cannot stay cold.	熱シールド負荷；磁石を冷却状態に保てない。
+This station joined without the instructor role: controls here will be refused by the host.	この端末は教官権限なしで参加：ここでの操作はホストに拒否される。
+This station runs the site alone. Host the site to let other stations join.	この端末は単独でサイトを運転中。他の端末を参加させるにはサイトをホストする。
+Tokamak plant systems: heating and current drive, fuelling and exhaust, magnets and cryogenics, vacuum, cooling, electrical supplies, confinement and the power plant.	トカマクのプラント系統：加熱・電流駆動、燃料供給と排気、磁石と極低温、真空、冷却、電源、閉じ込め、発電所。
+Tokamak plasma displays: current, shape, profiles, stability margins and the plasma control system.	トカマクのプラズマ表示：電流、形状、分布、安定性余裕、プラズマ制御系。
+Tokamak protection, technical specifications, procedures and maintenance work orders.	トカマクの保護、保安規定、手順書、保守作業指示。
+Tokamak vault confinement	トカマクボールトの閉じ込め
+Toroidal field	トロイダル磁場
+Toroidal field B0	トロイダル磁場 B0
+Torus cryopumps	トーラスクライオポンプ
+Total luminosity	全ルミノシティ
+Total pressure	全圧
+Total spent	総支出
+Towers must be shut down (public health).	冷却塔を停止しなければならない（公衆衛生）。
+Train A safety loads unavailable.	系統 A の安全負荷が使用不能。
+Train B safety loads unavailable.	系統 B の安全負荷が使用不能。
+Train failure or loss of supply.	系統故障または電源喪失。
+Training and scenarios: start a guided exercise or a scored challenge; steps, hints, objectives and the score appear here while it runs.	訓練とシナリオ：誘導付き演習か採点付きチャレンジを開始；実行中は手順、ヒント、目標、得点をここに表示。
+Training quench, beam-induced quench or cryogenic disturbance.	トレーニングクエンチ、ビーム誘起クエンチまたは極低温の外乱。
+Triangularity	三角度
+Trips	トリップ
+Tritiated drums	トリチウム汚染ドラム
+Tritium facility air below 100 DAC	トリチウム施設の空気 100 DAC 未満
+Tritium facility: storage beds, the isotope separation system, detritiation, accountancy (MUF) and the radioactive waste store.	トリチウム施設：貯蔵ベッド、同位体分離系、トリチウム除去、計量管理（MUF）、放射性廃棄物貯蔵庫。
+Tritium fraction	トリチウム割合
+Tritium plant leak.	トリチウム施設の漏えい。
+Tritium release	トリチウム放出
+Tritium released from vessel or coolant.	真空容器または冷却材からトリチウム放出。
+Tune deviation	チューンのずれ
+Tuning (engineer)	調整（技術者）
+Tunnel oxygen	トンネル酸素
+Turbine-generator	タービン発電機
+Two detritiation trains operable.	トリチウム除去系2系統が運転可能。
+Two emergency diesel generators operable.	非常用ディーゼル発電機2台が運転可能。
+T{} {} {} {} GBq  EOI {}  delivered {}	T{} {} {} {} GBq  EOI {}  出荷 {}
+UNAVAIL	使用不可
+UNAVAILABLE	使用不可
+UNIT ELECTRICAL	号機電気
+UNLOAD	取出し
+UNSATISFACTORY	不合格
+UNSHELVE	棚上げ解除
+UPSCALE	上限
+UPSCALE ALARM	上限警報
+UPSCALE TRIP	上限トリップ
+UPZ stable iodine distribution requested within 30 minutes	30分以内に UPZ の安定ヨウ素剤配布を要請
+UTILITIES	ユーティリティ
+Uncontrolled density rise (stuck valve, pellet over-fuelling, MARFE).	制御されない密度上昇（弁固着、ペレット過剰供給、MARFE）。
+Uncontrolled density rise.	制御されない密度上昇。
+Uncontrolled loss of the circulating beam within seconds: magnet and vacuum destruction.	数秒以内に周回ビームを制御不能に喪失：磁石と真空の破壊。
+Under-frequency load shedding at 49.0 Hz; generator trip at 47.5 Hz.	49.0 Hz で低周波数負荷遮断；47.5 Hz で発電機トリップ。
+Units in service	運転中の台数
+Unloaded isotope targets go to the isotope laboratory (SITE UTILITIES / ISOTOPES) for processing and dispatch.	取り出した同位体ターゲットは処理と出荷のため同位体ラボ（所内ユーティリティ／同位体）へ送られる。
+Unmask before injecting above safe-beam intensity.	安全ビーム強度を超えて入射する前にマスクを解除する。
+Unmeasured loss (leak, permeation) or instrument drift.	測定されない損失（漏えい、透過）または計器ドリフト。
+Use hard-wired indications; isolate the network; restore.	ハードワイヤ指示を使う；ネットワークを隔離；復旧する。
+VACUUM	真空
+VACUUM LOW	真空低
+VACUUM VESSEL	真空容器
+VACUUM VESSEL CONFINEMENT BOUNDARY FAILED	真空容器の閉じ込め境界破損
+VDE within 150 ms if plasma present.	プラズマがあると 150 ms 以内に VDE。
+VENT VESSEL (maintenance)	真空容器ベント（保守）
+VERTICAL STABILITY	垂直安定性
+VESSEL FAILED: debris {} % of the core in the pedestal, concrete eroded {} m	容器破損：炉心の {} % がペデスタルに落下、コンクリート侵食 {} m
+VS margin	VS 裕度
+VS3 converter	VS3 変換器
+VS3 converter fault.	VS3 変換器故障。
+VSWR	VSWR
+VV-PRESS-HI or VV-VAC-DEGR with air ingress indicated.	空気侵入を伴う VV-PRESS-HI または VV-VAC-DEGR。
+VVPSS SUPPRESSION TANK	VVPSS 抑制タンク
+VVPSS rupture disk open	VVPSS 破裂板開
+VVPSS rupture disks intact and suppression tank available.	VVPSS 破裂板健全かつ抑制タンク使用可能。
+Vacuum vessel pressure suppression system	真空容器圧力抑制系
+Valve actuator failure.	弁駆動部故障。
+Vault held at negative pressure.	ボールトは負圧に維持。
+Vault pressurisation and tritiated steam release.	ボールトの加圧とトリチウムを含む蒸気の放出。
+Vault tritium	ボールトのトリチウム
+Vent the vacuum vessel (VACUUM display).	真空容器をベントする（真空表示）。
+Ventilation loss or steam ingress.	換気喪失または蒸気侵入。
+Verify ARI and the ATWS recirculation pump trip; if not, initiate ARI manually and trip the recirculation pumps.	ARI と ATWS 再循環ポンプトリップを確認；されていなければ手動で ARI を作動し再循環ポンプをトリップする。
+Verify DMS armed in AUTO and NTM control enabled.	DMS が自動で準備され NTM 制御が有効であることを確認する。
+Verify ECCD steering to the rational surface; reduce beta if growing.	ECCD が有理面に照準していることを確認；成長していれば beta を下げる。
+Verify TF temperature margin above 1.0 K and cryoplant capacity 100 % (MAGNETS & CRYO).	TF 温度裕度 1.0 K 超と冷凍能力 100 % を確認する（磁石と冷凍）。
+Verify a low-pressure injection source is available (LPCI, core spray, fire protection cross-tie, fire engines).	低圧注水源が使用可能なことを確認する（LPCI、炉心スプレイ、消火系連絡、消防車）。
+Verify all pre-pulse checks are satisfied.	パルス前チェックがすべて満足していることを確認する。
+Verify all rods in; find the cause before reset.	全制御棒挿入を確認；リセット前に原因を特定する。
+Verify both detritiation trains operable (CONFINEMENT).	トリチウム除去系2系統が運転可能なことを確認する（閉じ込め）。
+Verify both emergency diesels in STANDBY and station battery above 80 %.	非常用ディーゼル2台が待機、所内蓄電池 80 % 超を確認する。
+Verify cryopump availability.	クライオポンプの使用可能性を確認する。
+Verify diesels running; enter EOP-08.	ディーゼルの運転を確認；EOP-08 に入る。
+Verify first wall and divertor cooling: both pumps running, flow > 95 %, pressure at design.	第一壁とダイバータの冷却を確認：両ポンプ運転、流量 > 95 %、圧力が設計値。
+Verify isolations and ECCS initiations as required; reset when the signals clear.	必要に応じて隔離と ECCS 起動を確認；信号が消えたらリセットする。
+Verify off-site power available and both essential bus trains energised (ELECTRICAL).	外部電源の使用可能性と非常用母線両系統の受電を確認する（電気）。
+Verify pressure falling below 1.5 MPa and low-pressure injection starting.	圧力が 1.5 MPa 未満に下がり低圧注水が始まることを確認する。
+Verify scram and MSIV closure. Verify RCIC running (DC-powered); control level between L3 and L8.	スクラムと MSIV 閉を確認。RCIC 運転（直流駆動）を確認；水位を L3～L8 で制御する。
+Verify scram; restore the feeder.	スクラムを確認；フィーダーを復旧する。
+Verify the SRMs are fully inserted and reading above 3 cps; IRMs on range 1.	SRM が全挿入され 3 cps 超を指示、IRM がレンジ1であることを確認する。
+Verify the end-of-pulse scram and reset it	パルス終了時のスクラムを確認しリセットする
+Verify the scram: all rods in	スクラムを確認：全制御棒挿入
+Verify vacuum vessel pressure below 1e-3 Pa and cryostat pressure below 1e-2 Pa (VACUUM).	真空容器圧力 1e-3 Pa 未満、クライオスタット圧力 1e-2 Pa 未満を確認する（真空）。
+Vertical displacement event with halo currents into the vessel.	ハロー電流が真空容器に流れる垂直移動事象。
+Vertical position	垂直位置
+Vessel atmosphere	容器内雰囲気
+Vessel pressure	真空容器圧力
+Vessel pressure above 150 kPa.	真空容器圧力 150 kPa 超。
+Vessel pressurisation, hydrogen generation, tritium mobilisation.	真空容器の加圧、水素発生、トリチウム移行。
+Vessel relieving to suppression tank.	真空容器が抑制タンクへ逃がしている。
+W surface melting.	W 表面溶融。
+W target surface above recrystallisation (1300 C)	W ターゲット表面が再結晶温度（1300 C）超
+WATER / FIRE / FLOOD	水／火災／浸水
+WATER TREATMENT	水処理
+WHY: CONDITIONS MET	理由：成立条件
+WORK ORDERS	作業指示
+Wait for PREPARE RAMP	ランプ準備を待つ
+Wait for supply; restart cryoplants first.	電源を待つ；冷凍設備を先に再起動する。
+Wait for the TF coils to reach full field	TF コイルが全磁場に達するまで待つ
+Wait for the dump block to cool before refilling.	再充填前にダンプブロックの冷却を待つ。
+Wall temperature	壁温度
+Wall-plug	送電端
+Warm water without biocide.	殺菌剤なしの温水。
+Warmest sector	最高温度セクター
+Waste disposal	廃棄物処分
+Watch Ip, ne and the radiated fraction. Do not touch the gains.	Ip、ne、放射割合を監視する。ゲインには触れない。
+Water in vessel	真空容器内の水
+Water into the vessel within 45 minutes (SAG-2)	45分以内に圧力容器に注水（SAG-2）
+Water or air entering the vacuum vessel.	真空容器への水または空気の侵入。
+Water, fire and flood: cooling towers, makeup, fire brigade, sumps and flood barriers.	水、火災、浸水：冷却塔、補給、消防隊、排水ピット、防水板。
+Wetted area	接触面積
+When off-site power returns: confirm class IV, return diesels to standby, restart pumps.	外部電源が戻ったら：クラス IV を確認、ディーゼルを待機に戻し、ポンプを再起動する。
+When the RPV is below 0.9 MPa: shutdown cooling.	RPV が 0.9 MPa 未満になったら：停止時冷却。
+When the hot shutdown boron weight is injected (about 700 ppm): restore level to normal.	高温停止ほう素量（約 700 ppm）を注入したら：水位を通常に戻す。
+When the mode reads ADJUST and the experiments hand-shake, DECLARE STABLE BEAMS (supervisor).	モードが調整を示し実験がハンドシェイクしたら、安定ビームを宣言（当直長）。
+Wind	風
+Winding temperature	巻線温度
+With the IRMs on range 9-10 and the APRMs above 5 %: mode switch to RUN (point and call).	IRM がレンジ 9～10 で APRM が 5 % 超になったら：モードスイッチを RUN へ（指差呼称）。
+Withdraw rods in the RWM sequence, group by group, one notch at a time. Watch the SRM count rate and the period.	RWM の順序でグループごとに1ノッチずつ制御棒を引き抜く。SRM 計数率とペリオドを監視する。
+Work orders requiring a vented vessel are open.	真空容器のベントが必要な作業指示が未完了。
+Workers need respirators; stack release if the ADS is not running.	作業者は呼吸保護具が必要；ADS が停止していると排気筒放出。
+Write the handover report.	引継ぎ報告を書く。
+YES	はい
+YOSHI! (CONFIRM)	ヨシ！（確認）
+Z_eff above 2.2	Z_eff 2.2 超
+aboard	乗船
+access violation: person in the beam zone	入域違反：ビーム区域内に人員
+accessibility	アクセシビリティ
+activation analysis samples counted: {}	放射化分析の計数済み試料：{}
+active: {}	作動中：{}
+air ingress / coolant ingress / breach	空気侵入／冷却材侵入／破損
+airborne tritium in tokamak building above 10 DAC	トカマク建屋の空気中トリチウム 10 DAC 超
+airborne tritium in tokamak vault above 10 DAC	トカマクボールトの空気中トリチウム 10 DAC 超
+airborne tritium in tritium building above 10 DAC	トリチウム建屋の空気中トリチウム 10 DAC 超
+alarms raised in the last 10 min: {}   (EEMUA 191 target: < 10 per 10 min){}	直近10分間の警報発生数：{}   （EEMUA 191 目標：10分あたり 10 件未満）{}
+alarms raised in the last 10 min: {}{}	直近10分間の警報発生数：{}{}
+all	全て
+alternative injection {} kg/s	代替注水 {} kg/s
+alternative injection {} kg/s   CST {} %	代替注水 {} kg/s   CST {} %
+ambient {} C  RH {} %  wet bulb {} C  rain {} mm/h	外気 {} C  湿度 {} %  湿球 {} C  降水 {} mm/h
+amp {}/1.15	振幅 {}/1.15
+announcer	放送
+announcer: explanatory narrator mode (instead of plant PA calls)	放送：解説ナレーターモード（プラント放送の代わり）
+another plant	別のプラント
+at the mainland port	本土側の港
+audio	音響
+audio off	音響なし
+auto	自動
+auto fill	自動充填
+auto pulse cycling	自動パルス繰返し
+automatic programme	自動プログラム
+available	使用可能
+barrier	防壁
+battery {} %	蓄電池 {} %
+beam dump system not armed	ビームダンプ系が準備されていない
+beam interlock inputs masked	ビームインターロック入力がマスク中
+beam losses above 50 % of the dump threshold	ビーム損失がダンプしきい値の 50 % 超
+beam permit FALSE	ビーム許可 偽
+beam permit {}   {}	ビーム許可 {}   {}
+beam shutter open with the area not clear	区域未確認のままビームシャッター開
+bell	ベル
+best {}	最高 {}
+beta*	beta*
+beta* (IP1/5)	beta*（IP1/5）
+beta_N	beta_N
+beta_N above 90% of stability limit	beta_N が安定性限界の 90% 超
+beta_t / beta_p	beta_t / beta_p
+biocide dosing	殺菌剤注入
+blackout	全停電
+bob	bob
+boron {} ppm  tank {} %	ほう素 {} ppm  タンク {} %
+both recirculation pumps trip (drive power supply fault)	再循環ポンプ2台がトリップ（駆動電源故障）
+bridge {} uSv/h   pool water {} Bq/L   stack Ar-41 {} Bq/s	ブリッジ {} uSv/h   プール水 {} Bq/L   排気筒 Ar-41 {} Bq/s
+buffer zone: stability margin small	緩衝域：安定性余裕が小さい
+buses free {}  on the road {}  due {}	空きバス {}  運行中 {}  到着予定 {}
+bypass	バイパス
+bypass {}	バイパス {}
+bypass {}%	バイパス {}%
+cancel	取消
+chartered, on its way	臨時便、回航中
+city office	市役所
+closed	閉
+closed blocks delivered: {} %	完了ブロックの達成率：{} %
+cold	冷
+cold box impurity high	コールドボックス不純物高
+cold moderator above 24 K	冷中性子減速材 24 K 超
+cold water above 28 C	冷水 28 C 超
+collider supply lost	加速器の電源喪失
+colour-blind-safe alarm and trend colours	色覚多様性に配慮した警報・トレンド色
+colour-blind-safe alarm and trend colours (Okabe-Ito)	色覚多様性に配慮した警報・トレンド色（Okabe-Ito）
+condition: {}	条件：{}
+conditions meet a higher emergency class than declared	状況が宣言より上位の緊急時区分に該当
+confirmed by {}	{} が確認
+connecting, {} min	接続中、{} 分
+containment failure	格納容器破損
+containment radiation	格納容器放射線
+cooldown 50 C/h	冷却 50 C/h
+cooling tower CT-{} gearbox failure	冷却塔 CT-{} 減速機故障
+cooling tower basin low	冷却塔水槽水位低
+cooling towers at their limit	冷却塔が限界
+core average void	炉心平均ボイド
+core dmg {}%	炉心損傷 {}%
+core flow	炉心流量
+core flow [% rated]   vs   APRM [%]	炉心流量 [定格比 %]   対   APRM [%]
+core radiated fraction above 70%	炉心放射割合 70% 超
+core spray {} kg/s	炉心スプレイ {} kg/s
+could not save the recording: {}	記録を保存できませんでした：{}
+count {}/10	カウント {}/10
+cryo compressor tripped	冷凍圧縮機トリップ
+cryoplant compressor trip - capacity reduced	冷凍圧縮機トリップ - 能力低下
+cryoplant load above 90% of available capacity	冷凍負荷が使用可能能力の 90% 超
+cryostat burst disk open - helium release	クライオスタット破裂板開 - ヘリウム放出
+cryostat vacuum degraded	クライオスタット真空劣化
+cyan < 1 mSv, yellow 1-20 mSv, orange 20-100 mSv (relocation), red > 100 mSv; rings: PAZ 5 km, UPZ 30 km	水色 < 1 mSv、黄 1～20 mSv、橙 20～100 mSv（一時移転）、赤 > 100 mSv；円：PAZ 5 km、UPZ 30 km
+data: {}	データ：{}
+demand now {} kW	現在の要求値 {} kW
+demand {} %	要求 {} %
+desk	卓
+detector damage recorded	検出器損傷を記録
+detector high voltage ON during injection	入射中に検出器高電圧が入
+detectors in standby	検出器は待機中
+detritiation system: fewer than two trains operable	トリチウム除去系：運転可能な系統が2未満
+dewar support	デュワー支援
+diphoton excess at 125 GeV: {} sigma{}	125 GeV の二光子超過：{} シグマ{}
+disruption predictor above alarm threshold	ディスラプション予測値が警報しきい値超
+disruptions {}  unmitigated {}  runaway beams {}  VDEs {}   FW fluence {} MW s/m2 ({} dpa)	ディスラプション {}  緩和なし {}  逃走電子ビーム {}  VDE {}   第一壁フルエンス {} MW s/m2（{} dpa）
+div I {}  div II {}	区分 I {}  区分 II {}
+divertor coolant flow below 60%	ダイバータ冷却材流量 60% 未満
+divertor peak heat flux above 80% of limit	ダイバータ最大熱流束が制限の 80% 超
+divertor peak heat flux above design limit	ダイバータ最大熱流束が設計限界超
+division {} emergency bus	区分 {} 非常用母線
+dome pressure	ドーム圧力
+dose rate uSv/h (cloud + inhalation)  0.02 .. 200, log scale	線量率 uSv/h（クラウド＋吸入）  0.02 .. 200、対数目盛
+drag: orbit   right-drag / Shift+drag: pan   scroll: zoom	ドラッグ：回転   右ドラッグ／Shift+ドラッグ：移動   スクロール：ズーム
+drywell	ドライウェル
+drywell coolers	ドライウェル冷却器
+drywell de-inerted (air ingress during maintenance)	ドライウェルの不活性化解除（保守中の空気侵入）
+drywell floor water	ドライウェル床面の水
+drywell pressure	ドライウェル圧力
+drywell temperature	ドライウェル温度
+dump block temperature high	ダンプブロック温度高
+dump block {} C   dumps {}   asynchronous {}	ダンプブロック {} C   ダンプ {}   非同期 {}
+duration	期間
+emergency checklist item overdue	緊急時チェックリスト項目の期限超過
+emergency class declared	宣言された緊急時区分
+emergency classification: {}   boundary dose {} mSv	緊急時区分：{}   敷地境界線量 {} mSv
+empty	空
+en route, {} min	移動中、{} 分
+enabled	有効
+energised	励磁中
+environmental sample above action level	環境試料が措置レベル超
+essential bus train A de-energised	非常用母線系統 A 無電圧
+essential bus train B de-energised	非常用母線系統 B 無電圧
+evacuee car platoons {}  in queues {}  road sections closed {}  snow {} cm{}	避難車列 {}  渋滞中 {}  通行止め区間 {}  積雪 {} cm{}
+exhaust processing unavailable	排気処理が使用不能
+experiment DAQ busy (dead time)	実験 DAQ ビジー（不感時間）
+experiment not ready for injection	実験が入射準備未完
+explanatory narrator instead of plant PA calls	プラント放送の代わりに解説ナレーター
+export session CSV	セッション CSV を出力
+faceplate	フェースプレート
+factory-fresh; the current state is kept as a backup	工場出荷状態；現在の状態はバックアップとして保存
+fast time	高速時間
+fast time remaining {} h	高速時間 残り {} 時間
+feeder breaker open (tripped or shed)	フィーダー遮断器開（トリップまたは遮断）
+feedwater controller fails to maximum demand	給水制御器が最大要求で故障
+feedwater flow / temperature	給水流量／温度
+feedwater {} kg/s  {} C  {}	給水 {} kg/s  {} C  {}
+fence monitor FM-{} failure	周辺監視モニタ FM-{} 故障
+fence-line gamma above 1 uSv/h	周辺監視ガンマ線 1 uSv/h 超
+fence-line gamma {} uSv/h, max dose {} mSv	周辺監視ガンマ線 {} uSv/h、最大線量 {} mSv
+fence-line monitor failed	周辺監視モニタ故障
+ferry operator	フェリー会社
+fill {}   {} TeV   beta* {} m   {}	フィル {}   {} TeV   beta* {} m   {}
+filter	フィルタ
+fire detected	火災検知
+fire main pressure low	消火栓本管圧力低
+fire on site	所内火災
+fire protection cross-tie to RHR	RHR への消火系連絡
+fire: {}	火災：{}
+first out: {}	ファーストアウト：{}
+first wall coolant flow below 60%	第一壁冷却材流量 60% 未満
+first wall coolant pump trip - flow reduced	第一壁冷却ポンプトリップ - 流量低下
+first wall cooling loop pressure low	第一壁冷却ループ圧力低
+first wall temperature high	第一壁温度高
+flat-top	フラットトップ
+flow {} %	流量 {} %
+flywheel MG	フライホイール MG
+flywheel MG unavailable: pulses unbuffered	フライホイール MG 使用不能：パルスが緩衝されない
+flywheel motor-generator trip (bearing vibration)	フライホイール電動発電機トリップ（軸受振動）
+following {} #{}  {} km/h	追跡中：{} #{}  {} km/h
+fuel / clad	燃料／被覆
+fuel cycle {}: {} EFPD	燃料サイクル {}：{} EFPD
+fuel damage	燃料損傷
+fuel element cladding failure	燃料要素の被覆破損
+fuel temperature	燃料温度
+fuel temperature high	燃料温度高
+fuel zone level	燃料域水位
+gas valve GV-D2 failed open	ガス弁 GV-D2 開故障
+governor	調速機
+grid {}  6.9 kV {}	系統 {}  6.9 kV {}
+gyrotron(s) out of service	ジャイロトロン使用不能
+head vent closed	ヘッドベント閉
+heat-up / cooldown rate	昇温／冷却率
+helium ash fraction above 6%	ヘリウム灰割合 6% 超
+helium circuit inventory low	ヘリウム回路の在庫低
+helium gas storage below 500 kg	ヘリウムガス貯蔵 500 kg 未満
+high-contrast theme	高コントラストテーマ
+highest off-site post	敷地外ポスト最大
+hold	保留
+hold the KY (danger prediction) check first	先に KY（危険予知）を実施する
+host	ホスト
+hot cell contaminated: processing stopped	ホットセル汚染：処理停止
+hotwell {} %	ホットウェル {} %
+hydrogen in vacuum vessel above 2%	真空容器内の水素 2% 超
+import set point	受電設定値
+in service	運転中
+in use x{}	使用中 x{}
+in-vessel tritium inventory above administrative limit	容器内トリチウム在庫が管理上の制限を超過
+insert 2 %	2 % 挿入
+intercom message to all desks	全卓へのインターホンメッセージ
+interface scale	画面の拡大率
+interferometer fringe-jump detected (density signal suspect)	干渉計のフリンジジャンプを検知（密度信号に疑い）
+iodine-131 eq released {} Bq   boundary dose {} mSv ({} mSv/h)   INES estimate {}	ヨウ素131等価放出量 {} Bq   敷地境界線量 {} mSv（{} mSv/h）   INES 推定 {}
+irradiation target failure	照射ターゲット破損
+island fire HQ	島消防本部
+island scheme armed	アイランド方式作動待機
+island scheme: retained load exceeds SBR-1 capability	アイランド方式：残す負荷が SBR-1 の能力を超える
+isotope separation not available	同位体分離が使用不能
+issued	配布済み
+jump the fuel cycle (boron let down to stay critical)	燃料サイクルを進める（臨界維持のためほう素を減らす）
+large-break LOCA: recirculation suction line guillotine	大破断 LOCA：再循環吸込配管のギロチン破断
+last handover {} h ago (shift length {} h)	前回の引継ぎ {} 時間前（勤務時間 {} 時間）
+last trip: {}	前回トリップ：{}
+legionella above 1000 CFU/L	レジオネラ 1000 CFU/L 超
+level set	水位設定
+level set points: L8 {}  L7 {}  L4 {}  L3 {}  L2 {}  L1.5 {}  L1 {} m above the top of the fuel	水位設定点：L8 {}  L7 {}  L4 {}  L3 {}  L2 {}  L1.5 {}  L1 {} m（燃料頂部基準）
+level {} m	水位 {} m
+limiting condition for operation entered	運転上の制限に入った
+linear power	線形出力
+linear power channel reads 20 % low	線形出力チャンネルが 20 % 低く指示
+liquid helium dewar below 20 %	液体ヘリウムデュワー 20 % 未満
+load	負荷
+load IC on the host	ホストで IC を読込
+load set point	負荷設定値
+load set {} MWe	負荷設定 {} MWe
+load {} MW   SBR-1 {} MWe   import {} MW   price {} EUR/MWh	負荷 {} MW   SBR-1 {} MWe   受電 {} MW   価格 {} EUR/MWh
+loading at the island port	島側の港で乗船中
+locked	ロック
+locked mode detected	ロックモード検出
+loss of condenser vacuum	復水器真空喪失
+loss of feedwater (both feed pumps trip)	給水喪失（給水ポンプ2台トリップ）
+loss of feedwater heating (extraction steam isolated)	給水加熱喪失（抽気隔離）
+loss of off-site power	外部電源喪失
+loss of off-site power at the unit switchyard	号機開閉所で外部電源喪失
+loss of the reactor building supply	原子炉建屋の電源喪失
+magnet quench in progress	磁石クエンチ進行中
+main steam line break in the turbine building	タービン建屋で主蒸気管破断
+make-up	補給
+makeup	補給
+manual	手動
+manual output	手動出力
+manual power	手動出力
+medium-break LOCA on a recirculation line	再循環配管の中破断 LOCA
+message	メッセージ
+minimise / restore the broadcast bar	緊急放送バーを最小化／復元
+mirror target rho	ミラー目標 rho
+mute all audio	全音響をミュート
+mute everything	すべてミュート
+name	名前
+names	地名
+narrow range level	狭帯域水位
+national emergency response HQ	原子力災害対策本部
+national nuclear regulator	原子力規制当局
+natural circulation	自然循環
+neoclassical tearing mode active	新古典テアリングモード発生中
+no	いいえ
+no detritiation train running	トリチウム除去系統の運転なし
+no historian	ヒストリアンなし
+no leak	漏えいなし
+no pulse fired this session	このセッションでのパルス発射なし
+no rod blocks	制御棒引抜阻止なし
+none	なし
+none recorded	記録なし
+nope	nope
+normal	通常
+normal {} .. {} {}	通常 {} .. {} {}
+not armed	未準備
+not available	使用不能
+not bypassable	バイパス不可
+not needed	不要
+notes for the next shift	次の勤務へのメモ
+on	入
+on line	並列中
+open the isotope laboratory	同位体ラボを開く
+opened by {} (outgoing)	{} が開始（退勤者）
+operating point {} % flow, {} % power: {}	運転点 流量 {} %、出力 {} %：{}
+operator name	運転員名
+orbit RMS above 100 um	軌道 RMS 100 um 超
+orbit feedback	軌道フィードバック
+orbit or tune feedback off	軌道またはチューンのフィードバック停止
+osc {} %pp	振動 {} %pp
+outage day {}	停止 {} 日目
+oxygen deficiency in the tunnel	トンネル内酸素欠乏
+oxygen deficiency in tokamak building	トカマク建屋内酸素欠乏
+oxygen impurity influx detected	酸素不純物の流入を検知
+password	パスワード
+patrol {} s	巡視 {} 秒
+pellet injector faceplate	ペレット入射器フェースプレート
+pellet injector jammed	ペレット入射器が詰まり
+period	ペリオド
+person dose above 20 mSv	個人線量 20 mSv 超
+plants: {}	プラント：{}
+plasma protection system trip	プラズマ保護系トリップ
+plasma-facing component condition below 50%	プラズマ対向機器の健全度 50% 未満
+plume	プルーム
+pneumatic	気送
+point-and-call prompts before critical operations	重要操作の前に指差呼称を促す
+point-and-call: {} confirmed, {} skipped  |  KY: {} held, {} hazards missed  |  near misses {}, injuries {}	指差呼称：確認 {}、省略 {}  |  KY：実施 {}、危険見落とし {}  |  ヒヤリハット {}、負傷 {}
+pool heat exchanger fouled	プール熱交換器の汚れ
+pool level	プール水位
+pool level low	プール水位低
+pool liner leak	プールライナー漏えい
+pool surface radiation high	プール表面放射線高
+pool temperature high	プール温度高
+pool water activity high: fuel failure	プール水放射能高：燃料破損
+port	ポート
+power	出力
+power above 105 %	出力 105 % 超
+power demand [kW]	出力要求値 [kW]
+power supply truck connected: {} kVA on division I	電源車接続：区分 I に {} kVA
+precycle required before injection	入射前にプリサイクルが必要
+precycle {} s	プリサイクル {} 秒
+prefectural government	県庁
+prefectural police	県警察
+preset	設定値
+press	報道機関
+pressure set point	圧力設定値
+primary containment failure	原子炉格納容器破損
+primary coolant outlet temperature high	一次冷却材出口温度高
+primary pump stopped	一次ポンプ停止
+primary pump trip	一次ポンプトリップ
+priority {}   group {}   delay {} s   procedure {}	優先度 {}   グループ {}   遅延 {} 秒   手順 {}
+projected 7-day dose if nothing is done: {} mSv  (thyroid, child: {} mSv so far)	何もしない場合の7日間予測線量：{} mSv  （小児甲状腺、現時点まで：{} mSv）
+protect:	保護：
+protection function bypassed	保護機能がバイパス中
+public collective dose	公衆集団線量
+pulse {}: ${}  peak {} MW  FWHM {} ms  {} MJ  peak fuel {} C	パルス {}：${}  ピーク {} MW  半値幅 {} ms  {} MJ  最高燃料温度 {} C
+pump {}	ポンプ {}
+purifier bed saturated or blocked	精製器ベッドが飽和または閉塞
+q95 / q0	q95 / q0
+q95 below 2.5 - kink stability margin low	q95 2.5 未満 - キンク安定性余裕低
+rabbit capsule stuck in the transfer tube	ラビットカプセルが搬送管内で固着
+random failure rate multiplier	偶発故障率の倍率
+range down	レンジ下げ
+range up	レンジ上げ
+reactivity	反応度
+reactor building H2	原子炉建屋 H2
+reactor building recombiners out of service	原子炉建屋の再結合器が使用不能
+reactor building top vent	原子炉建屋頂部ベント
+reactor period short	原子炉ペリオド短
+reactor scram	原子炉スクラム
+ready	準備完了
+reason	理由
+recommend for {}:	{} への推奨：
+recorded {} fb-1   sqrt(s) = {} TeV	記録 {} fb-1   sqrt(s) = {} TeV
+recording	記録中
+recording the scenario run	シナリオ実行を記録中
+refrigeration below combined demand	冷凍能力が合計需要を下回る
+regional coast guard	海上保安部
+regulating rod on auto	調整棒を自動に
+reject	排出
+release	許可
+repair {} h	修理 {} 時間
+report written to {}	報告書を {} に書き出しました
+reported: level {} at {}	報告済み：レベル {}（{}）
+request UPZ iodine distribution	UPZ の安定ヨウ素剤配布を要請
+request an ambulance	救急車を要請
+request an extra ferry	臨時フェリーを要請
+request buses	バスを要請
+request traffic control	交通整理を要請
+research reactor supply lost	研究炉の電源喪失
+research site (SBR-1, SRR-1, LSC, HCR-18)	研究サイト（SBR-1、SRR-1、LSC、HCR-18）
+reset	リセット
+reset trip throttle valve	トリップスロットル弁をリセット
+returning {} %	帰港中 {} %
+rho(q=1) / (3/2) / (2)	rho(q=1) / (3/2) / (2)
+ringing	着信中
+rings: PAZ 5 km, UPZ 30 km	円：PAZ 5 km、UPZ 30 km
+roads	道路
+role	役割
+run recorded: {}	実行を記録しました：{}
+run the site at maximum speed for this much plant time	このプラント時間だけ最高速度でサイトを運転する
+running {}x real time	実時間の {} 倍で運転中
+save and leave the station	保存して端末を離れる
+save site as	名前を付けてサイトを保存
+saved {}	保存しました {}
+scenario: {}	シナリオ：{}
+score {} / {} grade {}	得点 {} / {} 評価 {}
+scram discharge volume fills: hydraulic lock, scram and ARI fail (ATWS)	スクラム排出容器が満水：水圧ロック、スクラムと ARI が失敗（ATWS）
+scram {} %, rod block {} % (flow biased)	スクラム {} %、制御棒引抜阻止 {} %（流量バイアス）
+searched and clear	捜索済みで無人
+sector above 2.15 K - cryo conditions lost	セクター 2.15 K 超 - 冷却条件喪失
+sector damaged - magnets out of service	セクター損傷 - 磁石使用不能
+seismic event {} g at {}	地震 {} g（{}）
+select a window	窓を選択
+selected G{}	選択 G{}
+send {} to {}	{} を {} へ送信
+server (host[:port])	サーバー（host[:port]）
+services feeder {} MW	サービスフィーダー {} MW
+session	セッション
+session password	セッションパスワード
+set-down scram 15 %, rod block 12 %	セットダウン スクラム 15 %、制御棒引抜阻止 12 %
+shed	遮断
+shelved: {} (until {})	棚上げ：{}（{} まで）
+shift handover report due	引継ぎ報告の期限
+shift log entry	運転日誌への記入
+shim rod drops (magnet failure)	シム棒落下（磁石故障）
+simulation speed at start	開始時のシミュレーション速度
+since {} by {}	{} から {} により
+siren	サイレン
+site CW {} C	所内冷却水 {} C
+site boundary dose {} mSv	敷地境界線量 {} mSv
+site fence	敷地境界
+site frequency	所内周波数
+site frequency high	所内周波数高
+site frequency low	所内周波数低
+site load	所内負荷
+site operating as an island on SBR-1	SBR-1 によるアイランド運転中
+site time {}   session {} s	サイト時刻 {}   セッション {} 秒
+slow wail	ゆっくりした吹鳴
+small-break LOCA on a recirculation line (drywell)	再循環配管の小破断 LOCA（ドライウェル）
+snow on the ground: {} cm	積雪：{} cm
+spallation source beam tripped	核破砕中性子源ビームトリップ
+speed {} %  demand {} %	速度 {} %  要求 {} %
+spurious closure of all MSIVs	全 MSIV の誤閉止
+stable	安定
+stack tritium release above daily limit	排気筒トリチウム放出が1日の制限超
+start	開始
+state {}   raised {}   occurrences {}	状態 {}   発生 {}   回数 {}
+station battery below 25%	所内蓄電池 25% 未満
+station battery degraded (quarter capacity)	所内蓄電池劣化（容量4分の1）
+station blackout: loss of off-site power and both diesels	全交流電源喪失：外部電源と両ディーゼルの喪失
+status report	状況報告
+steam flow	蒸気流量
+step {} us	ステップ {} us
+stop	停止
+string {}	系列 {}
+suggested now: level {}   (highest so far {})	現在の推奨：レベル {}   （これまでの最高 {}）
+sump pumps failed: {}	排水ポンプ故障：{}
+superconducting magnet damaged	超伝導磁石損傷
+supply: essential train {}  {}	電源：非常用系統 {}  {}
+suppression IMPAIRED	抑制機能 劣化
+suppression pool temperature	圧力抑制プール温度
+suppression ready	抑制機能 待機
+target beyond its design life	ターゲットが設計寿命を超過
+target cooling water activity high	ターゲット冷却水放射能高
+target temperature high	ターゲット温度高
+target to load	装荷するターゲット
+team / crew	チーム／班
+terrain x2.5 vertical; map data © OpenStreetMap contributors (ODbL)	地形 鉛直2.5倍；地図データ © OpenStreetMap contributors（ODbL）
+theme	テーマ
+thermal	熱
+threshold factor	しきい値係数
+to HCR-18 (fills)	HCR-18 へ（フィル）
+to the mainland {} %	本土へ {} %
+tokamak configuration	トカマク構成
+tokamak plant (scenario)	トカマクプラント（シナリオ）
+tokamak vault depression lost	トカマクボールト負圧喪失
+transient rod fails to fall after a pulse	パルス後にトランジェント棒が落下しない
+trip latched	トリップ保持
+tritium facility stack release high	トリチウム施設排気筒放出高
+tritium facility {} DAC, site fires {}, cryo hall O2 {} %	トリチウム施設 {} DAC、所内火災 {}、冷凍ホール O2 {} %
+tritium in facility air above 1 DAC	施設空気中トリチウム 1 DAC 超
+tritium inventory discrepancy (MUF above 5 g)	トリチウム在庫の不一致（MUF 5 g 超）
+tritium storage inventory below 100 g	トリチウム貯蔵在庫 100 g 未満
+tune feedback	チューンフィードバック
+tungsten concentration above 3e-5 (accumulation)	タングステン濃度 3e-5 超（蓄積）
+turbine bypass valves fail closed	タービンバイパス弁が閉故障
+turbine trip	タービントリップ
+turbine valves {} %   bypass {} %   condenser {}	タービン弁 {} %   バイパス {} %   復水器 {}
+uncontrolled beam loss	制御されないビーム損失
+under-frequency load shedding operated	低周波数負荷遮断が作動
+unshelved	棚上げ解除
+utilities: high	ユーティリティ：高
+vacuum normal	真空正常
+vacuum vessel pressure above operating limit	真空容器圧力が運転制限超
+vacuum vessel pressure high - loss of vacuum	真空容器圧力高 - 真空喪失
+vent flow {} kg/s	ベント流量 {} kg/s
+vent path: wetwell (scrubbed)	ベント経路：ウェットウェル（スクラビング）
+version {}	バージョン {}
+vertical stability margin exhausted	垂直安定性余裕なし
+vertical stability power supply fault	垂直安定性電源故障
+vessel breached	真空容器破損
+voice: {}	音声：{}
+void {} %	ボイド {} %
+waiting: Ryotsu {}  Ogi {}   off the island {}	待機中：両津 {}  小木 {}   島外へ {}
+waste store above 90 % full	廃棄物貯蔵庫 90 % 超
+water in a low area above 0.3 m	低所の浸水 0.3 m 超
+water temperature / saturation	水温／飽和
+wetwell pressure	ウェットウェル圧力
+wetwell {} MPa  H2 {} %	ウェットウェル {} MPa  H2 {} %
+wind {} deg  {} m/s   stability {}   {} C   rain {} mm/h	風 {} 度  {} m/s   安定度 {}   {} C   降水 {} mm/h
+window	時間幅
+windows	窓
+windows lit {}   alerting {}   chime {}	点灯窓 {}   警報中 {}   チャイム {}
+withdraw 2 %	2 % 引抜
+worth ${}	反応度価値 ${}
+xenon / samarium (rel.)	キセノン／サマリウム（相対）
+{}   {} rpm   {} MWe	{}   {} rpm   {} MWe
+{}  book {}  measured {}  MUF {}	{}  帳簿 {}  測定 {}  MUF {}
+{}  {} kW	{}  {} kW
+{}  {} min  {}	{}  {} 分  {}
+{} -> {}: {}  (from {})	{} -> {}：{}  （{} から）
+{} C   level {} m	{} C   水位 {} m
+{} GBq	{} GBq
+{} Hz   site load {} MW   SBR-1 {} MWe   import {} MW	{} Hz   所内負荷 {} MW   SBR-1 {} MWe   受電 {} MW
+{} Hz  load {} MW  SBR-1 {} MWe  import {} MW	{} Hz  負荷 {} MW  SBR-1 {} MWe  受電 {} MW
+{} JST	{} JST
+{} MJ	{} MJ
+{} MW  (set {})   {} MWh delivered	{} MW  （設定 {}）   {} MWh 供給
+{} MWe  {} rpm	{} MWe  {} rpm
+{} at the {} as {}{}	{}（{}、{}{}）
+{} deg {} m/s	{} 度 {} m/s
+{} div {}  {} kg/s  HX {} MW	{} 区分 {}  {} kg/s  熱交 {} MW
+{} experiments	実験 {}
+{} faceplate	{} フェースプレート
+{} h to unload	取出しまで {} 時間
+{} kW	{} kW
+{} nOhm	{} nOhm
+{} off the island	島外へ {}
+{} pb-1	{} pb-1
+{} pb-1 ({} %)	{} pb-1（{} %）
+{} person-mSv	{} 人・mSv
+{} pts  {}	{} 点  {}
+{} rod line	{} ロッドライン
+{} samples, resolution {} s	{} サンプル、分解能 {} 秒
+{} uSv/h now	現在 {} uSv/h
+{} {}	{} {}
+{} {}  size {} %	{} {}  サイズ {} %
+{} {} {}  {}	{} {} {}  {}
+{} {}{}  set {} MPa  lifts {}	{} {}{}  設定 {} MPa  吹出し {}
+{}. {}	{}. {}
+{}:{}  {}	{}:{}  {}
+● RECORDING	● 記録中
+'{}' is already planned	「{}」は計画済み
+125 V DC lost: battery exhausted. RCIC, SRV solenoids and instrumentation lost	125 V 直流喪失：蓄電池枯渇。RCIC、SRV 電磁弁、計装を喪失
+154 kV LOST - site islanded on SBR-1 ({} MWe); island scheme shed {}	154 kV 喪失 - SBR-1 によるアイランド運転（{} MWe）；アイランド方式が {} を遮断
+154 kV incomer already closed	154 kV 受電遮断器は既に投入済み
+154 kV incomer closed	154 kV 受電遮断器投入
+154 kV incomer opened: site bus dead	154 kV 受電遮断器開放：所内母線無電圧
+154 kV incomer opened: site islanded on SBR-1	154 kV 受電遮断器開放：SBR-1 でアイランド運転
+154 kV line auto-reclosed	154 kV 送電線が自動再閉路
+154 kV supply restored at the switchyard	開閉所で 154 kV 受電が回復
+154 kV switchyard repaired and re-energised	154 kV 開閉所を修理し再受電
+6.9 kV normal buses de-energised: recirculation, feedwater and CRD pumps lost	6.9 kV 常用母線無電圧：再循環、給水、CRD ポンプを喪失
+ACCESS DOOR FORCED: person in the beam zone (sector S45 access point)	入域扉の強制開放：ビーム区域内に人員（セクター S45 入域口）
+ALTERNATE ROD INSERTION actuated	代替制御棒挿入（ARI）作動
+APRM downscale: power below 5 %	APRM 下限：出力 5 % 未満
+ASYNCHRONOUS DUMP: beam swept across the extraction aperture	非同期ダンプ：ビームが取り出し開口を掃引
+ATWS trip signal still present	ATWS トリップ信号がまだ存在
+AUTOMATIC DEPRESSURISATION: ADS valves open	自動減圧：ADS 弁開
+Attention all experiments. Stable beams declared.	全実験へ連絡。安定ビームを宣言しました。
+Attention all personnel. Access violation in the collider tunnel with beam.	全所員に連絡。ビーム運転中の加速器トンネルで入域違反。
+Attention all personnel. Explosion in the S B R one reactor building. Take cover.	全所員に連絡。SBR-1 原子炉建屋で爆発。身を守ってください。
+Attention all personnel. General emergency. Primary containment failure at S B R one.	全所員に連絡。全面緊急事態。SBR-1 で原子炉格納容器破損。
+Attention all personnel. General emergency. Reactor vessel failure at S B R one.	全所員に連絡。全面緊急事態。SBR-1 で原子炉圧力容器破損。
+Attention all personnel. General emergency. S B R one core damage.	全所員に連絡。全面緊急事態。SBR-1 炉心損傷。
+Attention all personnel. Helium release in the collider tunnel. Evacuate the tunnel.	全所員に連絡。加速器トンネルでヘリウム放出。トンネルから退避してください。
+Attention all personnel. Major helium release in the collider tunnel. Evacuate the tunnel immediately.	全所員に連絡。加速器トンネルで大量のヘリウム放出。直ちにトンネルから退避してください。
+Attention all personnel. Radiological release from S B R one. Site boundary dose above one millisievert.	全所員に連絡。SBR-1 から放射性物質の放出。敷地境界線量が1ミリシーベルトを超えました。
+Attention all personnel. Station blackout at S B R one.	全所員に連絡。SBR-1 で全交流電源喪失。
+Attention all personnel. The general purpose experiment reports a five sigma observation. Congratulations to all teams.	全所員に連絡。汎用実験が5シグマの観測を報告しました。全チームにお祝い申し上げます。
+Attention all personnel. Uncontrolled beam loss in the collider. Helium release. Evacuate the tunnel.	全所員に連絡。加速器で制御されないビーム損失。ヘリウム放出。トンネルから退避してください。
+Attention collider control room. Beam dump failure. Beam dump failure.	加速器制御室に連絡。ビームダンプ失敗。ビームダンプ失敗。
+Attention control room. S B R one emergency core cooling initiated.	制御室に連絡。SBR-1 非常用炉心冷却系起動。
+Attention control room. S B R one scram.	制御室に連絡。SBR-1 スクラム。
+Attention control room. S R R one scram.	制御室に連絡。SRR-1 スクラム。
+BEAM PERMIT REMOVED: {}	ビーム許可解除：{}
+BEAM TRIP: {}	ビームトリップ：{}
+BLM thresholds set to {} x nominal	BLM しきい値を公称の {} 倍に設定
+B{} injected train: {} bunches	B{} 入射列：{} バンチ
+CORE MELT IN PROGRESS	炉心溶融進行中
+CRD drive water pump off	CRD 駆動水ポンプ停止
+CS flux below reserve - automatic soft stop	CS 磁束が余裕を下回った - 自動ソフトストップ
+DAQ resynchronised	DAQ 再同期済み
+DMS auto-fire: disruption predictor {}	DMS 自動発射：ディスラプション予測値 {}
+DMS fire refused: no plasma	DMS 発射拒否：プラズマなし
+DUMP REQUEST ({}) - KICKERS DID NOT FIRE (both trigger channels)	ダンプ要求（{}）- キッカー不作動（両トリガー系）
+ECCS INITIATION: {}	ECCS 起動：{}
+EDG A or B	EDG A または B
+EDG-{} failed to start	EDG-{} 起動失敗
+EDG-{} running, division {} bus energised	EDG-{} 運転中、区分 {} 母線受電
+EDG-{} tripped: jacket water temperature high (no seawater cooling)	EDG-{} トリップ：ジャケット冷却水温度高（海水冷却なし）
+EQUIPMENT FAILURE {}: {}	機器故障 {}：{}
+FAST SHUTDOWN: {}	急速停止：{}
+FILTERED CONTAINMENT VENT OPEN	フィルタベント開
+FIRE ALARM: {}	火災警報：{}
+FLYWHEEL MG TRIPPED: bearing vibration high	フライホイール MG トリップ：軸受振動高
+FW-P-A and FW-P-B tripped (common-mode motor protection)	FW-P-A と FW-P-B がトリップ（共通要因の電動機保護）
+FW-P-B tripped (motor protection)	FW-P-B トリップ（電動機保護）
+Flat-top.	フラットトップ。
+GENERATOR PROTECTION TRIP: {}	発電機保護トリップ：{}
+HCR event report drafted: {}	HCR イベント報告書作成：{}
+HCR-18: magnets at injection current, no beam	HCR-18：磁石は入射電流、ビームなし
+HOT CELL HANDLING INCIDENT - target dropped and breached; cell evacuated	ホットセル取扱い事故 - ターゲット落下・破損；セルから退避
+HPCF auto start	HPCF 自動起動
+HSN-1 beam power set {} MW	HSN-1 ビーム出力を {} MW に設定
+HSN-1 beam {}	HSN-1 ビーム {}
+HSN-1 feeder de-energised	HSN-1 フィーダー無電圧
+HYDROGEN EXPLOSION IN THE REACTOR BUILDING	原子炉建屋で水素爆発
+INES {} reported	INES {} を報告
+IRM channel 0-1, range 1-10	IRM チャンネル 0-1、レンジ 1-10
+ISLAND COLLAPSED - SITE BUS DEAD	アイランド崩壊 - 所内母線無電圧
+KY is held before the job is released	KY は作業の許可前に行う
+LCO completion time exceeded - automatic soft stop	LCO 完了時間超過 - 自動ソフトストップ
+LCO {} completion time exceeded - plant must be placed in a safe state	LCO {} 完了時間超過 - プラントを安全状態にしなければならない
+LCO {} entered: {} - {}	LCO {} に入った：{} - {}
+LCO {} exited: {}	LCO {} を脱した：{}
+MCPR {} below the safety limit 1.07: boiling transition	MCPR {} が安全限界 1.07 未満：沸騰遷移
+MSIV CLOSURE: {}	MSIV 閉：{}
+PJ-{} complete: {}	PJ-{} 完了：{}
+PJ-{} planned: {}	PJ-{} 計画：{}
+PJ-{} released	PJ-{} 許可
+PJ-{} {}: KY held by {}: {} hazards named; "{}, yoshi!"	PJ-{} {}：{} が KY を実施：危険 {} 件を指摘；「{}、ヨシ！」
+PJ-{} {}: near miss (hiyari-hatto) reported	PJ-{} {}：ヒヤリハットの報告
+PJ-{} {}: worker injured (lost-time accident)	PJ-{} {}：作業者負傷（休業災害）
+PJ-{}: hold the KY (danger prediction) check before release	PJ-{}：許可前に KY（危険予知）を実施すること
+PRIMARY CONTAINMENT FAILURE: {}	原子炉格納容器破損：{}
+Plasma breakdown.	プラズマ絶縁破壊。
+Plasma disruption.	プラズマディスラプション。
+RCIC auto start on low level (L2)	水位低（L2）で RCIC 自動起動
+RCIC needs DC and steam above 0.45 MPa	RCIC には直流と 0.45 MPa 超の蒸気が必要
+RCIC tripped on overspeed: reset at the trip throttle valve	RCIC 過速度トリップ：トリップスロットル弁でリセット
+RCIC tripped: reset the trip throttle valve	RCIC トリップ：トリップスロットル弁をリセット
+REACTOR PRESSURE VESSEL LOWER HEAD FAILURE - core debris in the pedestal	原子炉圧力容器下部ヘッド破損 - 炉心デブリがペデスタルへ
+REFUELLING OUTAGE COMPLETE: cycle {} in cold shutdown	燃料交換停止完了：サイクル {} は冷温停止
+REFUELLING OUTAGE {} started at {} EFPD	燃料交換停止 {} を {} EFPD で開始
+RF cannot be switched on	RF を投入できない
+RF cavities tripped	RF 空洞トリップ
+RSCS: banked withdrawal limit	RSCS：バンク引抜制限
+RSCS: group {} must reach notch {} before group {} moves past it	RSCS：グループ {} がノッチ {} に達するまでグループ {} はそれを越えられない
+RWCU isolated on SLC initiation	SLC 起動で RWCU 隔離
+RWCU isolated on low level (L2)	水位低（L2）で RWCU 隔離
+RWCU isolation signal present	RWCU 隔離信号あり
+RWM withdraw block: group {} must be fully out before group {}	RWM 引抜阻止：グループ {} を全引抜してからグループ {}
+Runaway electron beam.	逃走電子ビーム。
+S67: beam vacuum pressure rise - sector valves closing	S67：ビーム真空圧力上昇 - セクター弁閉止中
+S78 cryoplant trip	S78 冷凍設備トリップ
+S78 cryoplant: compressor fault persists	S78 冷凍設備：圧縮機故障が継続
+SBR-1 at rated power in RUN, equilibrium xenon and samarium	SBR-1 は RUN で定格出力、平衡キセノン・サマリウム
+SBR-1 cold shutdown: 40 C, head vent open, all rods in, shutdown cooling on RHR A	SBR-1 冷温停止：40 C、ヘッドベント開、全制御棒挿入、RHR A で停止時冷却
+SBR-1 event report drafted: {}	SBR-1 イベント報告書作成：{}
+SBR-1 generator tripped: {}	SBR-1 発電機トリップ：{}
+SBR-1 hot standby: STARTUP mode, critical at about 3 %, bypass holding 7 MPa	SBR-1 高温待機：起動モード、約 3 % で臨界、バイパスで 7 MPa 保持
+SBR-1 off line - ISLAND COLLAPSED, SITE BUS DEAD	SBR-1 解列 - アイランド崩壊、所内母線無電圧
+SCADA link lost at this desk: no remote control	この卓の SCADA リンク喪失：遠隔操作不可
+SCADA restored at the {} desk	{} 卓の SCADA 復旧
+SCRAM DEMAND ({}) - CONTROL RODS DID NOT INSERT	スクラム要求（{}）- 制御棒挿入せず
+SCRAM: {}	スクラム：{}
+SIC-02 isolation valves closed: {}	SIC-02 隔離弁閉：{}
+SIC-03 in-vessel break isolation: {} isolated and draining	SIC-03 容器内破断隔離：{} を隔離し排水中
+SITE MUSTER {}: assemble at {}	所内集合 {}：{} に集合
+SRR-1 at {} kW, automatic control	SRR-1 は {} kW、自動制御
+SRR-1 in PULSE mode, just subcritical	SRR-1 はパルスモード、わずかに未臨界
+SRR-1 shut down, rods in, pool 25 C	SRR-1 停止、制御棒挿入、プール 25 C
+STABLE BEAMS	安定ビーム
+STANDBY LIQUID CONTROL INJECTING	ほう酸水注入系 注入中
+STATION BLACKOUT: no AC on either division	全交流電源喪失：両区分とも交流なし
+TF already de-energised	TF は既に消磁済み
+TF de-energisation started	TF 消磁開始
+TF energisation started	TF 励磁開始
+TF energise refused in state {}	状態 {} では TF 励磁不可
+TF energise refused: TF coil damaged	TF 励磁不可：TF コイル損傷
+TF energise refused: class IV power not available	TF 励磁不可：クラス IV 電源なし
+TF energise refused: cryostat vacuum not established	TF 励磁不可：クライオスタット真空未確立
+TF ramp-down refused: pulse in progress	TF ランプダウン不可：パルス実行中
+TOKSIM {} initialised: {} ({})	TOKSIM {} 初期化：{}（{}）
+TURBINE TRIP: {}	タービントリップ：{}
+Toroidal field coils energising.	トロイダル磁場コイル励磁中。
+T{} CLADDING FAILURE in core - fission products to the coolant	T{} 炉内で被覆破損 - 核分裂生成物が冷却材へ
+T{} to the pool at {} GBq	T{} を {} GBq でプールへ
+T{} {} from SRR-1 received ({} GBq)	SRR-1 から T{} {} を受領（{} GBq）
+UNCONTROLLED BEAM LOSS: {} MJ deposited in {} - vacuum chamber perforated, magnets destroyed	制御されないビーム損失：{} MJ が {} に付与 - 真空容器貫通、磁石破壊
+UNDER-FREQUENCY LOAD SHEDDING stage {} at {} Hz: {}	低周波数負荷遮断 第 {} 段（{} Hz）：{}
+UPZ iodine distribution already under way	UPZ の安定ヨウ素剤配布は既に進行中
+[{}] returned to normal	[{}] 平常に復帰
+[{}] shelved: {}	[{}] 棚上げ：{}
+[{}] unshelved	[{}] 棚上げ解除
+a handover meeting is already open	引継ぎ会議は既に開かれている
+a {} cannot connect to {}	{} は {} に接続できない
+access point S45 door contact open	入域口 S45 の扉接点開
+activation analysis sample counted ({} GBq)	放射化分析試料を計数（{} GBq）
+air ingress into vacuum vessel: {}	真空容器への空気侵入：{}
+all connection points in use	接続口はすべて使用中
+all main circuits must be on	主回路はすべて入でなければならない
+already done	既に完了
+already open	既に開
+alternate rod insertion: manual initiation	代替制御棒挿入：手動起動
+ambulance leaving the site for the regional hospital	救急車が地域中核病院へ向けて出発
+ambulance on its way to the site	救急車がサイトへ向かっている
+announcement queued	放送を待ち行列に追加
+authorities notified: {}	関係機関へ通報：{}
+authorities: {} stood down	関係機関：{} を解除
+automatic control only in STEADY STATE	自動制御は定常運転のみ
+automatic flow control needs the generator on line	自動流量制御には発電機の並列が必要
+automatic pulse cycling {}	自動パルス繰返し {}
+beam area interlock: search the area first	ビーム区域インターロック：先に区域を捜索する
+beam in the machine	装置内にビームあり
+beam mode: patrol required before beam	ビームモード：ビーム前に巡視が必要
+beam must be off	ビームを止めること
+beam on: the hall cannot be opened	ビーム中：ホールは開けられない
+beam permit FALSE: {}	ビーム許可 偽：{}
+beams dumped ({}); {} MJ into the dump blocks	ビームをダンプ（{}）；ダンプブロックへ {} MJ
+beams must be at top energy	ビームが最高エネルギーであること
+beams not in collision (ADJUST)	ビームは衝突していない（調整）
+beta* target {} m	beta* 目標 {} m
+both recirculation pumps tripped (drive power supply fault)	再循環ポンプ2台がトリップ（駆動電源故障）
+breakdown and burn-through achieved{}: Ip={} MA	絶縁破壊とバーンスルー達成{}：Ip={} MA
+brigade already committed to {}	消防隊は既に {} に出動中
+buses already requested in the last 30 min	バスは直近30分以内に要請済み
+checklist: {} ({})	チェックリスト：{}（{}）
+cleared	解除
+cold box regeneration already in progress	コールドボックス再生は既に進行中
+cold box regeneration complete	コールドボックス再生完了
+cold box warm regeneration started: capacity halved for 4 h	コールドボックス昇温再生開始：4時間能力半減
+cold moderator at {} K	冷中性子減速材 {} K
+collapsing separation bumps	分離バンプを解除中
+confirm every item first	先にすべての項目を確認する
+consignment shipped: {} LLW + {} ILW drums (EUR {})	出荷完了：低レベル {} 本＋中レベル {} 本（EUR {}）
+cooldown only with the reactor shut down	冷却は原子炉停止中のみ
+core exit temperature above 650 C: exit the EOPs, enter the severe accident management guidelines	炉心出口温度 650 C 超：EOP を抜け、シビアアクシデント管理ガイドラインに入る
+cryoplant feeder de-energised	冷凍設備フィーダー無電圧
+demand {} kW	要求 {} kW
+detector HV must be in STANDBY before declaring injection-ready	入射準備完了を宣言する前に検出器高電圧を待機にする
+detritiation train failed to start	トリチウム除去系統が起動失敗
+detritiation train start refused: no supply	トリチウム除去系統の起動不可：電源なし
+diesel not running	ディーゼル停止中
+diesel stop refused: class IV not available	ディーゼル停止不可：クラス IV 使用不能
+diesel surveillance not permitted with class IV de-energised	クラス IV 無電圧ではディーゼルのサーベイランス不可
+disruption mitigation system fired (manual)	ディスラプション緩和系を発射（手動）
+division {} emergency bus de-energised	区分 {} 非常用母線無電圧
+drywell spray permissive: drywell pressure above 0.11 MPa	ドライウェルスプレイ許可：ドライウェル圧力 0.11 MPa 超
+earthquake: {} road sections closed (landslides, damaged surfaces)	地震：道路 {} 区間が通行止め（土砂崩れ、路面損傷）
+emergency stood down by {}	{} が緊急事態を解除
+empty announcement	放送内容が空
+empty log entry	日誌記入が空
+empty message	メッセージが空
+ex-vessel break in {}: {}	{} で容器外破断：{}
+extraction protection out of position: swept beam hit the superconducting magnets (S67)	取り出し保護が位置外：掃引ビームが超伝導磁石に衝突（S67）
+feed pumps tripped: reactor water level high (L8)	給水ポンプトリップ：原子炉水位高（L8）
+fence-line gamma above 1 uSv/h ({} uSv/h)	周辺監視ガンマ線 1 uSv/h 超（{} uSv/h）
+field team to the shielded vent valve room: about 30 min	遮蔽されたベント弁室へ現場班：約30分
+fill {} injection started	フィル {} の入射開始
+filling scheme {} bunches x {}	充填パターン {} バンチ x {}
+fire brigade in attendance at {}	消防隊が {} で活動中
+fire brigade responding	消防隊出動
+fire brigade: stop message, returning to station	消防隊：鎮火報、帰署
+fire extinguished: {}	鎮火：{}
+flat-top current above machine limit {} MA	フラットトップ電流が装置限界 {} MA を超える
+flat-top current must exceed the breakdown current	フラットトップ電流は絶縁破壊電流を超えること
+flywheel failed	フライホイール故障
+fuel cladding failure: core exit temperatures above 1200 C	燃料被覆破損：炉心出口温度 1200 C 超
+fuel cycle advanced {} EFPD: {} EFPD	燃料サイクルを {} EFPD 進めた：{} EFPD
+fuel move {}/{} complete	燃料移動 {}/{} 完了
+gains must be finite and non-negative	ゲインは有限かつ非負であること
+generator synchronised	発電機並列
+group {} at {}	グループ {} は {}
+group {} driving in	グループ {} 挿入中
+group {} selected	グループ {} 選択
+handover complete	引継ぎ完了
+handover complete: {} has the watch	引継ぎ完了：{} が当直を引き継いだ
+handover meeting opened	引継ぎ会議を開始
+handover meeting opened by {}	{} が引継ぎ会議を開始
+head vent only below 0.15 MPa	ヘッドベントは 0.15 MPa 未満のみ
+heavy snow has eased	大雪がおさまった
+helium tanker unloaded: {} kg to gas storage	ヘリウムタンクローリー荷下ろし：ガス貯蔵へ {} kg
+historian has {} channels, expected {}	ヒストリアンのチャンネル数 {}、期待値 {}
+hot cell decontaminated and released for processing	ホットセル除染完了、処理を再開
+hydrogen burn in the {}	{} で水素燃焼
+in-vessel break in {}: {}	{} で容器内破断：{}
+initiation signal still present	起動信号がまだ存在
+injection handshake: {} not ready for injection	入射ハンドシェイク：{} が入射準備未完
+injection not possible in {}	{} では入射不可
+injectors: no beam	入射器：ビームなし
+input {} {}	入力 {} {}
+instrument hall open: search and lock it first	計測ホール開：先に捜索して施錠する
+instrument hall {}	計測ホール {}
+int out of range	整数が範囲外
+inventory balance: book {} g, measured {} g, MUF {} g	在庫収支：帳簿 {} g、測定 {} g、MUF {} g
+island resynchronised to the 154 kV grid	アイランドを 154 kV 系統に再同期
+isolation signal present	隔離信号あり
+job not open	作業が未着手状態でない
+key in SHUTDOWN	キーが停止位置
+level high (L8) trip present	水位高（L8）トリップ信号あり
+level still above L8	水位がまだ L8 超
+lightning: 154 kV line tripped, auto-reclose in 12 s	雷：154 kV 送電線トリップ、12秒後に自動再閉路
+lightning: 154 kV voltage dip	雷：154 kV 電圧低下
+lightning: grid transformer SGT-1 flashover - 154 kV lost	雷：系統変圧器 SGT-1 フラッシオーバ - 154 kV 喪失
+lines A and B	A 系と B 系
+load set point {} MWe	負荷設定 {} MWe
+loop isolation refused with plasma present	プラズマ中はループ隔離不可
+loop {} -> {}	ループ {} -> {}
+losses too high for STABLE BEAMS	損失が大きすぎて安定ビーム不可
+magnets not at injection current	磁石が入射電流でない
+main steam pressure below 5.9 MPa: MSIV isolation would follow	主蒸気圧力 5.9 MPa 未満：MSIV 隔離に至る
+malfunction inserted: {}	故障を挿入：{}
+malfunction: {}	故障：{}
+malfunctions cleared (breaks and damage remain)	故障を解除（破断と損傷は残る）
+malfunctions cleared (damage remains)	故障を解除（損傷は残る）
+mode {}	モード {}
+molten core material relocating to the lower plenum	溶融炉心物質が下部プレナムへ移行中
+monitoring post at {} failed	{} のモニタリングポストが故障
+name at least one hazard and the countermeasure	危険を少なくとも1つと対策を記入する
+needs main steam above 5 MPa, MSIVs open and condenser vacuum	主蒸気 5 MPa 超、MSIV 開、復水器真空が必要
+network forensics still running ({} min left)	ネットワーク調査中（残り {} 分）
+new target installed	新しいターゲットを設置
+no DC for field flashing	界磁初期励磁用の直流なし
+no DC to the SRV solenoid (bring a power supply truck or portable batteries)	SRV 電磁弁に直流なし（電源車または可搬型蓄電池を持ち込む）
+no DC to the motor-operated valves: open by hand	電動弁に直流なし：手動で開く
+no DC to the solenoids	電磁弁に直流なし
+no beam	ビームなし
+no grid voltage at the generator breaker	発電機遮断器に系統電圧なし
+no magnet power	磁石電源なし
+no power	電源なし
+no power on division I	区分 I に電源なし
+no power on division II	区分 II に電源なし
+no power to the drive	駆動装置に電源なし
+no power to the pump	ポンプに電源なし
+no scram to reset	リセットするスクラムなし
+no such ADS train	そのような ADS 系統はない
+no such assembly point	そのような集合場所はない
+no such cell	そのようなセルはない
+no such group	そのようなグループはない
+no such irradiation position	そのような照射位置はない
+no such location	そのような場所はない
+no such monitor	そのようなモニタはない
+no such post	そのようなポストはない
+no such pump	そのようなポンプはない
+no such train	そのような系統はない
+no supply	電源なし
+no target movements above rated power	定格出力超ではターゲットを移動しない
+no voltage on the 154 kV side	154 kV 側に電圧なし
+normal ventilation restart refused: airborne tritium above 0.2 DAC	通常換気の再起動不可：空気中トリチウム 0.2 DAC 超
+normal ventilation restored	通常換気を復旧
+not in PULSE mode	パルスモードでない
+not ringing	着信していない
+not scrammed	スクラムしていない
+nothing ready for shipment	出荷準備できたものがない
+off-site grid restored by the transmission operator	送電事業者により外部系統が復旧
+one consignment per 24 h (transport licence)	出荷は24時間に1回（輸送許可）
+outage already in progress	停止は既に進行中
+outage step fast-forwarded	停止工程を早送り
+outage steps complete	停止工程完了
+oxygen deficiency: patrol not allowed	酸素欠乏：巡視不可
+patrol started (10 min)	巡視開始（10分）
+phase -> {}	段階 -> {}
+plasma terminated: {}	プラズマ終了：{}
+position R{} occupied	位置 R{} は使用中
+position occupied	位置は使用中
+pre-pulse check failed: {}	パルス前チェック不合格：{}
+precycle complete: magnets at injection current	プリサイクル完了：磁石は入射電流
+precycle required	プリサイクルが必要
+precycle running (20 min)	プリサイクル実行中（20分）
+pressure set point {} MPa	圧力設定 {} MPa
+primary containment isolation (L3 / drywell pressure)	原子炉格納容器隔離（L3／ドライウェル圧力）
+primary pump tripped	一次ポンプトリップ
+programme: {} = {} {}	プログラム：{} = {} {}
+protection reset refused: plasma present	保護リセット不可：プラズマあり
+protection trip reset, first-out cleared	保護トリップリセット、ファーストアウト解除
+pulse ${} fired	パルス ${} 発射
+pulse archive write failed: {}	パルスアーカイブの書込失敗：{}
+pulse interlock: power must be below 1 kW	パルスインターロック：出力 1 kW 未満であること
+pulse interlock: preset above $3.20	パルスインターロック：設定値が $3.20 超
+pulse mode only below 1 kW	パルスモードは 1 kW 未満のみ
+pulse preset ${}	パルス設定 ${}
+pulse {} archived to {}.csv	パルス {} を {}.csv にアーカイブ
+pulse {} started	パルス {} 開始
+pulse {}: ${}, peak {} MW, FWHM {} ms, {} MJ, peak fuel {} C	パルス {}：${}、ピーク {} MW、半値幅 {} ms、{} MJ、最高燃料温度 {} C
+pump not running	ポンプ停止中
+pump stop refused: plasma present (protection interlock)	ポンプ停止不可：プラズマあり（保護インターロック）
+pump tripped: reset first	ポンプトリップ：先にリセット
+pump-down refused: in-vessel work orders still open	排気不可：容器内作業指示が未完了
+pump-down started (WO-{})	排気開始（WO-{}）
+pumps A and B	ポンプ A と B
+ramp requires both beams injected (PREPARE RAMP)	ランプには両ビームの入射が必要（ランプ準備）
+reactor mode switch to {}	原子炉モードスイッチを {} へ
+reactor not shut down	原子炉が停止していない
+refuel interlock: one rod out	燃料交換インターロック：制御棒1本引抜
+refuelling outage started	燃料交換停止開始
+regulator: {} identified on the plant data link without a report from the site	規制当局：サイトからの報告なしにプラントデータ伝送で {} を確認
+reload complete: core verification passed, reassembly	装荷完了：炉心確認合格、組立
+resync failed: readout crate 14 not responding	再同期失敗：読出しクレート 14 応答なし
+resynchronised	再同期済み
+rods not all in	全制御棒が挿入されていない
+rods not all in: RPS reset needs the ATWS bypass (engineer)	全制御棒が挿入されていない：RPS リセットには ATWS バイパスが必要（技術者）
+salt-contamination flashover on the 154 kV insulators: line tripped, live-line washing about 90 min	154 kV 碍子の塩害フラッシオーバ：送電線トリップ、活線洗浄に約90分
+sample S{} ({}) taken at {}: result in {} h	試料 S{}（{}）を {} で採取：結果は {} 時間後
+sample S{} {} at {}: {} {}	試料 S{} {}（{}）：{} {}
+scram discharge volume drained: hydraulic lock cleared	スクラム排出容器排水：水圧ロック解除
+scram not reset	スクラム未リセット
+scram reset	スクラムリセット
+scram reset blocked for 10 s	スクラムリセットを10秒間阻止
+scram reset: SDV vent and drain valves open	スクラムリセット：SDV ベント・ドレン弁開
+scram signals still present	スクラム信号がまだ存在
+search team: missing person found and brought to the assembly point	捜索班：行方不明者を発見し集合場所へ連れてきた
+seawater intake screens cleared of tsunami debris	取水スクリーンから津波の漂流物を除去
+seed impurity species set to {}	注入不純物の種類を {} に設定
+seismic: 154 kV switchyard insulators damaged - grid lost for about 2 h	地震：154 kV 開閉所の碍子損傷 - 約2時間系統喪失
+seismic: cryo compressors and cooling tower fans tripped on vibration	地震：冷凍圧縮機と冷却塔ファンが振動でトリップ
+setup: {} refused: {}	初期設定：{} は拒否された：{}
+shelving requires a reason	棚上げには理由が必要
+shift handover report filed	引継ぎ報告を提出
+shut the reactor down first	先に原子炉を停止する
+shutdown cooling permissive: {} MPa, {} C (need < 0.9 MPa, < 180 C)	停止時冷却の許可：{} MPa、{} C（0.9 MPa 未満、180 C 未満が必要）
+shutter does not move	シャッターが動かない
+site 154 kV grid disconnected	所内 154 kV 系統を切り離し
+site 154 kV grid restored	所内 154 kV 系統を復旧
+site bus dead	所内母線無電圧
+site bus re-energised from the 154 kV grid after {} s	{} 秒後に 154 kV 系統から所内母線を再受電
+site fire brigade extinguished the fire in LSC {}	所内消防隊が LSC {} の火災を消火
+site fire brigade turned out to {} (ETA 6 min)	所内消防隊が {} へ出動（到着6分）
+site malfunctions cleared	サイト故障を解除
+soft stop not applicable in {}	{} ではソフトストップ不可
+soft stop: {}	ソフトストップ：{}
+special inventory balance requested	特別在庫収支を要請
+squeeze requires FLAT TOP	スクイーズにはフラットトップが必要
+stable iodine distributed in the UPZ ({} communities)	UPZ で安定ヨウ素剤を配布（{} 地域）
+start refused: sequencer in {}	起動不可：シーケンサは {}
+step complete: {} -> {}	工程完了：{} -> {}
+stood down	解除
+stop refused: airborne tritium above 0.5 DAC	停止不可：空気中トリチウム 0.5 DAC 超
+switchyard, SBR-1 diesel rooms and seawater pump house flooded	開閉所、SBR-1 ディーゼル室、海水ポンプ室が浸水
+synchro-check: island at {} Hz, must be within 0.15 Hz of the grid	同期検定：アイランドは {} Hz、系統との差 0.15 Hz 以内であること
+system not tripped	系統はトリップしていない
+target T{} ({}) loaded into R{}	ターゲット T{}（{}）を R{} に装荷
+target cooling flow low	ターゲット冷却流量低
+target exchanged (remote handling)	ターゲット交換（遠隔操作）
+the authorities act on a recommendation only once an emergency is notified	関係機関は緊急事態の通報後にのみ推奨に基づき行動する
+the caller has hung up	相手が電話を切った
+the chartered ferry is already on its way	臨時フェリーは既に回航中
+the incoming supervisor completes the handover	引継ぎは交代者が完了する
+the target exchange needs the hall open	ターゲット交換にはホールを開ける必要がある
+the transient rod moves only by firing (pulse)	トランジェント棒は発射（パルス）でのみ動く
+this product is made at SBR-1	この製品は SBR-1 で製造する
+thunderstorm has passed	雷雨が過ぎた
+traffic control already requested	交通整理は要請済み
+train is {}	系統は {}
+train not running	系統停止中
+transient rod fired: ${}	トランジェント棒発射：${}
+trip throttle valve reset	トリップスロットル弁リセット
+tsunami overtops the {} m seawall: {} m of water over the site grade	津波が {} m の防潮堤を越流：敷地レベル上 {} m の浸水
+tsunami warning lifted	津波警報解除
+tsunami {} m at the site; no damage	サイトで津波 {} m；被害なし
+tsunami {} m held by the seawall; debris on the seawater intake screens	津波 {} m を防潮堤が防いだ；取水スクリーンに漂流物
+tsunami: {} coastal road sections flooded	津波：沿岸道路 {} 区間が冠水
+tunnel in access mode	トンネルは入域モード
+tunnel must be in access mode	トンネルは入域モードであること
+tunnel patrol complete: beam zone closed and searched	トンネル巡視完了：ビーム区域を閉鎖・捜索済み
+turbine already latched	タービンは既にラッチ済み
+turbine not at synchronous speed	タービンが同期速度でない
+turbine rolling to 1500 rpm	タービンを 1500 rpm へ昇速中
+turbine trip on grid loss	系統喪失でタービントリップ
+typhoon has passed	台風が過ぎた
+unknown BIS input {}	不明な BIS 入力 {}
+unknown surveillance test '{}'	不明なサーベイランス試験「{}」
+vacuum vessel at base pressure - leak test satisfactory	真空容器が到達圧力 - リーク試験合格
+vacuum vessel venting to atmosphere (dry nitrogen) for maintenance	保守のため真空容器を大気へベント中（乾燥窒素）
+venting refused: TF coils must be de-energised	ベント不可：TF コイルを消磁すること
+venting refused: pulse in progress	ベント不可：パルス実行中
+vessel already vented	真空容器は既にベント済み
+vessel head removed, reactor well flooded: refuelling	圧力容器上蓋取外し、原子炉ウェル満水：燃料交換
+vessel is not vented	真空容器はベントされていない
+withdrawal interlock: period below 10 s	引抜インターロック：ペリオド 10 秒未満
+work order already closed	作業指示は既に完了
+work order is {}	作業指示は {}
+{} ({}): "{}, yoshi!"	{}（{}）：「{}、ヨシ！」
+{} ORDER: {} - {} ({})	{} 指示：{} - {}（{}）
+{} TRIP: {} -> {}	{} トリップ：{} -> {}
+{} TRIPPED: {}	{} トリップ：{}
+{} already declared	{} は既に宣言済み
+{} already running	{} は既に運転中
+{} already {}	{} は既に {}
+{} at {} %	{} は {} %
+{} buses from the mainland arrived at Ryotsu	本土からのバス {} 台が両津に到着
+{} cannot be bypassed	{} はバイパスできない
+{} complete: {}	{} 完了：{}
+{} confirmed	{} を確認
+{} cryoplant restarted	{} 冷凍設備を再起動
+{} damaged	{} 損傷
+{} demand while BYPASSED: {}	バイパス中に {} が要求：{}
+{} discharge still {} C: wait for it to cool	{} の吐出温度がまだ {} C：冷えるのを待つ
+{} does not handle {}	{} は {} を扱わない
+{} drafted: {}	{} 作成：{}
+{} failed	{} 故障
+{} failed - work order required	{} 故障 - 作業指示が必要
+{} for {}	{}：{}
+{} from {} dispatched to {} (arrival in {} min)	{} の {} を {} へ派遣（{} 分で到着）
+{} has not been declared	{} は宣言されていない
+{} is failed - work order required	{} は故障 - 作業指示が必要
+{} is not a seeding species	{} は注入種ではない
+{} is not available at the {}	{} は {} では使用できない
+{} is not damaged	{} は損傷していない
+{} is tagged out	{} はタグアウト中
+{} is {}	{} は {}
+{} isolated	{} を隔離
+{} isolated: secondary containment leak stopped	{} を隔離：二次閉じ込めの漏えい停止
+{} kp {} -> {}, ki {} -> {}	{} kp {} -> {}、ki {} -> {}
+{} load into R{} missed	{} の R{} への装荷を逃した
+{} loaded in {}	{} を {} に装荷
+{} logged in as {}	{} が {} としてログイン
+{} not running	{} 停止中
+{} not tripped	{} はトリップしていない
+{} on the way	{} 移動中
+{} refused: requires {}	{} は拒否：{} が必要
+{} repair in progress: {} h remaining	{} 修理中：残り {} 時間
+{} reset	{} リセット
+{} shutdown cooling isolated: reactor pressure above 0.9 MPa	{} 停止時冷却隔離：原子炉圧力 0.9 MPa 超
+{} shutter does not move (stuck open)	{} のシャッターが動かない（開固着）
+{} shutter {}	{} シャッター {}
+{} start refused: no supply	{} の起動不可：電源なし
+{} started	{} 起動
+{} started: {}	{} 起動：{}
+{} starting (2 min to load)	{} 起動中（負荷まで2分）
+{} stopped	{} 停止
+{} target ({} GBq) to the isotope laboratory	{} ターゲット（{} GBq）を同位体ラボへ
+{} trip reset by operator	運転員が {} のトリップをリセット
+{} tripped: reset first	{} トリップ：先にリセット
+{} {} by {}	{} {}（{}）
+{}: INTERCONNECT SPLICE FAILURE - electrical arc, helium release, magnets displaced	{}：相互接続スプライス故障 - アーク、ヘリウム放出、磁石変位
+{}: OBSERVATION (5 sigma) of a new boson near 125 GeV	{}：125 GeV 付近の新しいボソンを観測（5シグマ）
+{}: QUENCH ({}) - heaters fired, energy extraction open	{}：クエンチ（{}）- ヒーター点火、エネルギー引き抜き開
+{}: QUENCH NOT DETECTED - magnet burn-through, helium release	{}：クエンチ未検出 - 磁石焼損、ヘリウム放出
+{}: condition not met ({})	{}：条件未達（{}）
+{}: cryo conditions not met ({} K)	{}：冷却条件未達（{} K）
+{}: evidence (3 sigma) for a diphoton resonance near 125 GeV	{}：125 GeV 付近の二光子共鳴の兆候（3シグマ）
+{}: {} - needs a work order	{}：{} - 作業指示が必要
+{}: {} outside {}..{} {}	{}：{} が {}..{} {} の範囲外
+1 min	1分
+10 min	10分
+2 min	2分
+30 min	30分
+5 min	5分
+ACKNOWLEDGE	確認
+ALARM	警報
+ALL	全て
+ANN ACK	警報確認
+ANN RESET	警報リセット
+ANN SILENCE	警報消音
+APRM scram	APRM スクラム
+Action	処置
+All sailings are suspended: sea state or tsunami warning.	全便欠航：海況または津波警報。
+Breaker	遮断器
+Bypass	バイパス
+CRYO	冷凍
+Cause	原因
+Circuit	回路
+Condition	条件
+Consequence	影響
+Created	作成
+Cryo	冷凍
+Current	電流
+DAQ / run	DAQ／ラン
+DS-A start	DS-A 起動
+DS-B start	DS-B 起動
+DUMP	ダンプ
+Damage	損傷
+Demand	需要
+Description	内容
+Desk	卓
+Dose uSv/h	線量 uSv/h
+Dur s	継続 s
+EDG-A start	EDG-A 起動
+EDG-B start	EDG-B 起動
+EVENT LOG	イベントログ
+EXPORT FULL LOG (Markdown)	全ログを出力（Markdown）
+EXPORT SHIFT REPORT (Markdown)	運転報告書を出力（Markdown）
+Equipment	機器
+Experiment	実験
+FAST SHUTDOWN	急速停止
+Facility	施設
+Failures	故障
+Feeder	フィーダー
+Flat s	フラット s
+Follow-up report due: plant status, release, prognosis.	追加報告の期限：プラント状態、放出、見通し。
+From	発信元
+Function	機能
+H-3 Bq/m3	H-3 Bq/m3
+HCR-18 ring	HCR-18 リング
+HOT CELLS	ホットセル
+HV	高電圧
+High contrast	高コントラスト
+I Bq/m3	I Bq/m3
+INJECT	入射
+INTERCOM *	インターホン *
+Inj. ready	入射準備
+Island	アイランド
+LAMP TEST	ランプテスト
+LCO	LCO
+LSC	LSC
+Lumi	ルミ
+MAX	最大
+MW	MW
+Modes	モード
+Monitor	モニタ
+N-16 DIFFUSER	N-16 ディフューザ
+Name	名前
+Operator response	運転員の対応
+PAZ (5 km)	PAZ（5 km）
+POOL MAKEUP	プール補給
+PV	PV
+Pfus max	Pfus 最大
+Press: is there a release? Is it safe to stay on the island?	報道：放出はありますか？島に留まって安全ですか？
+Prio	優先度
+Prognosis please: will the UPZ need to evacuate?	見通しを教えてください：UPZ は避難が必要になりますか？
+Progress	進捗
+Pulse	パルス
+QPS	QPS
+RAMP	ランプ
+Recorded	記録
+Required action	要求措置
+Requires	必要条件
+Residents near the site are calling about the sirens. What should we tell them?	サイト近くの住民からサイレンについて問い合わせが来ています。何と伝えればよいですか？
+Role	役割
+SEQUENCE OF EVENTS	事象の時系列
+SITE ALARM SUMMARY	サイト警報一覧
+SOFT STOP	ソフトストップ
+SP	SP
+START PULSE	パルス開始
+Sector	セクター
+Service h	運転時間 h
+Shifter	当番
+Solenoid	電磁弁
+Splice	スプライス
+Stored	蓄積
+System	系統
+TF DE-ENERGISE	TF 消磁
+TF ENERGISE	TF 励磁
+Tag	タグ
+Temp	温度
+Termination	終了
+Time	時刻
+Time remaining	残り時間
+Title	件名
+Tritium DAC	トリチウム DAC
+UFLS	UFLS
+UPZ (30 km)	UPZ（30 km）
+Vacuum	真空
+W MJ	W MJ
+WARN+	警告以上
+WHOLE SITE	サイト全体
+WO	WO
+Zone	区域
+action	措置
+activity [GBq]	放射能 [GBq]
+alarms and sirens	警報とサイレン
+area	区域
+collective dose	集団線量
+content	内容
+dP Pa	差圧 Pa
+done at	実施時刻
+dose mSv	線量 mSv
+ds_a	ds_a
+ds_b	ds_b
+edg_a	edg_a
+edg_b	edg_b
+flux [n/cm2 s]	中性子束 [n/cm2 s]
+gamma uSv/h	ガンマ線 uSv/h
+home / road / safe	在宅／移動中／安全
+ideal by	模範期限
+in since	装荷時刻
+instrument	計測器
+iodine	ヨウ素剤
+km	km
+left home	退去済み
+plant ambience	プラントの環境音
+plant announcer	プラント放送
+position	位置
+post uSv/h	ポスト uSv/h
+qds	qds
+quench line relief	クエンチライン逃がし
+quench_line	quench_line
+relative flux	相対中性子束
+residents	住民
+rod block	制御棒引抜阻止
+runs	実行回数
+safe	安全
+shutter	シャッター
+status	状態
+zone	区域
+below scale / no safety significance	尺度未満／安全上の重要性なし
+anomaly	逸脱
+incident	異常事象
+serious incident	重大な異常事象
+accident with local consequences	局所的な影響を伴う事故
+accident with wider consequences	広範囲な影響を伴う事故
+serious accident	大事故
+major accident	深刻な事故
+BOARD	盤
+INFO	情報
+MACHINE	装置
+ORGANISATION	組織
+OUTSIDE	屋外
+PLANT INFO	プラント情報
+SYSTEMS	系統

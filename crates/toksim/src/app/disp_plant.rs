@@ -10,6 +10,8 @@ use super::mimic::{Canvas, Eq};
 use super::style;
 use super::widgets::{self, Lvl, fmt, grade, state_tag};
 use super::{Faceplate, St};
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 
 fn cols2(ui: &mut Ui, f: impl FnOnce(&mut Ui, &mut Ui)) {
     ui.columns(2, |c| {
@@ -35,7 +37,7 @@ pub fn hcd(ui: &mut Ui, e: &Engine, st: &mut St) {
                 let txt =
                     if s.state == toksim_core::plant::heating::HcdState::Tripped { format!("TRIPPED: {}", s.trip_reason) } else { s.state.label().to_string() };
                 state_tag(ui, &p, &txt, lvl, 230.0);
-                if ui.small_button("faceplate").clicked() {
+                if ui.small_button(t!("faceplate")).clicked() {
                     st.open(Faceplate::Hcd(h));
                 }
             });
@@ -110,10 +112,10 @@ pub fn fuel(ui: &mut Ui, e: &Engine, st: &mut St) {
     cols2(ui, |a, b| {
         widgets::header(a, &p, "FUELLING AND PUMPING");
         a.horizontal(|ui| {
-            if ui.small_button("GV-D2 faceplate").clicked() {
+            if ui.small_button(t!("GV-D2 faceplate")).clicked() {
                 st.open(Faceplate::GasValve);
             }
-            if ui.small_button("pellet injector faceplate").clicked() {
+            if ui.small_button(t!("pellet injector faceplate")).clicked() {
                 st.open(Faceplate::Pellet);
             }
         });
@@ -232,7 +234,7 @@ pub fn magnets(ui: &mut Ui, e: &Engine, st: &mut St) {
                 Lvl::Normal
             };
             state_tag(ui, &p, &format!("TF {}", v.tf_state), lvl, 230.0);
-            if ui.small_button("TF faceplate").clicked() {
+            if ui.small_button(t!("TF faceplate")).clicked() {
                 st.open(Faceplate::Tf);
             }
         });
@@ -379,10 +381,10 @@ pub fn vacuum(ui: &mut Ui, e: &Engine, st: &mut St) {
     );
     c.finish(st);
     ui.horizontal(|ui| {
-        if ui.button("VENT VESSEL (maintenance)").clicked() {
+        if ui.button(t!("VENT VESSEL (maintenance)")).clicked() {
             st.cmd(Command::VentVessel);
         }
-        if ui.button("START PUMP-DOWN").clicked() {
+        if ui.button(t!("START PUMP-DOWN")).clicked() {
             st.cmd(Command::PumpDownVessel);
         }
         let _ = v;
@@ -625,14 +627,14 @@ pub fn safety(ui: &mut Ui, e: &Engine, st: &mut St) {
         widgets::header(a, &p, "BUILDING ZONES");
         egui::Grid::new("zones").num_columns(6).striped(true).spacing([10.0, 3.0]).show(a, |ui| {
             for h in ["Zone", "Tritium DAC", "dP Pa", "O2 %", "Dose uSv/h", ""] {
-                ui.label(RichText::new(h).color(p.ink2).font(style::prop(11.0)));
+                ui.label(RichText::new(t!(h)).color(p.ink2).font(style::prop(11.0)));
             }
             ui.end_row();
             for z in &conf.zones {
-                ui.label(z.id.label());
-                ui.label(RichText::new(format!("{:.2}", z.dac())).font(style::mono(11.5)));
-                ui.label(RichText::new(format!("{:.0}", z.dp)).font(style::mono(11.5)));
-                ui.label(RichText::new(format!("{:.1}", z.oxygen)).font(style::mono(11.5)));
+                ui.label(t!(z.id.label()));
+                ui.label(RichText::new(tf!("{:.2}", z.dac())).font(style::mono(11.5)));
+                ui.label(RichText::new(tf!("{:.0}", z.dp)).font(style::mono(11.5)));
+                ui.label(RichText::new(tf!("{:.1}", z.oxygen)).font(style::mono(11.5)));
                 ui.label(RichText::new(fmt(z.dose_rate)).font(style::mono(11.5)));
                 let lvl = if z.dac() > 10.0 || z.oxygen < 19.5 {
                     Lvl::Emerg
@@ -678,7 +680,7 @@ pub fn safety(ui: &mut Ui, e: &Engine, st: &mut St) {
                 if conf.normal_vent { Lvl::Normal } else { Lvl::Low },
                 230.0,
             );
-            if ui.button("RESTORE NORMAL VENTILATION").clicked() {
+            if ui.button(t!("RESTORE NORMAL VENTILATION")).clicked() {
                 st.cmd(Command::ResetVentilation);
             }
         });
@@ -711,7 +713,7 @@ pub fn safety(ui: &mut Ui, e: &Engine, st: &mut St) {
         widgets::header(b, &p, "FIRE PROTECTION");
         egui::Grid::new("fire").num_columns(3).striped(true).show(b, |ui| {
             for f in &e.fire.zones {
-                ui.label(f.zone.label());
+                ui.label(t!(f.zone.label()));
                 let lvl = match f.state {
                     FireState::None => Lvl::Normal,
                     FireState::Suppressed | FireState::BurnedOut => Lvl::Low,
@@ -790,7 +792,7 @@ pub fn power(ui: &mut Ui, e: &Engine, st: &mut St) {
             widgets::analog(a, &p, n, Some(x), "%", (0.0, 100.0), (60.0, 100.0), (Some(50.0), Some(20.0)), true);
         }
         a.label(
-            RichText::new(format!(
+            RichText::new(tf!(
                 "disruptions {}  unmitigated {}  runaway beams {}  VDEs {}   FW fluence {:.0} MW s/m2 ({:.1e} dpa)",
                 h.disruptions,
                 h.unmitigated,

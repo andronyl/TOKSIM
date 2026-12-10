@@ -151,7 +151,9 @@ fn catalog() -> &'static Catalog {
     C.get_or_init(|| {
         let mut c = Catalog { exact: HashMap::new(), by_word: HashMap::new(), leading: Vec::new() };
         for (en, ja) in parse_catalog(JA_TSV) {
-            if en.contains("{}") {
+            // templates need some words of their own to match free text; pure
+            // separator templates ("{} {}") serve tf! only (exact lookup)
+            if en.contains("{}") && en.chars().filter(|c| c.is_ascii_alphabetic()).count() >= 2 {
                 let segs: Vec<String> = en.split("{}").map(String::from).collect();
                 let tpl = Template { segs, ja: ja.clone() };
                 if en.starts_with("{}") {

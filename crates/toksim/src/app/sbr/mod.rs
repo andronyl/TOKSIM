@@ -95,7 +95,7 @@ pub fn overview(ui: &mut Ui, s: &Smr, st: &mut St) {
             st.smr(SmrCommand::TurbineTrip);
         }
         ui.separator();
-        state_tag(ui, &p, &tf!("MODE {}", s.mode.label()), if s.mode == ModeSwitch::Run { Lvl::Normal } else { Lvl::Med }, 120.0);
+        state_tag(ui, &p, &tf!("MODE {}", t!(s.mode.label())), if s.mode == ModeSwitch::Run { Lvl::Normal } else { Lvl::Med }, 120.0);
         state_tag(ui, &p, &t!(if s.tripped { "SCRAMMED" } else { "CRITICAL" }), if s.tripped { Lvl::Med } else { Lvl::Normal }, 100.0);
         state_tag(ui, &p, &t!(s.turbine.label()), if s.turbine == TurbineState::Tripped { Lvl::Med } else { Lvl::Normal }, 90.0);
         if v.eccs_init {
@@ -338,7 +338,7 @@ pub fn annunciator(ui: &mut Ui, s: &Smr, st: &mut St) {
         if let Some(i) = st.ann_sel
             && let Some(w) = ws.get(i)
         {
-            b.label(RichText::new(format!("{}   {}", w.id, t!(w.text).replace('|', " "))).font(style::mono(13.0)).strong());
+            b.label(RichText::new(tf!("{}   {}", w.id, t!(w.text).replace('|', " "))).font(style::mono(13.0)).strong());
             b.label(t!(w.arp));
         } else {
             b.label(RichText::new(t!("select a window")).color(p.ink2));

@@ -8,6 +8,8 @@ use super::chart::{self, PenKind::*, Src, StripOpts, pen_ch};
 use super::style;
 use super::widgets::{self, Lvl, grade, state_tag};
 use super::{Disp, St};
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 
 fn cols2(ui: &mut Ui, f: impl FnOnce(&mut Ui, &mut Ui)) {
     ui.columns(2, |c| {
@@ -27,7 +29,7 @@ fn trend(ui: &mut Ui, c: &Collider, st: &St, pens: &[super::chart::Pen], o: &Str
 }
 
 fn btn(ui: &mut Ui, txt: &str, danger: bool) -> bool {
-    let mut b = egui::Button::new(RichText::new(txt).font(style::prop(11.5)));
+    let mut b = egui::Button::new(RichText::new(t!(txt)).font(style::prop(11.5)));
     if danger {
         b = b.stroke(Stroke::new(1.5, style::EMERG));
     }
@@ -51,7 +53,7 @@ fn sequence_bar(ui: &mut Ui, c: &Collider, st: &mut St) {
             }
         }
         let mut af = c.auto_fill;
-        if ui.checkbox(&mut af, "auto fill").changed() {
+        if ui.checkbox(&mut af, t!("auto fill")).changed() {
             st.col(ColCommand::AutoFill(af));
         }
     });
@@ -66,7 +68,7 @@ pub fn overview(ui: &mut Ui, c: &Collider, st: &mut St) {
         state_tag(ui, &p, c.mode.label(), Lvl::Normal, 200.0);
         state_tag(ui, &p, if v.permit { "BEAM PERMIT TRUE" } else { "BEAM PERMIT FALSE" }, if v.permit { Lvl::Normal } else { Lvl::Med }, 150.0);
         ui.label(
-            RichText::new(format!(
+            RichText::new(tf!(
                 "fill {}   {:.2} TeV   beta* {:.2} m   {}",
                 c.fill_no,
                 v.energy / 1000.0,
@@ -104,7 +106,7 @@ pub fn overview(ui: &mut Ui, c: &Collider, st: &mut St) {
         painter.add(egui::Shape::line(pts, Stroke::new(9.0, col)));
         let am = (a0 + a1) / 2.0;
         let lp = center + Vec2::new(am.cos(), am.sin()) * (r + 34.0);
-        painter.text(lp, Align2::CENTER_CENTER, format!("{}\n{:.2} K", s.tag, s.temp), style::mono(10.5), p.ink);
+        painter.text(lp, Align2::CENTER_CENTER, tf!("{}\n{:.2} K", s.tag, s.temp), style::mono(10.5), p.ink);
         if let Some(pos) = resp.interact_pointer_pos()
             && resp.clicked()
             && (pos - lp).length() < 40.0
@@ -131,7 +133,7 @@ pub fn overview(ui: &mut Ui, c: &Collider, st: &mut St) {
         painter.circle_filled(pnt, 8.0, if x.lumi > 0.0 { style::MED } else { p.equip_off });
         painter.circle_stroke(pnt, 8.0, Stroke::new(1.5, p.ink));
         let lp = center + Vec2::new(a.cos(), a.sin()) * (r - 52.0);
-        painter.text(lp, Align2::CENTER_CENTER, format!("IP{} {}\n{:.2}e34", x.ip, x.tag, x.lumi), style::mono(10.5), p.ink);
+        painter.text(lp, Align2::CENTER_CENTER, tf!("IP{} {}\n{:.2}e34", x.ip, x.tag, x.lumi), style::mono(10.5), p.ink);
     }
     painter.text(
         center,
@@ -144,7 +146,7 @@ pub fn overview(ui: &mut Ui, c: &Collider, st: &mut St) {
     let x0 = rect.left() + rect.width() * 0.70;
     let mut y = rect.top() + 12.0;
     let line = |painter: &egui::Painter, y: &mut f32, t: String, c: Color32| {
-        painter.text(egui::pos2(x0, *y), Align2::LEFT_TOP, t, style::mono(12.0), c);
+        painter.text(egui::pos2(x0, *y), Align2::LEFT_TOP, t!(t), style::mono(12.0), c);
         *y += 18.0;
     };
     line(&painter, &mut y, "BEAMS".into(), p.ink2);
@@ -198,7 +200,7 @@ pub fn beam(ui: &mut Ui, c: &Collider, st: &mut St) {
             ui.add(egui::DragValue::new(&mut nb).range(1..=2448).suffix(" bunches"));
             ui.add(egui::DragValue::new(&mut npb).range(0.1..=1.6).speed(0.01).suffix(" e11 p/b"));
             st.col_fill = (nb, npb);
-            if ui.button("SET").clicked() {
+            if ui.button(t!("SET")).clicked() {
                 st.col(ColCommand::SetFill(nb, npb * 1e11));
             }
             ui.separator();
@@ -209,11 +211,11 @@ pub fn beam(ui: &mut Ui, c: &Collider, st: &mut St) {
         });
         a.horizontal(|ui| {
             let mut o = c.orbit_fb;
-            if ui.checkbox(&mut o, "orbit feedback").changed() {
+            if ui.checkbox(&mut o, t!("orbit feedback")).changed() {
                 st.col(ColCommand::OrbitFb(o));
             }
             let mut t = c.tune_fb;
-            if ui.checkbox(&mut t, "tune feedback").changed() {
+            if ui.checkbox(&mut t, t!("tune feedback")).changed() {
                 st.col(ColCommand::TuneFb(t));
             }
             let mut rf = c.rf_on && c.rf_ok;
@@ -269,23 +271,23 @@ pub fn beam(ui: &mut Ui, c: &Collider, st: &mut St) {
 pub fn magnets(ui: &mut Ui, c: &Collider, st: &mut St) {
     let p = st.pal;
     ui.horizontal(|ui| {
-        if ui.button("ALL CIRCUITS ON").clicked() {
+        if ui.button(t!("ALL CIRCUITS ON")).clicked() {
             st.col(ColCommand::PowerAll(true));
         }
         if btn(ui, "ALL CIRCUITS OFF", true) {
             st.col(ColCommand::PowerAll(false));
         }
-        if ui.button("PRECYCLE").clicked() {
+        if ui.button(t!("PRECYCLE")).clicked() {
             st.col(ColCommand::Precycle);
         }
         state_tag(ui, &p, if c.precycled { "PRECYCLED" } else { "PRECYCLE REQUIRED" }, if c.precycled { Lvl::Normal } else { Lvl::Med }, 140.0);
         if c.precycle_t > 0.0 {
-            ui.label(format!("precycle {:.0} s", c.precycle_t));
+            ui.label(tf!("precycle {:.0} s", c.precycle_t));
         }
     });
     egui::Grid::new("sectors").num_columns(11).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
         for h in ["Sector", "Circuit", "Current", "Stored", "Temp", "Cryo", "QPS", "Splice", "Vacuum", "O2", ""] {
-            ui.label(RichText::new(h).color(p.ink2));
+            ui.label(RichText::new(t!(h)).color(p.ink2));
         }
         ui.end_row();
         for (i, s) in c.sectors.iter().enumerate() {
@@ -299,27 +301,27 @@ pub fn magnets(ui: &mut Ui, c: &Collider, st: &mut St) {
                 SectorState::Damaged => ("DAMAGED", Lvl::Emerg),
             };
             state_tag(ui, &p, txt, l, 80.0);
-            ui.label(RichText::new(format!("{:5.1} %", s.current * 100.0)).font(style::mono(11.5)));
-            ui.label(RichText::new(format!("{:5.0} MJ", 900.0 * s.current * s.current)).font(style::mono(11.5)));
-            ui.label(RichText::new(format!("{:6.2} K", s.temp)).font(style::mono(11.5)).color(if s.temp > 2.15 { style::HIGH } else { p.ink }));
+            ui.label(RichText::new(tf!("{:5.1} %", s.current * 100.0)).font(style::mono(11.5)));
+            ui.label(RichText::new(tf!("{:5.0} MJ", 900.0 * s.current * s.current)).font(style::mono(11.5)));
+            ui.label(RichText::new(tf!("{:6.2} K", s.temp)).font(style::mono(11.5)).color(if s.temp > 2.15 { style::HIGH } else { p.ink }));
             state_tag(ui, &p, if s.cryo_tripped || !s.cryo_on { "TRIPPED" } else { "RUNNING" }, if s.cryo_tripped { Lvl::High } else { Lvl::Normal }, 70.0);
             state_tag(ui, &p, if s.qps_ok { "OK" } else { "FAULT" }, if s.qps_ok { Lvl::Normal } else { Lvl::Med }, 50.0);
-            ui.label(RichText::new(format!("{:5.1} nOhm", s.splice)).font(style::mono(11.0)).color(if s.splice > 10.0 { style::HIGH } else { p.ink2 }));
+            ui.label(RichText::new(tf!("{:5.1} nOhm", s.splice)).font(style::mono(11.0)).color(if s.splice > 10.0 { style::HIGH } else { p.ink2 }));
             ui.label(if s.vacuum_ok { "OK" } else { "LEAK" });
-            ui.label(RichText::new(format!("{:4.1} %", s.o2)).font(style::mono(11.0)).color(if s.o2 < 19.5 { style::EMERG } else { p.ink }));
+            ui.label(RichText::new(tf!("{:4.1} %", s.o2)).font(style::mono(11.0)).color(if s.o2 < 19.5 { style::EMERG } else { p.ink }));
             ui.horizontal(|ui| {
                 if ui.small_button("ON").clicked() {
                     st.col(ColCommand::PowerSector(i, true));
                 }
-                if ui.small_button("OFF").clicked() {
+                if ui.small_button(t!("OFF")).clicked() {
                     st.col(ColCommand::PowerSector(i, false));
                 }
-                if ui.small_button("CRYO RESTART").clicked() {
+                if ui.small_button(t!("CRYO RESTART")).clicked() {
                     st.col(ColCommand::CryoRestart(i));
                 }
                 if s.state == SectorState::Damaged {
-                    ui.label(RichText::new(format!("repair {:.0} h", s.repair_h)).color(style::HIGH));
-                    if ui.small_button("REPAIR").clicked() {
+                    ui.label(RichText::new(tf!("repair {:.0} h", s.repair_h)).color(style::HIGH));
+                    if ui.small_button(t!("REPAIR")).clicked() {
                         st.col(ColCommand::RepairSector(i));
                     }
                 }
@@ -328,7 +330,7 @@ pub fn magnets(ui: &mut Ui, c: &Collider, st: &mut St) {
         }
     });
     ui.label(
-        RichText::new("Interconnect splice resistances were last measured at installation. Splices above about 50 nOhm can burn through at high current.")
+        RichText::new(t!("Interconnect splice resistances were last measured at installation. Splices above about 50 nOhm can burn through at high current."))
             .color(p.ink2),
     );
     let h = 130.0;
@@ -354,7 +356,7 @@ pub fn protection(ui: &mut Ui, c: &Collider, st: &mut St) {
     let v = &c.v;
     cols2(ui, |a, b| {
         widgets::header(a, &p, "BEAM INTERLOCK SYSTEM");
-        a.label(RichText::new(format!("beam permit {}   {}", if v.permit { "TRUE" } else { "FALSE" }, c.bis_reason)).font(style::mono(12.5)).strong());
+        a.label(RichText::new(tf!("beam permit {}   {}", if v.permit { "TRUE" } else { "FALSE" }, c.bis_reason)).font(style::mono(12.5)).strong());
         egui::Grid::new("bis").num_columns(3).striped(true).show(a, |ui| {
             let states = bis_states(c);
             for (k, ok) in BIS_INPUTS.iter().zip(states) {
@@ -374,45 +376,45 @@ pub fn protection(ui: &mut Ui, c: &Collider, st: &mut St) {
         });
         widgets::header(a, &p, "BEAM LOSS MONITORS");
         a.horizontal(|ui| {
-            ui.label("threshold factor");
+            ui.label(t!("threshold factor"));
             let mut f = st.col_blm;
             ui.add(egui::DragValue::new(&mut f).range(0.2..=10.0).speed(0.05));
             st.col_blm = f;
-            if ui.button("APPLY (engineer)").clicked() {
+            if ui.button(t!("APPLY (engineer)")).clicked() {
                 st.col(ColCommand::BlmFactor(f));
             }
-            ui.label(RichText::new(format!("in use x{:.2}", c.blm_factor)).font(style::mono(11.5)));
+            ui.label(RichText::new(tf!("in use x{:.2}", c.blm_factor)).font(style::mono(11.5)));
         });
         widgets::header(a, &p, "BEAM DUMP SYSTEM");
         a.horizontal(|ui| {
             state_tag(ui, &p, if c.lbds_armed { "ARMED" } else { "DISARMED" }, if c.lbds_armed { Lvl::Normal } else { Lvl::Med }, 80.0);
-            if ui.button("ARM").clicked() {
+            if ui.button(t!("ARM")).clicked() {
                 st.col(ColCommand::ArmLbds(true));
             }
-            if ui.button("DISARM (eng)").clicked() {
+            if ui.button(t!("DISARM (eng)")).clicked() {
                 st.col(ColCommand::ArmLbds(false));
             }
-            ui.label(RichText::new(format!("dump block {:.0} C   dumps {}   asynchronous {}", c.tde_temp, c.dumps, c.async_dumps)).font(style::mono(11.5)));
+            ui.label(RichText::new(tf!("dump block {:.0} C   dumps {}   asynchronous {}", c.tde_temp, c.dumps, c.async_dumps)).font(style::mono(11.5)));
         });
         widgets::header(a, &p, "ACCESS SYSTEM");
         a.horizontal(|ui| {
             state_tag(ui, &p, if c.access_mode { "ACCESS MODE" } else { "BEAM MODE" }, Lvl::Normal, 100.0);
             state_tag(ui, &p, if c.patrol_ok { "PATROLLED" } else { "PATROL REQUIRED" }, if c.patrol_ok { Lvl::Normal } else { Lvl::Med }, 120.0);
-            if ui.button("ACCESS MODE").clicked() {
+            if ui.button(t!("ACCESS MODE")).clicked() {
                 st.col(ColCommand::AccessMode(true));
             }
-            if ui.button("BEAM MODE").clicked() {
+            if ui.button(t!("BEAM MODE")).clicked() {
                 st.col(ColCommand::AccessMode(false));
             }
-            if ui.button("PATROL").clicked() {
+            if ui.button(t!("PATROL")).clicked() {
                 st.col(ColCommand::Patrol);
             }
             if c.patrol_t > 0.0 {
-                ui.label(format!("patrol {:.0} s", c.patrol_t));
+                ui.label(tf!("patrol {:.0} s", c.patrol_t));
             }
         });
         if c.breach {
-            a.label(RichText::new(format!("ACCESS VIOLATION: person in the beam zone, estimated dose {:.2} mSv", c.person_dose)).color(style::EMERG).strong());
+            a.label(RichText::new(tf!("ACCESS VIOLATION: person in the beam zone, estimated dose {:.2} mSv", c.person_dose)).color(style::EMERG).strong());
         }
         let h = 140.0;
         trend(
@@ -467,21 +469,21 @@ fn bis_states(c: &Collider) -> [bool; 9] {
 pub fn experiments(ui: &mut Ui, c: &Collider, st: &mut St) {
     let p = st.pal;
     ui.label(
-        RichText::new("Experiment shifters: detector HV to STANDBY and READY FOR INJECTION before every fill; ramp HV only in STABLE BEAMS. Untick AUTO to run a detector by hand from this desk.")
+        RichText::new(t!("Experiment shifters: detector HV to STANDBY and READY FOR INJECTION before every fill; ramp HV only in STABLE BEAMS. Untick AUTO to run a detector by hand from this desk."))
             .color(p.ink2),
     );
     egui::Grid::new("exps").num_columns(10).striped(true).spacing([10.0, 6.0]).show(ui, |ui| {
         for h in ["Experiment", "Shifter", "HV", "Inj. ready", "DAQ / run", "Solenoid", "Lumi", "Delivered", "Recorded", "Damage"] {
-            ui.label(RichText::new(h).color(p.ink2));
+            ui.label(RichText::new(t!(h)).color(p.ink2));
         }
         ui.end_row();
         for (k, x) in c.exps.iter().enumerate() {
             ui.vertical(|ui| {
-                ui.label(RichText::new(format!("IP{} {}", x.ip, x.tag)).font(style::mono(12.5)).strong());
+                ui.label(RichText::new(tf!("IP{} {}", x.ip, x.tag)).font(style::mono(12.5)).strong());
                 ui.label(RichText::new(&x.name).font(style::prop(10.5)).color(p.ink2));
             });
             let mut auto = x.auto;
-            if ui.checkbox(&mut auto, "AUTO").changed() {
+            if ui.checkbox(&mut auto, t!("AUTO")).changed() {
                 st.col(ColCommand::ExpAuto(k, auto));
             }
             ui.horizontal(|ui| {
@@ -489,7 +491,7 @@ pub fn experiments(ui: &mut Ui, c: &Collider, st: &mut St) {
                 if ui.small_button("ON").clicked() {
                     st.col(ColCommand::ExpHv(k, true));
                 }
-                if ui.small_button("STBY").clicked() {
+                if ui.small_button(t!("STBY")).clicked() {
                     st.col(ColCommand::ExpHv(k, false));
                 }
             });
@@ -506,34 +508,34 @@ pub fn experiments(ui: &mut Ui, c: &Collider, st: &mut St) {
                     Daq::Busy => ("BUSY", Lvl::Med),
                 };
                 state_tag(ui, &p, t, l, 66.0);
-                ui.label(RichText::new(format!("{}", x.run_no)).font(style::mono(11.0)));
-                if ui.small_button("START").clicked() {
+                ui.label(RichText::new(tf!("{}", x.run_no)).font(style::mono(11.0)));
+                if ui.small_button(t!("START")).clicked() {
                     st.col(ColCommand::ExpRun(k, true));
                 }
-                if ui.small_button("STOP").clicked() {
+                if ui.small_button(t!("STOP")).clicked() {
                     st.col(ColCommand::ExpRun(k, false));
                 }
-                if ui.small_button("RESYNC").clicked() {
+                if ui.small_button(t!("RESYNC")).clicked() {
                     st.col(ColCommand::ExpResync(k));
                 }
             });
             ui.horizontal(|ui| {
-                ui.label(RichText::new(format!("{:3.0} %", x.solenoid * 100.0)).font(style::mono(11.0)));
+                ui.label(RichText::new(tf!("{:3.0} %", x.solenoid * 100.0)).font(style::mono(11.0)));
                 let mut on = x.solenoid_on;
                 if ui.checkbox(&mut on, "").changed() {
                     st.col(ColCommand::ExpSolenoid(k, on));
                 }
             });
             ui.label(
-                RichText::new(format!("{:.3}e34{}", x.lumi, if x.level > 0.0 { format!(" (lev {:.2})", x.level) } else { String::new() }))
+                RichText::new(tf!("{:.3}e34{}", x.lumi, if x.level > 0.0 { format!(" (lev {:.2})", x.level) } else { String::new() }))
                     .font(style::mono(11.0)),
             );
-            ui.label(RichText::new(format!("{:.2} pb-1", x.delivered)).font(style::mono(11.0)));
+            ui.label(RichText::new(tf!("{:.2} pb-1", x.delivered)).font(style::mono(11.0)));
             ui.label(
-                RichText::new(format!("{:.2} pb-1 ({:.0} %)", x.recorded, if x.delivered > 0.0 { x.recorded / x.delivered * 100.0 } else { 0.0 }))
+                RichText::new(tf!("{:.2} pb-1 ({:.0} %)", x.recorded, if x.delivered > 0.0 { x.recorded / x.delivered * 100.0 } else { 0.0 }))
                     .font(style::mono(11.0)),
             );
-            ui.label(RichText::new(format!("{:.1} %", x.damage * 100.0)).font(style::mono(11.0)).color(if x.damage > 0.0 { style::HIGH } else { p.ink2 }));
+            ui.label(RichText::new(tf!("{:.1} %", x.damage * 100.0)).font(style::mono(11.0)).color(if x.damage > 0.0 { style::HIGH } else { p.ink2 }));
             ui.end_row();
         }
     });
@@ -562,15 +564,15 @@ pub fn physics(ui: &mut Ui, c: &Collider, st: &mut St) {
     let names = ["Z -> l l", "W -> l nu", "t tbar", "Higgs"];
     ui.horizontal(|ui| {
         ui.label(
-            RichText::new(format!("recorded {:.2} fb-1   sqrt(s) = {:.1} TeV", x.recorded / 1000.0, 2.0 * c.energy.max(E_TOP) / 1000.0))
+            RichText::new(tf!("recorded {:.2} fb-1   sqrt(s) = {:.1} TeV", x.recorded / 1000.0, 2.0 * c.energy.max(E_TOP) / 1000.0))
                 .font(style::mono(12.0)),
         );
         for (n, e) in names.iter().zip(x.events) {
-            ui.label(RichText::new(format!("   {n}: {}", widgets::fmt(e))).font(style::mono(12.0)));
+            ui.label(RichText::new(tf!("   {n}: {}", widgets::fmt(e))).font(style::mono(12.0)));
         }
     });
     ui.label(
-        RichText::new(format!(
+        RichText::new(tf!(
             "diphoton excess at 125 GeV: {:.1} sigma{}",
             x.significance,
             if x.significance > 5.0 {
@@ -634,7 +636,7 @@ fn histogram(ui: &mut Ui, p: &style::Pal, title: &str, xlabel: &str, h: &[f64], 
     for k in 0..=n / 10 {
         let x = plot.left() + (k * 10) as f32 * bw;
         painter.vline(x, plot.bottom()..=plot.bottom() + 4.0, Stroke::new(1.0, p.axis));
-        painter.text(egui::pos2(x, plot.bottom() + 5.0), Align2::CENTER_TOP, format!("{:.0}", x0 + (k * 10) as f64 * w), style::mono(10.0), p.ink2);
+        painter.text(egui::pos2(x, plot.bottom() + 5.0), Align2::CENTER_TOP, tf!("{:.0}", x0 + (k * 10) as f64 * w), style::mono(10.0), p.ink2);
     }
     painter.text(egui::pos2(plot.center().x, rect.bottom() - 4.0), Align2::CENTER_BOTTOM, xlabel, style::prop(11.0), p.ink2);
     painter.rect_stroke(plot, 0.0, Stroke::new(1.0, p.axis), egui::StrokeKind::Inside);

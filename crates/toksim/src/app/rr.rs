@@ -77,7 +77,7 @@ fn log_meter(ui: &mut Ui, st: &St, kw: f64, w: f32) {
                 6 => "1 GW",
                 _ => "",
             };
-            pt.text(egui::pos2(x, rect.bottom() - 2.0), Align2::CENTER_BOTTOM, lab, style::mono(9.0), p.ink2);
+            pt.text(egui::pos2(x, rect.bottom() - 2.0), Align2::CENTER_BOTTOM, t!(lab), style::mono(9.0), p.ink2);
         }
     }
     let d = kw.max(1e-9).log10();
@@ -101,7 +101,7 @@ fn rod_column(ui: &mut Ui, st: &mut St, r: &ResearchReactor, rod: Rod) {
         let h = rect.height() * pos as f32;
         // rod withdrawn = bar from the bottom; Japanese convention: red when withdrawn (energised magnet)
         pt.rect_filled(egui::Rect::from_min_max(egui::pos2(rect.left() + 10.0, rect.bottom() - h), egui::pos2(rect.right() - 10.0, rect.bottom())), 0.0, run_color(pos > 0.01));
-        pt.text(rect.center_top() + Vec2::new(0.0, 3.0), Align2::CENTER_TOP, format!("{:.0}%", pos * 100.0), style::mono(11.0), p.ink);
+        pt.text(rect.center_top() + Vec2::new(0.0, 3.0), Align2::CENTER_TOP, tf!("{:.0}%", pos * 100.0), style::mono(11.0), p.ink);
         ui.label(RichText::new(tf!("worth ${:.1}", rod.worth())).font(style::mono(9.5)).color(p.ink2));
         if rod == Rod::Transient {
             ui.label(RichText::new(t!("pneumatic")).font(style::prop(9.5)).color(p.ink2));
@@ -163,15 +163,15 @@ pub fn overview(ui: &mut Ui, s: &Site, st: &mut St) {
         log_meter(a, st, v.power_kw, a.available_width().min(520.0));
         egui::Grid::new("rr_ni").num_columns(4).show(a, |ui| {
             ui.label(t!("linear power"));
-            ui.label(RichText::new(format!("{:.1} kW", v.power_kw)).font(style::mono(13.0)).strong());
+            ui.label(RichText::new(tf!("{:.1} kW", v.power_kw)).font(style::mono(13.0)).strong());
             ui.label(t!("period"));
             let per = if v.period == 0.0 { "∞".to_string() } else { format!("{:.1} s", v.period) };
             ui.label(RichText::new(per).font(style::mono(13.0)).color(if v.period > 0.0 && v.period < 10.0 { style::HIGH } else { p.ink }));
             ui.end_row();
             ui.label(t!("reactivity"));
-            ui.label(RichText::new(format!("{:+.3} $", v.rho)).font(style::mono(13.0)));
+            ui.label(RichText::new(tf!("{:+.3} $", v.rho)).font(style::mono(13.0)));
             ui.label(t!("fuel temperature"));
-            ui.label(RichText::new(format!("{:.0} C", v.t_fuel)).font(style::mono(13.0)));
+            ui.label(RichText::new(tf!("{:.0} C", v.t_fuel)).font(style::mono(13.0)));
             ui.end_row();
         });
         widgets::header(a, &p, &t!("CONTROL RODS"));
@@ -286,7 +286,7 @@ fn pool_mimic(ui: &mut Ui, s: &Site, st: &mut St) {
         ] {
             ui.label(RichText::new(t!(lab)).font(style::prop(10.5)));
             let txt = if on { t!("STOP") } else { t!("START") };
-            if ui.button(txt).clicked() {
+            if ui.button(t!(txt)).clicked() {
                 rr(st, cmd);
             }
             ui.separator();
@@ -314,8 +314,8 @@ pub fn experiments(ui: &mut Ui, s: &Site, st: &mut St) {
                 rr(st, RrCommand::AreaClear(i, clear));
             }
             state_tag(ui, &p, &t!(if bp.open { "OPEN" } else { "CLOSED" }), if bp.open && !bp.area_clear { Lvl::Emerg } else if bp.open { Lvl::Med } else { Lvl::Normal }, 70.0);
-            ui.label(RichText::new(format!("{:.2e}", bp.flux)).font(style::mono(11.0)));
-            ui.label(format!("{}", bp.runs));
+            ui.label(RichText::new(tf!("{:.2e}", bp.flux)).font(style::mono(11.0)));
+            ui.label(tf!("{}", bp.runs));
             if ui.button(if bp.open { t!("CLOSE") } else { t!("OPEN") }).clicked() {
                 rr(st, RrCommand::Shutter(i, !bp.open));
             }
@@ -329,7 +329,7 @@ pub fn experiments(ui: &mut Ui, s: &Site, st: &mut St) {
         let prods = [Product::I131, Product::Sm153];
         egui::ComboBox::from_id_salt("rr_prod").selected_text(prods[st.rr_product.min(1)].label()).show_ui(ui, |ui| {
             for (k, pr) in prods.iter().enumerate() {
-                ui.selectable_value(&mut st.rr_product, k, pr.label());
+                ui.selectable_value(&mut st.rr_product, k, t!(pr.label()));
             }
         });
     });
@@ -340,9 +340,9 @@ pub fn experiments(ui: &mut Ui, s: &Site, st: &mut St) {
         ui.end_row();
         for (i, x) in r.positions.iter().enumerate() {
             ui.label(RichText::new(t!(&x.tag)).font(style::mono(11.0)));
-            ui.label(format!("{:.2}", x.flux_rel));
+            ui.label(tf!("{:.2}", x.flux_rel));
             ui.label(x.product.map_or_else(|| t!("empty"), |pr| pr.label().to_string()));
-            ui.label(RichText::new(format!("{:.1}", x.gbq)).font(style::mono(11.0)));
+            ui.label(RichText::new(tf!("{:.1}", x.gbq)).font(style::mono(11.0)));
             ui.label(if x.product.is_some() { format!("{:.0} min", (r.t - x.since) / 60.0) } else { String::new() });
             ui.horizontal(|ui| {
                 if x.product.is_some() {
@@ -366,6 +366,6 @@ pub fn experiments(ui: &mut Ui, s: &Site, st: &mut St) {
     widgets::header(ui, &p, &t!("PULSE LOG"));
     let clock = |t: f64| s.tok.plant_clock(t);
     for l in r.log.entries.iter().rev().filter(|l| l.source == "PULSE").take(12) {
-        ui.label(RichText::new(format!("{}  {}", clock(l.t), crate::i18n::tr(&l.text))).font(style::mono(11.0)));
+        ui.label(RichText::new(tf!("{}  {}", clock(l.t), crate::i18n::tr(&l.text))).font(style::mono(11.0)));
     }
 }

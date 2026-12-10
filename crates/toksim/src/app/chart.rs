@@ -6,6 +6,8 @@ use toksim_core::engine::Engine;
 
 use super::style::{self, Pal};
 use super::widgets::fmt;
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 
 #[derive(Clone, Copy)]
 pub enum PenKind {
@@ -230,7 +232,7 @@ pub fn strip_src(ui: &mut Ui, p: &Pal, src: &Src, pens: &[Pen], window: Option<f
         if v >= lo && v <= hi {
             let y = ys(v);
             clip.add(Shape::dashed_line(&[egui::pos2(plot.left(), y), egui::pos2(plot.right(), y)], Stroke::new(1.0, style::EMERG), 5.0, 4.0));
-            clip.text(egui::pos2(plot.right() - 3.0, y - 2.0), Align2::RIGHT_BOTTOM, lab, style::mono(9.5), p.ink2);
+            clip.text(egui::pos2(plot.right() - 3.0, y - 2.0), Align2::RIGHT_BOTTOM, t!(lab), style::mono(9.5), p.ink2);
         }
     }
     // reference pens first so measured traces are on top
@@ -439,7 +441,7 @@ pub fn xy(ui: &mut Ui, p: &Pal, curves: &[Curve], o: &XyOpts) {
             clip.circle(*q, 5.0, col, Stroke::new(2.0, p.surface));
         }
         if let (Some(t), Some(q)) = (&c.text, pts.last()) {
-            clip.text(*q + Vec2::new(-3.0, -3.0), Align2::RIGHT_BOTTOM, t, style::mono(9.5), p.ink2);
+            clip.text(*q + Vec2::new(-3.0, -3.0), Align2::RIGHT_BOTTOM, t!(t), style::mono(9.5), p.ink2);
         }
     }
     // header and legend

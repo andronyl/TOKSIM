@@ -201,7 +201,7 @@ pub fn samg(ui: &mut Ui, s: &Smr, st: &mut St) {
     let v = &s.v;
     ui.horizontal(|ui| {
         let txt = if v.samg { tf!("SAMG ENTERED at {}", s.clock(s.sa.samg_t)) } else { t!("EOP domain: SAMG entry at core exit temperature above 650 C") };
-        ui.label(RichText::new(txt).font(style::mono(12.5)).strong().color(if v.samg { style::EMERG } else { p.ink2 }));
+        ui.label(RichText::new(t!(txt)).font(style::mono(12.5)).strong().color(if v.samg { style::EMERG } else { p.ink2 }));
         ui.separator();
         ui.label(RichText::new(tf!("CET {:5.0} C   uncovered {:3.0} %   core damage {:4.1} %   Zr oxidised {:4.1} %", v.t_cet, v.uncovered * 100.0, v.core_damage * 100.0, v.ox * 100.0)).font(style::mono(11.5)));
     });
@@ -216,8 +216,8 @@ pub fn samg(ui: &mut Ui, s: &Smr, st: &mut St) {
                 (t!("not needed"), p.ink2)
             };
             a.horizontal(|ui| {
-                ui.label(RichText::new(format!("{:6} {}", g.id, t!(g.title))).font(style::mono(11.5)).strong());
-                ui.label(RichText::new(txt).font(style::mono(11.0)).color(c));
+                ui.label(RichText::new(tf!("{:6} {}", g.id, t!(g.title))).font(style::mono(11.5)).strong());
+                ui.label(RichText::new(t!(txt)).font(style::mono(11.0)).color(c));
             });
             a.label(RichText::new(t!(g.action)).font(style::prop(10.5)).color(p.ink2));
         }

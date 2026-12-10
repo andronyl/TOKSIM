@@ -2,6 +2,8 @@
 use eframe::egui::{self, Align2, Color32, Rect, Sense, Stroke, Ui, Vec2};
 
 use super::style::{self, Pal};
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 
 /// Format a value with sensible precision.
 pub fn fmt(v: f64) -> String {
@@ -102,14 +104,14 @@ pub fn kv_table(ui: &mut Ui, p: &Pal, id: &str, rows: &[(String, String, &str, L
             let label = &crate::i18n::tr(label);
             let val = &crate::i18n::tr(val);
             if val.is_empty() && unit.is_empty() {
-                ui.label(egui::RichText::new(label).strong().color(p.ink2).font(style::prop(11.0)));
+                ui.label(egui::RichText::new(t!(label)).strong().color(p.ink2).font(style::prop(11.0)));
                 ui.label("");
                 ui.label("");
                 ui.label("");
                 ui.end_row();
                 continue;
             }
-            ui.label(egui::RichText::new(label).font(style::prop(12.0)));
+            ui.label(egui::RichText::new(t!(label)).font(style::prop(12.0)));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.label(egui::RichText::new(val).font(style::mono(12.0)).color(p.ink));
             });
@@ -167,7 +169,7 @@ pub fn analog(
         };
         painter.add(egui::Shape::convex_polygon(tri, lvl.color().unwrap_or(p.ink), Stroke::NONE));
         painter.vline(x, bar.y_range(), Stroke::new(2.0, lvl.color().unwrap_or(p.ink)));
-        painter.text(egui::pos2(bar.right() + 6.0, rect.center().y), Align2::LEFT_CENTER, format!("{} {unit}", fmt(v)), style::mono(11.5), p.ink);
+        painter.text(egui::pos2(bar.right() + 6.0, rect.center().y), Align2::LEFT_CENTER, tf!("{} {unit}", fmt(v)), style::mono(11.5), p.ink);
     } else {
         painter.text(egui::pos2(bar.right() + 6.0, rect.center().y), Align2::LEFT_CENTER, "---", style::mono(11.5), p.ink2);
     }
@@ -177,7 +179,7 @@ pub fn analog(
         painter.rect_filled(tag, 1.0, c);
         painter.text(tag.center(), Align2::CENTER_CENTER, lvl.tag(), style::mono(10.0), style::on_color(c));
     }
-    resp.on_hover_text(format!("normal {} .. {} {unit}", fmt(normal.0), fmt(normal.1)));
+    resp.on_hover_text(tf!("normal {} .. {} {unit}", fmt(normal.0), fmt(normal.1)));
 }
 
 /// Horizontal progress bar with text.

@@ -396,7 +396,7 @@ fn draw(painter: &egui::Painter, rect: Rect, s: &Site, cam: &Cam) {
             painter.text(q, Align2::CENTER_BOTTOM, if ja { &c.ja } else { &c.name }, style::prop(10.5), Color32::WHITE);
             let r = Rect::from_center_size(q + Vec2::new(0.0, 8.0), Vec2::new(36.0, 11.0));
             painter.rect_filled(r, 2.0, dose_color(c.post_usv_h));
-            painter.text(r.center(), Align2::CENTER_CENTER, format!("{:.2}", c.post_usv_h), style::mono(8.5), Color32::BLACK);
+            painter.text(r.center(), Align2::CENTER_CENTER, tf!("{:.2}", c.post_usv_h), style::mono(8.5), Color32::BLACK);
         }
     }
     // vehicles

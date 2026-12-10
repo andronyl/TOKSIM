@@ -4,6 +4,8 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 mod app;
 mod i18n;
+#[cfg(test)]
+mod i18n_keys;
 mod audio;
 mod cli;
 mod net;

@@ -11,6 +11,8 @@ use toksim_core::plant::reliability::Comp;
 use super::style;
 use super::widgets::{self, Lvl, fmt, state_tag};
 use super::{Faceplate, St};
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 
 pub fn title(f: Faceplate, e: &Engine) -> String {
     match f {
@@ -38,7 +40,7 @@ pub fn title(f: Faceplate, e: &Engine) -> String {
 
 fn wo_line(ui: &mut Ui, e: &Engine, target: WorkTarget) {
     if let Some(o) = e.work.open().find(|o| o.target == target) {
-        ui.label(RichText::new(format!("{} {}  ({})", o.tag(), o.state.label(), o.title)).font(style::mono(10.5)).color(style::LOW));
+        ui.label(RichText::new(tf!("{} {}  ({})", o.tag(), t!(o.state.label()), t!(o.title))).font(style::mono(10.5)).color(style::LOW));
     }
 }
 
@@ -67,12 +69,12 @@ pub fn show(ui: &mut Ui, e: &Engine, st: &mut St, f: Faceplate) {
                     ("Loop flow".into(), format!("{:.0}", lp.flow * 100.0), "%", Lvl::Normal),
                 ],
             );
-            ui.label(RichText::new("Interlocks: stop blocked while plasma present").color(p.ink2).font(style::prop(11.0)));
+            ui.label(RichText::new(t!("Interlocks: stop blocked while plasma present")).color(p.ink2).font(style::prop(11.0)));
             ui.horizontal(|ui| {
-                if ui.button("START").clicked() {
+                if ui.button(t!("START")).clicked() {
                     st.cmd(Command::PumpStart(l, i));
                 }
-                if ui.button("STOP").clicked() {
+                if ui.button(t!("STOP")).clicked() {
                     st.cmd(Command::PumpStop(l, i));
                 }
             });
@@ -108,13 +110,13 @@ pub fn show(ui: &mut Ui, e: &Engine, st: &mut St, f: Faceplate) {
                 ],
             );
             ui.horizontal(|ui| {
-                if ui.button("START").clicked() {
+                if ui.button(t!("START")).clicked() {
                     st.cmd(Command::DieselStart(i));
                 }
-                if ui.button("STOP (return to standby)").clicked() {
+                if ui.button(t!("STOP (return to standby)")).clicked() {
                     st.cmd(Command::DieselStop(i));
                 }
-                if ui.button("SURVEILLANCE TEST").clicked() {
+                if ui.button(t!("SURVEILLANCE TEST")).clicked() {
                     st.cmd(Command::Surveillance(if i == 0 { "edg_a".into() } else { "edg_b".into() }));
                 }
             });
@@ -123,15 +125,15 @@ pub fn show(ui: &mut Ui, e: &Engine, st: &mut St, f: Faceplate) {
         Faceplate::DsTrain(i) => {
             let s = e.conf.ds_trains[i];
             state_tag(ui, &p, s.label(), if s == toksim_core::plant::confinement::TrainState::Failed { Lvl::Emerg } else { Lvl::Normal }, 160.0);
-            ui.label(format!("supply: essential train {}  {}", if i == 0 { "A" } else { "B" }, if e.elec.class3[i] { "energised" } else { "DEAD" }));
+            ui.label(tf!("supply: essential train {}  {}", if i == 0 { "A" } else { "B" }, if e.elec.class3[i] { "energised" } else { "DEAD" }));
             ui.horizontal(|ui| {
-                if ui.button("START").clicked() {
+                if ui.button(t!("START")).clicked() {
                     st.cmd(Command::DsTrainStart(i));
                 }
-                if ui.button("STOP").clicked() {
+                if ui.button(t!("STOP")).clicked() {
                     st.cmd(Command::DsTrainStop(i));
                 }
-                if ui.button("SURVEILLANCE TEST").clicked() {
+                if ui.button(t!("SURVEILLANCE TEST")).clicked() {
                     st.cmd(Command::Surveillance(if i == 0 { "ds_a".into() } else { "ds_b".into() }));
                 }
             });
@@ -145,7 +147,7 @@ pub fn show(ui: &mut Ui, e: &Engine, st: &mut St, f: Faceplate) {
             };
             state_tag(ui, &p, s.state.label(), if s.state == toksim_core::plant::heating::HcdState::Tripped { Lvl::High } else { Lvl::Normal }, 160.0);
             if !s.trip_reason.is_empty() {
-                ui.label(RichText::new(format!("last trip: {}", s.trip_reason)).font(style::mono(10.5)));
+                ui.label(RichText::new(tf!("last trip: {}", s.trip_reason)).font(style::mono(10.5)));
             }
             widgets::kv_table(
                 ui,
@@ -159,11 +161,11 @@ pub fn show(ui: &mut Ui, e: &Engine, st: &mut St, f: Faceplate) {
                 ],
             );
             let mut en = s.enabled;
-            if ui.checkbox(&mut en, "enabled").changed() {
+            if ui.checkbox(&mut en, t!("enabled")).changed() {
                 st.cmd(Command::HcdEnable(h, en));
             }
             let mut man = s.manual;
-            if ui.checkbox(&mut man, "manual power").changed() {
+            if ui.checkbox(&mut man, t!("manual power")).changed() {
                 st.cmd(Command::HcdManual(h, man));
             }
             let mut pw = s.p_manual;
@@ -178,13 +180,13 @@ pub fn show(ui: &mut Ui, e: &Engine, st: &mut St, f: Faceplate) {
                     st.cmd(Command::EcrhRho(rho));
                 }
             }
-            if ui.button("RESET TRIP").clicked() {
+            if ui.button(t!("RESET TRIP")).clicked() {
                 st.cmd(Command::HcdResetTrip(h));
             }
         }
         Faceplate::Loop(t) => {
             let l = e.pcs.get(t);
-            ui.label(&l.description);
+            ui.label(t!(l.description));
             widgets::kv_table(
                 ui,
                 &p,
@@ -199,10 +201,10 @@ pub fn show(ui: &mut Ui, e: &Engine, st: &mut St, f: Faceplate) {
                 ],
             );
             ui.horizontal(|ui| {
-                if ui.selectable_label(l.mode == LoopMode::Auto, "AUTO").clicked() {
+                if ui.selectable_label(l.mode == LoopMode::Auto, t!("AUTO")).clicked() {
                     st.cmd(Command::LoopMode(t, LoopMode::Auto));
                 }
-                if ui.selectable_label(l.mode == LoopMode::Man, "MAN").clicked() {
+                if ui.selectable_label(l.mode == LoopMode::Man, t!("MAN")).clicked() {
                     st.cmd(Command::LoopMode(t, LoopMode::Man));
                 }
             });
@@ -211,7 +213,7 @@ pub fn show(ui: &mut Ui, e: &Engine, st: &mut St, f: Faceplate) {
             if r.drag_stopped() || (r.changed() && !r.dragged()) {
                 st.cmd(Command::LoopManOut(t, mo));
             }
-            ui.label(RichText::new("Tuning (engineer)").color(p.ink2));
+            ui.label(RichText::new(t!("Tuning (engineer)")).color(p.ink2));
             let (mut kp, mut ki) = (l.kp, l.ki);
             ui.horizontal(|ui| {
                 ui.label("Kp");
@@ -241,15 +243,15 @@ pub fn show(ui: &mut Ui, e: &Engine, st: &mut St, f: Faceplate) {
                 ],
             );
             ui.horizontal(|ui| {
-                if ui.button("ISOLATE LOOP").clicked() {
+                if ui.button(t!("ISOLATE LOOP")).clicked() {
                     st.cmd(Command::LoopIsolate(i, true));
                 }
-                if ui.button("OPEN ISOLATION").clicked() {
+                if ui.button(t!("OPEN ISOLATION")).clicked() {
                     st.cmd(Command::LoopIsolate(i, false));
                 }
             });
             for k in 0..2 {
-                if ui.small_button(format!("{} faceplate", lp.pumps[k].tag)).clicked() {
+                if ui.small_button(tf!("{} faceplate", lp.pumps[k].tag)).clicked() {
                     st.open(Faceplate::Pump(i, k));
                 }
             }
@@ -279,15 +281,15 @@ pub fn show(ui: &mut Ui, e: &Engine, st: &mut St, f: Faceplate) {
                     ("Quench detection".into(), if e.techspec.qds_known_bad { "INOPERABLE".into() } else { "OPERABLE".into() }, "", Lvl::Normal),
                 ],
             );
-            ui.label(RichText::new("Permissives: class IV available, cryostat vacuum, coils undamaged").color(p.ink2).font(style::prop(11.0)));
+            ui.label(RichText::new(t!("Permissives: class IV available, cryostat vacuum, coils undamaged")).color(p.ink2).font(style::prop(11.0)));
             ui.horizontal(|ui| {
-                if ui.button("ENERGISE").clicked() {
+                if ui.button(t!("ENERGISE")).clicked() {
                     st.cmd(Command::TfEnergise);
                 }
-                if ui.button("DE-ENERGISE").clicked() {
+                if ui.button(t!("DE-ENERGISE")).clicked() {
                     st.cmd(Command::TfDeenergise);
                 }
-                if ui.button("QDS SURVEILLANCE").clicked() {
+                if ui.button(t!("QDS SURVEILLANCE")).clicked() {
                     st.cmd(Command::Surveillance("qds".into()));
                 }
             });

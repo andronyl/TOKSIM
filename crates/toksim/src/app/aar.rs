@@ -193,7 +193,7 @@ pub fn show(ui: &mut Ui, s: &Site, st: &mut St) {
                 for (k, (_, label, unit)) in rec.channels.iter().enumerate() {
                     if let Some(v) = rec.frames[i].v.get(k) {
                         ui.label(tr(label));
-                        ui.label(RichText::new(format!("{v:.3} {unit}")).font(style::mono(10.5)));
+                        ui.label(RichText::new(tf!("{v:.3} {unit}")).font(style::mono(10.5)));
                         ui.end_row();
                     }
                 }
@@ -233,7 +233,7 @@ pub fn show(ui: &mut Ui, s: &Site, st: &mut St) {
                 };
                 let col = if m.t <= t_abs { p.ink } else { p.ink2 };
                 if ui
-                    .link(RichText::new(format!("{} {tag} {}  {}", report::elapsed(m.t - rec.t0), m.source, tr(&m.text))).font(style::mono(10.5)).color(col))
+                    .link(RichText::new(tf!("{} {tag} {}  {}", report::elapsed(m.t - rec.t0), m.source, tr(&m.text))).font(style::mono(10.5)).color(col))
                     .clicked()
                 {
                     st.aar.scrub = m.t - rec.t0;

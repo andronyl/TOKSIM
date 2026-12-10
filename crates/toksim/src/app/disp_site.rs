@@ -12,6 +12,8 @@ use super::mimic::Canvas;
 use super::style;
 use super::widgets::{self, Lvl, grade, state_tag};
 use super::{Disp, Fac, St};
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 
 pub struct AlarmRow {
     pub fac: Fac,
@@ -130,7 +132,7 @@ pub fn alarm_table(ui: &mut Ui, s: &Site, st: &mut St, rows: &[AlarmRow]) {
     egui::ScrollArea::vertical().id_salt("sitealarms").auto_shrink([false, false]).show(ui, |ui| {
         egui::Grid::new("sitealgrid").num_columns(7).striped(true).spacing([8.0, 2.0]).show(ui, |ui| {
             for h in ["Prio", "Facility", "Time", "Tag", "Description", "State", ""] {
-                ui.label(RichText::new(h).color(p.ink2).font(style::prop(10.5)));
+                ui.label(RichText::new(t!(h)).color(p.ink2).font(style::prop(10.5)));
             }
             ui.end_row();
             for r in rows.iter().take(300) {
@@ -142,7 +144,7 @@ pub fn alarm_table(ui: &mut Ui, s: &Site, st: &mut St, rows: &[AlarmRow]) {
                     Some(t) => s.tok.plant_clock(t).get(11..).unwrap_or("").to_string(),
                     None => "--:--:--".into(),
                 };
-                ui.label(RichText::new(t).font(style::mono(11.0)));
+                ui.label(RichText::new(t!(t)).font(style::mono(11.0)));
                 if ui.link(RichText::new(&r.tag).font(style::mono(11.5))).clicked() {
                     st.goto(match r.fac {
                         Fac::Tok => Disp::Alarms,
@@ -156,16 +158,16 @@ pub fn alarm_table(ui: &mut Ui, s: &Site, st: &mut St, rows: &[AlarmRow]) {
                         st.selected_alarm = Some(r.tag.clone());
                     }
                 }
-                ui.label(RichText::new(&r.text).font(style::prop(11.5)));
+                ui.label(RichText::new(t!(r.text)).font(style::prop(11.5)));
                 ui.label(RichText::new(r.state).font(style::mono(10.5)).color(if r.active { p.ink } else { p.ink2 }));
-                if !r.acked && ui.small_button("ACK").clicked() {
+                if !r.acked && ui.small_button(t!("ACK")).clicked() {
                     st.site(r.ack.clone());
                 }
                 ui.end_row();
             }
         });
         if rows.is_empty() {
-            ui.label(RichText::new("No alarms on the site.").color(p.ink2));
+            ui.label(RichText::new(t!("No alarms on the site.")).color(p.ink2));
         }
     });
 }
@@ -187,7 +189,7 @@ pub fn overview(ui: &mut Ui, s: &Site, st: &mut St) {
             },
             220.0,
         );
-        ui.label(RichText::new(format!("site boundary dose {:.4} mSv", s.boundary_dose())).font(style::mono(12.0)));
+        ui.label(RichText::new(tf!("site boundary dose {:.4} mSv", s.boundary_dose())).font(style::mono(12.0)));
         ui.separator();
         let e = &s.u.elec;
         let (txt, l) = if e.dead {
@@ -200,7 +202,7 @@ pub fn overview(ui: &mut Ui, s: &Site, st: &mut St) {
             ("154 kV GRID LOST", Lvl::Emerg)
         };
         state_tag(ui, &p, txt, l, 190.0);
-        ui.label(RichText::new(format!("{:.2} Hz   site load {:.0} MW   SBR-1 {:.1} MWe   import {:+.0} MW", e.f_filt, e.p_load, e.p_smr, e.p_import)).font(style::mono(12.0)));
+        ui.label(RichText::new(tf!("{:.2} Hz   site load {:.0} MW   SBR-1 {:.1} MWe   import {:+.0} MW", e.f_filt, e.p_load, e.p_smr, e.p_import)).font(style::mono(12.0)));
     });
     ui.add_space(4.0);
     let h = (ui.available_height() - 8.0).max(460.0);
@@ -378,7 +380,7 @@ pub fn comms(ui: &mut Ui, s: &Site, st: &mut St) {
                     _ => String::new(),
                 };
                 ui.label(
-                    RichText::new(format!("{}  {:5} {:10}{}: {}", s.tok.plant_clock(m.t).get(11..).unwrap_or(""), m.desk.short(), m.from, to, m.text))
+                    RichText::new(tf!("{}  {:5} {:10}{}: {}", s.tok.plant_clock(m.t).get(11..).unwrap_or(""), m.desk.short(), m.from, to, t!(m.text)))
                         .font(style::mono(11.5))
                         .color(if m.from == "SYSTEM" { p.ink2 } else { p.ink }),
                 );
@@ -391,23 +393,23 @@ pub fn comms(ui: &mut Ui, s: &Site, st: &mut St) {
                 _ => "ALL DESKS".to_string(),
             };
             egui::ComboBox::from_id_salt("chatto").width(130.0).selected_text(sel).show_ui(ui, |ui| {
-                if ui.selectable_label(st.chat_to.is_none() && st.chat_team.is_none(), "ALL DESKS").clicked() {
+                if ui.selectable_label(st.chat_to.is_none() && st.chat_team.is_none(), t!("ALL DESKS")).clicked() {
                     st.chat_to = None;
                     st.chat_team = None;
                 }
-                if !st.op.team.is_empty() && ui.selectable_label(st.chat_team.is_some(), format!("MY TEAM ({})", st.op.team)).clicked() {
+                if !st.op.team.is_empty() && ui.selectable_label(st.chat_team.is_some(), tf!("MY TEAM ({})", st.op.team)).clicked() {
                     st.chat_to = None;
                     st.chat_team = Some(st.op.team.clone());
                 }
                 for d in Desk::ALL {
-                    if ui.selectable_label(st.chat_to == Some(d) && st.chat_team.is_none(), d.label()).clicked() {
+                    if ui.selectable_label(st.chat_to == Some(d) && st.chat_team.is_none(), t!(d.label())).clicked() {
                         st.chat_to = Some(d);
                         st.chat_team = None;
                     }
                 }
             });
-            let r = ui.add(egui::TextEdit::singleline(&mut st.chat_text).desired_width(ui.available_width() - 60.0).hint_text("message"));
-            let send = ui.button("SEND").clicked() || (r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
+            let r = ui.add(egui::TextEdit::singleline(&mut st.chat_text).desired_width(ui.available_width() - 60.0).hint_text(t!("message")));
+            let send = ui.button(t!("SEND")).clicked() || (r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));
             if send && !st.chat_text.trim().is_empty() {
                 let text = std::mem::take(&mut st.chat_text);
                 st.site(SiteCommand::Chat { to: st.chat_to, text, team: st.chat_team.clone() });
@@ -416,8 +418,8 @@ pub fn comms(ui: &mut Ui, s: &Site, st: &mut St) {
         });
         widgets::header(a, &p, "SITE PA ANNOUNCEMENT (shift supervisor)");
         a.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut st.pa_text).desired_width(ui.available_width() - 90.0).hint_text("Attention all personnel ..."));
-            if ui.button("ANNOUNCE").clicked() && !st.pa_text.trim().is_empty() {
+            ui.add(egui::TextEdit::singleline(&mut st.pa_text).desired_width(ui.available_width() - 90.0).hint_text(t!("Attention all personnel ...")));
+            if ui.button(t!("ANNOUNCE")).clicked() && !st.pa_text.trim().is_empty() {
                 let text = std::mem::take(&mut st.pa_text);
                 st.site(SiteCommand::Announce(text));
             }
@@ -427,58 +429,58 @@ pub fn comms(ui: &mut Ui, s: &Site, st: &mut St) {
         b.label(RichText::new(&st.link_status).font(style::mono(11.5)));
         egui::Grid::new("roster").num_columns(4).striped(true).show(b, |ui| {
             for h in ["Desk", "Name", "Role", "From"] {
-                ui.label(RichText::new(h).color(p.ink2));
+                ui.label(RichText::new(t!(h)).color(p.ink2));
             }
             ui.end_row();
             for pr in &st.roster {
-                ui.label(RichText::new(pr.desk.label()).font(style::mono(11.0)));
+                ui.label(RichText::new(t!(pr.desk.label())).font(style::mono(11.0)));
                 ui.label(&pr.name);
-                ui.label(pr.role.label());
+                ui.label(t!(pr.role.label()));
                 ui.label(RichText::new(if pr.host { "host".into() } else { pr.addr.clone() }).font(style::mono(10.5)).color(p.ink2));
                 ui.end_row();
             }
         });
         if st.roster.is_empty() {
-            b.label(RichText::new("This station runs the site alone. Host the site to let other stations join.").color(p.ink2));
+            b.label(RichText::new(t!("This station runs the site alone. Host the site to let other stations join.")).color(p.ink2));
         }
         widgets::header(b, &p, "THIS STATION");
         b.horizontal(|ui| {
-            ui.label("name");
+            ui.label(t!("name"));
             ui.add(egui::TextEdit::singleline(&mut st.op.name).desired_width(120.0));
         });
         b.horizontal(|ui| {
-            ui.label("desk");
+            ui.label(t!("desk"));
             if !st.local {
-                ui.label(RichText::new(st.op.desk.label()).font(style::mono(12.0)));
-                ui.label(RichText::new("(set when joining: toksim join ... --desk)").color(p.ink2));
+                ui.label(RichText::new(t!(st.op.desk.label())).font(style::mono(12.0)));
+                ui.label(RichText::new(t!("(set when joining: toksim join ... --desk)")).color(p.ink2));
                 return;
             }
-            egui::ComboBox::from_id_salt("mydesk").selected_text(st.op.desk.label()).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("mydesk").selected_text(t!(st.op.desk.label())).show_ui(ui, |ui| {
                 for d in Desk::ALL {
-                    ui.selectable_value(&mut st.op.desk, d, d.label());
+                    ui.selectable_value(&mut st.op.desk, d, t!(d.label()));
                 }
             });
         });
         if st.local {
             widgets::header(b, &p, "HOST THIS SITE");
             b.horizontal(|ui| {
-                ui.label("port");
+                ui.label(t!("port"));
                 ui.add(egui::DragValue::new(&mut st.host_port).range(1024..=65535));
-                ui.label("password");
+                ui.label(t!("password"));
                 ui.add(egui::TextEdit::singleline(&mut st.host_password).password(true).desired_width(110.0));
             });
             b.horizontal(|ui| {
                 if !st.hosting {
-                    if ui.button("START HOSTING").clicked() {
+                    if ui.button(t!("START HOSTING")).clicked() {
                         st.host_request = Some(true);
                     }
-                } else if ui.button("STOP HOSTING").clicked() {
+                } else if ui.button(t!("STOP HOSTING")).clicked() {
                     st.host_request = Some(false);
                 }
             });
             b.label(
                 RichText::new(
-                    "Other stations: toksim join <this-machine>[:port] --desk smr --name alice. On NixOS open the port in the firewall (networking.firewall.allowedTCPPorts).",
+                    t!("Other stations: toksim join <this-machine>[:port] --desk smr --name alice. On NixOS open the port in the firewall (networking.firewall.allowedTCPPorts)."),
                 )
                 .color(p.ink2),
             );

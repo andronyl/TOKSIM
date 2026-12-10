@@ -616,9 +616,9 @@ mod tests {
         let b = Client::connect(&addr, &exp_op, "pw").unwrap();
         assert!(wait(|| a.roster().len() == 2, 5.0), "roster {:?}", a.roster());
         // the SMR desk may trip the reactor, the experiment desk may not
-        b.send(SiteCommand::Smr(SmrCommand::ReactorTrip));
+        b.send(SiteCommand::Smr(SmrCommand::ManualScram));
         assert!(wait(|| b.notices().iter().any(|(m, err)| *err && m.contains("not available")), 5.0));
-        a.send(SiteCommand::Smr(SmrCommand::ReactorTrip));
+        a.send(SiteCommand::Smr(SmrCommand::ManualScram));
         assert!(wait(|| sim.lock().smr.tripped, 5.0));
         // the mirror on the other station follows
         assert!(wait(|| b.mirror.lock().unwrap().smr.tripped, 5.0));

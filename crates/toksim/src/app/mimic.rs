@@ -8,6 +8,8 @@ use toksim_core::plant::electrical::DieselState;
 use super::style::{self, Pal};
 use super::widgets::{Lvl, fmt};
 use super::{Disp, Faceplate, St};
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Eq {
@@ -309,7 +311,7 @@ pub fn overview(ui: &mut Ui, e: &Engine, st: &mut St) {
     for (i, (t, l)) in lines.iter().enumerate() {
         let pos = c.at(260.0, 300.0 + i as f32 * 15.0);
         let col = l.color().unwrap_or(p.ink);
-        c.painter.text(pos, Align2::LEFT_TOP, t, style::mono(11.0 * s.clamp(0.8, 1.2)), col);
+        c.painter.text(pos, Align2::LEFT_TOP, t!(t), style::mono(11.0 * s.clamp(0.8, 1.2)), col);
     }
     c.nav.push((tok, Disp::Plasma));
     // feeds into the tokamak

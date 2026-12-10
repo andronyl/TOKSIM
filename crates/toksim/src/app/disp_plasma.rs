@@ -10,6 +10,8 @@ use super::chart::{self, Curve, PenKind, StripOpts, XyOpts, pen};
 use super::style::{self, Pal};
 use super::widgets::{self, Lvl, fmt, grade, state_tag};
 use super::{Faceplate, St};
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 
 fn two_cols(ui: &mut Ui, f: impl FnOnce(&mut Ui, &mut Ui)) {
     ui.columns(2, |c| {
@@ -121,7 +123,7 @@ pub fn plasma(ui: &mut Ui, e: &Engine, st: &mut St) {
 pub fn profiles(ui: &mut Ui, e: &Engine, st: &mut St) {
     let p = st.pal;
     let Some(pl) = e.plasma.as_ref().filter(|pl| pl.alive && pl.has_out) else {
-        ui.label(RichText::new("No plasma: profile diagnostics idle.").color(p.ink2));
+        ui.label(RichText::new(t!("No plasma: profile diagnostics idle.")).color(p.ink2));
         return;
     };
     let pr = &pl.profiles;
@@ -312,7 +314,7 @@ pub fn cross_section(ui: &mut Ui, e: &Engine, st: &St, size: Vec2) {
                 let (rr, zz) = geo::flux_surface(r0, a, kap, dl, rq, shift, 90, zoff);
                 let pts = poly(&rr, &zz);
                 painter.add(Shape::dashed_line(&pts, Stroke::new(1.0, p.ink), 4.0, 3.0));
-                painter.text(pts[8] + Vec2::new(3.0, -2.0), Align2::LEFT_BOTTOM, lab, style::mono(10.0), p.ink);
+                painter.text(pts[8] + Vec2::new(3.0, -2.0), Align2::LEFT_BOTTOM, t!(lab), style::mono(10.0), p.ink);
             }
         }
         let ax = r0 + shift;
@@ -325,7 +327,7 @@ pub fn cross_section(ui: &mut Ui, e: &Engine, st: &St, size: Vec2) {
             let l = egui::pos2(x(r0 + 1.05 * a), y(k * a * 1.12));
             painter.line_segment([l, tgt], Stroke::new(2.0, p.series[1]));
             painter.circle(tgt, 4.0, p.series[1], Stroke::new(1.5, p.surface));
-            painter.text(l + Vec2::new(4.0, -2.0), Align2::LEFT_BOTTOM, format!("ECRH {:.0} MW", e.ecrh.sys.p), style::mono(10.0), p.ink2);
+            painter.text(l + Vec2::new(4.0, -2.0), Align2::LEFT_BOTTOM, tf!("ECRH {:.0} MW", e.ecrh.sys.p), style::mono(10.0), p.ink2);
         }
     }
     let (rs, zs) = geo::separatrix(r0, a, kap, dl, 160, zoff);
@@ -339,12 +341,12 @@ pub fn cross_section(ui: &mut Ui, e: &Engine, st: &St, size: Vec2) {
     } else {
         painter.add(Shape::dashed_line(&pts, Stroke::new(1.0, p.ink2), 2.0, 3.0));
     }
-    painter.text(rect.left_top() + Vec2::new(6.0, 3.0), Align2::LEFT_TOP, "Poloidal cross-section", style::prop(12.0), p.ink);
+    painter.text(rect.left_top() + Vec2::new(6.0, 3.0), Align2::LEFT_TOP, t!("Poloidal cross-section"), style::prop(12.0), p.ink);
     let txt = match pl {
         None => "NO PLASMA".to_string(),
         Some(pl) => format!("{}-mode  R0={:.2} m  a={:.2} m  kappa={:.2}  delta={:.2}  Z={:+.3} m", pl.mode.label(), r0, a, kap, dl, -pl.zpos),
     };
-    painter.text(rect.right_top() + Vec2::new(-bar_w - 8.0, 3.0), Align2::RIGHT_TOP, txt, style::mono(10.5), p.ink2);
+    painter.text(rect.right_top() + Vec2::new(-bar_w - 8.0, 3.0), Align2::RIGHT_TOP, t!(txt), style::mono(10.5), p.ink2);
     // Te colour bar
     let bx = rect.right() - bar_w + 6.0;
     let by = rect.top() + 40.0;
@@ -355,9 +357,9 @@ pub fn cross_section(ui: &mut Ui, e: &Engine, st: &St, size: Vec2) {
     }
     painter.rect_stroke(egui::Rect::from_min_size(egui::pos2(bx, by), Vec2::new(12.0, bh)), 0.0, Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
     for f in [0.0, 0.25, 0.5, 0.75, 1.0] {
-        painter.text(egui::pos2(bx + 15.0, by + bh - f * bh), Align2::LEFT_CENTER, format!("{:.0}", te_max * f as f64), style::mono(10.0), p.ink2);
+        painter.text(egui::pos2(bx + 15.0, by + bh - f * bh), Align2::LEFT_CENTER, tf!("{:.0}", te_max * f as f64), style::mono(10.0), p.ink2);
     }
-    painter.text(egui::pos2(bx - 2.0, by - 8.0), Align2::LEFT_BOTTOM, "Te keV", style::mono(10.0), p.ink2);
+    painter.text(egui::pos2(bx - 2.0, by - 8.0), Align2::LEFT_BOTTOM, t!("Te keV"), style::mono(10.0), p.ink2);
 }
 
 pub fn equilibrium(ui: &mut Ui, e: &Engine, st: &mut St) {
@@ -500,7 +502,7 @@ pub fn stability(ui: &mut Ui, e: &Engine, st: &mut St) {
                 ("DISARMED", Lvl::Med)
             };
             state_tag(ui, &p, txt, lvl, 150.0);
-            if ui.add(egui::Button::new("FIRE DMS").stroke(Stroke::new(1.5, style::EMERG))).clicked() {
+            if ui.add(egui::Button::new(t!("FIRE DMS")).stroke(Stroke::new(1.5, style::EMERG))).clicked() {
                 st.cmd(Command::DmsFire);
             }
         });
@@ -540,7 +542,7 @@ pub fn pcs(ui: &mut Ui, e: &Engine, st: &mut St) {
                     ProgParam::QDivTarget => pu.q_div_target,
                     ProgParam::PfusTarget => pu.pfus_target,
                 };
-                ui.label(label);
+                ui.label(t!(label));
                 let r = ui.add(egui::DragValue::new(&mut v).range(lo..=hi).speed(step).update_while_editing(false));
                 if r.changed() && !r.dragged() {
                     st.cmd(Command::SetProgram(pp, v));
@@ -551,7 +553,7 @@ pub fn pcs(ui: &mut Ui, e: &Engine, st: &mut St) {
                 ui.label(RichText::new(unit).color(p.ink2).font(style::mono(11.0)));
                 ui.end_row();
             }
-            ui.label("Core fuelling");
+            ui.label(t!("Core fuelling"));
             let mut fm = pu.fuel_mode;
             egui::ComboBox::from_id_salt("fuelmode").selected_text(fm.as_str()).show_ui(ui, |ui| {
                 for m in [toksim_core::config::FuelMode::Gas, toksim_core::config::FuelMode::Pellet, toksim_core::config::FuelMode::Mixed] {
@@ -562,7 +564,7 @@ pub fn pcs(ui: &mut Ui, e: &Engine, st: &mut St) {
             });
             ui.label("");
             ui.end_row();
-            ui.label("Seed impurity");
+            ui.label(t!("Seed impurity"));
             let mut sp = pu.seed_species;
             egui::ComboBox::from_id_salt("seedsp").selected_text(sp.name()).show_ui(ui, |ui| {
                 for s in toksim_core::physics::radiation::SEED_SPECIES {
@@ -575,36 +577,36 @@ pub fn pcs(ui: &mut Ui, e: &Engine, st: &mut St) {
             ui.end_row();
         });
         let mut b1 = e.cfg.pulse.seeding;
-        if a.checkbox(&mut b1, "Divertor seeding control (QDIV)").changed() {
+        if a.checkbox(&mut b1, t!("Divertor seeding control (QDIV)")).changed() {
             st.cmd(Command::SetSeeding(b1));
         }
         let mut b2 = e.cfg.pulse.pfus_control;
-        if a.checkbox(&mut b2, "Fusion power control (PFUS)").changed() {
+        if a.checkbox(&mut b2, t!("Fusion power control (PFUS)")).changed() {
             st.cmd(Command::SetPfusControl(b2));
         }
         let mut b3 = e.cfg.pulse.rmp;
-        if a.checkbox(&mut b3, "ELM suppression coils (RMP)").changed() {
+        if a.checkbox(&mut b3, t!("ELM suppression coils (RMP)")).changed() {
             st.cmd(Command::SetRmp(b3));
         }
         widgets::header(a, &p, "SUPERVISORY CONTROL");
         let mut n = e.pcs.ntm_control;
-        if a.checkbox(&mut n, "NTM suppression by ECCD (steer to q = m/n)").changed() {
+        if a.checkbox(&mut n, t!("NTM suppression by ECCD (steer to q = m/n)")).changed() {
             st.cmd(Command::SetNtmControl(n));
         }
         let mut s = e.pcs.saw_control;
-        if a.checkbox(&mut s, "Sawtooth pacing by ECCD at q = 1").changed() {
+        if a.checkbox(&mut s, t!("Sawtooth pacing by ECCD at q = 1")).changed() {
             st.cmd(Command::SetSawControl(s));
         }
         let mut arm = e.pcs.dms_armed;
-        if a.checkbox(&mut arm, "DMS armed (engineer)").changed() {
+        if a.checkbox(&mut arm, t!("DMS armed (engineer)")).changed() {
             st.cmd(Command::DmsArm(arm));
         }
         let mut auto = e.pcs.dms_auto;
-        if a.checkbox(&mut auto, "DMS auto-fire on predictor").changed() {
+        if a.checkbox(&mut auto, t!("DMS auto-fire on predictor")).changed() {
             st.cmd(Command::SetDmsAuto(auto));
         }
         a.horizontal(|ui| {
-            ui.label("DMS predictor threshold");
+            ui.label(t!("DMS predictor threshold"));
             let mut th = e.pcs.dms_threshold;
             let r = ui.add(egui::DragValue::new(&mut th).range(0.3..=1.0).speed(0.01).update_while_editing(false));
             if r.changed() && !r.dragged() || r.drag_stopped() {
@@ -615,12 +617,12 @@ pub fn pcs(ui: &mut Ui, e: &Engine, st: &mut St) {
         widgets::header(b, &p, "FEEDBACK LOOPS");
         egui::Grid::new("loops").num_columns(7).striped(true).spacing([8.0, 3.0]).show(b, |ui| {
             for h in ["Tag", "Mode", "Active", "SP", "PV", "OUT", ""] {
-                ui.label(RichText::new(h).color(p.ink2).font(style::prop(11.0)));
+                ui.label(RichText::new(t!(h)).color(p.ink2).font(style::prop(11.0)));
             }
             ui.end_row();
             for t in LoopTag::ALL {
                 let l = e.pcs.get(t);
-                if ui.link(RichText::new(&l.tag).font(style::mono(12.0))).on_hover_text(&l.description).clicked() {
+                if ui.link(RichText::new(&l.tag).font(style::mono(12.0))).on_hover_text(t!(l.description)).clicked() {
                     st.open(Faceplate::Loop(t));
                 }
                 let lvl = if l.mode == LoopMode::Man { Lvl::Med } else { Lvl::Normal };
@@ -628,8 +630,8 @@ pub fn pcs(ui: &mut Ui, e: &Engine, st: &mut St) {
                 ui.label(if l.active { "YES" } else { "no" });
                 ui.label(RichText::new(fmt(l.sp)).font(style::mono(11.5)));
                 ui.label(RichText::new(fmt(l.pv)).font(style::mono(11.5)));
-                ui.label(RichText::new(format!("{} {}", fmt(l.out), l.out_unit)).font(style::mono(11.5)));
-                if ui.small_button("faceplate").clicked() {
+                ui.label(RichText::new(tf!("{} {}", fmt(l.out), l.out_unit)).font(style::mono(11.5)));
+                if ui.small_button(t!("faceplate")).clicked() {
                     st.open(Faceplate::Loop(t));
                 }
                 ui.end_row();
@@ -639,22 +641,22 @@ pub fn pcs(ui: &mut Ui, e: &Engine, st: &mut St) {
         for (name, ok) in e.precheck() {
             b.horizontal(|ui| {
                 state_tag(ui, &p, if ok { "OK" } else { "NOT MET" }, if ok { Lvl::Normal } else { Lvl::Med }, 64.0);
-                ui.label(name);
+                ui.label(t!(name));
             });
         }
         widgets::header(b, &p, "PULSE HISTORY");
         egui::Grid::new("pulses").num_columns(7).striped(true).spacing([8.0, 2.0]).show(b, |ui| {
             for h in ["Pulse", "Dur s", "Flat s", "Pfus max", "Q", "W MJ", "Termination"] {
-                ui.label(RichText::new(h).color(p.ink2).font(style::prop(11.0)));
+                ui.label(RichText::new(t!(h)).color(p.ink2).font(style::prop(11.0)));
             }
             ui.end_row();
             for pr in e.pulses.iter().rev().take(12) {
-                ui.label(RichText::new(format!("{}", pr.pulse)).font(style::mono(11.0)));
-                ui.label(RichText::new(format!("{:.1}", pr.duration)).font(style::mono(11.0)));
-                ui.label(RichText::new(format!("{:.1}", pr.t_flattop)).font(style::mono(11.0)));
-                ui.label(RichText::new(format!("{:.0}", pr.max_pfus)).font(style::mono(11.0)));
-                ui.label(RichText::new(format!("{:.2}", pr.max_q)).font(style::mono(11.0)));
-                ui.label(RichText::new(format!("{:.0}", pr.max_w)).font(style::mono(11.0)));
+                ui.label(RichText::new(tf!("{}", pr.pulse)).font(style::mono(11.0)));
+                ui.label(RichText::new(tf!("{:.1}", pr.duration)).font(style::mono(11.0)));
+                ui.label(RichText::new(tf!("{:.1}", pr.t_flattop)).font(style::mono(11.0)));
+                ui.label(RichText::new(tf!("{:.0}", pr.max_pfus)).font(style::mono(11.0)));
+                ui.label(RichText::new(tf!("{:.2}", pr.max_q)).font(style::mono(11.0)));
+                ui.label(RichText::new(tf!("{:.0}", pr.max_w)).font(style::mono(11.0)));
                 ui.label(RichText::new(&pr.reason).font(style::prop(11.0)));
                 ui.end_row();
             }

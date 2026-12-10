@@ -10,16 +10,18 @@ use super::St;
 use super::chart::{self, Pen, PenKind, Src, StripOpts};
 use super::style;
 use super::widgets::{self, Lvl, state_tag};
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 
 /// ISA-18.2 alarm page for any facility with a rationalised alarm list.
 pub fn alarm_page<S>(ui: &mut Ui, m: &AlarmManager<S>, clock: &dyn Fn(f64) -> String, st: &mut St, ack: &dyn Fn(String) -> SiteCommand, ack_all: SiteCommand) {
     let p = st.pal;
     ui.horizontal(|ui| {
         ui.label(
-            RichText::new(format!("alarms raised in the last 10 min: {}{}", m.rate_10min(), if m.flood { "   ALARM FLOOD" } else { "" }))
+            RichText::new(tf!("alarms raised in the last 10 min: {}{}", m.rate_10min(), if m.flood { "   ALARM FLOOD" } else { "" }))
                 .font(style::mono(11.5)),
         );
-        if ui.button("ACKNOWLEDGE ALL").clicked() {
+        if ui.button(t!("ACKNOWLEDGE ALL")).clicked() {
             st.site(ack_all.clone());
         }
     });
@@ -36,26 +38,26 @@ pub fn alarm_page<S>(ui: &mut Ui, m: &AlarmManager<S>, clock: &dyn Fn(f64) -> St
                 if ui.link(RichText::new(d.tag).font(style::mono(11.5))).clicked() {
                     st.selected_alarm = Some(d.tag.to_string());
                 }
-                ui.label(d.text);
-                if !al.acked && ui.small_button("ACK").clicked() {
+                ui.label(t!(d.text));
+                if !al.acked && ui.small_button(t!("ACK")).clicked() {
                     st.site(ack(d.tag.to_string()));
                 }
                 ui.end_row();
             }
         });
         if m.alarms.is_empty() {
-            a.label(RichText::new("No alarms.").color(p.ink2));
+            a.label(RichText::new(t!("No alarms.")).color(p.ink2));
         }
         widgets::header(b, &p, "ALARM DETAIL (rationalisation)");
         let tag = st.selected_alarm.clone().filter(|t| m.def(t).is_some()).or_else(|| m.sorted().first().map(|x| x.0.tag.to_string()));
         if let Some(tag) = tag
             && let Some(d) = m.def(&tag)
         {
-            b.label(RichText::new(format!("{}   {}", d.tag, d.text)).font(style::mono(13.0)).strong());
-            b.label(format!("priority {}   group {}   delay {:.1} s   procedure {}", d.priority.label(), d.group, d.delay, d.procedure));
+            b.label(RichText::new(tf!("{}   {}", d.tag, t!(d.text))).font(style::mono(13.0)).strong());
+            b.label(tf!("priority {}   group {}   delay {:.1} s   procedure {}", t!(d.priority.label()), d.group, d.delay, d.procedure));
             for (h, t) in [("Cause", d.cause), ("Consequence", d.consequence), ("Operator response", d.response)] {
-                b.label(RichText::new(h).color(p.ink2).font(style::prop(11.0)));
-                b.label(t);
+                b.label(RichText::new(t!(h)).color(p.ink2).font(style::prop(11.0)));
+                b.label(t!(t));
             }
         }
         widgets::header(b, &p, "ALARM DATABASE");
@@ -64,7 +66,7 @@ pub fn alarm_page<S>(ui: &mut Ui, m: &AlarmManager<S>, clock: &dyn Fn(f64) -> St
                 if ui
                     .selectable_label(
                         st.selected_alarm.as_deref() == Some(d.tag),
-                        RichText::new(format!("{:5} {:16} {}", d.priority.label(), d.tag, d.text)).font(style::mono(11.0)),
+                        RichText::new(tf!("{:5} {:16} {}", t!(d.priority.label()), d.tag, t!(d.text))).font(style::mono(11.0)),
                     )
                     .clicked()
                 {
@@ -80,14 +82,14 @@ pub fn event_log(ui: &mut Ui, log: &EventLog, clock: &dyn Fn(f64) -> String, st:
     let p = st.pal;
     ui.horizontal(|ui| {
         for (i, t) in ["ALL", "WARN+", "ALARM"].iter().enumerate() {
-            if ui.selectable_label(st.log_filter == i, *t).clicked() {
+            if ui.selectable_label(st.log_filter == i, t!(t)).clicked() {
                 st.log_filter = i;
             }
         }
         ui.separator();
-        ui.label("shift log entry");
+        ui.label(t!("shift log entry"));
         ui.add(egui::TextEdit::singleline(&mut st.shift_text).desired_width(400.0));
-        if ui.button("ADD ENTRY").clicked() && !st.shift_text.trim().is_empty() {
+        if ui.button(t!("ADD ENTRY")).clicked() && !st.shift_text.trim().is_empty() {
             let t = std::mem::take(&mut st.shift_text);
             st.site(note(t));
         }
@@ -101,7 +103,7 @@ pub fn event_log(ui: &mut Ui, log: &EventLog, clock: &dyn Fn(f64) -> String, st:
                 toksim_core::Severity::Warn => p.ink,
                 _ => p.ink2,
             };
-            ui.label(RichText::new(format!("{}  {:5}  {:14} {}", clock(l.t), l.severity.label(), l.source, l.text)).font(style::mono(11.5)).color(c));
+            ui.label(RichText::new(tf!("{}  {:5}  {:14} {}", clock(l.t), t!(l.severity.label()), l.source, t!(l.text))).font(style::mono(11.5)).color(c));
         }
     });
 }
@@ -118,17 +120,17 @@ pub fn historian(
 ) {
     let p = st.pal;
     let Some(tr) = tr else {
-        ui.label("no historian");
+        ui.label(t!("no historian"));
         return;
     };
     ui.horizontal(|ui| {
-        ui.label("window");
+        ui.label(t!("window"));
         for (lab, w) in [("10 min", Some(600.0)), ("1 h", Some(3600.0)), ("8 h", Some(28800.0)), ("session", None)] {
-            if ui.selectable_label(st.hist_window == w, lab).clicked() {
+            if ui.selectable_label(st.hist_window == w, t!(lab)).clicked() {
                 st.hist_window = w;
             }
         }
-        ui.label(RichText::new(format!("{} samples, resolution {:.1} s", tr.len(), tr.stride as f64 * 0.1)).color(p.ink2));
+        ui.label(RichText::new(tf!("{} samples, resolution {:.1} s", tr.len(), tr.stride as f64 * 0.1)).color(p.ink2));
     });
     let win = st.hist_window;
     ui.columns(2, |c| {
@@ -146,7 +148,7 @@ pub fn historian(
         egui::ScrollArea::vertical().id_salt("ghist").max_height(620.0).show(b, |ui| {
             for (i, n) in names.iter().enumerate() {
                 let mut on = sel.contains(&i);
-                if ui.checkbox(&mut on, RichText::new(format!("{:18} [{}]", n.0, n.1)).font(style::mono(11.0))).changed() {
+                if ui.checkbox(&mut on, RichText::new(tf!("{:18} [{}]", n.0, n.1)).font(style::mono(11.0))).changed() {
                     if on && sel.len() < 8 {
                         sel.push(i);
                     } else {

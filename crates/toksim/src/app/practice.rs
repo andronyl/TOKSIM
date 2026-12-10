@@ -36,7 +36,7 @@ pub fn prompt(ctx: &egui::Context, what: &str, phrase: &str) -> Option<bool> {
             ui.add_space(6.0);
             ui.label(RichText::new(what).font(style::mono(14.0)).strong());
             ui.add_space(4.0);
-            ui.label(RichText::new(format!("「{phrase}」")).font(style::prop(16.0)));
+            ui.label(RichText::new(tf!("「{phrase}」")).font(style::prop(16.0)));
             ui.add_space(8.0);
             ui.horizontal(|ui| {
                 let ok = ui.add(egui::Button::new(RichText::new(t!("YOSHI! (CONFIRM)")).strong()).stroke(Stroke::new(1.5, style::HIGH)).min_size(Vec2::new(150.0, 28.0)));
@@ -65,7 +65,7 @@ pub fn ky_panel(ui: &mut Ui, s: &Site, st: &mut St) {
     st.ky_job = Some(sel);
     egui::ComboBox::from_id_salt("ky_job").selected_text(open.iter().find(|j| j.id == sel).map_or(String::new(), |j| format!("PJ-{:04} {}", j.id, t!(&j.title)))).show_ui(ui, |ui| {
         for j in &open {
-            if ui.selectable_label(sel == j.id, format!("PJ-{:04} {}", j.id, t!(&j.title))).clicked() {
+            if ui.selectable_label(sel == j.id, tf!("PJ-{:04} {}", j.id, t!(&j.title))).clicked() {
                 st.ky_job = Some(j.id);
                 st.ky_hazards.clear();
             }
@@ -74,7 +74,7 @@ pub fn ky_panel(ui: &mut Ui, s: &Site, st: &mut St) {
     let Some(job) = open.iter().find(|j| j.id == sel) else { return };
     if let Some(ky) = &job.ky {
         ui.label(RichText::new(tf!("KY held by {}: {} hazards named, {} missed", ky.leader, ky.named.len(), ky.missed.len())).color(if ky.missed.is_empty() { p.ink } else { style::HIGH }));
-        ui.label(RichText::new(format!("「{}、ヨシ！」", ky.countermeasure)).font(style::prop(12.0)));
+        ui.label(RichText::new(tf!("「{}、ヨシ！」", ky.countermeasure)).font(style::prop(12.0)));
         if ui.button(t!("RELEASE JOB")).clicked() {
             st.site(SiteCommand::Util(UtilCommand::ReleaseJob(job.id)));
         }
@@ -85,7 +85,7 @@ pub fn ky_panel(ui: &mut Ui, s: &Site, st: &mut St) {
         for (k, h) in Hazard::ALL.iter().enumerate() {
             let mut on = st.ky_hazards.contains(h);
             let txt = if crate::i18n::lang() == crate::i18n::Lang::Ja { h.label_ja().to_string() } else { format!("{} ({})", h.label(), h.label_ja()) };
-            if ui.checkbox(&mut on, txt).changed() {
+            if ui.checkbox(&mut on, t!(txt)).changed() {
                 if on {
                     st.ky_hazards.push(*h);
                 } else {

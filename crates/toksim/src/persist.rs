@@ -356,10 +356,10 @@ mod demo {
         let _ = s.command(SiteCommand::Tok(Command::StartPulse), &inst);
         s.advance(170.0);
         if case == "smr" {
-            s.command(SiteCommand::Smr(SmrCommand::Inject(SmrMalfunction::PorvStuck)), &inst).unwrap();
-            s.command(SiteCommand::Smr(SmrCommand::Porv(ValveMode::Open)), &inst).unwrap();
+            s.command(SiteCommand::Smr(SmrCommand::Inject(SmrMalfunction::SrvStuck)), &inst).unwrap();
+            s.command(SiteCommand::Smr(SmrCommand::Srv(3, ValveMode::Open)), &inst).unwrap();
             s.advance(2.0);
-            s.command(SiteCommand::Smr(SmrCommand::Porv(ValveMode::Auto)), &inst).unwrap();
+            s.command(SiteCommand::Smr(SmrCommand::Srv(3, ValveMode::Auto)), &inst).unwrap();
             s.advance(420.0);
         }
         s.command(
@@ -368,7 +368,7 @@ mod demo {
         )
         .unwrap();
         s.command(
-            SiteCommand::Chat { to: Some(Desk::Smr), text: "SMR, confirm PORV block valve position please".into(), team: None },
+            SiteCommand::Chat { to: Some(Desk::Smr), text: "SMR, confirm SRV-4 position please".into(), team: None },
             &Operator { name: "ss1".into(), role: Role::Supervisor, desk: Desk::Supervisor, team: String::new() },
         )
         .unwrap();

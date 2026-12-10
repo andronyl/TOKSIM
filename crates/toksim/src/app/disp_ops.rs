@@ -14,6 +14,8 @@ use super::sim::SimControl;
 use super::style;
 use super::widgets::{self, Lvl, grade, state_tag};
 use super::{Action, St};
+#[allow(unused_imports)]
+use crate::i18n::{t, tf};
 
 fn u(st: &mut St, c: UtilCommand) {
     st.site(SiteCommand::Util(c));
@@ -35,12 +37,12 @@ pub fn ecc(ui: &mut Ui, s: &Site, st: &mut St) {
     let e = &s.u.ecc;
     let t = s.t();
     ui.horizontal(|ui| {
-        ui.label(RichText::new("DECLARED").color(p.ink2));
+        ui.label(RichText::new(t!("DECLARED")).color(p.ink2));
         state_tag(ui, &p, CLASSES[e.declared as usize], class_lvl(e.declared), 220.0);
-        ui.label(RichText::new("CONDITIONS").color(p.ink2));
+        ui.label(RichText::new(t!("CONDITIONS")).color(p.ink2));
         state_tag(ui, &p, CLASSES[e.recommended as usize], class_lvl(e.recommended), 220.0);
         if e.declared > 0 {
-            ui.label(RichText::new(format!("since {} by {}", s.tok.plant_clock(e.declared_t).get(11..).unwrap_or(""), e.declared_by)).font(style::mono(11.5)));
+            ui.label(RichText::new(tf!("since {} by {}", s.tok.plant_clock(e.declared_t).get(11..).unwrap_or(""), e.declared_by)).font(style::mono(11.5)));
         }
     });
     ui.horizontal(|ui| {
@@ -56,7 +58,7 @@ pub fn ecc(ui: &mut Ui, s: &Site, st: &mut St) {
         let b = &mut b[0];
         widgets::header(a, &p, "NOTIFICATION CHECKLIST");
         if e.checklist.is_empty() {
-            a.label(RichText::new("No emergency declared.").color(p.ink2));
+            a.label(RichText::new(t!("No emergency declared.")).color(p.ink2));
         }
         egui::Grid::new("check").num_columns(4).striped(true).show(a, |ui| {
             for i in &e.checklist {
@@ -66,10 +68,10 @@ pub fn ecc(ui: &mut Ui, s: &Site, st: &mut St) {
                     None if e.declared >= i.class && t > due => ("OVERDUE".into(), Lvl::High),
                     None => (format!("due {}", s.tok.plant_clock(due).get(11..16).unwrap_or("")), Lvl::Normal),
                 };
-                ui.label(RichText::new(&i.text).font(style::prop(11.5)));
+                ui.label(RichText::new(t!(i.text)).font(style::prop(11.5)));
                 ui.label(RichText::new(CLASSES[i.class as usize]).font(style::mono(9.5)).color(p.ink2));
                 state_tag(ui, &p, &txt, lvl, 150.0);
-                if i.done.is_none() && ui.small_button("DONE").clicked() {
+                if i.done.is_none() && ui.small_button(t!("DONE")).clicked() {
                     u(st, UtilCommand::Check(i.key.clone()));
                 }
                 ui.end_row();
@@ -77,11 +79,11 @@ pub fn ecc(ui: &mut Ui, s: &Site, st: &mut St) {
         });
         widgets::header(a, &p, "WHY: CONDITIONS MET");
         let base = s.emergency_base();
-        a.label(RichText::new(format!("plants: {}", base.0)).font(style::mono(11.0)));
-        a.label(RichText::new(format!("fence-line gamma {:.2} uSv/h, max dose {:.4} mSv", s.u.env.max_gamma, s.u.env.max_dose)).font(style::mono(11.0)));
-        a.label(RichText::new(format!("tritium facility {:.1} DAC, site fires {}, cryo hall O2 {:.1} %", s.u.trit.room_dac(), s.u.svc.active_fires(), s.u.cryo.hall_o2)).font(style::mono(11.0)));
+        a.label(RichText::new(tf!("plants: {}", base.0)).font(style::mono(11.0)));
+        a.label(RichText::new(tf!("fence-line gamma {:.2} uSv/h, max dose {:.4} mSv", s.u.env.max_gamma, s.u.env.max_dose)).font(style::mono(11.0)));
+        a.label(RichText::new(tf!("tritium facility {:.1} DAC, site fires {}, cryo hall O2 {:.1} %", s.u.trit.room_dac(), s.u.svc.active_fires(), s.u.cryo.hall_o2)).font(style::mono(11.0)));
         if let Some((t0, g)) = s.u.events.seismic {
-            a.label(RichText::new(format!("seismic event {:.2} g at {}", g, s.tok.plant_clock(t0).get(11..).unwrap_or(""))).font(style::mono(11.0)).color(style::HIGH));
+            a.label(RichText::new(tf!("seismic event {:.2} g at {}", g, s.tok.plant_clock(t0).get(11..).unwrap_or(""))).font(style::mono(11.0)).color(style::HIGH));
         }
         widgets::header(b, &p, "SITE MUSTER");
         let m = &e.muster;
@@ -102,16 +104,16 @@ pub fn ecc(ui: &mut Ui, s: &Site, st: &mut St) {
         for (k, (name, x, y)) in ASSEMBLY.iter().enumerate() {
             b.horizontal(|ui| {
                 let rate = s.u.env.dose_rate_at(*x, *y);
-                if ui.button(format!("MUSTER AT {name}")).clicked() {
+                if ui.button(tf!("MUSTER AT {name}")).clicked() {
                     u(st, UtilCommand::Muster(k));
                 }
-                ui.label(RichText::new(format!("{rate:.3} uSv/h now")).font(style::mono(11.0)).color(if rate > 0.05 { style::HIGH } else { p.ink2 }));
+                ui.label(RichText::new(tf!("{rate:.3} uSv/h now")).font(style::mono(11.0)).color(if rate > 0.05 { style::HIGH } else { p.ink2 }));
             });
         }
         widgets::header(b, &p, "SITE EVENT LOG");
         egui::ScrollArea::vertical().id_salt("ecclog").max_height(200.0).stick_to_bottom(true).show(b, |ui| {
             for l in s.u.log.entries.iter().rev().filter(|l| matches!(l.source.as_str(), "ECC" | "SITE EVENT" | "FIRE" | "ENVIRONMENT" | "SITE ELEC")).take(60) {
-                ui.label(RichText::new(format!("{} {:10} {}", s.tok.plant_clock(l.t).get(11..).unwrap_or(""), l.source, l.text)).font(style::mono(10.5)));
+                ui.label(RichText::new(tf!("{} {:10} {}", s.tok.plant_clock(l.t).get(11..).unwrap_or(""), l.source, t!(l.text))).font(style::mono(10.5)));
             }
         });
     });
@@ -131,10 +133,10 @@ pub fn operations(ui: &mut Ui, s: &Site, st: &mut St) {
         egui::ScrollArea::vertical().id_salt("jobs").max_height(240.0).show(a, |ui| {
             egui::Grid::new("jobsg").num_columns(5).striped(true).show(ui, |ui| {
                 for j in o.jobs.iter().rev().take(40) {
-                    ui.label(RichText::new(format!("PJ-{:04} {}", j.id, j.facility.label())).font(style::mono(10.5)));
-                    ui.label(RichText::new(&j.title).font(style::prop(11.0)));
+                    ui.label(RichText::new(tf!("PJ-{:04} {}", j.id, t!(j.facility.label()))).font(style::mono(10.5)));
+                    ui.label(RichText::new(t!(j.title)).font(style::prop(11.0)));
                     let ok = s.job_cond(j.cond);
-                    ui.label(RichText::new(j.cond.label()).font(style::prop(10.0)).color(if ok { p.ink2 } else { style::MED }));
+                    ui.label(RichText::new(t!(j.cond.label())).font(style::prop(10.0)).color(if ok { p.ink2 } else { style::MED }));
                     widgets::bar(ui, &p, j.progress(), &format!("{} {:.0} %", j.state.label(), j.progress() * 100.0), 140.0);
                     ui.horizontal(|ui| match j.state {
                         WoState::Open => {
@@ -142,14 +144,14 @@ pub fn operations(ui: &mut Ui, s: &Site, st: &mut St) {
                                 if ui.small_button(crate::i18n::t!("KY")).on_hover_text(crate::i18n::t!("hold the KY (danger prediction) check first")).clicked() {
                                     st.ky_job = Some(j.id);
                                 }
-                            } else if ui.small_button("RELEASE").clicked() {
+                            } else if ui.small_button(t!("RELEASE")).clicked() {
                                 u(st, UtilCommand::ReleaseJob(j.id));
                             }
-                            if ui.small_button("CANCEL").clicked() {
+                            if ui.small_button(t!("CANCEL")).clicked() {
                                 u(st, UtilCommand::CancelJob(j.id));
                             }
                         }
-                        WoState::Released | WoState::InProgress if ui.small_button("HOLD").clicked() => {
+                        WoState::Released | WoState::InProgress if ui.small_button(t!("HOLD")).clicked() => {
                             u(st, UtilCommand::HoldJob(j.id));
                         }
                         _ => {}
@@ -161,10 +163,10 @@ pub fn operations(ui: &mut Ui, s: &Site, st: &mut St) {
         a.horizontal(|ui| {
             egui::ComboBox::from_id_salt("jobtpl").width(330.0).selected_text(TEMPLATES[st.job_tpl.min(TEMPLATES.len() - 1)].0).show_ui(ui, |ui| {
                 for (k, tpl) in TEMPLATES.iter().enumerate() {
-                    ui.selectable_value(&mut st.job_tpl, k, format!("{} [{}] {:.0} h", tpl.0, tpl.1.label(), tpl.3));
+                    ui.selectable_value(&mut st.job_tpl, k, tf!("{} [{}] {:.0} h", tpl.0, t!(tpl.1.label()), tpl.3));
                 }
             });
-            if ui.button("PLAN JOB").clicked() {
+            if ui.button(t!("PLAN JOB")).clicked() {
                 let k = st.job_tpl;
                 u(st, UtilCommand::PlanJob(k));
             }
@@ -182,7 +184,7 @@ pub fn operations(ui: &mut Ui, s: &Site, st: &mut St) {
                     "PLANNED"
                 };
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(format!("{} {:34}", s.tok.plant_clock(b.start).get(5..16).unwrap_or(""), b.title)).font(style::mono(10.5)));
+                    ui.label(RichText::new(tf!("{} {:34}", s.tok.plant_clock(b.start).get(5..16).unwrap_or(""), t!(b.title))).font(style::mono(10.5)));
                     let unit = match b.kind {
                         BlockKind::Pulses => "pulses",
                         _ => b.kind.unit(),
@@ -191,7 +193,7 @@ pub fn operations(ui: &mut Ui, s: &Site, st: &mut St) {
                 });
             }
         });
-        a.label(RichText::new(format!("closed blocks delivered: {:.0} %", o.delivery() * 100.0)).font(style::mono(11.0)));
+        a.label(RichText::new(tf!("closed blocks delivered: {:.0} %", o.delivery() * 100.0)).font(style::mono(11.0)));
         // budget
         widgets::header(b, &p, "SITE BUDGET");
         let bd = &o.budget;
@@ -225,17 +227,17 @@ pub fn operations(ui: &mut Ui, s: &Site, st: &mut St) {
         if due {
             state_tag(b, &p, "HANDOVER DUE", Lvl::Low, 140.0);
         }
-        b.add(egui::TextEdit::multiline(&mut st.handover_note).desired_rows(2).desired_width(f32::INFINITY).hint_text("notes for the next shift"));
-        if b.button("FILE HANDOVER REPORT").clicked() {
+        b.add(egui::TextEdit::multiline(&mut st.handover_note).desired_rows(2).desired_width(f32::INFINITY).hint_text(t!("notes for the next shift")));
+        if b.button(t!("FILE HANDOVER REPORT")).clicked() {
             let n = std::mem::take(&mut st.handover_note);
             u(st, UtilCommand::Handover(n));
         }
         egui::ScrollArea::vertical().id_salt("ho").max_height(220.0).show(b, |ui| {
             for h in o.handovers.iter().rev().take(5) {
-                egui::CollapsingHeader::new(RichText::new(format!("{} {}{}", h.clock, h.author, if h.team.is_empty() { String::new() } else { format!(" [{}]", h.team) })).font(style::mono(11.0)))
+                egui::CollapsingHeader::new(RichText::new(tf!("{} {}{}", h.clock, h.author, if h.team.is_empty() { String::new() } else { format!(" [{}]", h.team) })).font(style::mono(11.0)))
                     .id_salt(h.t.to_bits())
                     .show(ui, |ui| {
-                        ui.label(RichText::new(&h.text).font(style::mono(10.5)));
+                        ui.label(RichText::new(t!(h.text)).font(style::mono(10.5)));
                     });
             }
         });
@@ -295,8 +297,8 @@ pub fn smr_fuel(ui: &mut Ui, s: &Site, st: &mut St) {
         widgets::header(b, &p, "REFUELLING OUTAGE");
         match &f.outage {
             None => {
-                b.label(RichText::new("No outage in progress.").color(p.ink2));
-                if b.button("START REFUELLING OUTAGE").clicked() {
+                b.label(RichText::new(t!("No outage in progress.")).color(p.ink2));
+                if b.button(t!("START REFUELLING OUTAGE")).clicked() {
                     st.smr(SmrCommand::OutageStart);
                 }
             }
@@ -314,12 +316,12 @@ pub fn smr_fuel(ui: &mut Ui, s: &Site, st: &mut St) {
                     };
                     b.horizontal(|ui| {
                         state_tag(ui, &p, tag, lvl, 100.0);
-                        ui.label(RichText::new(step.label()).font(style::prop(11.5)));
+                        ui.label(RichText::new(t!(step.label())).font(style::prop(11.5)));
                     });
                 }
-                b.label(RichText::new(format!("condition: {why}")).font(style::mono(11.0)));
-                b.label(RichText::new(format!("outage day {:.1}", (s.t() - o.started) / 86400.0)).font(style::mono(11.0)).color(p.ink2));
-                if b.add_enabled(ok, egui::Button::new("SIGN OFF STEP")).clicked() {
+                b.label(RichText::new(tf!("condition: {why}")).font(style::mono(11.0)));
+                b.label(RichText::new(tf!("outage day {:.1}", (s.t() - o.started) / 86400.0)).font(style::mono(11.0)).color(p.ink2));
+                if b.add_enabled(ok, egui::Button::new(t!("SIGN OFF STEP"))).clicked() {
                     st.smr(SmrCommand::OutageAdvance);
                 }
             }
@@ -338,13 +340,13 @@ pub fn training(ui: &mut Ui, s: &Site, st: &mut St) {
         let sc = r.score();
         ui.horizontal(|ui| {
             state_tag(ui, &p, d.kind.label(), Lvl::Normal, 100.0);
-            ui.label(RichText::new(d.title).font(style::prop(15.0)).strong());
-            ui.label(RichText::new(format!("{:02}:{:02} / {:02}:{:02}", (e / 60.0) as u32, (e % 60.0) as u32, (d.time_limit / 60.0) as u32, (d.time_limit % 60.0) as u32)).font(style::mono(13.0)));
+            ui.label(RichText::new(t!(d.title)).font(style::prop(15.0)).strong());
+            ui.label(RichText::new(tf!("{:02}:{:02} / {:02}:{:02}", (e / 60.0) as u32, (e % 60.0) as u32, (d.time_limit / 60.0) as u32, (d.time_limit % 60.0) as u32)).font(style::mono(13.0)));
             if r.is_finished() {
                 state_tag(ui, &p, &format!("SCORE {} / {}  GRADE {}", sc.points, sc.max, sc.grade), if sc.grade <= 'B' { Lvl::Low } else { Lvl::Med }, 220.0);
             }
         });
-        ui.label(RichText::new(d.brief).font(style::prop(12.0)));
+        ui.label(RichText::new(t!(d.brief)).font(style::prop(12.0)));
         ui.columns(2, |cols| {
             let (a, b) = cols.split_at_mut(1);
             let a = &mut a[0];
@@ -356,10 +358,10 @@ pub fn training(ui: &mut Ui, s: &Site, st: &mut St) {
                     let cur = i == r.step && !r.is_finished();
                     a.horizontal(|ui| {
                         state_tag(ui, &p, if done { "DONE" } else if cur { "NOW" } else { "" }, if cur { Lvl::Low } else { Lvl::Normal }, 50.0);
-                        ui.label(RichText::new(format!("{}. {}", i + 1, stp.text)).font(style::prop(12.0)).strong());
+                        ui.label(RichText::new(tf!("{}. {}", i + 1, t!(stp.text))).font(style::prop(12.0)).strong());
                     });
                     if cur {
-                        a.label(RichText::new(format!("   hint: {}", stp.hint)).font(style::prop(11.0)).color(p.ink2));
+                        a.label(RichText::new(tf!("   hint: {}", t!(stp.hint))).font(style::prop(11.0)).color(p.ink2));
                     }
                 }
             }
@@ -379,23 +381,23 @@ pub fn training(ui: &mut Ui, s: &Site, st: &mut St) {
                 };
                 a.horizontal(|ui| {
                     state_tag(ui, &p, tag, lvl, 70.0);
-                    ui.label(RichText::new(format!("{:3} pts  {}", o.points, o.text)).font(style::prop(11.5)));
+                    ui.label(RichText::new(tf!("{:3} pts  {}", o.points, t!(o.text))).font(style::prop(11.5)));
                 });
             }
             if let Some((_, why)) = &r.failed {
-                a.label(RichText::new(format!("FAILED: {why}")).color(style::HIGH).strong());
+                a.label(RichText::new(tf!("FAILED: {why}")).color(style::HIGH).strong());
             }
             widgets::header(b, &p, "RUN LOG");
             egui::ScrollArea::vertical().id_salt("runlog").max_height(300.0).stick_to_bottom(true).show(b, |ui| {
                 for (t, text) in &r.events {
-                    ui.label(RichText::new(format!("{:02}:{:02}  {text}", (*t / 60.0) as u32, (*t % 60.0) as u32)).font(style::mono(10.5)));
+                    ui.label(RichText::new(tf!("{:02}:{:02}  {text}", (*t / 60.0) as u32, (*t % 60.0) as u32)).font(style::mono(10.5)));
                 }
             });
             b.horizontal(|ui| {
-                if !r.is_finished() && ui.button("END RUN NOW").clicked() {
+                if !r.is_finished() && ui.button(t!("END RUN NOW")).clicked() {
                     st.actions.push(Action::Sim(SimControl::EndScenario));
                 }
-                if st.local && ui.button("BACK TO THE SITE").clicked() {
+                if st.local && ui.button(t!("BACK TO THE SITE")).clicked() {
                     st.actions.push(Action::Sim(SimControl::ReturnToSite));
                 }
             });
@@ -404,17 +406,17 @@ pub fn training(ui: &mut Ui, s: &Site, st: &mut St) {
     }
     widgets::header(ui, &p, "TRAINING EXERCISES AND SCENARIOS");
     if !st.local {
-        ui.label(RichText::new("Scenarios are started by the hosting station.").color(p.ink2));
+        ui.label(RichText::new(t!("Scenarios are started by the hosting station.")).color(p.ink2));
     }
     egui::ScrollArea::vertical().id_salt("scen").auto_shrink([false, false]).show(ui, |ui| {
         egui::Grid::new("scg").num_columns(5).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
             for d in scenario::scenarios() {
                 state_tag(ui, &p, d.kind.label(), if d.kind == Kind::Training { Lvl::Normal } else { Lvl::Low }, 90.0);
-                ui.label(RichText::new(d.title).font(style::prop(12.0)).strong()).on_hover_text(d.brief);
-                ui.label(RichText::new(format!("{}  {:.0} min  {}", "*".repeat(d.difficulty as usize), d.time_limit / 60.0, d.desk.label())).font(style::mono(10.5)).color(p.ink2));
+                ui.label(RichText::new(t!(d.title)).font(style::prop(12.0)).strong()).on_hover_text(t!(d.brief));
+                ui.label(RichText::new(tf!("{}  {:.0} min  {}", "*".repeat(d.difficulty as usize), d.time_limit / 60.0, t!(d.desk.label()))).font(style::mono(10.5)).color(p.ink2));
                 let best = st.best_scores.get(d.id).cloned().unwrap_or_default();
                 ui.label(RichText::new(if best.is_empty() { "-".into() } else { format!("best {best}") }).font(style::mono(10.5)));
-                if st.local && ui.button("START").clicked() {
+                if st.local && ui.button(t!("START")).clicked() {
                     st.actions.push(Action::Sim(SimControl::StartScenario(d.id.into())));
                 }
                 ui.end_row();
@@ -439,14 +441,14 @@ pub fn smr_procedures(ui: &mut Ui, s: &Site, st: &mut St) {
         for kind in ["NORMAL", "ABNORMAL", "EMERGENCY", "SEVERE ACCIDENT"] {
             widgets::header(a, &p, &format!("SBR-1 {kind} PROCEDURES"));
             for pr in SMR_PROCEDURES.iter().filter(|x| x.kind == kind) {
-                if a.selectable_label(st.smr_proc_sel == pr.id, RichText::new(format!("{}  {}", pr.id, pr.title)).font(style::prop(12.0))).clicked() {
+                if a.selectable_label(st.smr_proc_sel == pr.id, RichText::new(tf!("{}  {}", pr.id, t!(pr.title))).font(style::prop(12.0))).clicked() {
                     st.smr_proc_sel = pr.id.into();
                 }
             }
         }
         if let Some(pr) = find(&st.smr_proc_sel) {
-            b.label(RichText::new(format!("{}  {}", pr.id, pr.title)).font(style::prop(15.0)).strong());
-            b.label(RichText::new(format!("Entry conditions: {}", pr.entry)).color(p.ink2));
+            b.label(RichText::new(tf!("{}  {}", pr.id, t!(pr.title))).font(style::prop(15.0)).strong());
+            b.label(RichText::new(tf!("Entry conditions: {}", pr.entry)).color(p.ink2));
             b.add_space(6.0);
             let prog = s.smr.info.procedures.get(pr.id);
             for (i, step) in pr.steps.iter().enumerate() {
@@ -456,11 +458,11 @@ pub fn smr_procedures(ui: &mut Ui, s: &Site, st: &mut St) {
                     if ui.checkbox(&mut d, "").changed() {
                         st.smr(SmrCommand::ProcedureStep(pr.id.into(), i, d));
                     }
-                    ui.label(RichText::new(format!("{:2}. {step}", i + 1)).color(if done { p.ink2 } else { p.ink }));
+                    ui.label(RichText::new(tf!("{:2}. {step}", i + 1)).color(if done { p.ink2 } else { p.ink }));
                 });
             }
             b.add_space(4.0);
-            b.label(RichText::new("Step sign-offs are recorded in the SBR-1 log.").color(p.ink2).font(style::prop(11.0)));
+            b.label(RichText::new(t!("Step sign-offs are recorded in the SBR-1 log.")).color(p.ink2).font(style::prop(11.0)));
         }
     });
 }
