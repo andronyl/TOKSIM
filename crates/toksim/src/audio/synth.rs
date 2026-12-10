@@ -23,6 +23,8 @@ pub struct Ambient {
     pub util: f32,
     /// cooling tower fans and falling water
     pub towers: f32,
+    /// SRR-1 research reactor hall: primary pump, N-16 diffuser, pool water
+    pub rr: f32,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -42,6 +44,16 @@ pub enum Signal {
     UHigh,
     UMedium,
     ULow,
+    // research reactor: soft vibraphone bells, descending
+    RHigh,
+    RMedium,
+    RLow,
+    // collider: marimba motifs
+    CHigh,
+    CMedium,
+    CLow,
+    /// the broadcaster's alert chime (original)
+    Broadcast,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -52,6 +64,8 @@ pub enum OneShot {
     Chime,
     /// steam blowing through a relief valve or a break (seconds)
     Steam(f32),
+    /// research reactor pulse: the transient rod fired by compressed air and the pool's thump
+    Pulse,
 }
 
 struct Noise(u32);
@@ -171,7 +185,7 @@ pub struct Synth {
     pub vol: [f32; 3],
     pub mute: bool,
     noise: Noise,
-    ph: [f32; 48],
+    ph: [f32; 64],
     lp: [OnePole; 8],
     bq: [Biquad; 6],
     patterns: Vec<Pattern>,
@@ -182,6 +196,10 @@ pub struct Synth {
     siren_ph: f32,
     shots: Vec<(OneShot, f32)>,
     voice: VecDeque<f32>,
+    /// broadcast bulletins (the television in the control room)
+    news: VecDeque<f32>,
+    /// news loudness for this place
+    pub news_gain: f32,
     voice_chime: f32,
     pub voice_active: bool,
     duck: f32,
@@ -205,7 +223,7 @@ impl Synth {
             vol: [0.6, 0.9, 0.9],
             mute: false,
             noise: Noise(0x1234_5678),
-            ph: [0.0; 48],
+            ph: [0.0; 64],
             lp: [OnePole::default(); 8],
             bq: [
                 Biquad::bandpass(sr, 420.0, 1.2),
@@ -222,6 +240,8 @@ impl Synth {
             siren_ph: 0.0,
             shots: Vec::new(),
             voice: VecDeque::new(),
+            news: VecDeque::new(),
+            news_gain: 0.8,
             voice_chime: 0.0,
             voice_active: false,
             duck: 1.0,
@@ -251,6 +271,13 @@ impl Synth {
             Signal::UHigh => 2.2,
             Signal::UMedium => 1.4,
             Signal::ULow => 0.7,
+            Signal::RHigh => 2.6,
+            Signal::RMedium => 1.6,
+            Signal::RLow => 1.2,
+            Signal::CHigh => 2.4,
+            Signal::CMedium => 1.3,
+            Signal::CLow => 0.9,
+            Signal::Broadcast => 3.6,
         };
         if self.patterns.iter().any(|p| p.sig == s && p.t < 0.2) {
             return;
@@ -302,6 +329,17 @@ impl Synth {
 
     pub fn clear_voice(&mut self) {
         self.voice.clear();
+        self.news.clear();
+    }
+
+    /// Queue a broadcast bulletin.
+    pub fn push_news(&mut self, pcm: &[f32]) {
+        self.news.extend(pcm.iter().copied());
+    }
+
+    /// Seconds of bulletin still to play.
+    pub fn news_backlog(&self) -> f32 {
+        self.news.len() as f32 / self.sr
     }
 
     pub fn voice_backlog(&self) -> f32 {
@@ -348,6 +386,7 @@ impl Synth {
             (&mut c.col, t.col),
             (&mut c.util, t.util),
             (&mut c.towers, t.towers),
+            (&mut c.rr, t.rr),
         ] {
             let kk = if b < *a { k * 0.5 } else { k };
             *a += (b - *a) * kk;
@@ -382,7 +421,9 @@ impl Synth {
         let util = a.util * (0.22 * self.osc(40, 49.5) + 0.07 * self.osc(41, 297.0) * (0.7 + 0.3 * self.osc(42, 0.35)) + 0.9 * self.lp[5].lp(w, 0.02));
         // cooling towers: slow fan blade beat over falling water
         let towers = a.towers * (0.6 * pink * (0.8 + 0.2 * self.osc(43, 0.9)) + 0.25 * self.bq[1].run(w));
-        let mut amb = (through_wall + hvac + ups + self.bq[2].run(smr) * 0.8 + col * 0.7 + self.bq[2].run(util) * 0.8 + towers * 0.5) * 0.32;
+        // research reactor hall: pump motor (49.2 Hz), water rushing through the diffuser, faint pool hum
+        let rr = a.rr * (0.18 * self.osc(48, 49.2) + 0.06 * self.osc(49, 98.4) + 0.5 * self.lp[7].lp(w, 0.05) + 0.03 * self.osc(50, 147.6));
+        let mut amb = (through_wall + hvac + ups + self.bq[2].run(smr) * 0.8 + col * 0.7 + self.bq[2].run(util) * 0.8 + towers * 0.5 + rr * 0.8) * 0.32;
         // ---- one-shots (structure-borne)
         let mut shots_out = 0.0;
         let mut i = 0;
@@ -407,6 +448,13 @@ impl Synth {
                 OneShot::Steam(d) => {
                     let env = (tv / 0.15).min(1.0) * if tv > d { (-(tv - d) / 0.6).exp() } else { 1.0 };
                     (0.7 * env * self.steam_bq.run(self.noise.white() * 2.0), tv > d + 3.0)
+                }
+                OneShot::Pulse => {
+                    // a sharp pneumatic crack, then the pool's deep thud
+                    let crack = (-tv / 0.03).exp() * self.noise.white();
+                    let thud = (-tv / 0.5).exp() * (TAU * 41.0 * tv).sin();
+                    let hiss = if tv < 0.6 { 0.3 * (-tv / 0.3).exp() * self.bq[1].run(self.noise.white()) } else { 0.0 };
+                    (0.9 * crack + 1.1 * thud + hiss, tv > 3.0)
                 }
                 OneShot::Chime => {
                     let f = if tv < 0.55 { 659.25 } else { 523.25 };
@@ -509,6 +557,29 @@ impl Synth {
                     let f = 500.0 + 500.0 * (tv / 0.25).min(1.0);
                     0.35 * (-((tv - 0.25).max(0.0)) / 0.15).exp() * self.osc(47, f)
                 }
+                // research reactor: slow descending vibraphone bells with tremolo
+                Signal::RHigh => {
+                    let trem = 0.8 + 0.2 * (TAU * 5.5 * tv).sin();
+                    0.5 * trem * Self::chimes(&[(0.0, 1567.98), (0.28, 1318.51), (0.56, 1046.5), (1.1, 1567.98), (1.38, 1318.51), (1.66, 1046.5)], tv, 0.6)
+                }
+                Signal::RMedium => {
+                    let trem = 0.8 + 0.2 * (TAU * 5.5 * tv).sin();
+                    0.5 * trem * Self::chimes(&[(0.0, 1174.66), (0.35, 987.77)], tv, 0.7)
+                }
+                Signal::RLow => 0.45 * Self::chimes(&[(0.0, 987.77)], tv, 0.8),
+                // collider: dry marimba-like motif (fast decay, wooden partials)
+                Signal::CHigh => {
+                    let n = [(0.0, 523.25), (0.11, 659.25), (0.22, 783.99), (0.33, 1046.5), (0.44, 783.99), (0.9, 523.25), (1.01, 659.25), (1.12, 783.99), (1.23, 1046.5), (1.34, 1318.51)];
+                    0.6 * Self::chimes(&n, tv, 0.12)
+                }
+                Signal::CMedium => 0.6 * Self::chimes(&[(0.0, 783.99), (0.14, 1046.5), (0.28, 783.99)], tv, 0.14),
+                Signal::CLow => 0.55 * Self::chimes(&[(0.0, 659.25), (0.14, 783.99)], tv, 0.14),
+                // the broadcaster's alert chime: two rising fifths, then a held bright chord
+                Signal::Broadcast => {
+                    let n = [(0.0, 587.33), (0.2, 880.0), (0.55, 659.25), (0.75, 987.77), (1.2, 739.99), (1.2, 1108.73), (1.2, 1479.98)];
+                    let vib = 1.0 + 0.004 * (TAU * 5.0 * tv).sin();
+                    0.5 * Self::chimes(&n, tv * vib, if tv > 1.2 { 0.9 } else { 0.35 })
+                }
             };
             if far {
                 far_sum += v;
@@ -575,14 +646,16 @@ impl Synth {
         }
         // ---- PA voice (already filtered when queued)
         let vs = self.voice.pop_front().unwrap_or(0.0) + self.voice_chime;
+        // the bulletin waits while the PA speaks
+        let ns = if self.voice.is_empty() { self.news.pop_front().unwrap_or(0.0) } else { 0.0 };
         self.voice_chime = 0.0;
         self.voice_active = !self.voice.is_empty();
-        let speaking = self.voice_active || alarm.abs() > 0.01;
+        let speaking = self.voice_active || alarm.abs() > 0.01 || !self.news.is_empty();
         let dk = if speaking { 0.35 } else { 1.0 };
         self.duck += (dk - self.duck) * (dt / 0.2).min(1.0);
         let wet = self.room.run(alarm * 0.3 + vs * 0.4);
         let (gv_amb, gv_al, gv_v) = if self.mute { (0.0, 0.0, 0.0) } else { (self.vol[0], self.vol[1], self.vol[2]) };
-        let mix = amb * gv_amb * self.duck + (alarm + 0.25 * wet) * gv_al * 0.8 + (vs + 0.3 * wet) * gv_v;
+        let mix = amb * gv_amb * self.duck + (alarm + 0.25 * wet) * gv_al * 0.8 + (vs + 0.3 * wet) * gv_v + ns * gv_v * self.news_gain;
         let out = (mix * 1.2).tanh() * 0.9;
         let out = if out.is_finite() { out } else { 0.0 };
         (out, out)

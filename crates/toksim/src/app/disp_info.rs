@@ -531,7 +531,7 @@ pub fn settings(ui: &mut Ui, e: &Engine, st: &mut St) {
     let p = st.pal;
     widgets::header(ui, &p, "DISPLAY");
     ui.horizontal(|ui| {
-        for (t, n) in [(Theme::Day, "Day (ISA-101 grey)"), (Theme::Night, "Night")] {
+        for (t, n) in [(Theme::Day, "Day (ISA-101 grey)"), (Theme::Night, "Night"), (Theme::Contrast, "High contrast")] {
             if ui.selectable_label(st.theme == t, n).clicked() {
                 st.theme = t;
                 st.pal = style::pal(t);
@@ -539,6 +539,12 @@ pub fn settings(ui: &mut Ui, e: &Engine, st: &mut St) {
             }
         }
     });
+    let mut cvd = style::cvd();
+    if ui.checkbox(&mut cvd, "colour-blind-safe alarm and trend colours (Okabe-Ito)").changed() {
+        style::set_cvd(cvd);
+        st.pal = style::pal(st.theme);
+    }
+    ui.checkbox(&mut st.pc_prompts, "point-and-call (指差呼称) prompts before critical operations");
     widgets::header(ui, &p, "AUDIO");
     ui.checkbox(&mut st.audio_mute, "mute all audio");
     for (i, n) in ["plant ambience", "alarms and sirens", "plant announcer"].iter().enumerate() {

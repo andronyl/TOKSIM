@@ -318,6 +318,12 @@ pub fn tr(s: &str) -> String {
     }
 }
 
+/// Japanese translation regardless of the display language (subtitles); the
+/// English text when there is no translation.
+pub fn tr_ja(s: &str) -> String {
+    lookup_ja(s).unwrap_or_else(|| s.to_string())
+}
+
 /// Translate formatted text, given its template (`out` is the English result).
 pub fn trf(template: &str, out: String) -> String {
     if lang() == Lang::En {

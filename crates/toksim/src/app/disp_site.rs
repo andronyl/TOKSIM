@@ -56,6 +56,19 @@ pub fn site_alarms(s: &Site) -> Vec<AlarmRow> {
             ack: SiteCommand::Col(ColCommand::AckAlarm(d.tag.into())),
         });
     }
+    for (d, a) in s.rr.alarms.sorted() {
+        v.push(AlarmRow {
+            fac: Fac::Rr,
+            tag: d.tag.into(),
+            prio: d.priority,
+            text: d.text.into(),
+            state: a.state().label(),
+            active: a.active,
+            acked: a.acked || a.shelved,
+            t: Some(a.t_raised),
+            ack: SiteCommand::Rr(toksim_core::rr::RrCommand::AckAlarm(d.tag.into())),
+        });
+    }
     for (d, a) in s.u.alarms.sorted() {
         v.push(AlarmRow {
             fac: Fac::Util,
@@ -136,6 +149,7 @@ pub fn alarm_table(ui: &mut Ui, s: &Site, st: &mut St, rows: &[AlarmRow]) {
                         Fac::Col => Disp::ColAlarms,
                         Fac::Smr => Disp::SmrAnnunciator,
                         Fac::Util => Disp::UtilAlarms,
+                        Fac::Rr => Disp::RrAlarms,
                         Fac::Site => Disp::SiteOverview,
                     });
                     if r.fac == Fac::Tok {

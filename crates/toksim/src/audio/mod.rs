@@ -27,6 +27,8 @@ pub enum Place {
     Col,
     Smr,
     Util,
+    /// the research reactor control room
+    Rr,
 }
 
 pub struct Audio {
@@ -60,6 +62,14 @@ pub struct Audio {
     smr_ann: u64,
     cont_horn: Option<Instant>,
     seismic_seen: f64,
+    rr_sound: u64,
+    rr_pa: u64,
+    bc_serial: u64,
+    bulletin_serial: u64,
+    news: Voice,
+    /// what is being said now (English text, until when)
+    subtitle: Option<(String, Instant)>,
+    news_subtitle: Option<(String, Instant)>,
 }
 
 fn build<T>(dev: &cpal::Device, cfg: &cpal::StreamConfig, synth: Arc<Mutex<Synth>>) -> Result<cpal::Stream, String>
@@ -116,6 +126,7 @@ impl Audio {
         stream.play().ok()?;
         let device = dev.description().map(|d| d.name().to_string()).unwrap_or_else(|_| "default".into());
         let voice = Voice::start(sr);
+        let news = Voice::start_news(sr);
         Some(Audio {
             _stream: stream,
             synth,
@@ -146,7 +157,21 @@ impl Audio {
             smr_ann: 0,
             cont_horn: None,
             seismic_seen: f64::NEG_INFINITY,
+            rr_sound: 0,
+            rr_pa: 0,
+            bc_serial: 0,
+            bulletin_serial: 0,
+            news,
+            subtitle: None,
+            news_subtitle: None,
         })
+    }
+
+    /// The PA call and the bulletin being spoken now (English source texts).
+    pub fn subtitles(&self) -> (Option<String>, Option<String>) {
+        let now = Instant::now();
+        let live = |x: &Option<(String, Instant)>| x.as_ref().filter(|(_, until)| *until > now).map(|(t, _)| t.clone());
+        (live(&self.subtitle), live(&self.news_subtitle))
     }
 
     pub fn voice_status(&self) -> String {
@@ -219,7 +244,7 @@ impl Audio {
                 0.3
             }
         };
-        let (w_tok, w_col, w_smr, w_util) = (near(Place::Tok), near(Place::Col), near(Place::Smr), near(Place::Util));
+        let (w_tok, w_col, w_smr, w_util, w_rr) = (near(Place::Tok), near(Place::Col), near(Place::Smr), near(Place::Util), near(Place::Rr));
         let v = &e.v;
         if e.t + 1.0 < self.last_t {
             // plant replaced (initial condition, scenario load): drop stale annunciation
@@ -247,6 +272,10 @@ impl Audio {
             self.smr_sound = site.smr.sound_serial;
             self.smr_ann = site.smr.ann.serial;
             self.seismic_seen = site.u.events.seismic.map(|x| x.0).unwrap_or(f64::NEG_INFINITY);
+            self.rr_sound = site.rr.sound_serial;
+            self.rr_pa = site.rr.info.pa_serial;
+            self.bc_serial = site.bc.serial;
+            self.bulletin_serial = site.bc.bulletin_serial;
             for t in ["Attention. Toroidal field fast discharge.", "Plasma disruption.", "Plasma disruption. Mitigated."] {
                 self.voice.prerender(t);
             }
@@ -287,6 +316,7 @@ impl Audio {
             col: w_col * if site.col.grid { 0.4 + 0.6 * site.col.rf_on as u8 as f32 } else { 0.0 },
             util: w_util * (site.u.cryo.running() as f32 / 4.0),
             towers: w_util * 0.6 * (site.u.svc.towers.iter().filter(|c| c.fans && !c.failed).count() as f32 / 4.0) * if site.u.svc.powered { 1.0 } else { 0.0 },
+            rr: w_rr * if site.rr.powered { 0.5 * f32::from(u8::from(site.rr.pump)) + 0.3 * f32::from(u8::from(site.rr.diffuser)) + 0.2 * (site.rr.power_mw() / 2.0).clamp(0.0, 1.0) as f32 } else { 0.0 },
         };
         let amb = Ambient {
             hum: amb.hum * w_tok,
@@ -428,20 +458,65 @@ impl Audio {
                 _ => {}
             }
         }
-        // collider alarms use the same tone patterns as the tokamak
+        // collider: its own marimba motifs and a spoken call for the serious ones
         for (d, a) in site.col.alarms.sorted() {
             let key = format!("HCR:{}", d.tag);
             if a.active && !a.acked && !a.shelved && !self.known.contains_key(&key) {
                 self.known.insert(key, d.priority);
                 self.silenced = false;
                 let sg = match d.priority {
-                    Priority::Emergency | Priority::High => Signal::High,
-                    Priority::Medium => Signal::Medium,
-                    Priority::Low => Signal::Low,
+                    Priority::Emergency | Priority::High => Signal::CHigh,
+                    Priority::Medium => Signal::CMedium,
+                    Priority::Low => Signal::CLow,
                 };
                 signals.push((sg, Place::Col));
+                if matches!(d.priority, Priority::Emergency | Priority::High) && (place == Place::Col || place == Place::Site) {
+                    let text = format!("Collider alarm. {}.", d.text);
+                    self.jp_texts.insert(text.clone());
+                    self.pending.push_back((d.priority, text));
+                }
             } else if a.acked {
                 self.known.remove(&key);
+            }
+        }
+        // research reactor: soft vibraphone bells and spoken calls
+        for (d, a) in site.rr.alarms.sorted() {
+            let key = format!("SRR:{}", d.tag);
+            if a.active && !a.acked && !a.shelved && !self.known.contains_key(&key) {
+                self.known.insert(key, d.priority);
+                self.silenced = false;
+                let sg = match d.priority {
+                    Priority::Emergency | Priority::High => Signal::RHigh,
+                    Priority::Medium => Signal::RMedium,
+                    Priority::Low => Signal::RLow,
+                };
+                signals.push((sg, Place::Rr));
+                if matches!(d.priority, Priority::Emergency | Priority::High) && (place == Place::Rr || place == Place::Site) {
+                    let text = format!("Research reactor alarm. {}.", d.text);
+                    self.jp_texts.insert(text.clone());
+                    self.pending.push_back((d.priority, text));
+                }
+            } else if a.acked {
+                self.known.remove(&key);
+            }
+        }
+        if site.rr.sound_serial > self.rr_sound {
+            self.rr_sound = site.rr.sound_serial;
+            match site.rr.sound_last.as_str() {
+                "pulse" => shots.push(OneShot::Pulse),
+                "trip" => shots.push(OneShot::Thump(0.3 * w_rr)),
+                _ => {}
+            }
+        }
+        // the broadcaster: the chime when the bar comes on air, bulletins at intervals
+        if site.bc.serial > self.bc_serial {
+            self.bc_serial = site.bc.serial;
+            signals.push((Signal::Broadcast, place));
+        }
+        if site.bc.bulletin_serial > self.bulletin_serial {
+            self.bulletin_serial = site.bc.bulletin_serial;
+            if site.bc.active && !site.bc.bulletin_en.is_empty() {
+                self.news.say(&site.bc.bulletin_en);
             }
         }
         // site utility alarms
@@ -489,7 +564,7 @@ impl Audio {
         } else {
             self.cont_horn = None;
         }
-        for (calls, seen) in [(&site.col.info.pa_queue, &mut self.col_pa), (&site.smr.info.pa_queue, &mut self.smr_pa), (&site.comms.pa, &mut self.site_pa)] {
+        for (calls, seen) in [(&site.col.info.pa_queue, &mut self.col_pa), (&site.smr.info.pa_queue, &mut self.smr_pa), (&site.rr.info.pa_queue, &mut self.rr_pa), (&site.comms.pa, &mut self.site_pa)] {
             let since = *seen;
             for call in calls.iter().filter(|c| c.id > since) {
                 if call.priority == Priority::Emergency {
@@ -508,9 +583,22 @@ impl Audio {
         let mut got = Vec::new();
         while let Ok((text, pcm)) = self.voice.rx.try_recv() {
             let framed = self.jp_texts.remove(&text);
-            got.push((framed, pcm));
+            got.push((framed, pcm, text));
         }
-        let mut s = self.synth();
+        let mut bulletins = Vec::new();
+        while let Ok((text, pcm)) = self.news.rx.try_recv() {
+            bulletins.push((text, pcm));
+        }
+        let sr_now = self.sr;
+        let synth_arc = self.synth.clone();
+        let mut s = synth_arc.lock().unwrap_or_else(|p| p.into_inner());
+        // the television is loud in the site control room, a murmur elsewhere
+        s.news_gain = if place == Place::Site { 0.9 } else { 0.45 };
+        for (text, pcm) in &bulletins {
+            let until = now + std::time::Duration::from_secs_f32(s.news_backlog() + pcm.len() as f32 / sr_now);
+            s.push_news(pcm);
+            self.news_subtitle = Some((text.clone(), until));
+        }
         s.target = amb;
         s.siren = siren && !self.silenced;
         s.siren_jp = siren_jp;
@@ -529,7 +617,9 @@ impl Audio {
         }
         // one call at a time: speak when the previous call has finished
         let idle = !s.voice_active && s.voice_backlog() < 0.1;
-        for (framed, pcm) in &got {
+        for (framed, pcm, text) in &got {
+            let until = now + std::time::Duration::from_secs_f32(s.voice_backlog() + pcm.len() as f32 / sr_now + if *framed { 3.8 } else { 1.4 });
+            self.subtitle = Some((text.clone(), until));
             if *framed {
                 // rising four-note chime, the call, falling chime
                 let sr = s.sr;

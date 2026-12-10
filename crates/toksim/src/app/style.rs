@@ -7,7 +7,33 @@ use toksim_core::control::alarms::Priority;
 pub enum Theme {
     Day,
     Night,
+    /// high contrast: black background, white text, yellow selection, thick borders
+    Contrast,
 }
+
+static CVD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Colour-blind-safe alarm and trend colours (Okabe-Ito).
+pub fn set_cvd(on: bool) {
+    CVD.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Colour-blind-safe palette in use.
+pub fn cvd() -> bool {
+    CVD.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Okabe-Ito colours (safe for protan, deutan and tritan vision).
+pub const OKABE_ITO: [Color32; 8] = [
+    Color32::from_rgb(0x00, 0x72, 0xB2),
+    Color32::from_rgb(0xE6, 0x9F, 0x00),
+    Color32::from_rgb(0x00, 0x9E, 0x73),
+    Color32::from_rgb(0xD5, 0x5E, 0x00),
+    Color32::from_rgb(0xCC, 0x79, 0xA7),
+    Color32::from_rgb(0x56, 0xB4, 0xE9),
+    Color32::from_rgb(0xF0, 0xE4, 0x42),
+    Color32::from_rgb(0x00, 0x00, 0x00),
+];
 
 #[derive(Clone, Copy)]
 pub struct Pal {
@@ -33,6 +59,15 @@ pub const MED: Color32 = Color32::from_rgb(0xF5, 0xD0, 0x0A);
 pub const LOW: Color32 = Color32::from_rgb(0x1F, 0x9B, 0xDE);
 
 pub fn prio_color(p: Priority) -> Color32 {
+    if cvd() {
+        // vermillion, orange, yellow, blue: distinct in lightness as well as hue
+        return match p {
+            Priority::Emergency => Color32::from_rgb(0xD5, 0x5E, 0x00),
+            Priority::High => Color32::from_rgb(0xE6, 0x9F, 0x00),
+            Priority::Medium => Color32::from_rgb(0xF0, 0xE4, 0x42),
+            Priority::Low => Color32::from_rgb(0x56, 0xB4, 0xE9),
+        };
+    }
     match p {
         Priority::Emergency => EMERG,
         Priority::High => HIGH,
@@ -42,11 +77,64 @@ pub fn prio_color(p: Priority) -> Color32 {
 }
 
 pub fn on_color(c: Color32) -> Color32 {
-    if c == EMERG { Color32::WHITE } else { Color32::from_rgb(0x10, 0x10, 0x10) }
+    // WCAG: pick the text colour with the larger contrast against the fill
+    let l = rel_luminance(c);
+    if (1.05) / (l + 0.05) > (l + 0.05) / 0.05 { Color32::WHITE } else { Color32::from_rgb(0x10, 0x10, 0x10) }
+}
+
+/// WCAG relative luminance.
+pub fn rel_luminance(c: Color32) -> f32 {
+    let f = |v: u8| {
+        let x = f32::from(v) / 255.0;
+        if x <= 0.039_28 { x / 12.92 } else { ((x + 0.055) / 1.055).powf(2.4) }
+    };
+    0.2126 * f(c.r()) + 0.7152 * f(c.g()) + 0.0722 * f(c.b())
+}
+
+/// WCAG contrast ratio between two colours.
+pub fn contrast(a: Color32, b: Color32) -> f32 {
+    let (la, lb) = (rel_luminance(a), rel_luminance(b));
+    (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
 }
 
 pub fn pal(t: Theme) -> Pal {
+    let mut p = pal_base(t);
+    if cvd() {
+        p.series = OKABE_ITO;
+        if t != Theme::Day {
+            p.series[7] = Color32::from_rgb(0xE0, 0xE0, 0xE0);
+        }
+    }
+    p
+}
+
+fn pal_base(t: Theme) -> Pal {
     match t {
+        Theme::Contrast => Pal {
+            bg: Color32::BLACK,
+            panel: Color32::from_rgb(0x08, 0x08, 0x08),
+            surface: Color32::BLACK,
+            raised: Color32::from_rgb(0x20, 0x20, 0x20),
+            ink: Color32::WHITE,
+            ink2: Color32::from_rgb(0xE0, 0xE0, 0xE0),
+            grid: Color32::from_rgb(0x40, 0x40, 0x40),
+            axis: Color32::from_rgb(0xC0, 0xC0, 0xC0),
+            border: Color32::WHITE,
+            equip: Color32::WHITE,
+            equip_off: Color32::from_rgb(0x18, 0x18, 0x18),
+            pipe: Color32::from_rgb(0xD0, 0xD0, 0xD0),
+            select: Color32::from_rgb(0x55, 0x48, 0x00),
+            series: [
+                Color32::from_rgb(0x56, 0xB4, 0xE9),
+                Color32::from_rgb(0xE6, 0x9F, 0x00),
+                Color32::from_rgb(0x00, 0xD0, 0x9E),
+                Color32::from_rgb(0xFF, 0xFF, 0x60),
+                Color32::from_rgb(0xFF, 0x8C, 0xC6),
+                Color32::from_rgb(0x9E, 0xE8, 0x5A),
+                Color32::from_rgb(0xC0, 0xA8, 0xFF),
+                Color32::from_rgb(0xFF, 0x70, 0x70),
+            ],
+        },
         Theme::Day => Pal {
             bg: Color32::from_rgb(0xC8, 0xC8, 0xC8),
             panel: Color32::from_rgb(0xD4, 0xD4, 0xD4),
@@ -103,18 +191,25 @@ pub fn pal(t: Theme) -> Pal {
 pub fn apply(ctx: &egui::Context, t: Theme) {
     let p = pal(t);
     let mut v = if t == Theme::Day { Visuals::light() } else { Visuals::dark() };
+    if t == Theme::Contrast {
+        v.selection.bg_fill = Color32::from_rgb(0xFF, 0xD7, 0x00);
+    }
     v.panel_fill = p.panel;
     v.window_fill = p.panel;
     v.extreme_bg_color = p.surface;
     v.faint_bg_color = p.raised;
     v.override_text_color = Some(p.ink);
-    v.selection.bg_fill = p.select;
-    v.selection.stroke = Stroke::new(1.0, p.ink);
+    if t != Theme::Contrast {
+        v.selection.bg_fill = p.select;
+    }
+    v.selection.stroke = Stroke::new(if t == Theme::Contrast { 2.0 } else { 1.0 }, p.ink);
+    // keyboard focus is always visible (WCAG 2.4.7 / 2.4.11)
+    v.widgets.active.fg_stroke = Stroke::new(2.0, p.ink);
     v.window_stroke = Stroke::new(1.0, p.border);
     v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, p.border);
     v.widgets.inactive.weak_bg_fill = p.raised;
     v.widgets.inactive.bg_fill = p.raised;
-    v.widgets.inactive.bg_stroke = Stroke::new(1.0, p.border);
+    v.widgets.inactive.bg_stroke = Stroke::new(if t == Theme::Contrast { 1.5 } else { 1.0 }, p.border);
     v.widgets.hovered.weak_bg_fill = p.select;
     v.widgets.hovered.bg_stroke = Stroke::new(1.0, p.axis);
     v.widgets.active.weak_bg_fill = p.select;

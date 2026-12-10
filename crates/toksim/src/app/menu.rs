@@ -36,6 +36,12 @@ pub struct Settings {
     pub scenario: String,
     /// display language code (en, ja, pseudo)
     pub lang: String,
+    /// point-and-call prompts before critical operations
+    pub pc_prompts: bool,
+    /// colour-blind-safe alarm and trend colours
+    pub cvd: bool,
+    /// high-contrast theme
+    pub contrast: bool,
 }
 
 impl Default for Settings {
@@ -55,6 +61,9 @@ impl Default for Settings {
             speed: 1.0,
             scenario: toksim_core::scenario::SCENARIO_TOKAMAK.into(),
             lang: "en".into(),
+            pc_prompts: true,
+            cvd: false,
+            contrast: false,
         }
     }
 }
@@ -77,7 +86,14 @@ impl Settings {
         }
     }
     pub fn theme(&self) -> Theme {
-        if self.night { Theme::Night } else { Theme::Day }
+        style::set_cvd(self.cvd);
+        if self.contrast {
+            Theme::Contrast
+        } else if self.night {
+            Theme::Night
+        } else {
+            Theme::Day
+        }
     }
     pub fn operator(&self) -> Operator {
         Operator { name: self.name.clone(), role: self.role, desk: self.desk, team: self.team.clone() }
@@ -354,6 +370,17 @@ impl Shell {
                                 set.night = true;
                                 style::apply(ui.ctx(), Theme::Night);
                             }
+                        });
+                        ui.end_row();
+                        ui.label("accessibility");
+                        ui.vertical(|ui| {
+                            if ui.checkbox(&mut set.contrast, "high-contrast theme").changed() {
+                                style::apply(ui.ctx(), set.theme());
+                            }
+                            if ui.checkbox(&mut set.cvd, "colour-blind-safe alarm and trend colours").changed() {
+                                style::set_cvd(set.cvd);
+                            }
+                            ui.checkbox(&mut set.pc_prompts, "point-and-call prompts before critical operations");
                         });
                         ui.end_row();
                         for (i, n) in ["plant ambience", "alarms and sirens", "plant announcer"].iter().enumerate() {

@@ -138,7 +138,11 @@ pub fn operations(ui: &mut Ui, s: &Site, st: &mut St) {
                     widgets::bar(ui, &p, j.progress(), &format!("{} {:.0} %", j.state.label(), j.progress() * 100.0), 140.0);
                     ui.horizontal(|ui| match j.state {
                         WoState::Open => {
-                            if ui.small_button("RELEASE").clicked() {
+                            if j.ky.is_none() {
+                                if ui.small_button(crate::i18n::t!("KY")).on_hover_text(crate::i18n::t!("hold the KY (danger prediction) check first")).clicked() {
+                                    st.ky_job = Some(j.id);
+                                }
+                            } else if ui.small_button("RELEASE").clicked() {
                                 u(st, UtilCommand::ReleaseJob(j.id));
                             }
                             if ui.small_button("CANCEL").clicked() {
@@ -165,6 +169,7 @@ pub fn operations(ui: &mut Ui, s: &Site, st: &mut St) {
                 u(st, UtilCommand::PlanJob(k));
             }
         });
+        super::practice::ky_panel(a, s, st);
         widgets::header(a, &p, "EXPERIMENT SCHEDULE");
         egui::ScrollArea::vertical().id_salt("blocks").max_height(220.0).show(a, |ui| {
             for b in o.blocks.iter().filter(|b| b.end > t - 86400.0).take(24) {
@@ -214,6 +219,7 @@ pub fn operations(ui: &mut Ui, s: &Site, st: &mut St) {
         );
         widgets::bar(b, &p, spent / plan.max(1.0), &format!("{:.0} % of budget to date", spent / plan.max(1.0) * 100.0), 320.0);
         // handover
+        super::practice::handover_panel(b, s, st);
         widgets::header(b, &p, "SHIFT HANDOVER");
         let due = t - o.last_handover > o.shift_len;
         if due {

@@ -44,10 +44,20 @@ fn bundled_piper() -> Option<PathBuf> {
     p.is_file().then_some(p)
 }
 
-fn first_onnx(d: PathBuf) -> Option<PathBuf> {
+/// The plant PA voice (preferred model name).
+pub const PA_VOICE: &str = "northern_english_male";
+/// The broadcaster's newsreader (preferred model name).
+pub const NEWS_VOICE: &str = "alan";
+
+/// The `.onnx` model whose name contains `prefer`, else the first one.
+fn pick_onnx(d: PathBuf, prefer: &str) -> Option<PathBuf> {
     let mut v: Vec<PathBuf> = std::fs::read_dir(d).ok()?.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "onnx")).collect();
     v.sort();
-    v.into_iter().next()
+    let hit = v.iter().position(|p| p.file_name().is_some_and(|n| n.to_string_lossy().contains(prefer)));
+    match hit {
+        Some(i) => Some(v.swap_remove(i)),
+        None => v.into_iter().next(),
+    }
 }
 
 fn model_rate(model: &Path) -> u32 {
@@ -60,6 +70,11 @@ fn model_rate(model: &Path) -> u32 {
 }
 
 pub fn detect() -> Backend {
+    detect_voice(PA_VOICE)
+}
+
+/// Detect the speech backend, preferring the named voice model.
+pub fn detect_voice(prefer: &str) -> Backend {
     let bin = std::env::var_os("TOKSIM_PIPER")
         .map(PathBuf::from)
         .filter(|p| p.is_file())
@@ -69,8 +84,8 @@ pub fn detect() -> Backend {
     let model = std::env::var_os("TOKSIM_VOICE")
         .map(PathBuf::from)
         .filter(|p| p.is_file())
-        .or_else(|| exe_dir().and_then(|d| first_onnx(d.join("voices"))))
-        .or_else(|| first_onnx(toksim_core::engine::archive::data_dir().join("voices")));
+        .or_else(|| exe_dir().and_then(|d| pick_onnx(d.join("voices"), prefer)))
+        .or_else(|| pick_onnx(toksim_core::engine::archive::data_dir().join("voices"), prefer));
     if let (Some(bin), Some(model)) = (bin, model) {
         let rate = model_rate(&model);
         return Backend::Piper { bin, model, rate };
@@ -188,6 +203,31 @@ pub fn pa_process(pcm: &[f32], rate: u32, out_sr: f32) -> Vec<f32> {
     out
 }
 
+/// Resample and give the voice a television loudspeaker: band-limited,
+/// gently compressed, no hall.
+pub fn news_process(pcm: &[f32], rate: u32, out_sr: f32) -> Vec<f32> {
+    let ratio = rate as f32 / out_sr;
+    let n = (pcm.len() as f32 / ratio) as usize;
+    let mut hp = Biquad::highpass(out_sr, 160.0, 0.7);
+    let mut lp = Biquad::lowpass(out_sr, 6500.0, 0.7);
+    let mut env = 0.0f32;
+    let mut out = Vec::with_capacity(n + (0.4 * out_sr) as usize);
+    for i in 0..n {
+        let s = i as f32 * ratio;
+        let j = s as usize;
+        let f = s - j as f32;
+        let a = pcm.get(j).copied().unwrap_or(0.0);
+        let b = pcm.get(j + 1).copied().unwrap_or(0.0);
+        let mut y = lp.run(hp.run((a + (b - a) * f) * 1.3));
+        env = env.max(y.abs()) * 0.9995 + y.abs() * 0.0005;
+        let g = if env > 0.3 { 0.3 / env } else { 1.0 };
+        y = (y * g * 1.8).tanh() * 0.55;
+        out.push(y);
+    }
+    out.extend(std::iter::repeat_n(0.0, (0.4 * out_sr) as usize));
+    out
+}
+
 pub struct Job {
     pub text: String,
     pub prerender: bool,
@@ -201,7 +241,16 @@ pub struct Voice {
 
 impl Voice {
     pub fn start(out_sr: f32) -> Self {
-        let backend = detect();
+        Self::start_with(out_sr, false)
+    }
+
+    /// The broadcaster's newsreader: its own voice model and a TV loudspeaker.
+    pub fn start_news(out_sr: f32) -> Self {
+        Self::start_with(out_sr, true)
+    }
+
+    fn start_with(out_sr: f32, news: bool) -> Self {
+        let backend = if news { detect_voice(NEWS_VOICE) } else { detect() };
         let (tx, jrx) = channel::<Job>();
         let (dtx, rx) = channel();
         let cache: Arc<Mutex<HashMap<String, Arc<Vec<f32>>>>> = Arc::new(Mutex::new(HashMap::new()));
@@ -215,7 +264,7 @@ impl Voice {
                         Some(p) => p,
                         None => {
                             let Some((raw, rate)) = synth_raw(&b2, &job.text) else { continue };
-                            let p = Arc::new(pa_process(&raw, rate, out_sr));
+                            let p = Arc::new(if news { news_process(&raw, rate, out_sr) } else { pa_process(&raw, rate, out_sr) });
                             if let Ok(mut c) = c2.lock() {
                                 c.insert(job.text.clone(), p.clone());
                             }
@@ -227,7 +276,7 @@ impl Voice {
                     }
                 }
             })
-            .expect("voice thread");
+            .ok();
         Self { backend, tx, rx }
     }
 

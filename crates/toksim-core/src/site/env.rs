@@ -237,6 +237,8 @@ pub fn chi_q(x: f64, y: f64, sx: f64, sy: f64, h: f64, u: f64, dir: f64, stab: u
 // dose conversion
 /// external gamma from a semi-infinite noble-gas cloud [Sv/s per Bq/m3]
 const DCF_CLOUD: f64 = 2.0e-15;
+/// external gamma from an iodine cloud (I-131 submersion) [Sv/s per Bq/m3]
+const DCF_CLOUD_I: f64 = 1.7e-14;
 /// inhalation, iodine-equivalent [Sv/Bq]
 const DCF_INH_I: f64 = 7.4e-9;
 /// HTO inhalation plus skin absorption [Sv/Bq]
@@ -285,7 +287,7 @@ impl Environment {
     /// Dose rate parts at (x, y) [uSv/h]: cloud gamma, iodine inhalation, HTO.
     pub fn dose_parts_at(&self, x: f64, y: f64) -> (f64, f64, f64) {
         let (ng, i, t) = self.conc_at(x, y);
-        (ng * DCF_CLOUD * 3.6e9, i * DCF_INH_I * BREATHING * 3.6e9, t * DCF_HTO * BREATHING * 3.6e9)
+        (ng * DCF_CLOUD * 3.6e9 + i * DCF_CLOUD_I * 3.6e9, i * DCF_INH_I * BREATHING * 3.6e9, t * DCF_HTO * BREATHING * 3.6e9)
     }
 
     /// Dose-rate map for the display: n x n cells over [-extent, extent] m [uSv/h].

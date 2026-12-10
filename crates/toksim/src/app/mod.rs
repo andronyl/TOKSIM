@@ -10,6 +10,13 @@ mod disp_plasma;
 mod disp_site;
 mod sbr;
 mod disp_util;
+mod aar;
+mod bcast;
+mod help;
+mod map3d;
+mod offsite;
+mod practice;
+mod rr;
 mod faceplate;
 mod instructor;
 pub mod menu;
@@ -45,10 +52,11 @@ pub enum Fac {
     Col,
     Smr,
     Util,
+    Rr,
 }
 
 impl Fac {
-    pub const ALL: [Fac; 5] = [Fac::Site, Fac::Tok, Fac::Col, Fac::Smr, Fac::Util];
+    pub const ALL: [Fac; 6] = [Fac::Site, Fac::Tok, Fac::Col, Fac::Smr, Fac::Rr, Fac::Util];
     pub fn label(self) -> &'static str {
         match self {
             Fac::Site => "SITE",
@@ -56,6 +64,7 @@ impl Fac {
             Fac::Col => "HCR-18 COLLIDER",
             Fac::Smr => "SBR-1 REACTOR",
             Fac::Util => "SITE UTILITIES",
+            Fac::Rr => "SRR-1 RESEARCH REACTOR",
         }
     }
     pub fn short(self) -> &'static str {
@@ -65,6 +74,7 @@ impl Fac {
             Fac::Col => "HCR",
             Fac::Smr => "SBR",
             Fac::Util => "UTIL",
+            Fac::Rr => "SRR",
         }
     }
     fn idx(self) -> usize {
@@ -77,6 +87,7 @@ impl Fac {
             Fac::Col => Disp::ColOverview,
             Fac::Smr => Disp::SmrOverview,
             Fac::Util => Disp::UtilElectrical,
+            Fac::Rr => Disp::RrOverview,
         }
     }
     fn of_desk(d: Desk) -> Fac {
@@ -85,6 +96,7 @@ impl Fac {
             Desk::Collider | Desk::Experiments => Fac::Col,
             Desk::Smr => Fac::Smr,
             Desk::Utilities => Fac::Util,
+            Desk::ResearchReactor => Fac::Rr,
             _ => Fac::Site,
         }
     }
@@ -153,6 +165,15 @@ pub enum Disp {
     SmrLog,
     SmrReports,
     SmrHistorian,
+    RrOverview,
+    RrExperiments,
+    RrAlarms,
+    RrLog,
+    RrHistorian,
+    Offsite,
+    Map3d,
+    Aar,
+    Manual,
 }
 
 impl Disp {
@@ -220,13 +241,23 @@ impl Disp {
             SmrLog => "LOG",
             SmrReports => "EVENT REPORTS",
             SmrHistorian => "HISTORIAN",
+            RrOverview => "REACTOR / POOL",
+            RrExperiments => "BEAMS / IRRADIATION",
+            RrAlarms => "ALARMS",
+            RrLog => "LOG",
+            RrHistorian => "HISTORIAN",
+            Offsite => "OFF-SITE RESPONSE",
+            Map3d => "ISLAND MAP 3D",
+            Aar => "AFTER-ACTION REVIEW",
+            Manual => "MANUAL",
         }
     }
 
     pub fn fac(self) -> Fac {
         use Disp::*;
         match self {
-            SiteOverview | Comms | Ecc | Ops | Training => Fac::Site,
+            SiteOverview | Comms | Ecc | Ops | Training | Offsite | Map3d | Aar | Manual => Fac::Site,
+            RrOverview | RrExperiments | RrAlarms | RrLog | RrHistorian => Fac::Rr,
             UtilElectrical | UtilCryo | UtilTritium | UtilIsotopes | UtilServices | UtilEnvironment | UtilAlarms | UtilLog | UtilHistorian => Fac::Util,
             ColSns | ColOverview | ColBeam | ColMagnets | ColProtection | ColExperiments | ColPhysics | ColAlarms | ColLog | ColReports | ColHistorian => Fac::Col,
             SmrFuel | SmrProcedures | SmrOverview | SmrAnnunciator | SmrReactor | SmrRcs | SmrSecondary | SmrEccs | SmrElectrical | SmrSamg | SmrLog | SmrReports | SmrHistorian => Fac::Smr,
@@ -237,7 +268,8 @@ impl Disp {
     fn groups(f: Fac) -> &'static [(&'static str, &'static [Disp])] {
         use Disp::*;
         match f {
-            Fac::Site => &[("SITE", &[SiteOverview, Comms]), ("EMERGENCY", &[Ecc]), ("ORGANISATION", &[Ops, Training])],
+            Fac::Site => &[("SITE", &[SiteOverview, Comms]), ("EMERGENCY", &[Ecc, Offsite, Map3d]), ("ORGANISATION", &[Ops, Training, Aar, Manual])],
+            Fac::Rr => &[("BOARD", &[RrOverview]), ("EXPERIMENTS", &[RrExperiments]), ("INFO", &[RrAlarms, RrLog, RrHistorian])],
             Fac::Util => &[
                 ("POWER", &[UtilElectrical]),
                 ("PLANT", &[UtilCryo, UtilTritium, UtilIsotopes, UtilServices]),
@@ -287,6 +319,7 @@ impl Disp {
                 | SmrRcs
                 | SmrSecondary
                 | SmrEccs
+                | RrOverview
         )
     }
 }
@@ -319,7 +352,7 @@ pub struct St {
     pub theme: Theme,
     pub pal: Pal,
     pub disp: Disp,
-    last: [Disp; 5],
+    last: [Disp; 6],
     pub window: Option<f64>,
     pub cmds: Vec<SiteCommand>,
     pub faceplates: Vec<Faceplate>,
@@ -334,6 +367,31 @@ pub struct St {
     pub hist_pens: Vec<usize>,
     pub col_hist_pens: Vec<usize>,
     pub smr_hist_pens: Vec<usize>,
+    pub rr_hist_pens: Vec<usize>,
+    /// point-and-call prompt waiting for the operator: the command and its phrase
+    pub pc: Option<(SiteCommand, String)>,
+    /// show point-and-call prompts before critical operations
+    pub pc_prompts: bool,
+    /// research reactor: power demand being edited, product for loading
+    pub rr_demand: f64,
+    pub rr_product: usize,
+    /// off-site display: selected community, INES level to report
+    pub off_sel: usize,
+    pub ines_sel: u8,
+    /// 3D map camera
+    pub cam: map3d::Cam,
+    /// after-action review
+    pub aar: aar::AarState,
+    /// F1 help open for this display
+    pub help: Option<Disp>,
+    /// manual viewer: section shown
+    pub manual_sec: usize,
+    /// KY form: job, hazards ticked, countermeasure
+    pub ky_job: Option<u32>,
+    pub ky_hazards: Vec<toksim_core::site::practice::Hazard>,
+    pub ky_text: String,
+    /// broadcast bar: map zoom animation start and last chime serial
+    pub bcast: bcast::BarState,
     pub hist_window: Option<f64>,
     pub log_filter: usize,
     pub bottom_tab: usize,
@@ -475,6 +533,7 @@ fn describe(c: &SiteCommand) -> String {
         SiteCommand::Col(c) => format!("COLLIDER: {}", c.describe()),
         SiteCommand::Smr(c) => format!("SBR-1: {}", c.describe()),
         SiteCommand::Util(c) => format!("SITE: {}", c.describe()),
+        SiteCommand::Rr(c) => format!("SRR-1: {}", c.describe()),
         other => other.describe(),
     }
 }
@@ -502,7 +561,7 @@ impl TokApp {
             theme,
             pal: style::pal(theme),
             disp: home,
-            last: [Disp::SiteOverview, Disp::Overview, Disp::ColOverview, Disp::SmrOverview, Disp::UtilElectrical],
+            last: [Disp::SiteOverview, Disp::Overview, Disp::ColOverview, Disp::SmrOverview, Disp::UtilElectrical, Disp::RrOverview],
             window: Some(120.0),
             cmds: Vec::new(),
             faceplates: Vec::new(),
@@ -517,6 +576,21 @@ impl TokApp {
             hist_pens: vec![0, 9, 8],
             col_hist_pens: vec![0, 1, 4],
             smr_hist_pens: vec![0, 13, 14],
+            rr_hist_pens: vec![0, 4, 5],
+            pc: None,
+            pc_prompts: set.pc_prompts,
+            rr_demand: 2000.0,
+            rr_product: 0,
+            off_sel: 0,
+            ines_sel: 0,
+            cam: map3d::Cam::default(),
+            aar: aar::AarState::default(),
+            help: None,
+            manual_sec: 0,
+            ky_job: None,
+            ky_hazards: Vec::new(),
+            ky_text: String::new(),
+            bcast: bcast::BarState::default(),
             hist_window: Some(600.0),
             log_filter: 0,
             bottom_tab: 0,
@@ -586,6 +660,9 @@ impl TokApp {
     /// Copy the operator's display and audio choices back to the settings.
     pub fn export_settings(&self, set: &mut menu::Settings) {
         set.night = self.st.theme == Theme::Night;
+        set.contrast = self.st.theme == Theme::Contrast;
+        set.cvd = style::cvd();
+        set.pc_prompts = self.st.pc_prompts;
         set.volumes = self.st.audio_volume;
         set.narrator = self.st.announcer_narrator;
     }
@@ -726,6 +803,7 @@ impl TokApp {
                 Fac::Col => Disp::ColAlarms,
                 Fac::Smr => Disp::SmrAnnunciator,
                 Fac::Util => Disp::UtilAlarms,
+                Fac::Rr => Disp::RrAlarms,
                 Fac::Site => Disp::SiteOverview,
             };
         }
@@ -737,6 +815,7 @@ impl TokApp {
             Fac::Col => self.st.col(ColCommand::AckAll),
             Fac::Smr => self.st.smr(SmrCommand::AnnAck),
             Fac::Util => self.st.site(SiteCommand::Util(toksim_core::site::UtilCommand::AckAll)),
+            Fac::Rr => self.st.site(SiteCommand::Rr(toksim_core::rr::RrCommand::AckAll)),
             Fac::Site => {
                 self.st.cmd(Command::AckAll);
                 self.st.col(ColCommand::AckAll);
@@ -820,6 +899,13 @@ impl TokApp {
                 Fac::Util => {
                     let e = &s.u.elec;
                     ui.label(RichText::new(format!("{:.2} Hz  load {:.0} MW  SBR-1 {:.1} MWe  import {:+.0} MW", e.f_filt, e.p_load, e.p_smr, e.p_import)).font(style::mono(12.0)).strong());
+                    ui.separator();
+                }
+                Fac::Rr => {
+                    if ui.add(egui::Button::new(RichText::new(crate::i18n::t!("SCRAM")).font(style::prop(12.0))).stroke(Stroke::new(1.5, style::EMERG))).clicked() {
+                        self.st.site(SiteCommand::Rr(toksim_core::rr::RrCommand::Scram));
+                    }
+                    ui.label(RichText::new(crate::i18n::tf!("{}  {:.1} kW", crate::i18n::t!(s.rr.mode.label()), s.rr.indicated_kw())).font(style::mono(12.0)).strong());
                     ui.separator();
                 }
                 Fac::Site => {
@@ -914,6 +1000,7 @@ impl TokApp {
                     ("Boundary dose".into(), format!("{:.4}", v.dose_msv), "mSv", grade(v.dose_msv, 0.1, 1.0, false)),
                 ]
             }
+            Fac::Rr => rr::key_params(s),
             Fac::Util => {
                 let u = &s.u;
                 let e = &u.elec;
@@ -1107,9 +1194,12 @@ impl TokApp {
                 if i.key_pressed(Key::F8) {
                     self.st.cmd(Command::DmsFire);
                 }
-                if i.key_pressed(Key::F1) {
-                    self.st.disp = Disp::Procedures;
-                }
+            }
+            if i.key_pressed(Key::F1) {
+                self.st.help = if self.st.help.is_some() { None } else { Some(self.st.disp) };
+            }
+            if i.modifiers.ctrl && i.key_pressed(Key::F7) {
+                self.st.disp = self.st.last[Fac::Rr.idx()];
             }
             if i.key_pressed(Key::F9) {
                 if i.modifiers.shift {
@@ -1296,6 +1386,34 @@ impl TokApp {
                 disp_common::historian(ui, s.col.trend.as_ref(), s.col.t, &clock, &names, &mut sel, st);
                 st.col_hist_pens = sel;
             }
+            Disp::RrOverview => rr::overview(ui, s, st),
+            Disp::RrExperiments => rr::experiments(ui, s, st),
+            Disp::RrAlarms => {
+                let clock = |t: f64| s.tok.plant_clock(t);
+                disp_common::alarm_page(
+                    ui,
+                    &s.rr.alarms,
+                    &clock,
+                    st,
+                    &|t| SiteCommand::Rr(toksim_core::rr::RrCommand::AckAlarm(t)),
+                    SiteCommand::Rr(toksim_core::rr::RrCommand::AckAll),
+                );
+            }
+            Disp::RrLog => {
+                let clock = |t: f64| s.tok.plant_clock(t);
+                disp_common::event_log(ui, &s.rr.log, &clock, st, &|t| SiteCommand::Util(toksim_core::site::UtilCommand::Note(format!("SRR-1: {t}"))));
+            }
+            Disp::RrHistorian => {
+                let clock = |t: f64| s.tok.plant_clock(t);
+                let names: Vec<(&'static str, &'static str)> = toksim_core::rr::RR_CHANNELS.iter().map(|c| (c.0, c.1)).collect();
+                let mut sel = std::mem::take(&mut st.rr_hist_pens);
+                disp_common::historian(ui, s.rr.trend.as_ref(), s.rr.t, &clock, &names, &mut sel, st);
+                st.rr_hist_pens = sel;
+            }
+            Disp::Offsite => offsite::offsite(ui, s, st),
+            Disp::Map3d => map3d::show(ui, s, st),
+            Disp::Aar => aar::show(ui, s, st),
+            Disp::Manual => help::manual(ui, st),
             Disp::SmrOverview => sbr::overview(ui, &s.smr, st),
             Disp::SmrAnnunciator => sbr::annunciator(ui, &s.smr, st),
             Disp::SmrReactor => sbr::reactor(ui, &s.smr, st),
@@ -1415,6 +1533,7 @@ impl eframe::App for TokApp {
         let guard = site_arc.lock().unwrap_or_else(|p| p.into_inner());
         let s: &Site = &guard;
         let rows = disp_site::site_alarms(s);
+        aar::tick(s, &mut self.st);
         let fi = self.st.fac().idx();
         self.st.last[fi] = self.st.disp;
 
@@ -1429,6 +1548,9 @@ impl eframe::App for TokApp {
                     style::mono(12.5),
                     egui::Color32::WHITE,
                 );
+            }
+            if s.bc.active {
+                bcast::bar(ui, s, &mut self.st.bcast);
             }
             self.top_bar(ui, s, &rows);
             self.command_bar(ui, s);
@@ -1510,8 +1632,32 @@ impl eframe::App for TokApp {
                 Fac::Col => Place::Col,
                 Fac::Smr => Place::Smr,
                 Fac::Util => Place::Util,
+                Fac::Rr => Place::Rr,
             };
             a.update(s, place);
+            // subtitles: Japanese for every spoken call and bulletin (the voices speak English)
+            let (pa, news) = a.subtitles();
+            let mut lines: Vec<(String, String)> = Vec::new();
+            if let Some(t) = pa {
+                lines.push((crate::i18n::tr_ja(&t), t));
+            }
+            if let Some(t) = news {
+                let ja = if t == s.bc.bulletin_en { s.bc.bulletin_ja.clone() } else { crate::i18n::tr_ja(&t) };
+                lines.push((ja, t));
+            }
+            if !lines.is_empty() {
+                egui::Area::new(egui::Id::unique("subtitles")).anchor(Align2::CENTER_BOTTOM, Vec2::new(0.0, -230.0)).interactable(false).show(&ctx, |ui| {
+                    egui::Frame::new().fill(egui::Color32::from_black_alpha(190)).inner_margin(8.0).show(ui, |ui| {
+                        ui.set_max_width(900.0);
+                        for (ja, en) in &lines {
+                            ui.label(RichText::new(ja).font(style::prop(17.0)).color(egui::Color32::WHITE));
+                            if crate::i18n::lang() != crate::i18n::Lang::Ja || ja == en {
+                                ui.label(RichText::new(en).font(style::prop(12.0)).color(egui::Color32::from_gray(200)));
+                            }
+                        }
+                    });
+                });
+            }
         }
 
         // instructor station (separate window)
@@ -1570,7 +1716,9 @@ impl eframe::App for TokApp {
         // commands issued this frame: confirm safety-relevant ones (select, then execute)
         let cmds = std::mem::take(&mut self.st.cmds);
         for c in cmds {
-            if needs_confirm(&c) {
+            if let Some(ph) = practice::phrase(&c).filter(|_| self.st.pc_prompts) {
+                self.st.pc = Some((c, ph));
+            } else if needs_confirm(&c) {
                 self.st.confirm = Some(c);
             } else {
                 self.exec(c);
@@ -1599,6 +1747,18 @@ impl eframe::App for TokApp {
             }
         }
         self.confirm_window(&ctx);
+        help::window(&ctx, &mut self.st);
+        if let Some((c, ph)) = self.st.pc.clone() {
+            match practice::prompt(&ctx, &describe(&c), &ph) {
+                Some(true) => {
+                    self.exec(SiteCommand::PointCall(ph));
+                    self.exec(c);
+                    self.st.pc = None;
+                }
+                Some(false) => self.st.pc = None,
+                None => {}
+            }
+        }
         ctx.request_repaint_after(std::time::Duration::from_millis(50));
     }
 
@@ -1649,7 +1809,17 @@ pub fn run_menu(mute: bool) -> i32 {
 pub fn run(launch: Launch, op: Operator, mute: bool) -> i32 {
     let (link, msg) = match launch {
         Launch::Local { cfg, fresh, speed, host } => {
-            let (site, msg) = persist::load_site(cfg, fresh);
+            let (mut site, msg) = persist::load_site(cfg, fresh);
+            // developer aid (screenshots, demos): TOKSIM_EXERCISE=<scenario id> starts that
+            // scenario, TOKSIM_ADVANCE=<seconds> runs it on before the window opens
+            if let Ok(id) = std::env::var("TOKSIM_EXERCISE")
+                && let Ok(s) = toksim_core::scenario::start(&id, 7)
+            {
+                site = s;
+            }
+            if let Some(secs) = std::env::var("TOKSIM_ADVANCE").ok().and_then(|v| v.parse::<f64>().ok()) {
+                site.advance(secs);
+            }
             let sim = Sim::start(site);
             sim.ctrl().speed = speed;
             let mut link = Link::Local { sim, server: None };
