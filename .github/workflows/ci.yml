@@ -25,7 +25,7 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Tests (release profile: the scenario tests run hours of plant time)
+      - name: "Tests (release profile; the scenario tests run hours of plant time)"
         run: cargo test --workspace --release
       - name: Every user-visible string has a Japanese translation
         run: cargo test -p toksim --release every_ui_string_has_a_japanese_translation
