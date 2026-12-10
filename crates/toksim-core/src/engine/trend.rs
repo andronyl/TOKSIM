@@ -211,7 +211,8 @@ impl Trend {
         let stride = u32_at(12).max(1) as usize;
         let rows = u64::from_le_bytes(arr(16)) as usize;
         let rl = 8 + 4 * nch;
-        if b.len() != 24 + rows * rl {
+        // checked: a forged row count must not wrap around to the file length
+        if rows.checked_mul(rl).and_then(|n| n.checked_add(24)) != Some(b.len()) {
             return Err(bad());
         }
         let mut tr = Trend::with_channels(48_000.max(rows), nch);

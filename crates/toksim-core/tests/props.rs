@@ -138,3 +138,18 @@ fn ecc_task_keys_round_trip() {
         assert_eq!(serde_json::from_str::<EccTask>(&j).unwrap(), t);
     }
 }
+
+/// Found by the `historian` fuzz target: a forged row count made the length
+/// check wrap around and the decoder read past the buffer.
+#[test]
+fn historian_row_count_cannot_overflow() {
+    let b: [u8; 35] = [84, 79, 75, 72, 73, 83, 84, 49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 84, 49, 10, 215, 223, 215, 193, 100, 42, 0, 226, 226];
+    for nch in [0, 3, 76] {
+        assert!(Trend::from_bytes(&b, nch).is_err());
+    }
+    let mut forged = b"TOKHIST1".to_vec();
+    forged.extend_from_slice(&0u32.to_le_bytes());
+    forged.extend_from_slice(&1u32.to_le_bytes());
+    forged.extend_from_slice(&(u64::MAX / 4).to_le_bytes());
+    assert!(Trend::from_bytes(&forged, 0).is_err());
+}

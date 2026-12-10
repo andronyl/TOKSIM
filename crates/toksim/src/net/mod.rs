@@ -51,7 +51,7 @@ pub fn wire_state(s: &mut Site) -> Vec<u8> {
     bytes
 }
 
-pub(crate) fn decode_state(b: &[u8]) -> Result<Site, String> {
+pub fn decode_state(b: &[u8]) -> Result<Site, String> {
     let mut s: Site = serde_json::from_slice(b).map_err(|e| format!("bad site state: {e}"))?;
     s.tok.post_load();
     s.col.post_load();

@@ -1,0 +1,52 @@
+[package]
+name = "toksim-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+serde_json = "1"
+toksim-core = { path = "../crates/toksim-core" }
+toksim = { path = "../crates/toksim" }
+
+# not part of the main workspace: fuzzing needs a nightly compiler
+[workspace]
+
+[[bin]]
+name = "protocol_client"
+path = "fuzz_targets/protocol_client.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "protocol_server"
+path = "fuzz_targets/protocol_server.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "save_loader"
+path = "fuzz_targets/save_loader.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "historian"
+path = "fuzz_targets/historian.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "config_toml"
+path = "fuzz_targets/config_toml.rs"
+test = false
+doc = false
+bench = false
