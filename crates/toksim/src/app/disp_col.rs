@@ -19,7 +19,8 @@ fn cols2(ui: &mut Ui, f: impl FnOnce(&mut Ui, &mut Ui)) {
 }
 
 fn pc(name: &str, label: &'static str, k: super::chart::PenKind) -> super::chart::Pen {
-    pen_ch(col_channel(name).unwrap_or_else(|| panic!("collider channel {name}")), label, k)
+    // names are constants checked by `every_pen_names_a_channel`
+    pen_ch(col_channel(name).unwrap_or(0), label, k)
 }
 
 fn trend(ui: &mut Ui, c: &Collider, st: &St, pens: &[super::chart::Pen], o: &StripOpts) {

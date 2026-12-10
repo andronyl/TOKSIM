@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! SRR-1 research reactor: steady state, pulsing, protection, malfunctions,
 //! persistence and the isotope link to the laboratory.
 use toksim_core::config::resolve;

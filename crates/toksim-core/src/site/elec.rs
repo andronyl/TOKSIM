@@ -163,6 +163,7 @@ impl Flywheel {
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct SiteGrid {
+    #[serde(deserialize_with = "de_feeders")]
     pub feeders: Vec<Feeder>,
     /// 154 kV incomer breaker
     pub grid_cb: bool,
@@ -215,15 +216,25 @@ pub struct SiteGrid {
     pub isoc_int: f64,
 }
 
+impl Feeder {
+    /// A closed feeder with its default shedding settings.
+    pub fn new(id: FeederId) -> Self {
+        let (shed, stage) = id.defaults();
+        Feeder { id, closed: true, shed_on_island: shed, ufls_stage: stage, load: 0.0, tripped_by: None }
+    }
+}
+
+fn de_feeders<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Feeder>, D::Error> {
+    let v = <Vec<Feeder> as serde::Deserialize>::deserialize(d)?;
+    Ok(crate::keyed::complete(v, &FeederId::ALL, |f| f.id, Feeder::new))
+}
+
 impl Default for SiteGrid {
     fn default() -> Self {
         Self {
             feeders: FeederId::ALL
                 .iter()
-                .map(|&id| {
-                    let (shed, stage) = id.defaults();
-                    Feeder { id, closed: true, shed_on_island: shed, ufls_stage: stage, load: 0.0, tripped_by: None }
-                })
+                .map(|&id| Feeder::new(id))
                 .collect(),
             grid_cb: true,
             grid_avail: true,
@@ -296,11 +307,11 @@ impl SiteGrid {
     }
 
     pub fn feeder(&self, id: FeederId) -> &Feeder {
-        self.feeders.iter().find(|f| f.id == id).expect("feeder")
+        &self.feeders[crate::keyed::slot(&FeederId::ALL, id)]
     }
 
     pub fn feeder_mut(&mut self, id: FeederId) -> &mut Feeder {
-        self.feeders.iter_mut().find(|f| f.id == id).expect("feeder")
+        &mut self.feeders[crate::keyed::slot(&FeederId::ALL, id)]
     }
 
     pub fn fed(&self, id: FeederId) -> bool {

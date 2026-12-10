@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! Site utilities: electrical network, cryoplant, tritium, isotopes, services,
 //! environment, emergency organisation, events and operations.
 use toksim_core::config::resolve;

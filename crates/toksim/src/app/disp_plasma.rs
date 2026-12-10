@@ -408,7 +408,7 @@ pub fn stability(ui: &mut Ui, e: &Engine, st: &mut St) {
     let p = st.pal;
     let v = &e.v;
     let tr = &e.trend;
-    let idx = |n| toksim_core::engine::snapshot::channel_index(n).unwrap();
+    let idx = |n| toksim_core::engine::snapshot::channel_index(n).unwrap_or(0);
     let (tq, q95) = tr.get(idx("q95"), Some(e.t - 600.0));
     let (_, fg) = tr.get(idx("fg"), Some(e.t - 600.0));
     let (_, li) = tr.get(idx("li"), Some(e.t - 600.0));

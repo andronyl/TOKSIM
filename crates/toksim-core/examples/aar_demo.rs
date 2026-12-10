@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! Record a scripted run of the SBR-1 turbine trip exercise and save it as an
 //! after-action review recording (for the manual's screenshots and demos).
 //! Usage: cargo run --release --example aar_demo -- out.json

@@ -78,9 +78,6 @@ pub fn cooling_rate(sp: Species, te: f64) -> f64 {
 /// Mean ionisation state in coronal equilibrium.
 pub fn mean_charge(sp: Species, te: f64) -> f64 {
     let te = te.max(1.0e-3);
-    if sp == Species::W {
-        return (14.0 + 18.0 * (1.0 + 10.0 * te).log10()).clamp(1.0, 74.0);
-    }
     let t_half = match sp {
         Species::He => 0.002,
         Species::Be => 0.004,
@@ -88,7 +85,7 @@ pub fn mean_charge(sp: Species, te: f64) -> f64 {
         Species::Ne => 0.02,
         Species::Ar => 0.08,
         Species::Kr => 0.4,
-        Species::W => unreachable!(),
+        Species::W => return (14.0 + 18.0 * (1.0 + 10.0 * te).log10()).clamp(1.0, 74.0),
     };
     sp.z() * te / (te + t_half)
 }

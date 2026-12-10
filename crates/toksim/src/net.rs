@@ -168,7 +168,7 @@ impl Server {
             log: Mutex::new(VecDeque::new()),
         });
         if let Some(h) = host {
-            shared.roster.lock().unwrap().push(Peer { id: 0, name: h.name, role: h.role, desk: h.desk, addr: "local".into(), host: true, team: h.team });
+            shared.roster.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(Peer { id: 0, name: h.name, role: h.role, desk: h.desk, addr: "local".into(), host: true, team: h.team });
         }
         // publisher: one serialisation shared by all clients
         let sh = shared.clone();
@@ -627,7 +627,7 @@ mod tests {
         let mut cfg = toksim_core::config::resolve("compact-hts").unwrap();
         cfg.pulse.flattop = 5.0;
         let site = Site::new(toksim_core::engine::Engine::new(cfg, 1, false), 1);
-        let sim = crate::app::sim::Sim::start(site);
+        let sim = crate::app::sim::Sim::start(site).unwrap();
         let server = Server::start(sim.site.clone(), sim.ctrl.clone(), "127.0.0.1:0", "pw", None).unwrap();
         let addr = server.addr.to_string();
         // wrong password

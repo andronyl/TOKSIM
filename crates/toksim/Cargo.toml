@@ -9,6 +9,9 @@ description = "TOKSIM tokamak plant operator workstation and command-line tools"
 name = "toksim"
 path = "src/main.rs"
 
+[lints]
+workspace = true
+
 [dependencies]
 toksim-core = { path = "../toksim-core" }
 serde.workspace = true

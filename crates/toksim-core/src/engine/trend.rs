@@ -193,12 +193,13 @@ impl Trend {
         if b.len() < 24 || &b[..8] != MAGIC {
             return Err(bad());
         }
-        let u32_at = |o: usize| u32::from_le_bytes(b[o..o + 4].try_into().unwrap());
+        let u32_at = |o: usize| u32::from_le_bytes([b[o], b[o + 1], b[o + 2], b[o + 3]]);
+        let arr = |o: usize| -> [u8; 8] { std::array::from_fn(|i| b[o + i]) };
         if u32_at(8) as usize != nch {
             return Err(format!("historian has {} channels, expected {nch}", u32_at(8)));
         }
         let stride = u32_at(12).max(1) as usize;
-        let rows = u64::from_le_bytes(b[16..24].try_into().unwrap()) as usize;
+        let rows = u64::from_le_bytes(arr(16)) as usize;
         let rl = 8 + 4 * nch;
         if b.len() != 24 + rows * rl {
             return Err(bad());
@@ -207,10 +208,10 @@ impl Trend {
         tr.stride = stride;
         for r in 0..rows {
             let o = 24 + r * rl;
-            tr.t.push(f64::from_le_bytes(b[o..o + 8].try_into().unwrap()));
+            tr.t.push(f64::from_le_bytes(arr(o)));
             for j in 0..nch {
                 let p = o + 8 + 4 * j;
-                tr.y.push(f32::from_le_bytes(b[p..p + 4].try_into().unwrap()));
+                tr.y.push(f32::from_le_bytes([b[p], b[p + 1], b[p + 2], b[p + 3]]));
             }
         }
         Ok(tr)

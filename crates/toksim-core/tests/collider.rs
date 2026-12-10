@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! HCR-18 collider: fill cycle and machine protection.
 use toksim_core::collider::{BeamMode, ColCommand, ColMalfunction, Collider, SectorState};
 use toksim_core::engine::info::Role;

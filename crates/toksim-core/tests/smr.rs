@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! SBR-1 (boiling water reactor): steady state, transients, accidents and a
 //! startup from cold, each driven the way an operator would.
 use toksim_core::engine::info::Role;

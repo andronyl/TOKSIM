@@ -357,7 +357,13 @@ pub fn server(scenario: Option<String>, bind: &str, port: u16, password: &str, f
     };
     let (site, msg) = crate::persist::load_site(cfg, fresh);
     println!("{msg}");
-    let sim = crate::app::sim::Sim::start(site);
+    let sim = match crate::app::sim::Sim::start(site) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("toksim: cannot start the simulation thread: {e}");
+            return 2;
+        }
+    };
     sim.ctrl().speed = speed;
     let addr = format!("{bind}:{port}");
     let server = match crate::net::Server::start(sim.site.clone(), sim.ctrl.clone(), &addr, password, None) {

@@ -1,0 +1,7 @@
+# The exact compiler every build, test and release uses. Pinning it keeps
+# clippy's lint set and the release binaries reproducible; bump it on purpose.
+[toolchain]
+channel = "1.97.0"
+components = ["clippy", "rustfmt"]
+targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-gnu"]
+profile = "minimal"

@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! After-action review: recording, replay data, ideal response and report.
 use toksim_core::aar::{self, MarkKind, Recorder, Recording};
 use toksim_core::engine::info::Role;

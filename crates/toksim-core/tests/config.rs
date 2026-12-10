@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 use toksim_core::config::{builtin_scenarios, dump_toml, from_toml_str, resolve};
 
 #[test]

@@ -78,23 +78,33 @@ pub struct Fire {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct FireProtection {
+    #[serde(deserialize_with = "de_zones")]
     pub zones: Vec<Fire>,
+}
+
+impl Fire {
+    /// A zone with no fire and working suppression.
+    pub fn new(zone: FireZone) -> Self {
+        Fire { zone, state: FireState::None, timer: 0.0, detected: false, suppression_ok: true, damage_done: false }
+    }
+}
+
+fn de_zones<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Fire>, D::Error> {
+    let v = <Vec<Fire> as serde::Deserialize>::deserialize(d)?;
+    Ok(crate::keyed::complete(v, &FireZone::ALL, |f| f.zone, Fire::new))
 }
 
 impl Default for FireProtection {
     fn default() -> Self {
         Self {
-            zones: FireZone::ALL
-                .iter()
-                .map(|&z| Fire { zone: z, state: FireState::None, timer: 0.0, detected: false, suppression_ok: true, damage_done: false })
-                .collect(),
+            zones: FireZone::ALL.iter().map(|&z| Fire::new(z)).collect(),
         }
     }
 }
 
 impl FireProtection {
     pub fn ignite(&mut self, zone: FireZone) -> bool {
-        let f = self.zones.iter_mut().find(|f| f.zone == zone).expect("fire zone");
+        let f = &mut self.zones[crate::keyed::slot(&FireZone::ALL, zone)];
         if matches!(f.state, FireState::None | FireState::Suppressed) {
             f.state = FireState::Incipient;
             f.timer = 0.0;

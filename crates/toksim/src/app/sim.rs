@@ -50,13 +50,14 @@ pub struct Sim {
 }
 
 impl Sim {
-    pub fn start(site: Site) -> Self {
+    /// Start the simulation thread. Fails only if the OS refuses a new thread.
+    pub fn start(site: Site) -> std::io::Result<Self> {
         let site = Arc::new(Mutex::new(site));
         let ctrl = Arc::new(Mutex::new(SimCtrl { speed: 1.0, ..Default::default() }));
         let quit = Arc::new(AtomicBool::new(false));
         let (s2, c2, q2) = (site.clone(), ctrl.clone(), quit.clone());
-        let handle = std::thread::Builder::new().name("toksim-sim".into()).spawn(move || run(s2, c2, q2)).expect("spawn simulation thread");
-        Self { site, ctrl, quit, handle: Some(handle) }
+        let handle = std::thread::Builder::new().name("toksim-sim".into()).spawn(move || run(s2, c2, q2))?;
+        Ok(Self { site, ctrl, quit, handle: Some(handle) })
     }
 
     pub fn lock(&self) -> MutexGuard<'_, Site> {

@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! Sado Island setting: geography, JST clock, climate and site events.
 use toksim_core::clock;
 use toksim_core::engine::Engine;

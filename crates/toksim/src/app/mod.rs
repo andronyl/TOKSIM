@@ -1929,7 +1929,13 @@ pub fn run(launch: Launch, op: Operator, mute: bool) -> i32 {
             if let Some(secs) = std::env::var("TOKSIM_ADVANCE").ok().and_then(|v| v.parse::<f64>().ok()) {
                 site.advance(secs);
             }
-            let sim = Sim::start(site);
+            let sim = match Sim::start(site) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("toksim: cannot start the simulation thread: {e}");
+                    return 2;
+                }
+            };
             sim.ctrl().speed = speed;
             let mut link = Link::Local { sim, server: None };
             let mut msg = msg;

@@ -10,6 +10,7 @@ pub mod config;
 pub mod control;
 pub mod engine;
 pub mod geo;
+mod keyed;
 pub mod offsite;
 pub mod physics;
 pub mod plant;

@@ -109,14 +109,15 @@ pub enum PlasmaEventKind {
     Elm,
 }
 
-#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub enum DisruptionPhase {
+    #[default]
     Tq,
     Cq,
     Re,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct DisruptionInfo {
     pub cause: String,
     pub t0: f64,
@@ -1278,7 +1279,9 @@ impl Plasma {
         let mut end = false;
         {
             let t = self.t;
-            let d = self.disrupt.as_mut().expect("disruption state");
+            let Some(d) = self.disrupt.as_mut() else {
+                return;
+            };
             if d.phase == DisruptionPhase::Tq {
                 self.te = [0.008; NR];
                 self.ti = [0.008; NR];
@@ -1330,7 +1333,7 @@ impl Plasma {
 
     fn end_disruption(&mut self, ev: &mut Vec<PlasmaEvent>) {
         self.alive = false;
-        let d = self.disrupt.clone().expect("disruption state");
+        let d = self.disrupt.clone().unwrap_or_default();
         self.terminated_reason = format!("disruption: {}", d.cause);
         self.ip = 0.0;
         self.ne = [0.001; NR];

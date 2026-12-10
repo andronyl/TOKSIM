@@ -143,19 +143,29 @@ pub struct CompRecord {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Reliability {
+    #[serde(deserialize_with = "de_records")]
     pub records: Vec<CompRecord>,
     pub multiplier: f64,
     pub enabled: bool,
     acc: f64,
 }
 
+impl CompRecord {
+    /// A new, healthy component record.
+    pub fn new(comp: Comp) -> Self {
+        CompRecord { comp, failed: false, latent_failed: false, failures: 0, service_hours: 0.0, wear: 0.0, last_failure: None }
+    }
+}
+
+fn de_records<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<CompRecord>, D::Error> {
+    let v = <Vec<CompRecord> as serde::Deserialize>::deserialize(d)?;
+    Ok(crate::keyed::complete(v, &Comp::ALL, |r| r.comp, CompRecord::new))
+}
+
 impl Default for Reliability {
     fn default() -> Self {
         Self {
-            records: Comp::ALL
-                .iter()
-                .map(|&c| CompRecord { comp: c, failed: false, latent_failed: false, failures: 0, service_hours: 0.0, wear: 0.0, last_failure: None })
-                .collect(),
+            records: Comp::ALL.iter().map(|&c| CompRecord::new(c)).collect(),
             multiplier: 1.0,
             enabled: true,
             acc: 0.0,
@@ -165,10 +175,10 @@ impl Default for Reliability {
 
 impl Reliability {
     pub fn rec(&self, c: Comp) -> &CompRecord {
-        self.records.iter().find(|r| r.comp == c).expect("component")
+        &self.records[crate::keyed::slot(&Comp::ALL, c)]
     }
     pub fn rec_mut(&mut self, c: Comp) -> &mut CompRecord {
-        self.records.iter_mut().find(|r| r.comp == c).expect("component")
+        &mut self.records[crate::keyed::slot(&Comp::ALL, c)]
     }
     pub fn is_failed(&self, c: Comp) -> bool {
         let r = self.rec(c);

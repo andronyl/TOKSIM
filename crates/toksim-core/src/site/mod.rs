@@ -288,8 +288,7 @@ impl Site {
             self.off_step();
         }
         // scenario evaluation once per simulated second
-        if self.scenario.as_ref().is_some_and(|r| r.finished.is_none() && self.tok.t - r.t0 - r.last_eval >= 1.0) {
-            let mut run = self.scenario.take().unwrap();
+        if let Some(mut run) = self.scenario.take_if(|r| r.finished.is_none() && self.tok.t - r.t0 - r.last_eval >= 1.0) {
             let before = run.events.len();
             run.update(self);
             for (_, text) in &run.events[before..] {

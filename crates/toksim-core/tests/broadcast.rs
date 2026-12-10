@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! The emergency broadcast bar goes on air for a general emergency, a tsunami
 //! warning or JMA intensity 6-, and clears when the emergency ends.
 use toksim_core::broadcast::{self, Trigger};

@@ -178,7 +178,7 @@ impl Shell {
             Go::Local { fresh, host, scenario } => {
                 let cfg = toksim_core::config::resolve(&st.scenario).map_err(|e| e.to_string())?;
                 let (site, mut msg) = persist::load_site(cfg, fresh);
-                let sim = Sim::start(site);
+                let sim = Sim::start(site).map_err(|e| e.to_string())?;
                 sim.ctrl().speed = st.speed;
                 let mut link = Link::Local { sim, server: None };
                 if host {

@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! Diagnostic: run SBR-1 through a few transients and print the state.
 use toksim_core::smr::*;
 

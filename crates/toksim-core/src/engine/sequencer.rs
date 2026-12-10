@@ -205,11 +205,8 @@ impl Engine {
         let mut seed = 0.0;
         let active =
             self.plasma.as_ref().is_some_and(|p| p.alive && p.disrupt.is_none()) && matches!(self.phase, Phase::RampUp | Phase::FlatTop | Phase::RampDown);
-        if active {
-            let (lp, ntm, rho_q1, q95) = {
-                let pl = self.plasma.as_ref().expect("plasma");
-                (pl.out.lp.max(1e-7), pl.ntm.clone(), pl.out.rho_q1, pl.out.q95)
-            };
+        let live = self.plasma.as_ref().filter(|_| active).map(|pl| (pl.out.lp.max(1e-7), pl.ntm.clone(), pl.out.rho_q1, pl.out.q95));
+        if let Some((lp, ntm, rho_q1, q95)) = live {
             let m = self.meas.clone();
             let ff = m.v_loop + lp * 1e6 * self.refs.ip_rate;
             let mut v = self.pcs.get_mut(LoopTag::Ip).update(dt, self.refs.ip, m.ip, ff);

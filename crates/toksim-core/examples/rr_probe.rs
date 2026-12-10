@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! Diagnostic: SRR-1 to power and a pulse.
 use toksim_core::engine::info::Role;
 use toksim_core::rr::*;

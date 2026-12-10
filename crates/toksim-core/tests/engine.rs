@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 use toksim_core::config::resolve;
 use toksim_core::engine::{CHANNELS, Command, Engine, Malfunction, NCH, Phase, Role};
 use toksim_core::physics::plasma::{Actuators, Plasma};
@@ -160,7 +163,11 @@ fn archive_failure_is_logged_not_fatal() {
     // point the data directory at a file so directory creation fails
     let f = std::env::temp_dir().join(format!("toksim-nodir-{}", std::process::id()));
     std::fs::write(&f, b"x").unwrap();
-    unsafe { std::env::set_var("XDG_DATA_HOME", &f) };
+    // SAFETY: this test is the only one in its binary touching the environment.
+    #[allow(unsafe_code)]
+    unsafe {
+        std::env::set_var("XDG_DATA_HOME", &f);
+    }
     let mut cfg = resolve("compact-hts").unwrap();
     cfg.pulse.flattop = 3.0;
     let mut e = Engine::new(cfg, 3, true);

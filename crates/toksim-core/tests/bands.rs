@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! Parity with the Python reference model: late flat-top means for each
 //! scenario (seeds 3-5, 100 s flat-top), Python values from TOKSIM 1.
 use toksim_core::config::resolve;

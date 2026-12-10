@@ -476,22 +476,25 @@ impl Engine {
             let dump = self.mag.tf_state == TfState::FastDischarge;
             // investment protection: the DMS (battery backed) fires on a TF fast discharge
             let dump_mitigated = self.pcs.dms_armed && self.elec.class2;
-            let pl = self.plasma.as_mut().expect("plasma");
-            pl.set_w_source(ws);
-            pl.set_marfe(marfe);
-            let mut events = Vec::new();
-            if dump && pl.disrupt.is_none() {
-                if dump_mitigated {
-                    pl.dms_fired = true;
+            // the guard above saw a live plasma; the default only keeps this panic-free
+            let (events, out, alive) = match self.plasma.as_mut() {
+                Some(pl) => {
+                    pl.set_w_source(ws);
+                    pl.set_marfe(marfe);
+                    let mut events = Vec::new();
+                    if dump && pl.disrupt.is_none() {
+                        if dump_mitigated {
+                            pl.dms_fired = true;
+                        }
+                        pl.trigger_disruption("TF fast discharge", &mut events, false, dump_mitigated);
+                    }
+                    events.extend(pl.step(dt, &act));
+                    (events, (pl.out.p_neut, pl.out.shine, pl.out.ec_absorb, pl.out.ic_coupling), pl.alive)
                 }
-                pl.trigger_disruption("TF fast discharge", &mut events, false, dump_mitigated);
-            }
-            events.extend(pl.step(dt, &act));
-            p_neut = pl.out.p_neut;
-            let shine = pl.out.shine;
-            let absorb = pl.out.ec_absorb;
-            let coup = pl.out.ic_coupling;
-            let alive = pl.alive;
+                None => (Vec::new(), (0.0, 0.0, 0.0, 0.0), false),
+            };
+            let (pn, shine, absorb, coup) = out;
+            p_neut = pn;
             for e in events {
                 match e.kind {
                     PlasmaEventKind::Elm => {
@@ -506,7 +509,7 @@ impl Engine {
                 }
                 self.log.add(self.t, e.severity, "PLASMA", e.message.clone());
                 if e.kind == PlasmaEventKind::Disruption {
-                    let d = e.disruption.clone().expect("disruption info");
+                    let d = e.disruption.clone().unwrap_or_default();
                     self.x.disruption_sound += 1;
                     self.info.soe(self.t, "PL-DISR", &d.cause, true);
                     self.x.last_disr = Some(d.clone());
@@ -970,7 +973,7 @@ impl Engine {
         v.b0 = self.mag.b0();
         v.vs_ok = self.mag.vs_ok;
         v.cryo_load = self.mag.cryo_load;
-        v.cryo_cap = self.mag.site_cap.map_or(f64::INFINITY, |c| c).min(self.cfg.magnets.cryo_capacity * self.mag.cryo_avail);
+        v.cryo_cap = self.mag.site_cap.unwrap_or(f64::INFINITY).min(self.cfg.magnets.cryo_capacity * self.mag.cryo_avail);
         v.cryo_avail = self.mag.cryo_avail;
         v.tf_arc = !self.mag.coil_ok;
         v.tf_stored = self.mag.stored_energy();

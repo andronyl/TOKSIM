@@ -37,7 +37,8 @@ pub struct Src<'a> {
 }
 
 pub fn pen(name: &str, label: &'static str, kind: PenKind) -> Pen {
-    let ch = toksim_core::engine::snapshot::channel_index(name).unwrap_or_else(|| panic!("unknown channel {name}"));
+    // pen names are constants checked by `every_pen_names_a_channel`; an unknown one draws channel 0
+    let ch = toksim_core::engine::snapshot::channel_index(name).unwrap_or(0);
     Pen { ch, label, kind, scale: 1.0 }
 }
 
@@ -491,7 +492,7 @@ pub fn xy(ui: &mut Ui, p: &Pal, curves: &[Curve], o: &XyOpts) {
             let mut rows = Vec::new();
             let mut snap = None;
             for c in curves.iter().filter(|c| matches!(c.kind, PenKind::Series(_)) && !c.x.is_empty()) {
-                let j = c.x.iter().enumerate().min_by(|a, b| (a.1 - hx).abs().partial_cmp(&(b.1 - hx).abs()).unwrap()).map(|a| a.0).unwrap_or(0);
+                let j = c.x.iter().enumerate().min_by(|a, b| (a.1 - hx).abs().total_cmp(&(b.1 - hx).abs())).map(|a| a.0).unwrap_or(0);
                 snap.get_or_insert(c.x[j]);
                 rows.push((pen_color(p, c.kind), fmt(c.y[j]), c.label.clone()));
             }
@@ -500,5 +501,41 @@ pub fn xy(ui: &mut Ui, p: &Pal, curves: &[Curve], o: &XyOpts) {
                 tooltip(&painter, p, rect, egui::pos2(xs(sx), hp.y), &format!("{} = {}", o.xlabel, fmt(sx)), &rows);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// `pen`, `pc` and `idx` fall back to channel 0 for an unknown name; make sure
+    /// no display relies on that by resolving every name written in the sources.
+    #[test]
+    fn every_pen_names_a_channel() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/app");
+        let mut checked = 0;
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_none_or(|e| e != "rs") {
+                continue;
+            }
+            let src = std::fs::read_to_string(&path).unwrap();
+            for (call, collider) in [("pen(\"", false), ("idx(\"", false), ("pc(\"", true)] {
+                for (i, _) in src.match_indices(call) {
+                    let prev = src[..i].chars().last().unwrap_or(' ');
+                    if prev.is_alphanumeric() || prev == '_' {
+                        continue;
+                    }
+                    let rest = &src[i + call.len()..];
+                    let name = &rest[..rest.find('"').unwrap()];
+                    let ok = if collider {
+                        toksim_core::collider::view::col_channel(name).is_some()
+                    } else {
+                        toksim_core::engine::snapshot::channel_index(name).is_some()
+                    };
+                    assert!(ok, "{}: unknown channel {name:?}", path.display());
+                    checked += 1;
+                }
+            }
+        }
+        assert!(checked > 50, "only {checked} pen names found");
     }
 }

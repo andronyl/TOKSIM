@@ -5,7 +5,67 @@ members = ["crates/toksim-core", "crates/toksim"]
 [workspace.package]
 version = "2.2.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.97"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "allow"
+
+# Clippy: everything in `pedantic` is on, and CI denies warnings. The allow-list
+# below is deliberate; each entry says why the lint does not fit this code base.
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+indexing_slicing = "allow"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+# The simulation converts between f64 physics state, f32 display/trend data and
+# integer counters constantly. Every value is range-limited by the model (clamped
+# powers, temperatures, indices into fixed arrays), so these casts cannot overflow
+# in practice and `try_from` everywhere would bury the physics.
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+cast_precision_loss = "allow"
+cast_possible_wrap = "allow"
+# Physics code follows the notation of the literature (n, T, p, q, a, R, ...).
+many_single_char_names = "allow"
+similar_names = "allow"
+# Plant state is a set of independent valve/pump/breaker flags; a state machine
+# per flag would not describe the plant better.
+struct_excessive_bools = "allow"
+fn_params_excessive_bools = "allow"
+# Getters on simulation views are called for their value; `#[must_use]` on ~500
+# accessors adds noise without catching real bugs.
+must_use_candidate = "allow"
+return_self_not_must_use = "allow"
+# Engineering constants and exact float comparisons against set points that are
+# assigned, never computed (valve positions 0.0/1.0, demand set points).
+float_cmp = "allow"
+unreadable_literal = "allow"
+# Command dispatch matches keep one arm per command even when bodies coincide,
+# so a command can change without regrouping its neighbours.
+match_same_arms = "allow"
+# Long step functions integrate one subsystem in a fixed order; splitting them
+# hides the ordering, which is the important part.
+too_many_lines = "allow"
+# Module and type names repeat on purpose (smr::SmrCommand reads well at the
+# call site, where the module is usually imported away).
+module_name_repetitions = "allow"
+# Errors are documented on the error type (one place) rather than on every
+# function returning it.
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# Physics and plant names in docs (MWe, q95, SAG-1, RCIC) are prose, not code.
+doc_markdown = "allow"
+# Local helper items next to their only use read better than hoisted ones.
+items_after_statements = "allow"
+# Small Copy-able plant structs passed by value keep call sites simple.
+needless_pass_by_value = "allow"
+trivially_copy_pass_by_ref = "allow"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }

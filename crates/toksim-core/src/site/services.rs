@@ -219,6 +219,7 @@ pub struct Services {
     pub brigade_target: String,
     pub brigade_calls: u32,
     pub fires: Vec<SiteFire>,
+    #[serde(deserialize_with = "de_floods")]
     pub floods: Vec<FloodArea>,
     pub powered: bool,
     pub p_elec: f64,
@@ -247,7 +248,7 @@ impl Default for Services {
             brigade_target: String::new(),
             brigade_calls: 0,
             fires: Vec::new(),
-            floods: Area::ALL.iter().map(|&a| FloodArea { area: a, level: 0.0, pumps_on: true, pump_failed: false, inflow: 0.0, barrier: false }).collect(),
+            floods: Area::ALL.iter().map(|&a| FloodArea::new(a)).collect(),
             powered: true,
             p_elec: 0.0,
             rng: Rng::new(0x5E7C, 11),
@@ -268,12 +269,24 @@ pub struct ServiceEffects {
     pub cryo_hall: f64,
 }
 
+impl FloodArea {
+    /// A dry area with its pumps running.
+    pub fn new(area: Area) -> Self {
+        FloodArea { area, level: 0.0, pumps_on: true, pump_failed: false, inflow: 0.0, barrier: false }
+    }
+}
+
+fn de_floods<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<FloodArea>, D::Error> {
+    let v = <Vec<FloodArea> as serde::Deserialize>::deserialize(d)?;
+    Ok(crate::keyed::complete(v, &Area::ALL, |f| f.area, FloodArea::new))
+}
+
 impl Services {
     pub fn flood(&self, a: Area) -> &FloodArea {
-        self.floods.iter().find(|f| f.area == a).expect("area")
+        &self.floods[crate::keyed::slot(&Area::ALL, a)]
     }
     pub fn flood_mut(&mut self, a: Area) -> &mut FloodArea {
-        self.floods.iter_mut().find(|f| f.area == a).expect("area")
+        &mut self.floods[crate::keyed::slot(&Area::ALL, a)]
     }
 
     pub fn ignite(&mut self, loc: SiteFireLoc, t: f64, log: &mut EventLog) {

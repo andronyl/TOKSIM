@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! Training and challenge scenarios: every one sets up, runs and scores, and
 //! scripted operators can pass the ones with a known correct response.
 use toksim_core::collider::BeamMode;

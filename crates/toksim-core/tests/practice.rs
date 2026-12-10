@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! Japanese operating practice: KY before work, the handover meeting and
 //! point-and-call confirmation.
 use toksim_core::config::resolve;

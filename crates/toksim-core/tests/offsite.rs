@@ -1,3 +1,6 @@
+//! Test and example code: a panic is how a failed check reports itself.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 //! Off-site emergency response: zones, orders, doses, calls, traffic and ferries.
 use toksim_core::geo;
 use toksim_core::offsite::*;
