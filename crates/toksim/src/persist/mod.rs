@@ -1,5 +1,14 @@
 //! Persistent plant state: one plant per scenario, saved automatically.
-use std::path::PathBuf;
+//!
+//! Files are written atomically with rotating backups ([`atomic`]) in a
+//! versioned envelope ([`format`]); a file that cannot be read is replaced by
+//! its newest readable backup before anything starts fresh.
+pub mod atomic;
+pub mod format;
+
+use std::path::{Path, PathBuf};
+
+use format::{SaveError, kind};
 
 use toksim_core::config::Config;
 use toksim_core::engine::Engine;
@@ -34,8 +43,8 @@ fn restore_history(e: &mut Engine) {
 pub fn load_or_new(cfg: Config, fresh: bool) -> (Engine, String) {
     let path = plant_path(&cfg);
     if !fresh && path.exists() {
-        match Engine::load_json(&path) {
-            Ok(mut e) => {
+        match load_with_backups(&path, |b| format::open(kind::PLANT, b).and_then(|(v, _)| format::decode_plant(v))) {
+            Ok((mut e, from)) => {
                 // the scenario file may have been edited: keep the plant, refresh the source
                 e.cfg.source.clone_from(&cfg.source);
                 restore_history(&mut e);
@@ -43,7 +52,7 @@ pub fn load_or_new(cfg: Config, fresh: bool) -> (Engine, String) {
                 if e.info.role != toksim_core::engine::info::Role::Operator {
                     let _ = e.command(toksim_core::engine::Command::Login(toksim_core::engine::info::Role::Operator));
                 }
-                let msg = format!("plant state restored from {}", path.display());
+                let msg = format!("plant state restored from {}", from.display());
                 e.log.add(e.t, toksim_core::Severity::Info, "SYSTEM", msg.clone());
                 return (e, msg);
             }
@@ -66,10 +75,36 @@ pub fn load_or_new(cfg: Config, fresh: bool) -> (Engine, String) {
     (Engine::new(cfg, seed(), true), "new plant (IC-0, as built)".into())
 }
 
+/// Read `path`, or failing that its newest readable backup. Returns the value
+/// and the file it came from.
+pub fn load_with_backups<T>(path: &Path, decode: impl Fn(&[u8]) -> Result<T, SaveError>) -> Result<(T, PathBuf), SaveError> {
+    let first = std::fs::read(path).map_err(|e| SaveError::Damaged(e.to_string())).and_then(|b| decode(&b));
+    let err = match first {
+        Ok(v) => return Ok((v, path.to_path_buf())),
+        Err(e) => e,
+    };
+    // a newer TOKSIM's file is not damaged: do not fall back to older backups
+    if matches!(err, SaveError::TooNew { .. }) {
+        return Err(err);
+    }
+    for b in atomic::backups(path) {
+        if let Ok(v) = std::fs::read(&b).map_err(|e| SaveError::Damaged(e.to_string())).and_then(|x| decode(&x)) {
+            tracing::warn!(file = %path.display(), backup = %b.display(), error = %err, "save unreadable; restored the backup");
+            return Ok((v, b));
+        }
+    }
+    Err(err)
+}
+
+fn write_hist(path: &Path, tr: &Trend) -> std::io::Result<()> {
+    atomic::write(path, &tr.to_bytes(HIST_ROWS))
+}
+
 pub fn save(e: &Engine) -> Result<PathBuf, String> {
     let path = plant_path(&e.cfg);
-    e.save_json(&path).map_err(|err| format!("plant state save failed: {err}"))?;
-    e.trend.save_bin(&hist_path(&e.cfg), HIST_ROWS).map_err(|err| format!("historian save failed: {err}"))?;
+    let bytes = format::encode(kind::PLANT, e).map_err(|err| err.to_string())?;
+    atomic::write(&path, &bytes).map_err(|err| format!("plant state save failed: {err}"))?;
+    write_hist(&hist_path(&e.cfg), &e.trend).map_err(|err| format!("historian save failed: {err}"))?;
     Ok(path)
 }
 
@@ -95,7 +130,7 @@ pub fn seed() -> u64 {
 // ---------------------------------------------------------------- the site
 use toksim_core::collider::{COL_CHANNELS, Collider};
 use toksim_core::engine::Trend;
-use toksim_core::site::{Comms, Site, SiteRest};
+use toksim_core::site::{Comms, Site};
 use toksim_core::smr::{SMR_CHANNELS, Smr};
 
 /// The collider, the SMR and the site comms live in one site file; the
@@ -112,12 +147,25 @@ fn smr_hist() -> PathBuf {
     data_dir().join("plants").join("smr.hist")
 }
 
+/// The rest of a site, borrowed for saving (every part: the reactors, the
+/// off-site response, the broadcast and a running scenario included).
 #[derive(serde::Serialize)]
-struct SiteRestRef<'a> {
+pub struct SiteRestRef<'a> {
     col: &'a Collider,
     smr: &'a Smr,
     comms: &'a Comms,
+    scenario: &'a Option<toksim_core::scenario::ScenarioRun>,
     u: &'a toksim_core::site::Utilities,
+    rr: &'a toksim_core::rr::ResearchReactor,
+    off: &'a toksim_core::offsite::OffsiteResponse,
+    bc: &'a toksim_core::broadcast::Broadcast,
+}
+
+impl<'a> SiteRestRef<'a> {
+    /// Borrow the rest of `s`.
+    pub fn of(s: &'a Site) -> Self {
+        SiteRestRef { col: &s.col, smr: &s.smr, comms: &s.comms, scenario: &s.scenario, u: &s.u, rr: &s.rr, off: &s.off, bc: &s.bc }
+    }
 }
 
 fn util_hist() -> PathBuf {
@@ -129,9 +177,16 @@ pub fn load_site(cfg: Config, fresh: bool) -> (Site, String) {
     let (tok, mut msg) = load_or_new(cfg, fresh);
     let path = site_path();
     if !fresh && path.exists() {
-        let rest = std::fs::read(&path).map_err(|e| e.to_string()).and_then(|b| serde_json::from_slice::<SiteRest>(&b).map_err(|e| e.to_string()));
+        let seed = seed();
+        let rest = load_with_backups(&path, |b| format::open(kind::SITE, b).and_then(|(v, _)| format::decode_site_rest(v, seed)));
         match rest {
-            Ok(rest) => {
+            Ok(((rest, reset), from)) => {
+                if from != path {
+                    let _ = std::fmt::Write::write_fmt(&mut msg, format_args!("; site file unreadable, restored {}", from.display()));
+                }
+                if !reset.is_empty() {
+                    let _ = std::fmt::Write::write_fmt(&mut msg, format_args!("; could not read and restarted: {}", reset.join(", ")));
+                }
                 let mut s = Site::from_parts(tok, rest);
                 if let Ok(tr) = Trend::load_bin(&col_hist(), COL_CHANNELS.len())
                     && tr.t.last().is_none_or(|&t| t <= s.col.t + 1e-6)
@@ -148,7 +203,7 @@ pub fn load_site(cfg: Config, fresh: bool) -> (Site, String) {
                 {
                     s.u.trend = Some(tr);
                 }
-                msg.push_str("; collider, SMR and site utilities restored");
+                msg.push_str("; collider, reactors and site utilities restored");
                 return (s, msg);
             }
             Err(e) => {
@@ -167,21 +222,14 @@ pub fn load_site(cfg: Config, fresh: bool) -> (Site, String) {
 pub fn save_site(s: &Site) -> Result<PathBuf, String> {
     save(&s.tok)?;
     let path = site_path();
-    if let Some(d) = path.parent() {
-        std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
-    }
-    let tmp = path.with_extension("tmp");
-    let r = SiteRestRef { col: &s.col, smr: &s.smr, comms: &s.comms, u: &s.u };
-    let bytes = serde_json::to_vec(&r).map_err(|e| e.to_string())?;
-    std::fs::write(&tmp, bytes).and_then(|()| std::fs::rename(&tmp, &path)).map_err(|e| format!("site save failed: {e}"))?;
-    if let Some(tr) = s.col.trend.as_ref() {
-        let _ = tr.save_bin(&col_hist(), HIST_ROWS);
-    }
-    if let Some(tr) = s.smr.trend.as_ref() {
-        let _ = tr.save_bin(&smr_hist(), HIST_ROWS);
-    }
-    if let Some(tr) = s.u.trend.as_ref() {
-        let _ = tr.save_bin(&util_hist(), HIST_ROWS);
+    let bytes = format::encode(kind::SITE, &SiteRestRef::of(s)).map_err(|e| e.to_string())?;
+    atomic::write(&path, &bytes).map_err(|e| format!("site save failed: {e}"))?;
+    for (tr, p) in [(s.col.trend.as_ref(), col_hist()), (s.smr.trend.as_ref(), smr_hist()), (s.u.trend.as_ref(), util_hist())] {
+        if let Some(tr) = tr
+            && let Err(e) = write_hist(&p, tr)
+        {
+            tracing::warn!(file = %p.display(), error = %e, "historian save failed");
+        }
     }
     Ok(path)
 }
@@ -225,13 +273,6 @@ pub fn reset_site(s: &mut Site, which: Facility) {
     }
 }
 
-/// Site initial conditions: the tokamak plant plus the site file in one JSON.
-#[derive(serde::Serialize, serde::Deserialize)]
-struct SiteIc {
-    tok: serde_json::Value,
-    rest: SiteRest,
-}
-
 pub fn ic_dir() -> PathBuf {
     data_dir().join("ics")
 }
@@ -245,17 +286,18 @@ pub fn save_ic(s: &Site, name: &str) -> Result<PathBuf, String> {
         tok: &'a Engine,
         rest: SiteRestRef<'a>,
     }
-    let r = Ref { tok: &s.tok, rest: SiteRestRef { col: &s.col, smr: &s.smr, comms: &s.comms, u: &s.u } };
-    std::fs::write(&path, serde_json::to_vec(&r).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    let r = Ref { tok: &s.tok, rest: SiteRestRef::of(s) };
+    atomic::write(&path, &format::encode(kind::IC, &r).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
     Ok(path)
 }
 
 pub fn load_ic(path: &std::path::Path) -> Result<Site, String> {
     let b = std::fs::read(path).map_err(|e| e.to_string())?;
-    let ic: SiteIc = serde_json::from_slice(&b).map_err(|e| format!("{}: not a site IC ({e})", path.display()))?;
-    let mut tok: Engine = serde_json::from_value(ic.tok).map_err(|e| e.to_string())?;
-    tok.post_load();
-    Ok(Site::from_parts(tok, ic.rest))
+    let (mut v, _) = format::open(kind::IC, &b).map_err(|e| format!("{}: {e}", path.display()))?;
+    let tok = format::decode_plant(v.get_mut("tok").map(serde_json::Value::take).unwrap_or_default()).map_err(|e| format!("{}: {e}", path.display()))?;
+    let (rest, _) =
+        format::decode_site_rest(v.get_mut("rest").map(serde_json::Value::take).unwrap_or_default(), seed()).map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok(Site::from_parts(tok, rest))
 }
 
 pub fn list_ics() -> Vec<PathBuf> {
@@ -283,7 +325,7 @@ pub fn save_scores(m: &std::collections::BTreeMap<String, String>) {
         let _ = std::fs::create_dir_all(d);
     }
     if let Ok(b) = serde_json::to_vec_pretty(m) {
-        let _ = std::fs::write(p, b);
+        let _ = atomic::write(&p, &b);
     }
 }
 

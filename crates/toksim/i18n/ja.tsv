@@ -3444,3 +3444,9 @@ Site area emergency declared	施設敷地緊急事態を宣言
 UPZ stable iodine requested	UPZ の安定ヨウ素剤を要請
 Water into the vessel (SAG-2)	圧力容器へ注水（SAG-2）
 Tearing mode	テアリングモード
+; collider, reactors and site utilities restored	；加速器・原子炉・所内ユーティリティを復元
+not connected to the host: command not sent	ホストに接続されていません：コマンドは送信されませんでした
+reconnected to {}	{} に再接続しました
+connection to {} lost; reconnecting	{} との接続が切れました。再接続中
+; site file unreadable, restored {}	；サイトファイルが読めないため {} から復元
+; could not read and restarted: {}	；読み込めず初期化：{}

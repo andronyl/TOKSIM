@@ -11,7 +11,7 @@ use toksim_core::site::Site;
 
 use crate::persist::{self, Facility};
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct SimCtrl {
     /// simulated seconds per wall second; 0 = as fast as possible
     pub speed: f64,
@@ -24,7 +24,7 @@ pub struct SimCtrl {
 }
 
 /// Simulator (instructor) controls; also sent over the network.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SimControl {
     Speed(f64),
     Freeze(bool),

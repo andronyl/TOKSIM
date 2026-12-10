@@ -272,27 +272,64 @@ pub struct SiteRest {
     pub bc: crate::broadcast::Broadcast,
 }
 
+impl SiteRest {
+    /// The parts of a saved site, by serialised key and display name.
+    pub const PARTS: &'static [(&'static str, &'static str)] = &[
+        ("col", "HCR-18 collider"),
+        ("smr", "SBR-1"),
+        ("comms", "site comms"),
+        ("scenario", "training scenario"),
+        ("u", "site utilities"),
+        ("rr", "SRR-1"),
+        ("off", "off-site response"),
+        ("bc", "emergency broadcast"),
+    ];
+
+    /// A fresh rest of a site.
+    pub fn fresh(seed: u64) -> SiteRest {
+        Site::fresh_rest(seed)
+    }
+
+    /// Whether a saved part can be read as its type.
+    pub fn part_ok(key: &str, v: &serde_json::Value) -> bool {
+        use serde_json::from_value as de;
+        let v = v.clone();
+        match key {
+            "col" => de::<Collider>(v).is_ok(),
+            "smr" => de::<Smr>(v).is_ok(),
+            "comms" => de::<Comms>(v).is_ok(),
+            "scenario" => de::<Option<ScenarioRun>>(v).is_ok(),
+            "u" => de::<Utilities>(v).is_ok(),
+            "rr" => de::<ResearchReactor>(v).is_ok(),
+            "off" => de::<OffsiteResponse>(v).is_ok(),
+            "bc" => de::<crate::broadcast::Broadcast>(v).is_ok(),
+            _ => true,
+        }
+    }
+}
+
 impl Site {
     /// Create a new site.
     pub fn new(tok: Engine, seed: u64) -> Self {
-        let mut col = Collider::new(seed ^ 0xC011);
-        let mut smr = Smr::new(seed ^ 0x5312);
-        col.plant_time = tok.plant_time;
-        smr.plant_time = tok.plant_time;
-        {
-            let mut s = Self {
-                tok,
-                col,
-                smr,
-                comms: Comms::default(),
-                scenario: None,
-                u: Utilities::default(),
-                rr: ResearchReactor::new(seed ^ 0x7712),
-                off: OffsiteResponse::new(),
-                bc: crate::broadcast::Broadcast::default(),
-            };
-            s.u.post_load();
-            s
+        let mut s = Site::from_parts(tok, Site::fresh_rest(seed));
+        s.col.plant_time = s.tok.plant_time;
+        s.smr.plant_time = s.tok.plant_time;
+        s
+    }
+
+    /// The rest of a site split off a new site.
+    pub fn fresh_rest(seed: u64) -> SiteRest {
+        let mut u = Utilities::default();
+        u.post_load();
+        SiteRest {
+            col: Collider::new(seed ^ 0xC011),
+            smr: Smr::new(seed ^ 0x5312),
+            comms: Comms::default(),
+            scenario: None,
+            u,
+            rr: ResearchReactor::new(seed ^ 0x7712),
+            off: OffsiteResponse::new(),
+            bc: crate::broadcast::Broadcast::default(),
         }
     }
 

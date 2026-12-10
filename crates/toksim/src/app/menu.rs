@@ -75,16 +75,35 @@ fn settings_path() -> std::path::PathBuf {
 }
 
 impl Settings {
+    /// Load the settings (or a backup of them); defaults if there are none.
     pub fn load() -> Self {
-        std::fs::read(settings_path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
-    }
-    pub fn save(&self) {
+        use crate::persist::format::{self, kind};
+        let decode =
+            |b: &[u8]| format::open(kind::SETTINGS, b).and_then(|(v, _)| serde_json::from_value(v).map_err(|e| format::SaveError::Damaged(e.to_string())));
         let p = settings_path();
-        if let Some(d) = p.parent() {
-            let _ = std::fs::create_dir_all(d);
+        if !p.exists() {
+            return Self::default();
         }
-        if let Ok(b) = serde_json::to_vec_pretty(self) {
-            let _ = std::fs::write(p, b);
+        match crate::persist::load_with_backups(&p, decode) {
+            Ok((s, _)) => s,
+            Err(e) => {
+                tracing::warn!(file = %p.display(), error = %e, "settings unreadable; using defaults");
+                Self::default()
+            }
+        }
+    }
+
+    /// Save the settings atomically.
+    pub fn save(&self) {
+        use crate::persist::format::{self, kind};
+        let p = settings_path();
+        match format::encode(kind::SETTINGS, self) {
+            Ok(b) => {
+                if let Err(e) = crate::persist::atomic::write(&p, &b) {
+                    tracing::warn!(file = %p.display(), error = %e, "settings not saved");
+                }
+            }
+            Err(e) => tracing::warn!(error = %e, "settings not saved"),
         }
     }
     pub fn theme(&self) -> Theme {
