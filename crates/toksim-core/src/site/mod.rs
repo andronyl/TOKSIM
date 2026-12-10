@@ -197,6 +197,9 @@ pub struct Site {
     /// off-site emergency response
     #[serde(default)]
     pub off: OffsiteResponse,
+    /// emergency broadcast bar
+    #[serde(default)]
+    pub bc: crate::broadcast::Broadcast,
 }
 
 /// The parts of the site saved in `site.toksim` (the tokamak keeps its own
@@ -214,6 +217,8 @@ pub struct SiteRest {
     pub rr: ResearchReactor,
     #[serde(default)]
     pub off: OffsiteResponse,
+    #[serde(default)]
+    pub bc: crate::broadcast::Broadcast,
 }
 
 impl Site {
@@ -223,14 +228,14 @@ impl Site {
         col.plant_time = tok.plant_time;
         smr.plant_time = tok.plant_time;
         {
-            let mut s = Self { tok, col, smr, comms: Comms::default(), scenario: None, u: Utilities::default(), rr: ResearchReactor::new(seed ^ 0x7712), off: OffsiteResponse::new() };
+            let mut s = Self { tok, col, smr, comms: Comms::default(), scenario: None, u: Utilities::default(), rr: ResearchReactor::new(seed ^ 0x7712), off: OffsiteResponse::new(), bc: Default::default() };
             s.u.post_load();
             s
         }
     }
 
     pub fn from_parts(tok: Engine, rest: SiteRest) -> Self {
-        let mut s = Self { tok, col: rest.col, smr: rest.smr, comms: rest.comms, scenario: rest.scenario, u: rest.u, rr: rest.rr, off: rest.off };
+        let mut s = Self { tok, col: rest.col, smr: rest.smr, comms: rest.comms, scenario: rest.scenario, u: rest.u, rr: rest.rr, off: rest.off, bc: rest.bc };
         s.rr.post_load();
         s.u.post_load();
         s.col.post_load();
@@ -239,7 +244,7 @@ impl Site {
     }
 
     pub fn split(self) -> (Engine, SiteRest) {
-        (self.tok, SiteRest { col: self.col, smr: self.smr, comms: self.comms, scenario: self.scenario, u: self.u, rr: self.rr, off: self.off })
+        (self.tok, SiteRest { col: self.col, smr: self.smr, comms: self.comms, scenario: self.scenario, u: self.u, rr: self.rr, off: self.off, bc: self.bc })
     }
 
     pub fn t(&self) -> f64 {
@@ -381,6 +386,9 @@ impl Site {
             injured: ecc.muster.injured,
         };
         self.off.step(&inp, &self.u.env);
+        let mut bc = std::mem::take(&mut self.bc);
+        bc.step(self);
+        self.bc = bc;
     }
 
     /// Emergency classification from the three plants alone.

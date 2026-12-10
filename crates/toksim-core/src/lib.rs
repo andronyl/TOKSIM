@@ -3,6 +3,7 @@
 //! plant information functions.  Deterministic for a given seed and command
 //! sequence; no UI or audio dependencies.
 pub mod aar;
+pub mod broadcast;
 pub mod clock;
 pub mod collider;
 pub mod config;

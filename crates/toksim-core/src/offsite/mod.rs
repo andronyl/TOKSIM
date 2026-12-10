@@ -475,6 +475,13 @@ impl OffsiteResponse {
     /// failing that, from the regulator's plant data link.
     fn learn(&mut self, inp: &Inputs) {
         let t = inp.t;
+        // stand-down: the site has withdrawn the class and the conditions are gone
+        for k in 1..4usize {
+            if self.known[k].is_some() && (inp.declared as usize) < k && (inp.recommended as usize) < k {
+                self.known[k] = None;
+                self.log.add(t, Severity::Info, "OFFSITE", format!("authorities: {} stood down", crate::site::ecc::CLASSES[k]));
+            }
+        }
         for k in 1..4usize {
             if self.known[k].is_some() {
                 continue;
