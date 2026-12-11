@@ -1,0 +1,8 @@
+# Keep LF everywhere: the program embeds and its tests compare text files
+# (translation catalogue, display snapshots, schema, manual), and a CRLF
+# checkout on Windows would change them.
+* text=auto eol=lf
+*.png binary
+*.otf binary
+*.dem binary
+*.hist binary

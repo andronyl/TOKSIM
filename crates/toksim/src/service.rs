@@ -70,9 +70,17 @@ impl State {
 /// with the details) and `GET /ready` (200 once serving, 503 before).
 fn answer(stream: &mut TcpStream, st: &State) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
-    let mut buf = [0u8; 1024];
-    let n = stream.read(&mut buf).unwrap_or(0);
-    let req = String::from_utf8_lossy(&buf[..n]);
+    // read the whole request header (it may arrive in pieces): closing the
+    // socket with unread bytes would make the kernel reset the connection
+    let mut buf = Vec::with_capacity(512);
+    let mut chunk = [0u8; 512];
+    while buf.len() < 8192 && !buf.windows(4).any(|w| w == b"\r\n\r\n") {
+        match stream.read(&mut chunk) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => buf.extend_from_slice(&chunk[..n]),
+        }
+    }
+    let req = String::from_utf8_lossy(&buf);
     let path = req.lines().next().and_then(|l| l.split_whitespace().nth(1)).unwrap_or("");
     let (code, body) = match path {
         "/health" | "/healthz" => (200, serde_json::to_string(&st.health()).unwrap_or_default()),
@@ -90,7 +98,9 @@ fn answer(stream: &mut TcpStream, st: &State) {
         503 => "Service Unavailable",
         _ => "Not Found",
     };
-    let _ = write!(stream, "HTTP/1.1 {code} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+    let resp = format!("HTTP/1.1 {code} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+    let _ = stream.write_all(resp.as_bytes());
+    let _ = stream.flush();
 }
 
 fn health_endpoint(bind: &str, st: Arc<State>, quit: Arc<AtomicBool>) -> Result<(), String> {
@@ -116,7 +126,7 @@ pub fn probe(addr: &str) -> i32 {
         let sa = std::net::ToSocketAddrs::to_socket_addrs(addr)?.next().ok_or_else(|| std::io::Error::other("no address"))?;
         let mut s = TcpStream::connect_timeout(&sa, Duration::from_secs(3))?;
         s.set_read_timeout(Some(Duration::from_secs(3)))?;
-        write!(s, "GET /health HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n")?;
+        s.write_all(format!("GET /health HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n").as_bytes())?;
         let mut out = String::new();
         s.read_to_string(&mut out)?;
         Ok(out)
@@ -285,6 +295,10 @@ mod tests {
             }
         }
         assert!(ok, "health endpoint never answered");
+        // back-to-back probes, as container health checks do: none may be reset
+        for _ in 0..30 {
+            assert_eq!(probe("127.0.0.1:47392"), 0);
+        }
         let c = crate::net::Client::connect(
             "127.0.0.1:47391",
             &toksim_core::site::Operator {
